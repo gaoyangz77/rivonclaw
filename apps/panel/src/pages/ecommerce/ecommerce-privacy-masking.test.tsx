@@ -195,7 +195,7 @@ describe("seller SKU text on the ecommerce pages", () => {
 
     // The row name falls back to the platform sku id, which is opaque and must
     // not be masked — so the sensitivity travels with the row, not the site.
-    expect(source).toContain('<TkPrivate as="strong" sensitive={sku.sensitive}>');
+    expect(source).toContain('<TkPrivate as="span" sensitive={sku.sensitive}>');
     expect(source).toContain("sensitive: Boolean(sku.sellerSku)");
   });
 });

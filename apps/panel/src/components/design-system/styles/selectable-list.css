@@ -66,3 +66,55 @@
   font-weight: 600;
   line-height: var(--tk-v1-line-supporting);
 }
+
+/* Rail: a wrapping grid of cards for a short list of subjects (layout="rail"). */
+.tk-v1-selectable-list-rail {
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-selectable-list-rail .tk-v1-selectable-list-item {
+  border-color: var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-selectable-list-rail .tk-v1-selectable-list-item:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 52%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-1);
+}
+
+.tk-v1-selectable-list-rail .tk-v1-selectable-list-item-selected,
+.tk-v1-selectable-list-rail .tk-v1-selectable-list-item-selected:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 52%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-1);
+}
+
+/* An item with an icon and a trailing mark: icon, two lines of text, mark. */
+.tk-v1-selectable-list-item-rich {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-selectable-list-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tk-v1-selectable-list-copy > .tk-v1-selectable-list-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-selectable-list-item-muted .tk-v1-selectable-list-title {
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-selectable-list-item-rich > svg {
+  width: 14px;
+  height: 14px;
+}

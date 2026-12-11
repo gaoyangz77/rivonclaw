@@ -154,6 +154,7 @@ export const WizardTargetStep = observer(function WizardTargetStep({
                   label={t(key("searchPlanGuidance"))}
                   value={form.searchPlanGuidance}
                   maxLength={CAMPAIGN_SEARCH_PLAN_GUIDANCE_MAX_LENGTH}
+                  size="sm"
                   rows={3}
                   error={wizard.targetFieldError("searchPlanGuidance")}
                   hint={t(key("guidance.hint"), { count: form.searchPlanGuidance.length })}
@@ -187,7 +188,10 @@ export const WizardTargetStep = observer(function WizardTargetStep({
               `ecommerce.affiliateCampaign.pacing.${form.outreachPacingMode === GQL.AffiliateCampaignOutreachPacingMode.Fast ? "fastHint" : "uniformHint"}`,
             )}
             onChange={(value) =>
-              wizard.updateForm("outreachPacingMode", value as GQL.AffiliateCampaignOutreachPacingMode)
+              wizard.updateForm(
+                "outreachPacingMode",
+                value as GQL.AffiliateCampaignOutreachPacingMode,
+              )
             }
             options={[
               {
@@ -230,7 +234,10 @@ export const WizardTargetStep = observer(function WizardTargetStep({
           <TkText as="p" size="supporting" tone="muted">
             {t(key("dynamicRiskControlHint"))}
           </TkText>
-          <TkDisclosure label={t(key("automaticOutreachLimits"))} count={OUTREACH_LIMIT_KEYS.length}>
+          <TkDisclosure
+            label={t(key("automaticOutreachLimits"))}
+            count={OUTREACH_LIMIT_KEYS.length}
+          >
             <TkText as="p" size="supporting" tone="muted">
               {t(key("automaticOutreachLimitsDescription"))}
             </TkText>

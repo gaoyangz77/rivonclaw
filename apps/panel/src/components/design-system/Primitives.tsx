@@ -115,6 +115,11 @@ export interface TkPanelProps extends HTMLAttributes<HTMLElement> {
   variant?: TkPanelVariant;
   padding?: TkPanelPadding;
   clip?: boolean;
+  /**
+   * A tint that says what the panel is about: `accent` a suggestion or a change the seller is about
+   * to make, `warning` a flag that needs a look. Only on the `subtle` and `framed` variants.
+   */
+  tone?: "accent" | "warning";
   innerRef?: Ref<HTMLElement>;
 }
 
@@ -123,6 +128,7 @@ export function TkPanel({
   variant = "framed",
   padding = "md",
   clip = false,
+  tone,
   innerRef,
   className,
   children,
@@ -136,6 +142,7 @@ export function TkPanel({
         `tk-v1-panel-${variant}`,
         `tk-v1-panel-padding-${padding}`,
         clip && "tk-v1-panel-clip",
+        tone && `tk-v1-panel-tone-${tone}`,
         className,
       )}
       {...props}
@@ -151,6 +158,8 @@ export interface TkPanelHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "t
   eyebrow?: ReactNode;
   actions?: ReactNode;
   headingLevel?: 2 | 3 | 4;
+  /** `compact` trims the band's top and bottom inset to 8px, for a short group title among several. */
+  density?: "default" | "compact";
 }
 
 export function TkPanelHeader({
@@ -159,13 +168,18 @@ export function TkPanelHeader({
   eyebrow,
   actions,
   headingLevel = 3,
+  density = "default",
   className,
   ...props
 }: TkPanelHeaderProps) {
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
 
   return (
-    <header className={cx("tk-v1-panel-header", className)} {...props}>
+    <header
+      className={cx("tk-v1-panel-header", className)}
+      data-density={density === "compact" ? "compact" : undefined}
+      {...props}
+    >
       <div className="tk-v1-panel-header-copy">
         {eyebrow ? <span className="tk-v1-panel-eyebrow">{eyebrow}</span> : null}
         <Heading>{title}</Heading>
@@ -185,11 +199,20 @@ export interface TkPanelBodyProps extends HTMLAttributes<HTMLDivElement> {
    * `TkPanel padding="none"` — never wrap scrolling content in a padded panel.
    */
   scroll?: boolean;
+  /**
+   * A rule above the body, for the second and later bodies of one `TkPanel padding="none"` that
+   * hold separate kinds of content (an account row, its access scope, its danger zone).
+   */
+  divided?: boolean;
+  /** `danger` tints the body for the destructive zone that closes a card ("Remove this login"). */
+  tone?: "danger";
 }
 
 export function TkPanelBody({
   padding = "md",
   scroll = false,
+  divided = false,
+  tone,
   className,
   children,
   ...props
@@ -200,6 +223,8 @@ export function TkPanelBody({
         "tk-v1-panel-body",
         `tk-v1-panel-body-${padding}`,
         scroll && "tk-v1-panel-body-scroll",
+        (divided || tone) && "tk-v1-panel-body-divided",
+        tone && `tk-v1-panel-body-${tone}`,
         className,
       )}
       {...props}
@@ -748,6 +773,8 @@ export interface TkBadgeProps extends Pick<
 > {
   tone?: TkBadgeTone;
   dot?: boolean;
+  /** A dashed outline: the badge stands for several that did not fit ("+3"). */
+  dashed?: boolean;
   children: ReactNode;
   /**
    * Makes the badge a button that opens its details. The badge itself is the control, so pair it
@@ -761,12 +788,18 @@ export interface TkBadgeProps extends Pick<
 export function TkBadge({
   tone = "neutral",
   dot = false,
+  dashed = false,
   children,
   onClick,
   title,
   ...buttonProps
 }: TkBadgeProps) {
-  const className = cx("tk-v1-badge", `tk-v1-badge-${tone}`, onClick && "tk-v1-badge-action");
+  const className = cx(
+    "tk-v1-badge",
+    `tk-v1-badge-${tone}`,
+    dashed && "tk-v1-badge-dashed",
+    onClick && "tk-v1-badge-action",
+  );
   const content = (
     <>
       {dot && <span className="tk-v1-badge-dot" aria-hidden="true" />}
@@ -839,7 +872,14 @@ export function TkField({
   const { errorId, hintId } = fieldSupportIds(inputId, error, hint);
 
   return (
-    <div className={cx("tk-v1-field", controlWidthClass(width), error && "tk-v1-field-error", className)}>
+    <div
+      className={cx(
+        "tk-v1-field",
+        controlWidthClass(width),
+        error && "tk-v1-field-error",
+        className,
+      )}
+    >
       <label className={cx("tk-v1-label", hideLabel && "tk-v1-label-hidden")} htmlFor={inputId}>
         {label}
       </label>
@@ -885,7 +925,12 @@ export function TkSelect({
 
   return (
     <div
-      className={cx("tk-v1-field", controlWidthClass(width), error && "tk-v1-field-error", className)}
+      className={cx(
+        "tk-v1-field",
+        controlWidthClass(width),
+        error && "tk-v1-field-error",
+        className,
+      )}
     >
       <label className="tk-v1-label" htmlFor={selectId}>
         {label}
@@ -960,7 +1005,12 @@ export function TkChoiceSelect({
 
   return (
     <div
-      className={cx("tk-v1-field", controlWidthClass(width), error && "tk-v1-field-error", className)}
+      className={cx(
+        "tk-v1-field",
+        controlWidthClass(width),
+        error && "tk-v1-field-error",
+        className,
+      )}
       data-required={required ? "" : undefined}
     >
       {labelInfo && !hideLabel ? (
@@ -1461,16 +1511,26 @@ export function TkMetric({
   label,
   labelInfo,
   value,
+  valueTone,
+  highlight = false,
+  size = "md",
   delta,
   deltaTone = "success",
   progress,
   note,
+  notes,
 }: {
   label: string;
   /** What the number counts, in one sentence: a `TkInfoTip` after the label (README 6.23). */
   labelInfo?: string;
   /** The figure: usually text, or a `TkNumberTicker` when the number updates live. */
   value: ReactNode;
+  /** `success` colours the figure for a favourable result ("90% likely to beat the baseline"). */
+  valueTone?: "success";
+  /** Marks the one card of a row the verdict rests on: an accent border and tint. */
+  highlight?: boolean;
+  /** `sm` sets the number in supporting-size semibold, for a row of facts inside a list row. */
+  size?: "md" | "sm";
   /** A change ("+12% vs last week"); in the success tone unless `deltaTone` says otherwise. */
   delta?: string;
   /** The tone of `delta`: `success` (default) a favourable change, `warning` or `danger` an unfavourable one, `neutral` a change that is neither. */
@@ -1479,9 +1539,17 @@ export function TkMetric({
   progress?: { value: number; max?: number; tone?: TkProgressTone; label: string };
   /** A quiet line under the number: what it covers, or when it was counted. */
   note?: string;
+  /** Several quiet lines under the number, one line each; with or instead of `note`. */
+  notes?: readonly string[];
 }) {
   return (
-    <div className="tk-v1-metric">
+    <div
+      className={cx(
+        "tk-v1-metric",
+        highlight && "tk-v1-metric-highlight",
+        size === "sm" && "tk-v1-metric-sm",
+      )}
+    >
       {labelInfo ? (
         <span className="tk-v1-metric-label">
           {label}
@@ -1490,7 +1558,7 @@ export function TkMetric({
       ) : (
         <span>{label}</span>
       )}
-      <strong>{value}</strong>
+      <strong className={valueTone && `tk-v1-metric-value-${valueTone}`}>{value}</strong>
       {delta && <small className={`tk-v1-metric-delta-${deltaTone}`}>{delta}</small>}
       {progress && (
         <div className="tk-v1-metric-progress">
@@ -1505,6 +1573,15 @@ export function TkMetric({
         </div>
       )}
       {note && <p className="tk-v1-metric-note">{note}</p>}
+      {notes && notes.length > 0 ? (
+        <p className="tk-v1-metric-note">
+          {notes.map((line) => (
+            <span key={line} className="tk-v1-metric-note-line">
+              {line}
+            </span>
+          ))}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -1521,7 +1598,8 @@ export function TkEmptyState({
   className,
 }: {
   eyebrow?: string;
-  title: string;
+  /** Usually text; a node when the title is a masked name (`TkPrivate`). */
+  title: ReactNode;
   description?: string;
   icon?: ReactNode;
   action?: ReactNode;

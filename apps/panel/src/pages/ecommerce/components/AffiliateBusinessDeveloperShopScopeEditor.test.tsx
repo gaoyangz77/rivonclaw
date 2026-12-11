@@ -85,9 +85,9 @@ describe("AffiliateBusinessDeveloperShopScopeEditor", () => {
     useShops([shop("us-1", "US", "Shop A")]);
     render(<Harness initial={{ shopScopeMode: "ALL", regions: [], shopIds: [] }} />);
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
-    const [all, specificChoice] = screen.getAllByRole("radio") as HTMLInputElement[];
-    expect(all.checked).toBe(true);
-    expect(specificChoice.checked).toBe(false);
+    const [all, specificChoice] = screen.getAllByRole("radio");
+    expect(all.getAttribute("aria-checked")).toBe("true");
+    expect(specificChoice.getAttribute("aria-checked")).toBe("false");
     expect(screen.getByText(T("shopScopeAllHint"))).toBeTruthy();
   });
 
@@ -176,9 +176,12 @@ describe("AffiliateBusinessDeveloperShopScopeEditor", () => {
   it("lists regions without shops separately and still grants them as whole regions", () => {
     useShops([shop("us-1", "US", "Shop A")]);
     const onChange = vi.fn();
-    const { container } = render(<Harness initial={specific([], ["us-1"])} onChange={onChange} />);
-    const details = container.querySelector("details")!;
-    expect(details.open).toBe(false);
+    render(<Harness initial={specific([], ["us-1"])} onChange={onChange} />);
+    const trigger = screen.getByRole("button", { name: T("shopScopeRegionsWithoutShops") });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    const details = document.getElementById(trigger.getAttribute("aria-controls")!)!;
     const grid = within(details);
     // Every region except the one that has shops.
     expect(grid.getAllByRole("checkbox", { hidden: true })).toHaveLength(SHOP_REGIONS.length - 1);

@@ -6,7 +6,11 @@ import {
   TK_CHART_COLOR,
   TK_CHART_SERIES,
   TK_CHART_STATUS,
+  TkChartDonut,
+  TkChartHistogram,
+  TkChartLegend,
   TkChartShareBar,
+  TkChartShareList,
   TkChartSwatch,
   tkChartLegendText,
   tkChartSeriesColor,
@@ -69,5 +73,62 @@ describe("chart palette", () => {
     const rects = Array.from(container.querySelectorAll("rect"));
     expect(rects.map((rect) => rect.getAttribute("x"))).toEqual(["0", "30"]);
     expect(rects[1]?.querySelector("title")?.textContent).toBe("B: 70%");
+  });
+});
+
+describe("share and distribution charts", () => {
+  const segments = [
+    { key: "a", share: 0.6, label: "Video", valueText: "60%" },
+    { key: "b", share: 0.9, label: "Live", valueText: "90%" },
+  ];
+
+  it("draws a donut whose segments never run past 100% and keep a neutral track", () => {
+    const { container } = render(<TkChartDonut segments={segments} label="Channel share" summary="Video: 60%" />);
+    const circles = Array.from(container.querySelectorAll("circle"));
+    expect(circles).toHaveLength(3);
+    expect(circles[1]?.getAttribute("stroke")).toBe("var(--tk-v1-chart-1)");
+    expect(circles[2]?.getAttribute("stroke-dasharray")).toBe("40 60");
+    expect(circles[2]?.getAttribute("stroke-dashoffset")).toBe("-60");
+    expect(container.querySelector("title")?.textContent).toBe("Video: 60%");
+  });
+
+  it("lists each share with its value, and adds a bar per row on request", () => {
+    const { container, rerender } = render(<TkChartShareList segments={segments} />);
+    expect(container.querySelectorAll("li")).toHaveLength(2);
+    expect(container.querySelector(".tk-v1-chart-share-track")).toBeNull();
+    rerender(<TkChartShareList segments={segments} bars />);
+    expect(container.querySelectorAll(".tk-v1-chart-share-track")).toHaveLength(2);
+  });
+
+  it("names every legend entry with its count", () => {
+    const { container } = render(
+      <TkChartLegend
+        items={[
+          { key: "actual", label: "Past approvals", tone: "accent", count: "1,204" },
+          { key: "model", label: "AI picks", tone: "success", count: "980" },
+        ]}
+      />,
+    );
+    expect(container.textContent).toContain("Past approvals");
+    expect(container.textContent).toContain("980");
+  });
+
+  it("draws one bar per series and group, each with its title", () => {
+    const { container } = render(
+      <TkChartHistogram
+        label="Sales buckets"
+        groups={[
+          { key: "low", label: "0-10" },
+          { key: "high", label: "10+" },
+        ]}
+        series={[
+          { key: "actual", tone: "accent", values: [0.5, 0.25], titles: ["A low", "A high"] },
+          { key: "model", tone: "success", values: [0.1, 0.9], titles: ["M low", "M high"] },
+        ]}
+      />,
+    );
+    expect(container.querySelectorAll("rect")).toHaveLength(4);
+    expect(container.querySelector("svg")?.getAttribute("aria-label")).toBe("Sales buckets");
+    expect(container.textContent).toContain("M high");
   });
 });

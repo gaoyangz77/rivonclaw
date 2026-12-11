@@ -16,6 +16,15 @@
   color: var(--tk-v1-fg-muted);
 }
 
+.tk-v1-text-danger {
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-text-micro {
+  font-size: var(--tk-v1-type-micro);
+  line-height: var(--tk-v1-line-micro);
+}
+
 .tk-v1-text-body {
   font-size: var(--tk-v1-type-body);
   line-height: var(--tk-v1-line-body);
@@ -24,6 +33,29 @@
 .tk-v1-text-supporting {
   font-size: var(--tk-v1-type-supporting);
   line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-text-lead {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.tk-v1-text-title {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.tk-v1-text-mono {
+  font-family: var(--tk-v1-font-mono);
+}
+
+.tk-v1-text-break {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-text-select-all {
+  user-select: all;
 }
 
 /* The reading measure, the same one a field hint and a form group description keep. */
@@ -42,6 +74,36 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* A few lines, cut with an ellipsis. */
+.tk-v1-text-lines {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+.tk-v1-text-lines-2 {
+  -webkit-line-clamp: 2;
+}
+
+.tk-v1-text-lines-3 {
+  -webkit-line-clamp: 3;
+}
+
+.tk-v1-text-lines-4 {
+  -webkit-line-clamp: 4;
+}
+
+/* A message or note as written: its line breaks stay, long words wrap. */
+.tk-v1-text-preserve {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tk-v1-text-numeric {
+  font-variant-numeric: tabular-nums;
 }
 
 /* A short list of sentences (TkList): indented, a hair of space between items. */

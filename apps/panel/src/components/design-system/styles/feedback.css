@@ -210,6 +210,16 @@
   letter-spacing: -0.02em;
 }
 
+.tk-v1-metric.tk-v1-metric-sm {
+  gap: var(--tk-v1-space-1);
+}
+
+.tk-v1-metric.tk-v1-metric-sm > strong {
+  font: 600 var(--tk-v1-type-supporting) / var(--tk-v1-line-supporting) var(--tk-v1-font-sans);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
 .tk-v1-metric > small {
   color: var(--tk-v1-success);
   font: 500 var(--tk-v1-type-supporting) / var(--tk-v1-line-supporting) var(--tk-v1-font-sans);
@@ -238,6 +248,21 @@
   color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-supporting);
   line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-metric-note-line {
+  display: block;
+}
+
+.tk-v1-metric > strong.tk-v1-metric-value-success {
+  color: var(--tk-v1-success);
+}
+
+/* The one card of a row the verdict rests on. */
+.tk-v1-metric.tk-v1-metric-highlight,
+.tk-v1-stat-grid > .tk-v1-metric.tk-v1-metric-highlight {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 40%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
 }
 
 .tk-v1-empty-state {

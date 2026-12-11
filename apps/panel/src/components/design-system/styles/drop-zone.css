@@ -1,0 +1,73 @@
+/* CSS ownership: Design System drop zone (TkDropZone; README 6.56). */
+
+.tk-v1-drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tk-v1-space-4);
+  min-height: 300px;
+  padding: var(--tk-v1-space-8) var(--tk-v1-space-6);
+  border: 1.5px dashed color-mix(in srgb, var(--tk-v1-accent) 36%, var(--tk-v1-border-subtle));
+  border-radius: var(--tk-v1-radius-4);
+  background: color-mix(in srgb, var(--tk-v1-accent) 3%, var(--tk-v1-bg-surface));
+  text-align: center;
+  transition:
+    border-color var(--tk-v1-fast),
+    background-color var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast);
+}
+
+.tk-v1-drop-zone-dragging {
+  border-color: var(--tk-v1-accent);
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tk-v1-accent) 12%, transparent);
+}
+
+.tk-v1-drop-zone-busy {
+  cursor: progress;
+  opacity: 0.72;
+}
+
+.tk-v1-drop-zone-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 24%, var(--tk-v1-border-subtle));
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-accent);
+}
+
+.tk-v1-drop-zone-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.tk-v1-drop-zone-copy h3 {
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-section-title);
+  line-height: var(--tk-v1-line-section-title);
+}
+
+.tk-v1-drop-zone-copy p {
+  max-width: 580px;
+  margin: var(--tk-v1-space-2) auto 0;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-drop-zone small {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+@media (max-width: 560px) {
+  .tk-v1-drop-zone {
+    min-height: 260px;
+    padding: var(--tk-v1-space-6) var(--tk-v1-space-4);
+  }
+}

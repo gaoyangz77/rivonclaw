@@ -22,6 +22,7 @@ import {
   TkPanelFooter,
   TkPanelHeader,
   TkTableFrame,
+  TkTag,
   TkText,
 } from "../../../components/design-system/index.js";
 import {
@@ -131,7 +132,7 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
 
   return (
     <>
-      <TkPanel as="section" padding="none" clip className="affiliate-team-tokens">
+      <TkPanel as="section" padding="none" clip>
         <TkPanelHeader
           headingLevel={2}
           title={t("ecommerce.affiliateTeam.protectedCreators")}
@@ -284,23 +285,21 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                           {visibleManualTags.length ? (
                             <span className="affiliate-creator-tag-list">
                               {visibleManualTags.map((tag) => (
-                                <span className="affiliate-creator-tag" key={tag.id}>
-                                  <span>{tag.name}</span>
-                                </span>
+                                <TkTag key={tag.id}>{tag.name}</TkTag>
                               ))}
                               {hiddenManualTagCount > 0 ? (
-                                <span
-                                  className="affiliate-creator-tag affiliate-creator-tag-overflow"
+                                <TkTag
+                                  dashed
                                   title={manualTags.map((tag) => tag.name).join(", ")}
                                 >
-                                  <span>+{hiddenManualTagCount}</span>
-                                </span>
+                                  +{hiddenManualTagCount}
+                                </TkTag>
                               ) : null}
                             </span>
                           ) : (
-                            <span className="affiliate-creator-tag-empty">
+                            <TkTag tone="neutral">
                               {t("ecommerce.affiliateWorkspace.manualTagsEmpty")}
-                            </span>
+                            </TkTag>
                           )}
                         </td>
                         <td>

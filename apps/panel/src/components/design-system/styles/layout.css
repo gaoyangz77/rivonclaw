@@ -257,6 +257,16 @@
   box-shadow: var(--tk-v1-elevation-2);
 }
 
+.tk-v1-panel.tk-v1-panel-tone-accent {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 26%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 5%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-panel.tk-v1-panel-tone-warning {
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 35%, var(--tk-v1-border-default));
+  background: color-mix(in srgb, var(--tk-v1-warning) 8%, var(--tk-v1-bg-surface));
+}
+
 .tk-v1-panel-padding-none {
   padding: 0;
 }
@@ -286,6 +296,10 @@
   padding: var(--tk-v1-panel-header-block) var(--tk-v1-panel-header-inline);
   border-bottom: 1px solid var(--tk-v1-border-subtle);
   background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-panel-header[data-density="compact"] {
+  padding-block: var(--tk-v1-space-2);
 }
 
 .tk-v1-panel-header-copy {
@@ -352,6 +366,17 @@
    Same rule as the App Shell (.workspace-page) and the modal body. The panel
    becomes a column so the region takes whatever height the panel is given; the
    panel's other pieces keep their natural height. */
+/* A body that opens a new kind of content in the same panel: a rule above it (`divided`). */
+.tk-v1-panel-body-divided {
+  border-top: 1px solid var(--tk-v1-border-subtle);
+}
+
+/* The destructive zone that closes a card sits on a quiet danger tint. */
+.tk-v1-panel-body-danger {
+  border-top-color: color-mix(in srgb, var(--tk-v1-danger) 22%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-danger) 4%, var(--tk-v1-bg-surface));
+}
+
 .tk-v1-panel:has(> .tk-v1-panel-body-scroll) {
   display: flex;
   flex-direction: column;

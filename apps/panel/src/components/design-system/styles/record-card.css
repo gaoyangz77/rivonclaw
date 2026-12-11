@@ -1,0 +1,103 @@
+/* CSS ownership: Design System record card (TkRecordCard, TkRecordCardHead; README 6.64). */
+
+.tk-v1-record-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tk-v1-border-subtle) 48%, var(--tk-v1-fg-muted));
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-1);
+  color: inherit;
+}
+
+.tk-v1-record-card-flat {
+  box-shadow: none;
+}
+
+.tk-v1-record-card-interactive {
+  cursor: pointer;
+  transition:
+    border-color var(--tk-v1-fast),
+    background var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast);
+}
+
+.tk-v1-record-card-interactive:hover {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 58%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 3%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-record-card-interactive:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-record-card-head {
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-record-card-foot {
+  border-top: 1px solid var(--tk-v1-border-default);
+  background: var(--tk-v1-bg-surface);
+}
+
+/* The name on a card that opens the record. */
+.tk-v1-record-name {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--tk-v1-fg-default);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-record-name:disabled {
+  cursor: default;
+}
+
+.tk-v1-record-name:not(:disabled):hover {
+  color: var(--tk-v1-accent);
+}
+
+.tk-v1-record-name:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+/* A badge of two lines: the status and, under it, its kind. */
+.tk-v1-badge-stacked {
+  height: auto;
+  min-height: 34px;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+  padding: 5px 8px;
+  border-radius: var(--tk-v1-radius-4);
+  line-height: 1.18;
+  white-space: normal;
+}
+
+.tk-v1-badge-stacked > * {
+  display: block;
+  max-width: 150px;
+  overflow: hidden;
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-badge-stacked > span {
+  color: var(--tk-v1-fg-muted);
+}

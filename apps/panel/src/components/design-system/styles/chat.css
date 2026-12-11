@@ -1,0 +1,150 @@
+/* CSS ownership: Design System conversation record (TkChatThread, TkChatMessage, TkChatRefCard; README 6.65). */
+
+.tk-v1-chat-thread {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-3);
+  overflow-y: auto;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-chat-message {
+  width: min(88%, 640px);
+  padding: 12px 16px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-chat-message-start {
+  align-self: flex-start;
+}
+
+.tk-v1-chat-message-end {
+  align-self: flex-end;
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 24%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 9%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-chat-message-center {
+  align-self: center;
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-chat-message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+  margin-bottom: 6px;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-chat-message-text {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.tk-v1-chat-ref-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  margin-top: var(--tk-v1-space-2);
+}
+
+.tk-v1-chat-ref-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 9px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 78%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-chat-ref-card-product {
+  background: color-mix(in srgb, var(--tk-v1-accent) 5%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-chat-ref-card-sample {
+  background: color-mix(in srgb, var(--tk-v1-warning) 7%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-chat-ref-card-collaboration {
+  background: color-mix(in srgb, var(--tk-v1-success) 7%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-chat-ref-card-plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tk-v1-chat-ref-lead {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-muted);
+  font-weight: 700;
+}
+
+.tk-v1-chat-ref-lead img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-v1-chat-ref-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-chat-ref-body > strong {
+  overflow: hidden;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--tk-v1-space-2);
+}
+
+.tk-v1-chat-chips > * {
+  max-width: 100%;
+  padding: 3px 7px;
+  overflow: hidden;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-thread:focus-visible {
+  outline: 2px solid var(--tk-v1-accent);
+  outline-offset: -2px;
+}

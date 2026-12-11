@@ -1,13 +1,19 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
   TkAlert,
   TkButton,
   TkCheckbox,
+  TkChoiceCards,
+  TkDisclosure,
   TkField,
+  TkFormGroup,
+  TkFormStack,
+  TkOptionGrid,
   TkPanel,
   TkPanelBody,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../../lib/shop-display.js";
@@ -66,7 +72,6 @@ export const AffiliateBusinessDeveloperShopScopeEditor = observer(
     const { t } = useTranslation();
     const entityStore = useEntityStore();
     const [search, setSearch] = useState("");
-    const modeGroupName = useId();
     const shops = scopeShopsFrom(entityStore.shops);
     const shopById = new Map(shops.map((shop) => [shop.id, shop]));
     const groups = groupShopIdsByRegion(shops);
@@ -104,32 +109,23 @@ export const AffiliateBusinessDeveloperShopScopeEditor = observer(
     return (
       <fieldset className="affiliate-bd-scope">
         <legend>{t("ecommerce.affiliateTeam.shopScopeLabel")}</legend>
-        <div
-          className="affiliate-bd-scope-modes"
-          role="radiogroup"
-          aria-label={t("ecommerce.affiliateTeam.shopScopeLabel")}
-        >
-          {modes.map((mode) => (
-            <label className="affiliate-bd-scope-mode" key={mode.id}>
-              <input
-                type="radio"
-                name={modeGroupName}
-                checked={value.shopScopeMode === mode.id}
-                onChange={() => onChange(withShopScopeMode(value, mode.id))}
-              />
-              <span>
-                <strong>{mode.label}</strong>
-                <small>{mode.hint}</small>
-              </span>
-            </label>
-          ))}
-        </div>
+        <TkChoiceCards
+          label={t("ecommerce.affiliateTeam.shopScopeLabel")}
+          value={value.shopScopeMode}
+          onChange={(mode) => onChange(withShopScopeMode(value, mode))}
+          options={modes.map((mode) => ({
+            value: mode.id,
+            title: mode.label,
+            description: mode.hint,
+          }))}
+        />
         {specific && (
           <>
             <div className="affiliate-bd-scope-toolbar">
               {shops.length >= SEARCH_MIN_SHOPS && (
                 <TkField
                   type="search"
+                  width="lg"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder={t("common.searchShops")}
@@ -157,121 +153,122 @@ export const AffiliateBusinessDeveloperShopScopeEditor = observer(
             {groups.length > 0 && (
               <TkPanel variant="subtle" padding="none">
                 <TkPanelBody scroll className="affiliate-bd-scope-list">
-                  {visibleGroups.length === 0 && (
-                    <small className="form-hint">
-                      {t("ecommerce.affiliateTeam.shopScopeNoMatchingShops")}
-                    </small>
-                  )}
-                  {visibleGroups.map((group) => {
-                    const state = shopScopeRegionState(value, group.region, group.shopIds);
-                    const grantableRegion = isGrantableShopRegion(group.region)
-                      ? group.region
-                      : null;
-                    return (
-                      <section
-                        className="affiliate-bd-scope-group"
-                        key={group.region ?? "__NO_REGION__"}
-                      >
-                        <header className="affiliate-bd-scope-group-header">
-                          <div className="affiliate-bd-scope-group-title">
-                            <strong>
+                  <TkFormStack gap="sm">
+                    {visibleGroups.length === 0 && (
+                      <TkText tone="muted" size="supporting">
+                        {t("ecommerce.affiliateTeam.shopScopeNoMatchingShops")}
+                      </TkText>
+                    )}
+                    {visibleGroups.map((group) => {
+                      const state = shopScopeRegionState(value, group.region, group.shopIds);
+                      const grantableRegion = isGrantableShopRegion(group.region)
+                        ? group.region
+                        : null;
+                      return (
+                        <TkFormGroup
+                          key={group.region ?? "__NO_REGION__"}
+                          divider={group !== visibleGroups[0]}
+                          title={
+                            <>
                               {group.region
                                 ? formatShopRegionLabel(group.region, t)
-                                : t("ecommerce.affiliateTeam.shopScopeShopsWithoutRegion")}
-                            </strong>
-                            <small>
-                              {t("ecommerce.affiliateTeam.shopScopeShopCount", {
-                                count: group.shopIds.length,
-                              })}
-                            </small>
-                          </div>
-                          {grantableRegion && (
-                            <TkCheckbox
-                              label={t("ecommerce.affiliateTeam.shopScopeWholeRegion")}
-                              checked={state.wholeRegion}
-                              indeterminate={state.indeterminate}
-                              onChange={(checked) =>
-                                onChange(
-                                  toggleShopScopeRegion(
-                                    value,
-                                    grantableRegion,
-                                    checked,
-                                    group.shopIds,
-                                  ),
-                                )
-                              }
-                            />
-                          )}
-                        </header>
-                        {state.wholeRegion && (
-                          <small className="affiliate-bd-scope-included">
-                            {t("ecommerce.affiliateTeam.shopScopeIncludedInRegion")}
-                          </small>
-                        )}
-                        {state.everyCurrentShopTickedWithoutRegion && grantableRegion && (
-                          <TkAlert
-                            tone="warning"
-                            actions={
-                              <TkButton
-                                size="sm"
-                                onClick={() =>
+                                : t("ecommerce.affiliateTeam.shopScopeShopsWithoutRegion")}{" "}
+                              <TkText tone="muted" size="supporting">
+                                {t("ecommerce.affiliateTeam.shopScopeShopCount", {
+                                  count: group.shopIds.length,
+                                })}
+                              </TkText>
+                            </>
+                          }
+                          actions={
+                            grantableRegion ? (
+                              <TkCheckbox
+                                label={t("ecommerce.affiliateTeam.shopScopeWholeRegion")}
+                                checked={state.wholeRegion}
+                                indeterminate={state.indeterminate}
+                                onChange={(checked) =>
                                   onChange(
                                     toggleShopScopeRegion(
                                       value,
                                       grantableRegion,
-                                      true,
+                                      checked,
                                       group.shopIds,
                                     ),
                                   )
                                 }
-                              >
-                                {t("ecommerce.affiliateTeam.shopScopeGrantWholeRegion")}
-                              </TkButton>
-                            }
-                          >
-                            {t("ecommerce.affiliateTeam.shopScopeEveryShopTicked")}
-                          </TkAlert>
-                        )}
-                        <ul className="affiliate-bd-scope-shops">
-                          {group.visibleShopIds.map((shopId) => {
-                            const shop = shopById.get(shopId)!;
-                            const display = shopDisplayLabel(shop, shop.id);
-                            return (
-                              <li key={shopId}>
-                                <TkCheckbox
-                                  label={display.text}
-                                  labelSensitive={display.sensitive}
-                                  checked={state.wholeRegion || value.shopIds.includes(shopId)}
-                                  disabled={state.wholeRegion}
-                                  onChange={(checked) =>
-                                    onChange(toggleShopScopeShop(value, shopId, checked))
+                              />
+                            ) : undefined
+                          }
+                        >
+                          {state.wholeRegion && (
+                            <TkText as="p" tone="muted" size="supporting">
+                              {t("ecommerce.affiliateTeam.shopScopeIncludedInRegion")}
+                            </TkText>
+                          )}
+                          {state.everyCurrentShopTickedWithoutRegion && grantableRegion && (
+                            <TkAlert
+                              tone="warning"
+                              actions={
+                                <TkButton
+                                  size="sm"
+                                  onClick={() =>
+                                    onChange(
+                                      toggleShopScopeRegion(
+                                        value,
+                                        grantableRegion,
+                                        true,
+                                        group.shopIds,
+                                      ),
+                                    )
                                   }
-                                />
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </section>
-                    );
-                  })}
+                                >
+                                  {t("ecommerce.affiliateTeam.shopScopeGrantWholeRegion")}
+                                </TkButton>
+                              }
+                            >
+                              {t("ecommerce.affiliateTeam.shopScopeEveryShopTicked")}
+                            </TkAlert>
+                          )}
+                          <TkOptionGrid as="ul">
+                            {group.visibleShopIds.map((shopId) => {
+                              const shop = shopById.get(shopId)!;
+                              const display = shopDisplayLabel(shop, shop.id);
+                              return (
+                                <li key={shopId}>
+                                  <TkCheckbox
+                                    label={display.text}
+                                    labelSensitive={display.sensitive}
+                                    checked={state.wholeRegion || value.shopIds.includes(shopId)}
+                                    disabled={state.wholeRegion}
+                                    onChange={(checked) =>
+                                      onChange(toggleShopScopeShop(value, shopId, checked))
+                                    }
+                                  />
+                                </li>
+                              );
+                            })}
+                          </TkOptionGrid>
+                        </TkFormGroup>
+                      );
+                    })}
+                  </TkFormStack>
                 </TkPanelBody>
               </TkPanel>
             )}
-            <details className="affiliate-bd-scope-empty-regions">
-              <summary>
-                {t("ecommerce.affiliateTeam.shopScopeRegionsWithoutShops")}
-                {selectedEmptyRegionCount > 0 && (
-                  <small>
-                    {t("ecommerce.affiliateTeam.shopScopeRegionsWithoutShopsSelected", {
+            <TkDisclosure
+              label={t("ecommerce.affiliateTeam.shopScopeRegionsWithoutShops")}
+              hint={
+                selectedEmptyRegionCount > 0
+                  ? t("ecommerce.affiliateTeam.shopScopeRegionsWithoutShopsSelected", {
                       count: selectedEmptyRegionCount,
-                    })}
-                  </small>
-                )}
-              </summary>
-              <small className="form-hint">
+                    })
+                  : undefined
+              }
+            >
+              <TkText as="p" tone="muted" size="supporting">
                 {t("ecommerce.affiliateTeam.shopScopeRegionsWithoutShopsHint")}
-              </small>
-              <div className="affiliate-bd-scope-region-grid">
+              </TkText>
+              <TkOptionGrid minWidth="xs" className="affiliate-bd-scope-region-grid">
                 {regionsWithoutShops.map((region) => (
                   <TkCheckbox
                     key={region}
@@ -282,12 +279,12 @@ export const AffiliateBusinessDeveloperShopScopeEditor = observer(
                     }
                   />
                 ))}
-              </div>
-            </details>
+              </TkOptionGrid>
+            </TkDisclosure>
             {!isShopScopeDraftSaveable(value) && (
-              <small className="affiliate-bd-scope-error" role="alert">
+              <TkText tone="danger" size="supporting" role="alert">
                 {t("ecommerce.affiliateTeam.shopScopeNothingSelected")}
-              </small>
+              </TkText>
             )}
           </>
         )}

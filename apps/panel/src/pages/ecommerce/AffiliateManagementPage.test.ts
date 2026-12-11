@@ -1412,9 +1412,9 @@ describe("Affiliate canonical UI contract", () => {
     expect(table).toContain("proposal.creatorAverageVideoViews");
     expect(table).toContain("proposal.creatorEngagementRate");
     expect(table).toContain("proposal.creatorShoppableVideoCount");
-    expect(table).toContain("affiliate-agent-work-type-");
+    expect(table).toContain("AGENT_WORK_TYPE_BADGE_TONE[proposal.type]");
     expect(table).toContain("agentWorkTableActions(proposal, t)");
-    expect(table).toContain("affiliate-agent-work-table-action-${action.tone}");
+    expect(table).toContain("AGENT_WORK_ACTION_BADGE_TONE[action.tone]");
     expect(page).toContain("sampleRows.length === 0 && proposalHasMessageIntent(proposal)");
     expect(table).not.toContain("proposal.operatorSummary");
     expect(table).not.toContain("AffiliateProposalStock");
@@ -1495,7 +1495,7 @@ describe("Affiliate canonical UI contract", () => {
     expect(detailModal).toContain("onOpenCreator={onOpenCreator}");
     expect(detailModal).not.toContain("agentWorkDetail.openRelationship");
     expect(card).toContain("onOpen={openCreator}");
-    expect(page).toContain('className="affiliate-creator-avatar-button"');
+    expect(page).toContain('className="tk-v1-avatar-button affiliate-creator-avatar-button"');
     const openCreatorDetailStart = page.indexOf("function openCreatorDetail");
     const openCreatorDetail = page.slice(
       openCreatorDetailStart,
@@ -1707,7 +1707,7 @@ describe("Affiliate canonical UI contract", () => {
     expect(detailModal).toContain("previousAgentWork");
     expect(detailModal).toContain("<AgentWorkReviewContext");
     expect(detailModal.indexOf("<AgentWorkReviewContext")).toBeLessThan(
-      detailModal.indexOf('className="affiliate-agent-work-detail-main"'),
+      detailModal.indexOf("affiliate-agent-work-detail-main"),
     );
     expect(detailModal).toContain(
       "ecommerce.affiliateWorkspace.triggerKinds.${source.triggerKind}",

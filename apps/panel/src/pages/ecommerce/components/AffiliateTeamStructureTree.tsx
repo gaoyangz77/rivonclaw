@@ -3,8 +3,13 @@ import { useTranslation } from "react-i18next";
 import {
   TkBadge,
   TkButton,
+  TkCellStack,
   TkEmptyState,
   TkPrivate,
+  TkTreeGroup,
+  TkTreeList,
+  TkTreeNode,
+  TkTreeRow,
 } from "../../../components/design-system/index.js";
 import { Select } from "../../../components/inputs/Select.js";
 import {
@@ -51,7 +56,7 @@ export function AffiliateTeamStructureTree({
         <TkEmptyState title={t("ecommerce.affiliateTeam.teamStructureNoLeads")} />
       )}
       {tree.roots.length > 0 && (
-        <ul className="affiliate-team-structure-list">
+        <TkTreeList>
           {tree.roots.map((node) => (
             <LeadBranch
               key={node.lead.id}
@@ -61,21 +66,18 @@ export function AffiliateTeamStructureTree({
               {...handlers}
             />
           ))}
-        </ul>
+        </TkTreeList>
       )}
-      <section className="affiliate-team-structure-group">
-        <header className="affiliate-team-structure-group-header">
-          <strong>{t("ecommerce.affiliateTeam.teamStructureUnparentedTitle")}</strong>
-          <small>
-            {t("ecommerce.affiliateTeam.teamStructureBusinessDeveloperCount", {
-              count: tree.unparentedBusinessDevelopers.length,
-            })}
-          </small>
-        </header>
+      <TkTreeGroup
+        title={t("ecommerce.affiliateTeam.teamStructureUnparentedTitle")}
+        count={t("ecommerce.affiliateTeam.teamStructureBusinessDeveloperCount", {
+          count: tree.unparentedBusinessDevelopers.length,
+        })}
+      >
         {tree.unparentedBusinessDevelopers.length === 0 ? (
           <TkEmptyState title={t("ecommerce.affiliateTeam.teamStructureUnparentedEmpty")} />
         ) : (
-          <ul className="affiliate-team-structure-list">
+          <TkTreeList>
             {tree.unparentedBusinessDevelopers.map((developer) => (
               <BusinessDeveloperRow
                 key={developer.id}
@@ -84,9 +86,9 @@ export function AffiliateTeamStructureTree({
                 {...handlers}
               />
             ))}
-          </ul>
+          </TkTreeList>
         )}
-      </section>
+      </TkTreeGroup>
     </div>
   );
 }
@@ -106,7 +108,7 @@ function LeadBranch({
   const options = parentLeadCandidates(structure, { kind: "TEAM_LEAD", id: lead.id });
   const hasChildren = node.childLeads.length > 0 || node.businessDevelopers.length > 0;
   return (
-    <li className="affiliate-team-structure-node">
+    <TkTreeNode>
       <NodeRow
         badge={<TkBadge tone="info">{t("ecommerce.affiliateTeam.teamLeadRole")}</TkBadge>}
         name={lead.displayName}
@@ -160,7 +162,7 @@ function LeadBranch({
         }
       />
       {hasChildren && (
-        <ul className="affiliate-team-structure-list is-nested">
+        <TkTreeList nested>
           {node.childLeads.map((child) => (
             <LeadBranch
               key={child.lead.id}
@@ -178,9 +180,9 @@ function LeadBranch({
               {...handlers}
             />
           ))}
-        </ul>
+        </TkTreeList>
       )}
-    </li>
+    </TkTreeNode>
   );
 }
 
@@ -192,7 +194,7 @@ function BusinessDeveloperRow({
   const { t } = useTranslation();
   const liveLeadIds = new Set(liveTeamLeads(structure).map((l) => l.id));
   return (
-    <li className="affiliate-team-structure-node">
+    <TkTreeNode>
       <NodeRow
         badge={<TkBadge tone="neutral">{t("ecommerce.affiliateTeam.teamStructureBdRole")}</TkBadge>}
         name={developer.displayName}
@@ -203,7 +205,7 @@ function BusinessDeveloperRow({
           handlers.onSetParent({ kind: "BUSINESS_DEVELOPER", id: developer.id }, parentLeadId)
         }
       />
-    </li>
+    </TkTreeNode>
   );
 }
 
@@ -233,33 +235,32 @@ function NodeRow({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="affiliate-team-structure-row">
-      <div className="affiliate-team-structure-identity">
-        {badge}
-        <div className="affiliate-team-structure-name">
-          <strong>
-            <TkPrivate>{name}</TkPrivate>
-          </strong>
-          {meta && <small>{meta}</small>}
-        </div>
-        {permissions}
-        {warnings}
-      </div>
-      <div className="affiliate-team-structure-reports">
-        <span>{t("ecommerce.affiliateTeam.teamStructureReportsTo")}</span>
-        <Select
-          size="compact"
-          value={parentValue}
-          disabled={busy}
-          onChange={(next) => onParentChange(next || null)}
-          ariaLabel={t("ecommerce.affiliateTeam.teamStructureReportsToFor", { name })}
-          options={[
-            { value: "", label: t("ecommerce.affiliateTeam.teamStructureNoParent") },
-            ...parentOptions.map((option) => ({ value: option.id, label: option.displayName })),
-          ]}
-        />
-      </div>
-      {actions && <div className="affiliate-team-structure-actions">{actions}</div>}
-    </div>
+    <TkTreeRow
+      identity={
+        <>
+          {badge}
+          <TkCellStack primary={<TkPrivate>{name}</TkPrivate>} secondary={meta} />
+          {permissions}
+          {warnings}
+        </>
+      }
+      controls={
+        <>
+          <span>{t("ecommerce.affiliateTeam.teamStructureReportsTo")}</span>
+          <Select
+            size="compact"
+            value={parentValue}
+            disabled={busy}
+            onChange={(next) => onParentChange(next || null)}
+            ariaLabel={t("ecommerce.affiliateTeam.teamStructureReportsToFor", { name })}
+            options={[
+              { value: "", label: t("ecommerce.affiliateTeam.teamStructureNoParent") },
+              ...parentOptions.map((option) => ({ value: option.id, label: option.displayName })),
+            ]}
+          />
+        </>
+      }
+      actions={actions}
+    />
   );
 }

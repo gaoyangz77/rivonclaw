@@ -1,0 +1,50 @@
+/* CSS ownership: Design System round avatar (TkRoundAvatar; README 6.64). */
+
+.tk-v1-round-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: var(--tk-v1-radius-full);
+  place-items: center;
+  background: color-mix(in srgb, var(--tk-v1-accent) 12%, var(--tk-v1-bg-subtle));
+  color: var(--tk-v1-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tk-v1-round-avatar-sm {
+  width: 34px;
+  height: 34px;
+}
+
+.tk-v1-round-avatar-md {
+  width: 42px;
+  height: 42px;
+}
+
+.tk-v1-round-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A button that opens the person an avatar shows (any avatar inside): the hover ring says it is a
+   control. Used by TkRoundAvatar `onOpen` and by `.tk-v1-avatar` pictures that open a creator. */
+.tk-v1-avatar-button {
+  display: inline-grid;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tk-v1-radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.tk-v1-avatar-button:hover > * {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tk-v1-accent) 38%, transparent);
+}
+
+.tk-v1-avatar-button:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}

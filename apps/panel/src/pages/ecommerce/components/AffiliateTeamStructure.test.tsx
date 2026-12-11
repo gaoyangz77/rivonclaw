@@ -100,7 +100,8 @@ function structure(overrides: Partial<TeamStructure> = {}): TeamStructure {
 }
 
 /** A node's own name; the same text also appears in other rows' parent pickers. */
-const nameOf = (text: string) => screen.getByText(text, { selector: "strong span" });
+const nameOf = (text: string) =>
+  screen.getByText(text, { selector: ".tk-v1-cell-stack-primary span" });
 
 async function choose(triggerName: string, optionText: string) {
   fireEvent.click(screen.getByRole("button", { name: triggerName }));
@@ -126,11 +127,17 @@ describe("AffiliateTeamStructureTree", () => {
   it("nests leads and BDs, lists unparented BDs apart, and hides archived leads", () => {
     renderTree();
     const head = nameOf("Head Lead").closest("li")!;
-    expect(within(head).getByText("Mid Lead", { selector: "strong span" })).toBeTruthy();
-    expect(within(head).getByText("Ann BD", { selector: "strong span" })).toBeTruthy();
+    expect(
+      within(head).getByText("Mid Lead", { selector: ".tk-v1-cell-stack-primary span" }),
+    ).toBeTruthy();
+    expect(
+      within(head).getByText("Ann BD", { selector: ".tk-v1-cell-stack-primary span" }),
+    ).toBeTruthy();
     expect(screen.queryByText("Old Lead")).toBeNull();
     const unparented = screen.getByText("Unassigned to a team").closest("section")!;
-    expect(within(unparented).getByText("Zed BD", { selector: "strong span" })).toBeTruthy();
+    expect(
+      within(unparented).getByText("Zed BD", { selector: ".tk-v1-cell-stack-primary span" }),
+    ).toBeTruthy();
     expect(within(unparented).queryByText("Ann BD")).toBeNull();
   });
 
@@ -159,7 +166,7 @@ describe("AffiliateTeamStructureTree", () => {
 
   it("routes edit and archive to the lead", () => {
     const props = renderTree();
-    const row = nameOf("Mid Lead").closest(".affiliate-team-structure-row") as HTMLElement;
+    const row = nameOf("Mid Lead").closest(".tk-v1-tree-row") as HTMLElement;
     fireEvent.click(within(row).getByRole("button", { name: "Edit" }));
     fireEvent.click(within(row).getByRole("button", { name: "Archive" }));
     expect(props.onEditLead).toHaveBeenCalledWith("mid");

@@ -1,0 +1,23 @@
+/* CSS ownership: Design System avatar class contract (`tkAvatarClass`; README 6.54). A creator or
+   person is a round-cornered square holding a photo, or the first letter when there is none. */
+
+.tk-v1-avatar {
+  display: block;
+  flex: 0 0 auto;
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
+  object-fit: cover;
+}
+
+.tk-v1-avatar-lg {
+  width: 48px;
+  height: 48px;
+}
+
+.tk-v1-avatar-fallback {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--tk-v1-border-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-weight: 600;
+}

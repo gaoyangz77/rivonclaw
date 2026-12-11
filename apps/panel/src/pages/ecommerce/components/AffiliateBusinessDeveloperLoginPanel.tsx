@@ -20,6 +20,7 @@ import {
   TkModalHeader,
   TkPanel,
   TkPanelBody,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { CopyIcon, RefreshIcon } from "../../../components/icons.js";
 import { useToast } from "../../../components/Toast.js";
@@ -291,29 +292,31 @@ export const AffiliateBusinessDeveloperLoginPanel = observer(
           </TkAlert>
         )}
 
-        <TkPanel variant="framed" padding="none" clip className="affiliate-bd-login-card">
+        <TkPanel variant="framed" padding="none" clip>
           <TkPanelBody className="affiliate-bd-login-row">
             {loginEmail === null ? (
               <div className="affiliate-bd-login-row-copy">
-                <strong className="affiliate-bd-login-heading">
+                <TkText as="strong" size="body" strong>
                   {t("ecommerce.affiliateTeam.login.noLoginTitle")}
-                </strong>
-                <p className="affiliate-bd-login-copy">
+                </TkText>
+                <TkText as="p" tone="muted" size="supporting">
                   {t("ecommerce.affiliateTeam.login.noLoginHint")}
-                </p>
+                </TkText>
               </div>
             ) : (
               <div className="affiliate-bd-login-row-copy">
-                <span className="affiliate-bd-login-caption">
+                <TkText tone="muted" size="supporting">
                   {t("ecommerce.affiliateTeam.login.email")}
-                </span>
+                </TkText>
                 <div className="affiliate-bd-login-identity">
                   <TkBadge tone={loginDisabled ? "warning" : "success"} dot>
                     {loginDisabled
                       ? t("ecommerce.affiliateTeam.login.statusDisabled")
                       : t("ecommerce.affiliateTeam.login.statusActive")}
                   </TkBadge>
-                  <span className="affiliate-bd-login-email">{loginEmail}</span>
+                  <TkText className="affiliate-bd-login-email" size="lead" strong breakAnywhere>
+                    {loginEmail}
+                  </TkText>
                   <TkIconButton
                     label={t("ecommerce.affiliateTeam.login.copyEmail")}
                     size="sm"
@@ -366,15 +369,12 @@ export const AffiliateBusinessDeveloperLoginPanel = observer(
             </div>
           </TkPanelBody>
 
-          <TkPanelBody className="affiliate-bd-login-scope">
-            <span
-              className="affiliate-bd-login-caption"
-              id={`affiliate-bd-login-scope-${developerId}`}
-            >
+          <TkPanelBody divided className="affiliate-bd-login-scope">
+            <TkText tone="muted" size="supporting" id={`affiliate-bd-login-scope-${developerId}`}>
               {t("ecommerce.affiliateTeam.login.scopeLabel")}
-            </span>
-            <ul
-              className="affiliate-bd-login-scope-list"
+            </TkText>
+            <TkCluster
+              as="ul"
               data-tutorial-id="affiliate-bd-loginScope"
               aria-labelledby={`affiliate-bd-login-scope-${developerId}`}
             >
@@ -383,18 +383,18 @@ export const AffiliateBusinessDeveloperLoginPanel = observer(
                   <TkBadge>{t(`ecommerce.affiliateTeam.login.scope.${key}`)}</TkBadge>
                 </li>
               ))}
-            </ul>
+            </TkCluster>
           </TkPanelBody>
 
           {loginEmail !== null && (
-            <TkPanelBody className="affiliate-bd-login-row affiliate-bd-login-danger">
+            <TkPanelBody tone="danger" className="affiliate-bd-login-row affiliate-bd-login-danger">
               <div className="affiliate-bd-login-row-copy">
-                <strong className="affiliate-bd-login-heading">
+                <TkText as="strong" size="body" strong>
                   {t("ecommerce.affiliateTeam.login.removeTitle")}
-                </strong>
-                <p className="affiliate-bd-login-copy">
+                </TkText>
+                <TkText as="p" tone="muted" size="supporting">
                   {t("ecommerce.affiliateTeam.login.removeDescription")}
-                </p>
+                </TkText>
               </div>
               <div className="affiliate-bd-login-actions">
                 <TkButton
@@ -453,16 +453,16 @@ export const AffiliateBusinessDeveloperLoginPanel = observer(
               <TkModalBody scroll>
                 <TkFormStack>
                   {dialog === "RESET" ? (
-                    <p className="affiliate-bd-login-copy">
+                    <TkText as="p" tone="muted" size="supporting">
                       {t("ecommerce.affiliateTeam.login.resetHint", {
                         email: loginEmail ?? "",
                       })}
-                    </p>
+                    </TkText>
                   ) : (
                     <>
-                      <p className="affiliate-bd-login-copy">
+                      <TkText as="p" tone="muted" size="supporting">
                         {t("ecommerce.affiliateTeam.login.createHint")}
-                      </p>
+                      </TkText>
                       <TkField
                         label={t("ecommerce.affiliateTeam.login.email")}
                         type="email"
@@ -500,9 +500,9 @@ export const AffiliateBusinessDeveloperLoginPanel = observer(
                         {t("ecommerce.affiliateTeam.login.regeneratePassword")}
                       </TkButton>
                     </div>
-                    <p className="affiliate-bd-login-copy">
+                    <TkText as="p" tone="muted" size="supporting">
                       {t("ecommerce.affiliateTeam.login.generatedPasswordHint")}
-                    </p>
+                    </TkText>
                   </div>
                 </TkFormStack>
               </TkModalBody>
@@ -573,7 +573,9 @@ function LoginCredentialsCard({
       <TkModalBody scroll>
         <TkFormStack>
           <TkAlert tone="warning">{t("ecommerce.affiliateTeam.login.credentialsOnceNote")}</TkAlert>
-          <p className="affiliate-bd-login-copy">{instructions}</p>
+          <TkText as="p" tone="muted" size="supporting">
+            {instructions}
+          </TkText>
           <TkPanel variant="subtle" padding="md">
             <TkKeyValueList
               labelWidth="sm"
@@ -584,7 +586,9 @@ function LoginCredentialsCard({
                   label: t("ecommerce.affiliateTeam.login.credentialsEmail"),
                   value: (
                     <TkCluster gap="sm">
-                      <span className="affiliate-bd-login-credential-value">{email}</span>
+                      <TkText size="body" mono breakAnywhere selectAll>
+                        {email}
+                      </TkText>
                       <TkIconButton
                         label={t("ecommerce.affiliateTeam.login.copyEmail")}
                         size="sm"
@@ -601,7 +605,9 @@ function LoginCredentialsCard({
                   label: t("ecommerce.affiliateTeam.login.credentialsPassword"),
                   value: (
                     <TkCluster gap="sm">
-                      <span className="affiliate-bd-login-credential-value">{password}</span>
+                      <TkText size="body" mono breakAnywhere selectAll>
+                        {password}
+                      </TkText>
                       <TkIconButton
                         label={t("ecommerce.affiliateTeam.login.copyPassword")}
                         size="sm"

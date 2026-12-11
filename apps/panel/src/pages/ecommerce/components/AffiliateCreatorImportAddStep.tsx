@@ -3,6 +3,7 @@ import { DownloadIcon } from "../../../components/icons.js";
 import {
   TkAlert,
   TkButton,
+  TkDropZone,
   TkFormStack,
   TkModalBody,
   TkSegmented,
@@ -83,8 +84,27 @@ export function AffiliateCreatorImportAddStep({
             })}
           </div>
         </TkAlert>
-        <div
-          className={`affiliate-protection-dropzone ${protectionDragActive ? "is-dragging" : ""} ${protectionImportPhase === "PARSING" ? "is-busy" : ""}`}
+        <TkDropZone
+          dragging={protectionDragActive}
+          busy={protectionImportPhase === "PARSING"}
+          icon={<DownloadIcon />}
+          title={
+            protectionImportPhase === "PARSING"
+              ? t("ecommerce.affiliateTeam.protectionImportParsing")
+              : t("ecommerce.affiliateTeam.protectionImportDropTitle")
+          }
+          description={t("ecommerce.affiliateTeam.protectionImportDropHint")}
+          action={
+            <TkButton
+              variant="secondary"
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={protectionImportBusy}
+            >
+              {t("ecommerce.affiliateTeam.protectionImportChooseFile")}
+            </TkButton>
+          }
+          hint=".xlsx · .xls · .csv"
           onDragEnter={(event) => {
             event.preventDefault();
             if (!protectionImportBusy) setProtectionDragActive(true);
@@ -96,28 +116,7 @@ export function AffiliateCreatorImportAddStep({
             }
           }}
           onDrop={handleProtectionDrop}
-        >
-          <span className="affiliate-protection-dropzone-icon">
-            <DownloadIcon />
-          </span>
-          <div>
-            <h3>
-              {protectionImportPhase === "PARSING"
-                ? t("ecommerce.affiliateTeam.protectionImportParsing")
-                : t("ecommerce.affiliateTeam.protectionImportDropTitle")}
-            </h3>
-            <p>{t("ecommerce.affiliateTeam.protectionImportDropHint")}</p>
-          </div>
-          <TkButton
-            variant="secondary"
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={protectionImportBusy}
-          >
-            {t("ecommerce.affiliateTeam.protectionImportChooseFile")}
-          </TkButton>
-          <small>.xlsx · .xls · .csv</small>
-        </div>
+        />
       </TkFormStack>
     </TkModalBody>
   );

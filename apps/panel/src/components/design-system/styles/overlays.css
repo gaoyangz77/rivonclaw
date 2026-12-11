@@ -437,6 +437,10 @@
   flex-shrink: 0;
 }
 
+.tk-v1-modal-body-subtle {
+  background: var(--tk-v1-bg-subtle);
+}
+
 .tk-v1-modal-body-scroll {
   flex: 1 1 auto;
   min-height: 0;

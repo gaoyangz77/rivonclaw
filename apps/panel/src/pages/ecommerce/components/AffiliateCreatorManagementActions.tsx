@@ -112,9 +112,7 @@ export const AffiliateCreatorManagementActions = observer(
           closeLabel={t("common.close")}
           portal
         >
-          <div className="affiliate-team-tokens">
-            <AffiliateCreatorTagCatalogPanel />
-          </div>
+          <AffiliateCreatorTagCatalogPanel />
         </Modal>
       </>
     );

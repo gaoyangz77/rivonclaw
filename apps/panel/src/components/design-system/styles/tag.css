@@ -1,0 +1,81 @@
+/* CSS ownership: Design System tag (TkTag; README 6.59) and the dashed badge. */
+
+.tk-v1-tag {
+  --_tk-tag-color: var(--tk-v1-accent-text);
+  --_tk-tag-border: color-mix(in srgb, var(--tk-v1-accent) 24%, var(--tk-v1-border-subtle));
+  --_tk-tag-bg: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  min-height: 24px;
+  max-width: 100%;
+  padding: 2px 9px;
+  border: 1px solid var(--_tk-tag-border);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--_tk-tag-bg);
+  color: var(--_tk-tag-color);
+  font-family: var(--tk-v1-font-sans);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.tk-v1-tag-warning {
+  --_tk-tag-color: var(--tk-v1-fg-default);
+  --_tk-tag-border: color-mix(in srgb, var(--tk-v1-warning) 45%, var(--tk-v1-border-default));
+  --_tk-tag-bg: color-mix(in srgb, var(--tk-v1-warning) 12%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-tag-neutral {
+  --_tk-tag-color: var(--tk-v1-fg-muted);
+  --_tk-tag-border: var(--tk-v1-border-subtle);
+  --_tk-tag-bg: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-tag-dashed {
+  border-style: dashed;
+}
+
+.tk-v1-tag-editable {
+  padding-right: var(--tk-v1-space-1);
+}
+
+.tk-v1-tag-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-tag-action {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tk-v1-radius-full);
+  background: transparent;
+  color: currentColor;
+  cursor: pointer;
+}
+
+.tk-v1-tag-action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tk-v1-accent) 12%, transparent);
+}
+
+.tk-v1-tag-action:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-tag-action:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.tk-v1-badge-dashed {
+  border-style: dashed;
+  border-color: var(--tk-v1-border-default);
+}

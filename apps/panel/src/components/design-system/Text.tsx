@@ -5,15 +5,21 @@ function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
 }
 
-export type TkTextTone = "default" | "secondary" | "muted";
+export type TkTextTone = "default" | "secondary" | "muted" | "danger";
+
+/** Elements a text role can render as: the tag keeps its meaning (a title is a `strong`, a time a `time`). */
+export type TkTextElement = "span" | "p" | "div" | "small" | "strong" | "time" | "h3" | "h4";
 
 export interface TkTextProps extends HTMLAttributes<HTMLElement> {
   /** Element to render. Defaults to `span`. */
-  as?: "span" | "p" | "div";
+  as?: TkTextElement;
   /** Foreground role. `muted` is for hints, secondary descriptions and counts. */
   tone?: TkTextTone;
-  /** Omit to inherit the surrounding size; `supporting` is the 13px supporting ramp. */
-  size?: "body" | "supporting";
+  /**
+   * Omit to inherit the surrounding size. `micro` 12px, `supporting` 13px, `body` 14px, `lead` 16px
+   * (a card's headline), `title` 18px (a record's name or a modal title).
+   */
+  size?: "micro" | "supporting" | "body" | "lead" | "title";
   /**
    * Cap the text at a reading measure (76ch) however wide its container is. For a note or a
    * paragraph that is read, not scanned, and that is not a field's own hint (`TkField` already
@@ -24,7 +30,88 @@ export interface TkTextProps extends HTMLAttributes<HTMLElement> {
   strong?: boolean;
   /** Keep to one line and end with an ellipsis; give the full text in `title`. Renders as a block. */
   truncate?: boolean;
+  /** Cut after this many lines with an ellipsis; give the full text in `title`. Renders as a block. */
+  lines?: 2 | 3 | 4;
+  /** Keep the line breaks of the text (a message, a note, a bio) and let long words wrap. */
+  preserveBreaks?: boolean;
+  /** Tabular figures, for a time or a count that sits in a column. */
+  numeric?: boolean;
+  /** The machine-readable value of a `time` element. */
+  dateTime?: string;
+  /** Monospace, for an address, a code or a password the seller copies. */
+  mono?: boolean;
+  /** Break an unbroken string (an email, an id) at the edge instead of widening its container. */
+  breakAnywhere?: boolean;
+  /** One click selects the whole text, for a value the seller copies by hand. */
+  selectAll?: boolean;
 }
+
+type TkTextRole = Pick<
+  TkTextProps,
+  | "tone"
+  | "size"
+  | "measure"
+  | "strong"
+  | "truncate"
+  | "lines"
+  | "preserveBreaks"
+  | "numeric"
+  | "mono"
+  | "breakAnywhere"
+  | "selectAll"
+>;
+
+/**
+ * The class list of a text role, for the one case where the element is not a `TkText`: a
+ * `TkPrivate` that must mask seller text and still carry the role
+ * (`<TkPrivate className={tkTextClass({ strong: true })}>`).
+ */
+export function tkTextClass({
+  tone = "default",
+  size,
+  measure = false,
+  strong = false,
+  truncate = false,
+  lines,
+  preserveBreaks = false,
+  numeric = false,
+  mono = false,
+  breakAnywhere = false,
+  selectAll = false,
+}: TkTextRole = {}): string {
+  return cx(
+    "tk-v1-text",
+    `tk-v1-text-${tone}`,
+    size && `tk-v1-text-${size}`,
+    measure && "tk-v1-text-measure",
+    strong && "tk-v1-text-strong",
+    truncate && "tk-v1-text-truncate",
+    lines && `tk-v1-text-lines tk-v1-text-lines-${lines}`,
+    preserveBreaks && "tk-v1-text-preserve",
+    numeric && "tk-v1-text-numeric",
+    mono && "tk-v1-text-mono",
+    breakAnywhere && "tk-v1-text-break",
+    selectAll && "tk-v1-text-select-all",
+  );
+}
+
+/**
+ * The text roles a card repeats, as class lists, for an element whose tag matters (`h3`, `small`,
+ * a `div` that a stylesheet places) and so cannot become a `TkText`. Product code passes one as the
+ * `className` and keeps its own layout class beside it: `className={`${tkTextRole.label} my-slot`}`.
+ */
+export const tkTextRole = {
+  /** A small name above a value ("AI recommendation", "Status"): muted, 13px, semibold. */
+  label: tkTextClass({ tone: "muted", size: "supporting", strong: true }),
+  /** A quiet detail line (a time, a shop, a count): muted, 13px. */
+  caption: tkTextClass({ tone: "muted", size: "supporting" }),
+  /** A sentence of explanation or a summary: secondary, 13px. */
+  copy: tkTextClass({ tone: "secondary", size: "supporting" }),
+  /** A card's headline or a record's name: default colour, 14px, semibold. */
+  title: tkTextClass({ size: "body", strong: true }),
+  /** The finest print (who decided, a unit): muted, 12px. */
+  fine: tkTextClass({ tone: "muted", size: "micro" }),
+} as const;
 
 /**
  * A run of text with a semantic foreground role. It owns its colour and, as a paragraph, its
@@ -32,11 +119,17 @@ export interface TkTextProps extends HTMLAttributes<HTMLElement> {
  */
 export function TkText({
   as = "span",
-  tone = "default",
+  tone,
   size,
-  measure = false,
-  strong = false,
-  truncate = false,
+  measure,
+  strong,
+  truncate,
+  lines,
+  preserveBreaks,
+  numeric,
+  mono,
+  breakAnywhere,
+  selectAll,
   className,
   children,
   ...props
@@ -45,12 +138,19 @@ export function TkText({
     as,
     {
       className: cx(
-        "tk-v1-text",
-        `tk-v1-text-${tone}`,
-        size && `tk-v1-text-${size}`,
-        measure && "tk-v1-text-measure",
-        strong && "tk-v1-text-strong",
-        truncate && "tk-v1-text-truncate",
+        tkTextClass({
+          tone,
+          size,
+          measure,
+          strong,
+          truncate,
+          lines,
+          preserveBreaks,
+          numeric,
+          mono,
+          breakAnywhere,
+          selectAll,
+        }),
         className,
       ),
       ...props,

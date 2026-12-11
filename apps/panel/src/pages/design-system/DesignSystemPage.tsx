@@ -50,9 +50,12 @@ import { PartsLab } from "./PartsLab.js";
 import { WizardPartsLab } from "./WizardPartsLab.js";
 import { CardPartsLab } from "./CardPartsLab.js";
 import { DataPartsLab } from "./DataPartsLab.js";
+import { RecordPartsLab } from "./RecordPartsLab.js";
 import { BillingSpecimens } from "./BillingSpecimens.js";
 import { OnboardingSpecimens } from "./OnboardingSpecimens.js";
 import { ControlPartsLab } from "./ControlPartsLab.js";
+import { TreeFilePartsLab } from "./TreeFilePartsLab.js";
+import { IntelligencePartsLab } from "./IntelligencePartsLab.js";
 import "./DesignSystemPage.css";
 
 const TAB_ITEMS = [
@@ -340,6 +343,8 @@ export function DesignSystemPage() {
         <a href="#wizard-parts">11 Wizard and form parts</a>
         <a href="#control-parts">12 Links, notices and checks</a>
         <a href="#data-parts">13 Funnel, slide panes and table cells</a>
+        <a href="#tree-file-parts">16 Trees, file drops and option grids</a>
+        <a href="#intelligence-parts">17 Tags, comparisons, charts and pairing</a>
       </nav>
 
       <div className="tk-design-lab-layout">
@@ -990,9 +995,12 @@ export function DesignSystemPage() {
           <PagePatternsLab />
           <PartsLab />
           <ControlPartsLab />
+          <TreeFilePartsLab />
+          <IntelligencePartsLab />
           <WizardPartsLab />
           <CardPartsLab />
           <DataPartsLab />
+          <RecordPartsLab />
         </div>
       </div>
 

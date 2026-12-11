@@ -45,6 +45,7 @@ function ReviewGroup({
   return (
     <TkPanel as="section" variant="framed" padding="none">
       <TkPanelHeader
+        density="compact"
         headingLevel={4}
         title={title}
         actions={
@@ -57,8 +58,14 @@ function ReviewGroup({
           </TkButton>
         }
       />
-      <TkPanelBody>
-        <TkKeyValueList columns="single" labelWidth="sm" overflow="truncate" items={items} />
+      <TkPanelBody padding="sm">
+        <TkKeyValueList
+          columns="single"
+          labelWidth="sm"
+          density="compact"
+          overflow="truncate"
+          items={items}
+        />
       </TkPanelBody>
     </TkPanel>
   );
@@ -156,7 +163,9 @@ export const WizardReviewStep = observer(function WizardReviewStep({
     targetItems.push({
       id: "vertical",
       label: t(key("verticalCreatorsOnly")),
-      value: t(key(form.verticalCreatorsOnly ? "verticalCreatorsOnlyYes" : "verticalCreatorsOnlyNo")),
+      value: t(
+        key(form.verticalCreatorsOnly ? "verticalCreatorsOnlyYes" : "verticalCreatorsOnlyNo"),
+      ),
     });
   }
 
@@ -170,7 +179,9 @@ export const WizardReviewStep = observer(function WizardReviewStep({
     {
       id: "sample",
       label: t(key("sampleApprovalExempt")),
-      value: t(key(form.isSampleApprovalExempt ? "sampleApprovalExemptOn" : "sampleApprovalExemptOff")),
+      value: t(
+        key(form.isSampleApprovalExempt ? "sampleApprovalExemptOn" : "sampleApprovalExemptOff"),
+      ),
     },
   ];
 
@@ -179,15 +190,14 @@ export const WizardReviewStep = observer(function WizardReviewStep({
       id: "firstTouch",
       label: t(key("firstTouch")),
       value: t(
-        key(
-          wizard.skipDirectMessage ? "firstTouchCollaborationOnly" : "firstTouchDirectMessage",
-        ),
+        key(wizard.skipDirectMessage ? "firstTouchCollaborationOnly" : "firstTouchDirectMessage"),
       ),
     },
     {
       id: "invitation",
       label: t(key("collaborationInvitationText")),
       value: firstLine(form.collaborationInvitationText),
+      title: form.collaborationInvitationText.trim() || undefined,
     },
   ];
   if (!wizard.skipDirectMessage) {
@@ -195,6 +205,7 @@ export const WizardReviewStep = observer(function WizardReviewStep({
       id: "message",
       label: t(key("dmBlockTitle")),
       value: firstLine(form.templateText),
+      title: form.templateText.trim() || undefined,
     });
   }
 
@@ -203,7 +214,9 @@ export const WizardReviewStep = observer(function WizardReviewStep({
 
   return (
     <TkFormStack data-testid="affiliate-wizard-step-4">
-      <TkStepIntro title={t(key("stepConfirmTitle"))}>{t(key("stepConfirmDescription"))}</TkStepIntro>
+      <TkStepIntro title={t(key("stepConfirmTitle"))}>
+        {t(key("stepConfirmDescription"))}
+      </TkStepIntro>
       <AffiliateCampaignDraftCheck
         editing={editing}
         phase={draftCheck.phase}
@@ -267,7 +280,13 @@ export const WizardReviewStep = observer(function WizardReviewStep({
             actions={
               facts ? (
                 <TkBadge
-                  tone={!shop.showAffiliateAiOffNotice ? "success" : aiEnablingOnLaunch ? "info" : "neutral"}
+                  tone={
+                    !shop.showAffiliateAiOffNotice
+                      ? "success"
+                      : aiEnablingOnLaunch
+                        ? "info"
+                        : "neutral"
+                  }
                 >
                   {!shop.showAffiliateAiOffNotice
                     ? t("shopSettings.values.on")

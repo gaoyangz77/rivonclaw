@@ -26,8 +26,13 @@ import {
   TkCluster,
   TkEmptyState,
   TkFormStack,
+  TkLiveDot,
+  TkLoadingState,
   TkPanel,
   TkPanelHeader,
+  TkQrCard,
+  TkQrPanel,
+  TkQrSuccess,
   TkTableFrame,
   TkText,
   type TkBadgeTone,
@@ -426,12 +431,10 @@ export function AffiliateWhatsAppAccountPanel({
     pairingCode !== activeQr?.qrCode?.trim() &&
     pairingCode.length <= MAX_PAIRING_CODE_LENGTH;
 
+  const Shell = stage === "SCANNING" ? TkQrPanel : TkFormStack;
+
   return (
-    <TkFormStack
-      className={
-        stage === "SCANNING" ? "affiliate-whatsapp-panel affiliate-whatsapp-scan-panel" : undefined
-      }
-    >
+    <Shell>
       {showAccountList && stage === "IDLE" && (
         <TkPanel padding="none" clip>
           <TkPanelHeader
@@ -537,11 +540,9 @@ export function AffiliateWhatsAppAccountPanel({
       {stage === "SCANNING" && (
         <>
           <div className="affiliate-whatsapp-scan-head">
-            {reconnectBindingId && (
-              <span className="affiliate-whatsapp-reconnect-pulse" aria-hidden="true" />
-            )}
+            {reconnectBindingId && <TkLiveDot />}
             <div>
-              <strong>
+              <TkText as="strong" strong>
                 {reconnectBindingId
                   ? t("ecommerce.affiliateWorkspace.whatsapp.reconnectTitle", {
                       defaultValue: "Reconnect this WhatsApp account",
@@ -549,8 +550,8 @@ export function AffiliateWhatsAppAccountPanel({
                   : t("ecommerce.affiliateWorkspace.whatsapp.scanTitle", {
                       defaultValue: "Scan with WhatsApp",
                     })}
-              </strong>
-              <span>
+              </TkText>
+              <TkText as="p" tone="secondary" size="supporting">
                 {reconnectBindingId
                   ? t("ecommerce.affiliateWorkspace.whatsapp.reconnectHint", {
                       defaultValue:
@@ -560,14 +561,14 @@ export function AffiliateWhatsAppAccountPanel({
                       defaultValue:
                         "Open WhatsApp on the seller phone, choose Linked devices, then scan this QR code.",
                     })}
-              </span>
+              </TkText>
             </div>
           </div>
 
           {!connectorStatus?.ready ? (
-            <div className="affiliate-whatsapp-scan-warning">
-              <span>{onboardingDisabledReason}</span>
-              <div className="affiliate-whatsapp-qr-actions">
+            <TkAlert
+              tone="danger"
+              actions={
                 <TkButton
                   type="button"
                   variant="secondary"
@@ -577,77 +578,66 @@ export function AffiliateWhatsAppAccountPanel({
                 >
                   {t("common.cancel", { defaultValue: "Cancel" })}
                 </TkButton>
-              </div>
-            </div>
+              }
+            >
+              {onboardingDisabledReason}
+            </TkAlert>
           ) : qrError ? (
-            <div className="affiliate-whatsapp-scan-warning">
-              <span>{qrError}</span>
-              <div className="affiliate-whatsapp-qr-actions">
-                <TkButton
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  leadingIcon={<RefreshIcon size={15} />}
-                  onClick={() => scanBindingId && handleRestartQr(scanBindingId)}
-                  disabled={startingQr || !scanBindingId}
-                >
-                  {t("common.retry", { defaultValue: "Try again" })}
-                </TkButton>
-                <TkButton
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleCancelScanning}
-                  disabled={revokingBinding}
-                >
-                  {t("common.cancel", { defaultValue: "Cancel" })}
-                </TkButton>
-              </div>
-            </div>
+            <TkAlert
+              tone="danger"
+              actions={
+                <>
+                  <TkButton
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    leadingIcon={<RefreshIcon size={15} />}
+                    onClick={() => scanBindingId && handleRestartQr(scanBindingId)}
+                    disabled={startingQr || !scanBindingId}
+                  >
+                    {t("common.retry", { defaultValue: "Try again" })}
+                  </TkButton>
+                  <TkButton
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleCancelScanning}
+                    disabled={revokingBinding}
+                  >
+                    {t("common.cancel", { defaultValue: "Cancel" })}
+                  </TkButton>
+                </>
+              }
+            >
+              {qrError}
+            </TkAlert>
           ) : activeQr ? (
-            <div className="affiliate-whatsapp-qr">
-              <div className="affiliate-whatsapp-qr-frame">
-                {qrImageUrl ? (
-                  <img
-                    src={qrImageUrl}
-                    alt={t("ecommerce.affiliateWorkspace.whatsapp.qrAlt", {
-                      defaultValue: "WhatsApp login QR code",
-                    })}
-                  />
-                ) : (
-                  <span>
-                    {t("ecommerce.affiliateWorkspace.whatsapp.qrUnavailable", {
-                      defaultValue: "QR image unavailable",
-                    })}
-                  </span>
-                )}
-              </div>
-              <div className="affiliate-whatsapp-qr-copy">
-                <ol className="affiliate-whatsapp-steps">
-                  <li>
-                    {t("ecommerce.affiliateWorkspace.whatsapp.scanStep1", {
-                      defaultValue: "Open WhatsApp on the seller phone and go to Settings.",
-                    })}
-                  </li>
-                  <li>
-                    {t("ecommerce.affiliateWorkspace.whatsapp.scanStep2", {
-                      defaultValue: "Tap Linked devices, then Link a device.",
-                    })}
-                  </li>
-                  <li>
-                    {t("ecommerce.affiliateWorkspace.whatsapp.scanStep3", {
-                      defaultValue: "Point the camera at this QR code and wait for confirmation.",
-                    })}
-                  </li>
-                </ol>
-                <small>
-                  {t("ecommerce.affiliateWorkspace.whatsapp.reconnectWaiting", {
-                    defaultValue:
-                      "This screen will update automatically after WhatsApp confirms the connection.",
-                  })}
-                </small>
-                {showPairingCode && <code>{pairingCode}</code>}
-                <div className="affiliate-whatsapp-qr-actions">
+            <TkQrCard
+              imageSrc={qrImageUrl}
+              imageAlt={t("ecommerce.affiliateWorkspace.whatsapp.qrAlt", {
+                defaultValue: "WhatsApp login QR code",
+              })}
+              unavailableLabel={t("ecommerce.affiliateWorkspace.whatsapp.qrUnavailable", {
+                defaultValue: "QR image unavailable",
+              })}
+              steps={[
+                t("ecommerce.affiliateWorkspace.whatsapp.scanStep1", {
+                  defaultValue: "Open WhatsApp on the seller phone and go to Settings.",
+                }),
+                t("ecommerce.affiliateWorkspace.whatsapp.scanStep2", {
+                  defaultValue: "Tap Linked devices, then Link a device.",
+                }),
+                t("ecommerce.affiliateWorkspace.whatsapp.scanStep3", {
+                  defaultValue: "Point the camera at this QR code and wait for confirmation.",
+                }),
+              ]}
+              hint={t("ecommerce.affiliateWorkspace.whatsapp.reconnectWaiting", {
+                defaultValue:
+                  "This screen will update automatically after WhatsApp confirms the connection.",
+              })}
+              code={showPairingCode ? pairingCode : undefined}
+              actions={
+                <>
                   <TkButton
                     type="button"
                     variant="secondary"
@@ -669,41 +659,38 @@ export function AffiliateWhatsAppAccountPanel({
                   >
                     {t("common.cancel", { defaultValue: "Cancel" })}
                   </TkButton>
-                </div>
-              </div>
-            </div>
+                </>
+              }
+            />
           ) : (
-            <div className="affiliate-whatsapp-scan-loading">
-              <span className="affiliate-whatsapp-scan-spinner" aria-hidden="true" />
-              <span>
-                {t("ecommerce.affiliateWorkspace.whatsapp.generatingQr", {
-                  defaultValue: "Generating a secure QR code…",
-                })}
-              </span>
-            </div>
+            <TkLoadingState
+              size="inline"
+              label={t("ecommerce.affiliateWorkspace.whatsapp.generatingQr", {
+                defaultValue: "Generating a secure QR code…",
+              })}
+            />
           )}
         </>
       )}
 
       {stage === "DONE" && (
-        <div className="affiliate-whatsapp-done">
-          <span className="affiliate-whatsapp-done-mark" aria-hidden="true" />
-          <strong>
-            {t("ecommerce.affiliateWorkspace.whatsapp.accountConnected", {
-              defaultValue: "WhatsApp account connected.",
-            })}
-          </strong>
-          {connectedAccount && (
-            <span>
-              {connectedAccount.displayName ||
+        <TkQrSuccess
+          title={t("ecommerce.affiliateWorkspace.whatsapp.accountConnected", {
+            defaultValue: "WhatsApp account connected.",
+          })}
+          detail={
+            connectedAccount
+              ? connectedAccount.displayName ||
                 connectedAccount.phoneNumber ||
-                connectedAccount.evolutionInstanceName}
-            </span>
-          )}
-          <TkButton type="button" variant="primary" onClick={() => onFlowComplete?.()}>
-            {t("common.done", { defaultValue: "Done" })}
-          </TkButton>
-        </div>
+                connectedAccount.evolutionInstanceName
+              : undefined
+          }
+          action={
+            <TkButton type="button" variant="primary" onClick={() => onFlowComplete?.()}>
+              {t("common.done", { defaultValue: "Done" })}
+            </TkButton>
+          }
+        />
       )}
 
       {showAccountList &&
@@ -793,7 +780,7 @@ export function AffiliateWhatsAppAccountPanel({
             </TkTableFrame>
           </TkPanel>
         ))}
-    </TkFormStack>
+    </Shell>
   );
 }
 

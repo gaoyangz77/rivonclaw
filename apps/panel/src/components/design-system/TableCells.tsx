@@ -86,3 +86,14 @@ export function TkPersonCell({ name, detail, avatarSrc, openLabel, onOpen }: TkP
     <span className="tk-v1-person-cell">{content}</span>
   );
 }
+
+/**
+ * The class contract of an avatar (README 6.54): the photo, or the first letter when there is none,
+ * in a round-cornered square. Pass the result as the image's `className`; `tkAvatarFallbackClass` is the
+ * extra class of the letter tile.
+ */
+export function tkAvatarClass(size: "lg"): string {
+  return `tk-v1-avatar tk-v1-avatar-${size}`;
+}
+
+export const tkAvatarFallbackClass = "tk-v1-avatar-fallback";

@@ -18,3 +18,96 @@
   font-size: var(--tk-v1-type-supporting);
   line-height: var(--tk-v1-line-supporting);
 }
+
+/* Legend of a chart with a few series (TkChartLegend). */
+.tk-v1-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+}
+
+.tk-v1-chart-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tk-v1-chart-legend strong {
+  color: var(--tk-v1-fg-default);
+  font-weight: 600;
+}
+
+.tk-v1-chart-legend small {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-micro);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grouped bars (TkChartHistogram). */
+.tk-v1-chart-histogram {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.tk-v1-chart-histogram-svg {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+}
+
+/* Donut and share list (TkChartDonut, TkChartShareList). */
+.tk-v1-chart-donut {
+  flex: 0 0 auto;
+  width: 120px;
+  height: 120px;
+}
+
+.tk-v1-chart-share-list {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: var(--tk-v1-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-v1-chart-share-row {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-chart-share-dot {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.tk-v1-chart-share-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-chart-share-row strong {
+  color: var(--tk-v1-fg-default);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tk-v1-chart-share-track {
+  display: block;
+  width: 100%;
+  height: var(--tk-v1-space-1);
+  margin-top: var(--tk-v1-space-2);
+}

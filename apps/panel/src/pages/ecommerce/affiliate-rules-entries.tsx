@@ -19,13 +19,9 @@ function AiEnabledEntrySection() {
   );
 }
 
-/**
- * The account-wide rules own the Affiliate team styles' token aliases, so each opts in with
- * `affiliate-team-tokens` on the element that wraps it.
- */
 function ApprovalsEntrySection() {
   return (
-    <div className="affiliate-team-tokens" data-tutorial-id="affiliate-rules-approvals">
+    <div data-tutorial-id="affiliate-rules-approvals">
       <AffiliateApprovalPolicyPanel />
     </div>
   );
@@ -33,7 +29,7 @@ function ApprovalsEntrySection() {
 
 function BdTeamEntrySection() {
   return (
-    <div className="affiliate-team-tokens" data-tutorial-id="affiliate-rules-bd-team">
+    <div data-tutorial-id="affiliate-rules-bd-team">
       <AffiliateCreatorBusinessSettingsPanel />
     </div>
   );
@@ -41,7 +37,7 @@ function BdTeamEntrySection() {
 
 function MessageLookbackEntrySection() {
   return (
-    <div className="affiliate-team-tokens" data-tutorial-id="affiliate-rules-message-lookback">
+    <div data-tutorial-id="affiliate-rules-message-lookback">
       <AffiliateMessageLookbackPanel />
     </div>
   );

@@ -1,0 +1,72 @@
+/* CSS ownership: Design System icon tile and figure badge (TkIconTile, TkFigureBadge; README 6.60). */
+
+.tk-v1-icon-tile {
+  --_tk-tile-color: var(--tk-v1-fg-secondary);
+  --_tk-tile-bg: var(--tk-v1-bg-surface);
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--_tk-tile-bg);
+  color: var(--_tk-tile-color);
+}
+
+.tk-v1-icon-tile-sm {
+  width: 26px;
+  height: 26px;
+}
+
+.tk-v1-icon-tile-md {
+  width: 34px;
+  height: 34px;
+}
+
+.tk-v1-icon-tile-accent {
+  --_tk-tile-color: var(--tk-v1-accent-text);
+  --_tk-tile-bg: color-mix(in srgb, var(--tk-v1-accent) 9%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-icon-tile-success {
+  --_tk-tile-color: var(--tk-v1-success);
+  --_tk-tile-bg: color-mix(in srgb, var(--tk-v1-success) 13%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-icon-tile svg {
+  width: 60%;
+  height: 60%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tk-v1-figure-badge {
+  --_tk-figure-color: var(--tk-v1-success);
+  display: inline-grid;
+  justify-items: end;
+  gap: 2px;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border-radius: var(--tk-v1-radius-4);
+  background: color-mix(in srgb, var(--_tk-figure-color) 12%, var(--tk-v1-bg-surface));
+  color: var(--_tk-figure-color);
+  font-family: var(--tk-v1-font-sans);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_tk-figure-color) 24%, transparent);
+}
+
+.tk-v1-figure-badge-danger {
+  --_tk-figure-color: var(--tk-v1-danger);
+}
+
+.tk-v1-figure-badge > strong {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.tk-v1-figure-badge > span {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  line-height: 1.2;
+}

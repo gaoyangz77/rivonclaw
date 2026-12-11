@@ -23,6 +23,10 @@
   margin: 0;
 }
 
+.tk-v1-kv-compact > .tk-v1-kv-list {
+  row-gap: var(--tk-v1-space-1);
+}
+
 .tk-v1-kv-pair {
   display: grid;
   grid-template-columns: var(--_tk-kv-label) minmax(0, 1fr);

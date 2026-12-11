@@ -4,11 +4,22 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
 import {
+  TkAlert,
   TkButton,
+  TkCluster,
+  TkEmptyState,
+  TkField,
+  TkFilterBar,
+  TkFormStack,
+  TkList,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
+  TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
   TkTableFrame,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
 import {
@@ -224,109 +235,122 @@ export function AffiliateCreatorTagCatalogPanel() {
     }
   }
 
-  return (
-    <section className="affiliate-tag-catalog">
-      <div className="affiliate-team-policy-heading">
-        <div>
-          <span className="affiliate-team-eyebrow">
-            {t("ecommerce.affiliateTeam.tagCatalog.eyebrow")}
-          </span>
-          <h2>{t("ecommerce.affiliateTeam.tagCatalog.title")}</h2>
-        </div>
-        <div className="affiliate-team-policy-heading-aside">
-          <p>{t("ecommerce.affiliateTeam.tagCatalog.hint")}</p>
-        </div>
-      </div>
+  const searching = search.trim().length > 0;
+  const catalogEmpty = !catalogLoading && catalog.length === 0;
 
-      <div className="affiliate-tag-catalog-body">
-        <div className="affiliate-tag-catalog-toolbar">
-          <label className="affiliate-tag-catalog-field">
-            <span>{t("ecommerce.affiliateTeam.tagCatalog.searchLabel")}</span>
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t("ecommerce.affiliateTeam.tagCatalog.searchPlaceholder")}
-            />
-          </label>
-          <label className="affiliate-tag-catalog-field">
-            <span>{t("ecommerce.affiliateTeam.tagCatalog.createLabel")}</span>
-            <input
+  return (
+    <TkPanel as="section" padding="none" clip>
+      <TkPanelHeader
+        headingLevel={2}
+        eyebrow={t("ecommerce.affiliateTeam.tagCatalog.eyebrow")}
+        title={t("ecommerce.affiliateTeam.tagCatalog.title")}
+        description={t("ecommerce.affiliateTeam.tagCatalog.hint")}
+      />
+      <TkFilterBar
+        label={t("ecommerce.affiliateTeam.tagCatalog.title")}
+        search={
+          <TkField
+            type="search"
+            width="lg"
+            label={t("ecommerce.affiliateTeam.tagCatalog.searchLabel")}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t("ecommerce.affiliateTeam.tagCatalog.searchPlaceholder")}
+          />
+        }
+        filters={
+          <>
+            <TkField
+              width="md"
+              label={t("ecommerce.affiliateTeam.tagCatalog.createLabel")}
               value={createDraft}
               onChange={(event) => setCreateDraft(event.target.value)}
               placeholder={t("ecommerce.affiliateTeam.tagCatalog.createPlaceholder")}
+              error={
+                createIsDuplicate
+                  ? t("ecommerce.affiliateWorkspace.manualTags.renameDuplicate", {
+                      name: trimmedCreateDraft,
+                    })
+                  : undefined
+              }
               onKeyDown={(event) => {
                 if (event.key !== "Enter") return;
                 event.preventDefault();
                 void create();
               }}
             />
-          </label>
-          <TkButton
-            variant="primary"
-            size="sm"
-            type="button"
-            onClick={() => void create()}
-            disabled={busy || !canCreate}
-          >
-            {creating ? t("common.loading") : t("ecommerce.affiliateTeam.tagCatalog.createAction")}
-          </TkButton>
-        </div>
-        {createIsDuplicate ? (
-          <p className="affiliate-tag-catalog-error">
-            {t("ecommerce.affiliateWorkspace.manualTags.renameDuplicate", {
-              name: trimmedCreateDraft,
-            })}
-          </p>
-        ) : null}
-
-        <TkTableFrame variant="embedded" className="affiliate-tag-catalog-table">
-          <table className="affiliate-tag-catalog-grid">
-            <colgroup>
-              <col />
-              <col className="affiliate-tag-catalog-col-date" />
-              <col className="affiliate-tag-catalog-col-actions" />
-            </colgroup>
+            <TkButton
+              variant="primary"
+              type="button"
+              onClick={() => void create()}
+              disabled={busy || !canCreate}
+            >
+              {creating
+                ? t("common.loading")
+                : t("ecommerce.affiliateTeam.tagCatalog.createAction")}
+            </TkButton>
+          </>
+        }
+      />
+      {catalogEmpty ? (
+        <TkPanelBody>
+          <TkEmptyState
+            size="compact"
+            title={t(
+              searching
+                ? "ecommerce.affiliateTeam.tagCatalog.noSearchResults"
+                : "ecommerce.affiliateTeam.tagCatalog.empty",
+            )}
+          />
+        </TkPanelBody>
+      ) : (
+        <TkTableFrame variant="embedded">
+          <table>
             <thead>
               <tr>
                 <th>{t("ecommerce.affiliateTeam.tagCatalog.columnName")}</th>
-                <th>{t("ecommerce.affiliateTeam.protectionUpdatedAt")}</th>
-                <th className="affiliate-tag-catalog-actions-heading">
+                <th className="tk-v1-table-cell-shrink">
+                  {t("ecommerce.affiliateTeam.protectionUpdatedAt")}
+                </th>
+                <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
                   {t("ecommerce.affiliateTeam.tagCatalog.columnActions")}
                 </th>
               </tr>
             </thead>
             <tbody>
               {catalog.map((tag) => (
-                <tr className="affiliate-tag-catalog-row" key={tag.id}>
+                <tr key={tag.id}>
                   <td>
                     {renameTarget?.id === tag.id ? (
-                      <div className="affiliate-tag-catalog-rename">
-                        <input
-                          value={renameDraft}
-                          onChange={(event) => setRenameDraft(event.target.value)}
-                          aria-label={t("ecommerce.affiliateWorkspace.manualTags.renameLabel", {
+                      <TkFormStack gap="sm">
+                        <TkField
+                          width="lg"
+                          label={t("ecommerce.affiliateWorkspace.manualTags.renameLabel", {
                             name: tag.name,
                           })}
+                          hideLabel
+                          value={renameDraft}
+                          onChange={(event) => setRenameDraft(event.target.value)}
                           placeholder={t(
                             "ecommerce.affiliateWorkspace.manualTags.renamePlaceholder",
                           )}
+                          error={
+                            renameIssue === "DUPLICATE"
+                              ? t("ecommerce.affiliateWorkspace.manualTags.renameDuplicate", {
+                                  name: renameDraft.trim(),
+                                })
+                              : undefined
+                          }
                           autoFocus
                         />
-                        <p className="affiliate-tag-catalog-scope">
+                        <TkText as="p" tone="muted" size="supporting">
                           {t("ecommerce.affiliateWorkspace.manualTags.renameScopeWarning")}
-                        </p>
-                        {renameIssue === "DUPLICATE" ? (
-                          <p className="affiliate-tag-catalog-error">
-                            {t("ecommerce.affiliateWorkspace.manualTags.renameDuplicate", {
-                              name: renameDraft.trim(),
-                            })}
-                          </p>
-                        ) : null}
+                        </TkText>
                         {/* Confirm and cancel live with the field they act on, which
                         also keeps the actions column narrow enough to reserve a
                         fixed width in every locale — the only way the header,
                         an ordinary row and a row being renamed stay aligned. */}
-                        <div className="affiliate-tag-catalog-rename-actions">
+                        <TkCluster justify="end">
                           <TkButton
                             variant="secondary"
                             size="sm"
@@ -350,65 +374,52 @@ export function AffiliateCreatorTagCatalogPanel() {
                               ? t("common.loading")
                               : t("ecommerce.affiliateWorkspace.manualTags.renameConfirm")}
                           </TkButton>
-                        </div>
-                      </div>
+                        </TkCluster>
+                      </TkFormStack>
                     ) : (
-                      <span className="affiliate-tag-catalog-name">{tag.name}</span>
+                      <TkText strong breakAnywhere>
+                        {tag.name}
+                      </TkText>
                     )}
                   </td>
-                  <td className="affiliate-tag-catalog-date">
-                    {formatLocalizedDate(tag.updatedAt, i18n.language)}
+                  <td className="tk-v1-table-cell-shrink">
+                    <TkText tone="muted" size="supporting" numeric>
+                      {formatLocalizedDate(tag.updatedAt, i18n.language)}
+                    </TkText>
                   </td>
-                  <td>
-                    <div className="affiliate-tag-catalog-actions">
-                      {renameTarget?.id === tag.id ? null : (
-                        <>
-                          <TkButton
-                            variant="secondary"
-                            size="sm"
-                            type="button"
-                            onClick={() => {
-                              setRenameTagId(tag.id);
-                              setRenameDraft(tag.name);
-                            }}
-                            disabled={busy}
-                          >
-                            {t("ecommerce.affiliateTeam.tagCatalog.renameAction")}
-                          </TkButton>
-                          <TkButton
-                            variant="danger"
-                            size="sm"
-                            type="button"
-                            onClick={() => setDeleteTagId(tag.id)}
-                            disabled={busy}
-                          >
-                            {t("ecommerce.affiliateTeam.tagCatalog.deleteAction")}
-                          </TkButton>
-                        </>
-                      )}
-                    </div>
+                  <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                    {renameTarget?.id === tag.id ? null : (
+                      <TkCluster justify="end" nowrap>
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          type="button"
+                          onClick={() => {
+                            setRenameTagId(tag.id);
+                            setRenameDraft(tag.name);
+                          }}
+                          disabled={busy}
+                        >
+                          {t("ecommerce.affiliateTeam.tagCatalog.renameAction")}
+                        </TkButton>
+                        <TkButton
+                          variant="danger"
+                          size="sm"
+                          type="button"
+                          onClick={() => setDeleteTagId(tag.id)}
+                          disabled={busy}
+                        >
+                          {t("ecommerce.affiliateTeam.tagCatalog.deleteAction")}
+                        </TkButton>
+                      </TkCluster>
+                    )}
                   </td>
                 </tr>
               ))}
-              {!catalogLoading && catalog.length === 0 ? (
-                <tr>
-                  <td colSpan={3}>
-                    <div className="affiliate-empty-state compact">
-                      <p>
-                        {t(
-                          search.trim()
-                            ? "ecommerce.affiliateTeam.tagCatalog.noSearchResults"
-                            : "ecommerce.affiliateTeam.tagCatalog.empty",
-                        )}
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              ) : null}
             </tbody>
           </table>
         </TkTableFrame>
-      </div>
+      )}
 
       <Modal
         isOpen={deleteTarget !== null}
@@ -417,37 +428,48 @@ export function AffiliateCreatorTagCatalogPanel() {
           name: deleteTarget?.name ?? "",
         })}
         size="md"
-        className="affiliate-tag-catalog-delete-modal"
         closeLabel={t("common.close")}
         preventBackdropClose={deleting}
         portal
         padding="none"
       >
         <TkModalBody>
-          <p className="affiliate-tag-catalog-delete-lead">
-            {t("ecommerce.affiliateTeam.tagCatalog.deleteLead", { name: deleteTarget?.name ?? "" })}
-          </p>
-          {usageLoading || usage === null ? (
-            <LoadingSpinner variant="inline" />
-          ) : (
-            <ul className="affiliate-tag-catalog-delete-consequences">
-              {manualTagDeleteConsequences(usage).map((line) => (
-                <li
-                  className={
-                    line.kind === "POLICIES_DISABLED"
-                      ? "affiliate-tag-catalog-delete-consequence is-severe"
-                      : "affiliate-tag-catalog-delete-consequence"
-                  }
-                  key={line.kind}
-                >
-                  {t(CONSEQUENCE_KEYS[line.kind], { count: line.count })}
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="affiliate-tag-catalog-delete-irreversible">
-            {t("ecommerce.affiliateTeam.tagCatalog.deleteIrreversible")}
-          </p>
+          <TkFormStack>
+            <TkText as="p">
+              {t("ecommerce.affiliateTeam.tagCatalog.deleteLead", {
+                name: deleteTarget?.name ?? "",
+              })}
+            </TkText>
+            {usageLoading || usage === null ? (
+              <LoadingSpinner variant="inline" />
+            ) : (
+              <>
+                <TkPanel variant="subtle" padding="md">
+                  <TkList>
+                    {manualTagDeleteConsequences(usage)
+                      .filter((line) => line.kind !== "POLICIES_DISABLED")
+                      .map((line) => (
+                        <li key={line.kind}>
+                          {t(CONSEQUENCE_KEYS[line.kind], { count: line.count })}
+                        </li>
+                      ))}
+                  </TkList>
+                </TkPanel>
+                {/* Disabling an approval rule is the one consequence the seller cannot see
+                coming from the tag name, so it carries the warning weight on its own. */}
+                {manualTagDeleteConsequences(usage)
+                  .filter((line) => line.kind === "POLICIES_DISABLED")
+                  .map((line) => (
+                    <TkAlert tone="warning" key={line.kind}>
+                      {t(CONSEQUENCE_KEYS[line.kind], { count: line.count })}
+                    </TkAlert>
+                  ))}
+              </>
+            )}
+            <TkText as="p" tone="danger" size="supporting" strong>
+              {t("ecommerce.affiliateTeam.tagCatalog.deleteIrreversible")}
+            </TkText>
+          </TkFormStack>
         </TkModalBody>
         <TkModalFooter
           cancel={
@@ -478,6 +500,6 @@ export function AffiliateCreatorTagCatalogPanel() {
           }
         />
       </Modal>
-    </section>
+    </TkPanel>
   );
 }

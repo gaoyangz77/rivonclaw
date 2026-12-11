@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkKeyValueList } from "../../../components/design-system/index.js";
+import { TkBadge, TkKeyValueList, TkMetric, TkText } from "../../../components/design-system/index.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
 import {
   formatCreatorPerformanceCount,
@@ -66,14 +66,11 @@ export function CreatorPerformanceCaption({
   const { freshness, loaded } = useCreatorPerformanceFreshness(scopeShopId);
   if (!loaded) return null;
   return (
-    <span
-      className={`affiliate-creator-snapshot-caption ${className ?? ""}`.trim()}
-      title={t(`${KEY}limits`)}
-    >
+    <TkText tone="muted" size="micro" className={className} title={t(`${KEY}limits`)}>
       {freshness
         ? t(`${KEY}asOf`, { time: formatLocalizedDateTime(freshness.cutoffAt, i18n.language) })
         : t(`${KEY}notSynced`)}
-    </span>
+    </TkText>
   );
 }
 
@@ -88,14 +85,17 @@ export function CreatorPerformanceCompactRow({
   const view = resolveCreatorPerformance(source, scopeShopId);
   const fields = useSnapshotFields(view);
   return (
-    <dl className="affiliate-creator-compact-performance">
+    <div className="affiliate-creator-compact-performance">
       {fields.map((field) => (
-        <div key={field.id}>
-          <dt>{field.label}</dt>
-          <dd title={"hint" in field ? field.hint : undefined}>{field.value}</dd>
-        </div>
+        <TkMetric
+          key={field.id}
+          size="sm"
+          label={field.label}
+          labelInfo={"hint" in field ? field.hint : undefined}
+          value={field.value}
+        />
       ))}
-    </dl>
+    </div>
   );
 }
 
@@ -134,7 +134,9 @@ export function CreatorPerformanceSnapshotCard({
           ...("hint" in field ? { overflow: "truncate" as const, title: field.hint } : {}),
         }))}
       />
-      <small className="affiliate-creator-snapshot-limits">{t(`${KEY}limits`)}</small>
+      <TkText as="small" tone="muted" size="micro">
+        {t(`${KEY}limits`)}
+      </TkText>
     </section>
   );
 }

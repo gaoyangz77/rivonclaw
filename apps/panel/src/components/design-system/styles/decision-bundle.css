@@ -1,0 +1,189 @@
+/* CSS ownership: Design System decision bundle (TkDecisionBundle, TkDecisionRow, TkDecisionCell,
+   TkDecisionFacts; README 6.61). */
+
+.tk-v1-decision-bundle {
+  overflow: hidden;
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-decision-bundle-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-4);
+  padding: var(--tk-v1-space-3);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-decision-bundle-head > div {
+  display: grid;
+  gap: 3px;
+}
+
+.tk-v1-decision-bundle-eyebrow {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-micro);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-micro);
+}
+
+.tk-v1-decision-bundle-head strong {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.35;
+}
+
+.tk-v1-decision-bundle-note {
+  max-width: 390px;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.4;
+  text-align: right;
+}
+
+.tk-v1-decision-bundle-list {
+  display: grid;
+}
+
+.tk-v1-decision-row {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.4fr) repeat(3, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.tk-v1-decision-row + .tk-v1-decision-row {
+  border-top: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-decision-identity,
+.tk-v1-decision-cell {
+  min-width: 0;
+  padding: var(--tk-v1-space-3);
+}
+
+.tk-v1-decision-identity {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-decision-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 28%, var(--tk-v1-border-subtle));
+  border-radius: var(--tk-v1-radius-3);
+  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent-text);
+  font-family: var(--tk-v1-font-mono);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+}
+
+.tk-v1-decision-identity-body {
+  display: grid;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+}
+
+.tk-v1-decision-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-1) var(--tk-v1-space-3);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-decision-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+}
+
+.tk-v1-decision-cell {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  border-left: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-decision-cell > span,
+.tk-v1-decision-cell > small {
+  overflow: hidden;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+}
+
+.tk-v1-decision-cell > span {
+  font-weight: 600;
+}
+
+.tk-v1-decision-cell > strong {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.tk-v1-decision-cell-history {
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 58%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-decision-cell-signal {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-decision-reason {
+  grid-column: 1 / -1;
+  padding: var(--tk-v1-space-3);
+  border-top: 1px solid var(--tk-v1-border-default);
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-decision-reason strong {
+  color: var(--tk-v1-fg-default);
+  font-weight: 600;
+}
+
+.tk-v1-decision-reason p {
+  margin: var(--tk-v1-space-1) 0 0;
+}
+
+@media (max-width: 760px) {
+  .tk-v1-decision-bundle-head {
+    flex-direction: column;
+  }
+
+  .tk-v1-decision-bundle-note {
+    max-width: none;
+    text-align: left;
+  }
+
+  .tk-v1-decision-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tk-v1-decision-identity {
+    grid-column: 1 / -1;
+  }
+
+  .tk-v1-decision-cell {
+    border-top: 1px solid var(--tk-v1-border-subtle);
+  }
+
+  .tk-v1-decision-cell:nth-of-type(2) {
+    border-left: 0;
+  }
+}

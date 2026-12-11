@@ -12,6 +12,10 @@ export interface TkClusterProps extends HTMLAttributes<HTMLDivElement> {
   align?: "center" | "start" | "end";
   /** Main-axis distribution. `end` pushes the items to the trailing edge. */
   justify?: "start" | "end" | "between";
+  /** Keep the items on one line (the actions of a table row); the default wraps. */
+  nowrap?: boolean;
+  /** `ul` when the items are list items (a set of badges that a screen reader should count). */
+  as?: "div" | "ul";
 }
 
 /**
@@ -20,6 +24,8 @@ export interface TkClusterProps extends HTMLAttributes<HTMLDivElement> {
  * `TkPanelFooter` for the action band of a panel.
  */
 export function TkCluster({
+  as: Element = "div",
+  nowrap = false,
   gap = "sm",
   align = "center",
   justify = "start",
@@ -28,17 +34,18 @@ export function TkCluster({
   ...props
 }: TkClusterProps) {
   return (
-    <div
+    <Element
       className={cx(
         "tk-v1-cluster",
+        nowrap && "tk-v1-cluster-nowrap",
         `tk-v1-cluster-gap-${gap}`,
         `tk-v1-cluster-align-${align}`,
         `tk-v1-cluster-justify-${justify}`,
         className,
       )}
-      {...props}
+      {...(props as HTMLAttributes<HTMLElement>)}
     >
       {children}
-    </div>
+    </Element>
   );
 }

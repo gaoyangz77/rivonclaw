@@ -8,6 +8,7 @@ import {
   TkFunnelFacts,
   TkFunnelStage,
   TkInteractiveTableRow,
+  TkKeyValueList,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -114,6 +115,37 @@ export function DataPartsLab() {
               },
             ]}
           />
+        </TkSection>
+
+        <TkSection
+          title="Compact summary group"
+          description="A group title and its facts at the tight density, for several groups that must fit one screen."
+          variant="raised"
+        >
+          <TkPanel padding="none" data-testid="compact-summary">
+            <TkPanelHeader
+              density="compact"
+              headingLevel={4}
+              title="Scope"
+              actions={<TkButton variant="link">Edit</TkButton>}
+            />
+            <TkPanelBody padding="sm">
+              <TkKeyValueList
+                columns="single"
+                labelWidth="sm"
+                density="compact"
+                overflow="truncate"
+                items={[
+                  { id: "name", label: "Name", value: "Spring Creators" },
+                  {
+                    id: "product",
+                    label: "Shop · product",
+                    value: "Brightloom Home · Brightloom Sunrise Wake-Up Lamp with a long name",
+                  },
+                ]}
+              />
+            </TkPanelBody>
+          </TkPanel>
         </TkSection>
 
         <TkSection

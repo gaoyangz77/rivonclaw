@@ -102,3 +102,229 @@ export function TkChartShareBar({
     </svg>
   );
 }
+
+/** Colours of marks that mean a role in a comparison, not a position in a series (README 6.30). */
+export const TK_CHART_TONE = {
+  accent: "var(--tk-v1-accent)",
+  success: "var(--tk-v1-success)",
+  muted: "var(--tk-v1-fg-muted)",
+  faint: "var(--tk-v1-border-strong)",
+} as const;
+
+export type TkChartTone = keyof typeof TK_CHART_TONE;
+
+export interface TkChartLegendItem {
+  key: string;
+  label: string;
+  tone: TkChartTone;
+  /** The series' sample size or total, quiet after the name. */
+  count?: ReactNode;
+}
+
+/** The key of a chart with a few series: a swatch, the name and a quiet count for each. */
+export function TkChartLegend({ items }: { items: readonly TkChartLegendItem[] }) {
+  return (
+    <div className="tk-v1-chart-legend">
+      {items.map((item) => (
+        <span key={item.key}>
+          <TkChartSwatch color={TK_CHART_TONE[item.tone]} />
+          <strong>{item.label}</strong>
+          {item.count != null ? <small>{item.count}</small> : null}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export interface TkChartHistogramSeries {
+  key: string;
+  tone: TkChartTone;
+  /** One share (0..1) per group, in the order of `groups`. */
+  values: readonly number[];
+  /** The tooltip of each bar, one per group. */
+  titles: readonly string[];
+}
+
+export interface TkChartHistogramProps {
+  /** The buckets along the axis, left to right. */
+  groups: ReadonlyArray<{ key: string; label: string }>;
+  series: readonly TkChartHistogramSeries[];
+  /** Names the chart for a screen reader. */
+  label: string;
+}
+
+const HISTOGRAM_WIDTH = 720;
+const HISTOGRAM_HEIGHT = 210;
+const HISTOGRAM_PLOT_TOP = 12;
+const HISTOGRAM_PLOT_HEIGHT = 150;
+
+/**
+ * Grouped bars of shares, one group per bucket and one bar per series (README 6.30). The tallest bar
+ * fills the plot; three grid lines mark 0, half and the top. It scrolls sideways inside its own
+ * frame when narrower than the plot.
+ */
+export function TkChartHistogram({ groups, series, label }: TkChartHistogramProps) {
+  const maxShare = Math.max(0.01, ...series.flatMap((item) => item.values));
+  const groupWidth = HISTOGRAM_WIDTH / Math.max(groups.length, 1);
+  const barWidth = Math.min(22, Math.max(8, (groupWidth - 20) / Math.max(series.length, 1)));
+  const barsWidth = barWidth * series.length;
+  return (
+    <div className="tk-v1-chart-histogram">
+      <svg
+        className="tk-v1-chart-histogram-svg"
+        role="img"
+        viewBox={`0 0 ${HISTOGRAM_WIDTH} ${HISTOGRAM_HEIGHT}`}
+        aria-label={label}
+      >
+        {[0, 0.5, 1].map((step) => {
+          const y = HISTOGRAM_PLOT_TOP + HISTOGRAM_PLOT_HEIGHT - step * HISTOGRAM_PLOT_HEIGHT;
+          return (
+            <line
+              key={step}
+              x1="0"
+              x2={HISTOGRAM_WIDTH}
+              y1={y}
+              y2={y}
+              stroke={TK_CHART_COLOR.grid}
+              strokeWidth="1"
+            />
+          );
+        })}
+        {groups.map((group, groupIndex) => {
+          const groupX = groupIndex * groupWidth + (groupWidth - barsWidth) / 2;
+          return (
+            <g key={group.key}>
+              {series.map((item, seriesIndex) => {
+                const share = item.values[groupIndex] ?? 0;
+                const height = Math.max(2, (share / maxShare) * HISTOGRAM_PLOT_HEIGHT);
+                return (
+                  <rect
+                    key={item.key}
+                    x={groupX + seriesIndex * barWidth}
+                    y={HISTOGRAM_PLOT_TOP + HISTOGRAM_PLOT_HEIGHT - height}
+                    width={Math.max(4, barWidth - 3)}
+                    height={height}
+                    rx="3"
+                    fill={TK_CHART_TONE[item.tone]}
+                  >
+                    <title>{item.titles[groupIndex]}</title>
+                  </rect>
+                );
+              })}
+              <text
+                x={groupIndex * groupWidth + groupWidth / 2}
+                y={HISTOGRAM_HEIGHT - 18}
+                textAnchor="middle"
+                fill="var(--tk-v1-fg-secondary)"
+                fontSize="13"
+                fontWeight="600"
+              >
+                {group.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+export interface TkChartShareSegment {
+  key: string;
+  /** Share of the whole, 0..1. */
+  share: number;
+  /** Text of the row: the name. */
+  label: ReactNode;
+  /** The share as the seller reads it ("38%"). */
+  valueText: string;
+}
+
+/**
+ * A donut of shares (README 6.30). The ring starts at twelve o'clock; segments take series colours
+ * in order. A neutral track stays visible for a share the platform did not report: the segments
+ * never stretch to fill 100%. Pair it with `TkChartShareList`, which names each segment.
+ */
+export function TkChartDonut({
+  segments,
+  label,
+  summary,
+}: {
+  segments: readonly TkChartShareSegment[];
+  /** Names the chart for a screen reader. */
+  label: string;
+  /** The values in words, for the chart's tooltip. */
+  summary: string;
+}) {
+  let offset = 0;
+  const arcs = segments.map((segment, index) => {
+    const start = offset;
+    const size = Math.min(segment.share * 100, Math.max(0, 100 - start));
+    offset += size;
+    return { key: segment.key, start, size, color: tkChartSeriesColor(index % 5) };
+  });
+  return (
+    <svg className="tk-v1-chart-donut" viewBox="0 0 120 120" role="img" aria-label={label}>
+      <title>{summary}</title>
+      <circle cx="60" cy="60" r="46" fill="none" stroke="var(--tk-v1-bg-subtle)" strokeWidth="14" />
+      {arcs.map((arc) => (
+        <circle
+          key={arc.key}
+          cx="60"
+          cy="60"
+          r="46"
+          fill="none"
+          stroke={arc.color}
+          strokeWidth="14"
+          pathLength="100"
+          strokeDasharray={`${arc.size} ${100 - arc.size}`}
+          strokeDashoffset={-arc.start}
+          transform="rotate(-90 60 60)"
+        />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * The names beside a donut, or alone as bars (README 6.30): a swatch in the segment's series colour,
+ * the label, the share, and with `bars` a thin bar of the share under each row.
+ */
+export function TkChartShareList({
+  segments,
+  bars = false,
+}: {
+  segments: readonly TkChartShareSegment[];
+  bars?: boolean;
+}) {
+  return (
+    <ul className="tk-v1-chart-share-list">
+      {segments.map((segment, index) => {
+        const color = tkChartSeriesColor(index % 5);
+        return (
+          <li key={segment.key}>
+            <div className="tk-v1-chart-share-row">
+              <span className="tk-v1-chart-share-dot" aria-hidden="true">
+                <svg width="8" height="8" viewBox="0 0 8 8">
+                  <rect width="8" height="8" rx="1" fill={color} />
+                </svg>
+              </span>
+              <span className="tk-v1-chart-share-label">{segment.label}</span>
+              <strong>{segment.valueText}</strong>
+            </div>
+            {bars ? (
+              <svg
+                className="tk-v1-chart-share-track"
+                viewBox="0 0 100 5"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <rect width="100" height="5" rx="2" fill="var(--tk-v1-bg-subtle)" />
+                <rect width={segment.share * 100} height="5" rx="2" fill={color} />
+              </svg>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

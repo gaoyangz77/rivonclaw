@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton } from "../../../components/design-system/index.js";
+import { TkBadge, TkButton, TkInset } from "../../../components/design-system/index.js";
 import { formatShortDateTime } from "../../../lib/format-datetime.js";
 import { sampleShipmentWarning, type SampleShipment } from "../affiliate-sample-shipment.js";
 import "./AffiliateSampleShipment.css";
@@ -39,7 +39,7 @@ export function AffiliateSampleShipment({ sample }: { sample: SampleShipment }) 
   return (
     <section className="affiliate-sample-shipment" aria-label={t(`${prefix}shipmentStatus`)}>
       <dl className="affiliate-sample-shipment-summary">
-        <div className="affiliate-entity-fact">
+        <TkInset padding="sm" className="affiliate-entity-fact">
           <dt>{t(`${prefix}shipmentStatus`)}</dt>
           <dd>
             {status
@@ -48,12 +48,12 @@ export function AffiliateSampleShipment({ sample }: { sample: SampleShipment }) 
                 })
               : t(`${prefix}shipmentUnknown`)}
           </dd>
-        </div>
-        <div className="affiliate-entity-fact">
+        </TkInset>
+        <TkInset padding="sm" className="affiliate-entity-fact">
           <dt>{t(`${prefix}shipmentCheckedAt`)}</dt>
           <dd>{formatShortDateTime(order.trackingSyncedAt, i18n.language)}</dd>
-        </div>
-        <div className="affiliate-entity-fact affiliate-sample-shipment-latest">
+        </TkInset>
+        <TkInset padding="sm" className="affiliate-entity-fact affiliate-sample-shipment-latest">
           <dt>{t(`${prefix}shipmentLatestEvent`)}</dt>
           <dd>
             <div className="affiliate-sample-shipment-latest-summary">
@@ -79,7 +79,9 @@ export function AffiliateSampleShipment({ sample }: { sample: SampleShipment }) 
             {showEvents ? (
               <ol id={eventsId} className="affiliate-sample-shipment-events">
                 {events.map((event, i) => (
-                  <li
+                  <TkInset
+                    as="li"
+                    padding="sm"
                     className="affiliate-entity-fact"
                     key={`${event.updateTimeMillis}:${event.actionCode}:${i}`}
                   >
@@ -92,12 +94,12 @@ export function AffiliateSampleShipment({ sample }: { sample: SampleShipment }) 
                           )
                         : "—"}
                     </small>
-                  </li>
+                  </TkInset>
                 ))}
               </ol>
             ) : null}
           </dd>
-        </div>
+        </TkInset>
       </dl>
     </section>
   );

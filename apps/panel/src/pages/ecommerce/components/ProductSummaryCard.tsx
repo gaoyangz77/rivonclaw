@@ -4,12 +4,27 @@ import { useLazyQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { ECOMMERCE_GET_PRODUCT_QUERY } from "../../../api/shops-queries.js";
-import { CopyIcon } from "../../../components/icons.js";
 import { RemoteMediaImage } from "../../../components/images/RemoteMediaImage.js";
 import {
+  TkBadge,
   TkButton,
+  TkCopyChip,
+  TkImagePreview,
+  TkItemList,
+  TkItemListRow,
+  TkInset,
+  TkMetric,
   TkModal as Modal,
+  TkModalBody,
+  TkModalHeader,
   TkPrivate,
+  TkProductGallery,
+  TkProductSummary,
+  TkProductSummaryCover,
+  TkProductSummaryTitle,
+  TkStatGrid,
+  TkText,
+  tkTextClass,
   usePrivacyMode,
 } from "../../../components/design-system/index.js";
 import { affiliateEntityCardClassName, type AffiliateEntityCardVariant } from "./AffiliateUi.js";
@@ -105,24 +120,20 @@ export const ProductSummaryCard = observer(function ProductSummaryCard({
 
   if (!productId) {
     return (
-      <div
-        className={affiliateEntityCardClassName(
-          variant,
-          false,
-          "affiliate-product-summary affiliate-product-summary-missing",
-        )}
+      <TkProductSummary
+        as="div"
+        missing
+        label={label}
+        cover={<TkProductSummaryCover className="affiliate-product-thumb affiliate-product-thumb-empty" />}
+        className={affiliateEntityCardClassName(variant, false, "affiliate-product-summary")}
       >
-        {label ? <div className="affiliate-product-label">{label}</div> : null}
-        <div className="affiliate-product-thumb affiliate-product-thumb-empty" aria-hidden="true" />
-        <div>
-          <div className="affiliate-product-title">
-            {t("ecommerce.affiliateWorkspace.productContextMissing")}
-          </div>
-          <div className="affiliate-product-meta">
-            {t("ecommerce.affiliateWorkspace.productContextMissingHint")}
-          </div>
-        </div>
-      </div>
+        <TkProductSummaryTitle sensitive={false} className="affiliate-product-title">
+          {t("ecommerce.affiliateWorkspace.productContextMissing")}
+        </TkProductSummaryTitle>
+        <TkText tone="muted" size="supporting" truncate className="affiliate-product-meta">
+          {t("ecommerce.affiliateWorkspace.productContextMissingHint")}
+        </TkText>
+      </TkProductSummary>
     );
   }
 
@@ -142,76 +153,64 @@ export const ProductSummaryCard = observer(function ProductSummaryCard({
 
   return (
     <>
-      <article
+      <TkProductSummary
+        label={label}
+        bodyClassName="affiliate-product-body"
+        interactive={canOpenDetail}
         className={affiliateEntityCardClassName(
           variant,
           canOpenDetail,
           `affiliate-product-summary${canOpenDetail ? " affiliate-product-summary-clickable" : ""}`,
         )}
         onClick={canOpenDetail ? openDetail : undefined}
+        cover={
+          resolvedProduct?.coverImage ? (
+            <TkProductSummaryCover
+              className={
+                canEnlargeCover ? "affiliate-product-thumb-button" : "affiliate-product-thumb"
+              }
+              onEnlarge={canEnlargeCover ? openImage : undefined}
+              enlargeLabel={t("ecommerce.productCard.enlargeProductImage")}
+            >
+              <RemoteMediaImage
+                alt=""
+                className={canEnlargeCover ? "affiliate-product-thumb" : undefined}
+                loading="lazy"
+                sensitive
+                sourceUrl={resolvedProduct.coverImage}
+              />
+            </TkProductSummaryCover>
+          ) : (
+            <TkProductSummaryCover className="affiliate-product-thumb affiliate-product-thumb-empty" />
+          )
+        }
       >
-        {label ? <div className="affiliate-product-label">{label}</div> : null}
-        {resolvedProduct?.coverImage && canEnlargeCover ? (
-          <button
-            className="affiliate-product-thumb-button"
-            type="button"
-            onClick={openImage}
-            title={t("ecommerce.productCard.enlargeProductImage")}
-            aria-label={t("ecommerce.productCard.enlargeProductImage")}
-          >
-            <RemoteMediaImage
-              alt=""
-              className="affiliate-product-thumb"
-              loading="lazy"
-              sensitive
-              sourceUrl={resolvedProduct.coverImage}
-            />
-          </button>
-        ) : resolvedProduct?.coverImage ? (
-          <RemoteMediaImage
-            alt=""
-            className="affiliate-product-thumb"
-            loading="lazy"
-            sensitive
-            sourceUrl={resolvedProduct.coverImage}
-          />
-        ) : (
-          <div
-            className="affiliate-product-thumb affiliate-product-thumb-empty"
-            aria-hidden="true"
-          />
-        )}
-        <div className="affiliate-product-body">
-          <TkPrivate
-            as="div"
-            className="affiliate-product-title"
-            sensitive={Boolean(resolvedProduct?.title)}
-          >
-            {resolvedProduct?.title ||
-              (inlineProductLoading
-                ? t("ecommerce.productCard.loadingProduct")
-                : t("ecommerce.affiliateWorkspace.productContextConfirmed"))}
-          </TkPrivate>
-          <div className="affiliate-product-meta-row">
-            {price ? <span className="affiliate-product-price">{price}</span> : null}
-            {status ? (
-              <span className="affiliate-product-status">{formatProductStatus(status, t)}</span>
-            ) : null}
-            <ProductPlatformIdCopy productId={productId} />
-            {canOpenDetail ? (
-              <TkButton
-                size="sm"
-                variant="ghost"
-                onClick={openDetail}
-                aria-label={t("ecommerce.productCard.openProductDetail")}
-              >
-                {t("ecommerce.view", { defaultValue: "View" })}
-              </TkButton>
-            ) : null}
-          </div>
-          <AppliedForSkuRow appliedForSku={appliedForSku} product={resolvedProduct} />
+        <TkProductSummaryTitle
+          className="affiliate-product-title"
+          sensitive={Boolean(resolvedProduct?.title)}
+        >
+          {resolvedProduct?.title ||
+            (inlineProductLoading
+              ? t("ecommerce.productCard.loadingProduct")
+              : t("ecommerce.affiliateWorkspace.productContextConfirmed"))}
+        </TkProductSummaryTitle>
+        <div className="affiliate-product-meta-row">
+          {price ? <TkBadge tone="success">{price}</TkBadge> : null}
+          {status ? <TkBadge tone="accent">{formatProductStatus(status, t)}</TkBadge> : null}
+          <ProductPlatformIdCopy productId={productId} />
+          {canOpenDetail ? (
+            <TkButton
+              size="sm"
+              variant="ghost"
+              onClick={openDetail}
+              aria-label={t("ecommerce.productCard.openProductDetail")}
+            >
+              {t("ecommerce.view", { defaultValue: "View" })}
+            </TkButton>
+          ) : null}
         </div>
-      </article>
+        <AppliedForSkuRow appliedForSku={appliedForSku} product={resolvedProduct} />
+      </TkProductSummary>
       {detailModal}
       {imagePreview}
     </>
@@ -245,23 +244,31 @@ const AppliedForSkuRow = observer(function AppliedForSkuRow({
 
   return (
     <div className="affiliate-product-applied-sku">
-      <span className="affiliate-product-applied-sku-label">
+      <TkText tone="muted" size="supporting" strong className="affiliate-product-applied-sku-label">
         {t("ecommerce.productCard.appliedSku")}
-      </span>
+      </TkText>
       {variantName ? (
-        <TkPrivate as="span" className="affiliate-product-applied-sku-name" sensitive>
+        <TkPrivate
+          as="span"
+          className={`${tkTextClass({ size: "supporting", strong: true })} affiliate-product-applied-sku-name`}
+          sensitive
+        >
           {variantName}
         </TkPrivate>
       ) : null}
       {sellerSku ? (
-        <span className="affiliate-product-applied-sku-code">
+        <TkText tone="muted" size="supporting" className="affiliate-product-applied-sku-code">
           <span className="affiliate-product-applied-sku-code-label">
             {t("ecommerce.productCard.appliedSkuSellerCode")}
           </span>
-          <TkPrivate as="strong" sensitive>
+          <TkPrivate
+            as="strong"
+            className={tkTextClass({ size: "supporting", strong: true })}
+            sensitive
+          >
             {sellerSku}
           </TkPrivate>
-        </span>
+        </TkText>
       ) : null}
     </div>
   );
@@ -339,12 +346,6 @@ const ProductDetailModal = observer(function ProductDetailModal({
   const shortDescription = description ? truncateProductDescription(description) : null;
   const skuRows = buildSkuRows(product, fallbackProduct, t);
 
-  function closeFromButton(event: MouseEvent<HTMLButtonElement>) {
-    event.preventDefault();
-    event.stopPropagation();
-    onClose();
-  }
-
   return (
     <Modal
       isOpen
@@ -352,175 +353,115 @@ const ProductDetailModal = observer(function ProductDetailModal({
       title={t("ecommerce.productCard.productDetailTitle")}
       hideHeader
       padding="none"
+      size="xl"
       className="product-detail-modal"
-      backdropClassName="product-detail-backdrop"
       ariaLabel={t("ecommerce.productCard.productDetailTitle")}
     >
-      <div className="modal-header product-detail-header">
-        <div>
-          <h2>{t("ecommerce.productCard.productDetailTitle")}</h2>
-          <ProductPlatformIdCopy productId={productId} />
-        </div>
-        <button
-          className="modal-close-btn"
-          type="button"
-          onClick={closeFromButton}
-          aria-label={t("common.close")}
-        >
-          ×
-        </button>
-      </div>
-
-      <div className="product-detail-body">
+      <TkModalHeader
+        title={t("ecommerce.productCard.productDetailTitle")}
+        meta={<ProductPlatformIdCopy productId={productId} />}
+      />
+      <TkModalBody scroll className="product-detail-body">
         {loading && !product ? (
-          <div className="affiliate-proposal-empty">
+          <TkText as="div" tone="muted">
             {t("ecommerce.productCard.loadingProduct")}
-          </div>
+          </TkText>
         ) : error ? (
-          <div className="affiliate-proposal-empty">
+          <TkText as="div" tone="muted">
             {t("ecommerce.productCard.productUnavailable")}
-          </div>
+          </TkText>
         ) : (
           <div className="product-detail-layout">
-            <div className="product-detail-media">
-              {primaryImage && !privacyMode ? (
-                <button
-                  type="button"
-                  className="product-detail-primary-image"
-                  aria-label={t("ecommerce.productCard.enlargeProductImage")}
-                  onClick={() => onPreviewImage(primaryImage)}
-                >
+            <TkProductGallery
+              className="product-detail-media"
+              primary={
+                primaryImage ? (
                   <RemoteMediaImage alt="" loading="lazy" sensitive sourceUrl={primaryImage} />
-                </button>
-              ) : primaryImage ? (
-                <div className="product-detail-primary-image">
-                  <RemoteMediaImage alt="" loading="lazy" sensitive sourceUrl={primaryImage} />
-                </div>
-              ) : (
-                <div className="product-detail-primary-image product-detail-primary-image-empty" />
-              )}
-              {images.length > 1 ? (
-                <div className="product-detail-image-strip">
-                  {images.map((image, index) => (
-                    <button
-                      key={image}
-                      type="button"
-                      aria-label={`${t("ecommerce.productCard.imagePreview")} ${index + 1}`}
-                      aria-pressed={image === primaryImage}
-                      className={
-                        image === primaryImage ? "product-detail-image-selected" : undefined
-                      }
-                      onClick={() => setSelectedImageUrl(image)}
-                    >
-                      <RemoteMediaImage alt="" loading="lazy" sensitive sourceUrl={image} />
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+                ) : null
+              }
+              onEnlarge={
+                primaryImage && !privacyMode ? () => onPreviewImage(primaryImage) : undefined
+              }
+              enlargeLabel={t("ecommerce.productCard.enlargeProductImage")}
+              thumbs={images.map((image, index) => ({
+                key: image,
+                label: `${t("ecommerce.productCard.imagePreview")} ${index + 1}`,
+                selected: image === primaryImage,
+                onSelect: () => setSelectedImageUrl(image),
+                image: <RemoteMediaImage alt="" loading="lazy" sensitive sourceUrl={image} />,
+              }))}
+            />
 
             <div className="product-detail-facts">
               <TkPrivate
                 as="div"
-                className="product-detail-product-title"
+                className={tkTextClass({ size: "title", strong: true })}
                 sensitive={Boolean(product?.title || fallbackProduct?.title)}
               >
                 {product?.title ||
                   fallbackProduct?.title ||
                   t("ecommerce.productCard.productDetailTitle")}
               </TkPrivate>
-              <div className="product-detail-callouts">
-                <ProductMetric
+              <TkStatGrid>
+                <TkMetric
                   label={t("ecommerce.productCard.price")}
-                  value={price}
-                  tone="price"
+                  value={price || "-"}
+                  valueTone="success"
                 />
-                <ProductMetric
+                <TkMetric
                   label={t("ecommerce.productCard.status")}
-                  value={status ? formatProductStatus(status, t) : null}
+                  value={status ? formatProductStatus(status, t) : "-"}
                 />
-              </div>
+              </TkStatGrid>
               <div className="product-detail-description">
-                <div className="product-detail-section-label">
+                <TkText as="div" tone="muted" size="supporting" strong>
                   {t("ecommerce.productCard.description")}
-                </div>
-                <p>{shortDescription || t("ecommerce.productCard.noDescription")}</p>
+                </TkText>
+                <TkText as="p" tone="secondary" size="supporting" preserveBreaks>
+                  {shortDescription || t("ecommerce.productCard.noDescription")}
+                </TkText>
               </div>
               {skuRows.length ? (
                 <div className="product-detail-skus">
-                  <div className="product-detail-section-label">
+                  <TkText as="div" tone="muted" size="supporting" strong>
                     {t("ecommerce.productCard.skus")}
-                  </div>
-                  <div className="product-detail-sku-list">
-                    {skuRows.map((sku) => (
-                      <div className="product-detail-sku-row" key={sku.key}>
-                        <div>
-                          <TkPrivate as="strong" sensitive={sku.sensitive}>
-                            {sku.name}
-                          </TkPrivate>
-                          {sku.status ? <span>{sku.status}</span> : null}
-                        </div>
-                        <div>{sku.price || "-"}</div>
-                      </div>
-                    ))}
-                  </div>
+                  </TkText>
+                  <TkInset padding="none" className="product-detail-sku-list">
+                    <TkItemList divided>
+                      {skuRows.map((sku) => (
+                        <TkItemListRow
+                          key={sku.key}
+                          title={
+                            <TkPrivate as="span" sensitive={sku.sensitive}>
+                              {sku.name}
+                            </TkPrivate>
+                          }
+                          description={sku.status}
+                          action={<TkText strong>{sku.price || "-"}</TkText>}
+                        />
+                      ))}
+                    </TkItemList>
+                  </TkInset>
                 </div>
               ) : null}
             </div>
           </div>
         )}
-      </div>
+      </TkModalBody>
     </Modal>
   );
 });
 
 function ProductImagePreview({ imageUrl, onClose }: { imageUrl: string; onClose: () => void }) {
   const { t } = useTranslation();
-  function closeFromButton(event: MouseEvent<HTMLButtonElement>) {
-    event.preventDefault();
-    event.stopPropagation();
-    onClose();
-  }
-
   return (
-    <Modal
-      isOpen
+    <TkImagePreview
       onClose={onClose}
-      title={t("ecommerce.productCard.imagePreview")}
-      hideHeader
-      className="product-image-preview"
-      backdropClassName="product-image-preview-backdrop"
-      ariaLabel={t("ecommerce.productCard.imagePreview")}
+      label={t("ecommerce.productCard.imagePreview")}
+      closeLabel={t("common.close")}
     >
-      <button
-        className="modal-close-btn"
-        type="button"
-        onClick={closeFromButton}
-        aria-label={t("common.close")}
-      >
-        ×
-      </button>
       <RemoteMediaImage alt="" loading="eager" sensitive sourceUrl={imageUrl} />
-    </Modal>
-  );
-}
-
-function ProductMetric({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value?: string | null;
-  tone?: "price";
-}) {
-  return (
-    <div
-      className={`product-detail-metric${tone === "price" ? " product-detail-metric-price" : ""}`}
-    >
-      <span>{label}</span>
-      <strong>{value || "-"}</strong>
-    </div>
+    </TkImagePreview>
   );
 }
 
@@ -546,9 +487,9 @@ function ProductPlatformIdCopy({ productId }: { productId?: string | null }) {
   }
 
   return (
-    <button
+    <TkCopyChip
+      tone="accent"
       className="affiliate-id-copy-button affiliate-platform-id-copy product-platform-id-copy"
-      type="button"
       onClick={copyProductId}
       aria-label={t("ecommerce.affiliateWorkspace.copyProductPlatformId")}
       title={
@@ -557,13 +498,10 @@ function ProductPlatformIdCopy({ productId }: { productId?: string | null }) {
           : t("ecommerce.affiliateWorkspace.copyProductPlatformId")
       }
     >
-      <CopyIcon />
-      <span>
-        {copied
-          ? t("ecommerce.affiliateWorkspace.platformIdCopied")
-          : t("ecommerce.affiliateWorkspace.copyProductPlatformId")}
-      </span>
-    </button>
+      {copied
+        ? t("ecommerce.affiliateWorkspace.platformIdCopied")
+        : t("ecommerce.affiliateWorkspace.copyProductPlatformId")}
+    </TkCopyChip>
   );
 }
 

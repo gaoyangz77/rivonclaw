@@ -62,9 +62,29 @@ describe("TkKeyValueList", () => {
   });
 
   it("can stay in one column however wide its container is", () => {
-    render(<TkKeyValueList columns="single" labelWidth="sm" items={[{ label: "A", value: "1" }]} />);
+    render(
+      <TkKeyValueList columns="single" labelWidth="sm" items={[{ label: "A", value: "1" }]} />,
+    );
     const root = document.querySelector(".tk-v1-kv");
     expect(root?.className).toContain("tk-v1-kv-single");
     expect(root?.className).toContain("tk-v1-kv-label-sm");
+  });
+
+  it("tightens the row pitch only when asked for the compact density", () => {
+    const { rerender } = render(<TkKeyValueList items={[{ label: "A", value: "1" }]} />);
+    expect(document.querySelector(".tk-v1-kv")?.className).not.toContain("tk-v1-kv-compact");
+    rerender(<TkKeyValueList density="compact" items={[{ label: "A", value: "1" }]} />);
+    expect(document.querySelector(".tk-v1-kv")?.className).toContain("tk-v1-kv-compact");
+  });
+
+  it("puts the full text of a truncated string value in the title of the whole value box", () => {
+    render(
+      <TkKeyValueList
+        overflow="truncate"
+        items={[{ label: "Product", value: "Brightloom Home · Brightloom Glow Desk Bar" }]}
+      />,
+    );
+    const text = document.querySelector(".tk-v1-kv-value-text")!;
+    expect(text.getAttribute("title")).toBe("Brightloom Home · Brightloom Glow Desk Bar");
   });
 });

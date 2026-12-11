@@ -35,6 +35,11 @@ export interface TkKeyValueListProps extends Omit<HTMLAttributes<HTMLDivElement>
    * wide; `single` always shows one.
    */
   columns?: "auto" | "single";
+  /**
+   * `compact` tightens the row pitch (24px instead of 32px) for a summary that sits beside others
+   * and must fit one screen (the wizard's review groups). Use the default everywhere else.
+   */
+  density?: "default" | "compact";
 }
 
 /**
@@ -47,6 +52,7 @@ export function TkKeyValueList({
   labelWidth = "md",
   overflow = "wrap",
   columns = "auto",
+  density = "default",
   className,
   ...props
 }: TkKeyValueListProps) {
@@ -56,6 +62,7 @@ export function TkKeyValueList({
         "tk-v1-kv",
         `tk-v1-kv-label-${labelWidth}`,
         columns === "single" && "tk-v1-kv-single",
+        density === "compact" && "tk-v1-kv-compact",
         className,
       )}
       {...props}

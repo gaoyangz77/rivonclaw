@@ -117,8 +117,6 @@ const en = {
       "Unlike one-off outreach campaigns, AI Customer Service runs continuously in the background once configured. You never need to re-run this wizard — open the pages below anytime to review or adjust settings:",
     postSetupAllSettingsBadge: "All settings",
     postSetupRulesTitle: "All support settings: Customer support → Customer service rules",
-    postSetupRulesDesc:
-      "View and edit every setting from this wizard (AI switch, store prompt, return & refund rules, escalation channel, delivery reminders, low-rating review follow-up, and auto-translation). Supports account-wide defaults with per-store overrides, plus advanced options like per-store multi-step unpaid order follow-ups and custom low-rating review thresholds.",
     postSetupKnowledgeTitle: "Cross-store product details: Product knowledge",
     postSetupKnowledgeDesc:
       "Add usage guides, sizing, shipping, and warranty FAQs for bestsellers and high-return SKUs — shared automatically across all stores by SKU.",
@@ -448,8 +446,6 @@ const zh: OnboardingCsBundle = {
       "AI 客服配好后即长期稳定运行，后续不用重走本向导。想查看全部设置、改规则或调优高级项，随时直接进入以下页面：",
     postSetupAllSettingsBadge: "全部设置",
     postSetupRulesTitle: "全部客服设置总入口：客服 → 客服规则",
-    postSetupRulesDesc:
-      "集中查看并修改本向导的所有配置（AI 总开关、业务提示词、退款规则、转人工渠道、物流提醒、差评跟进、自动翻译）；支持「全店继承 / 单店追加 / 单店独立覆盖」，还可配置向导未展开的高级项：「未付款订单多阶段催付（按店铺）」与「差评跟进星级/回溯天数/跟进次数」。",
     postSetupKnowledgeTitle: "跨店商品资料补充：知识库",
     postSetupKnowledgeDesc:
       "补充热卖款与高退货商品的使用说明、发货/尺码/质保 Q&A，按 SKU 跨全部店铺自动生效。",

@@ -38,3 +38,26 @@ describe("TkSelectableList", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 });
+
+describe("TkSelectableList rail layout", () => {
+  it("marks the rail layout and carries an icon, a trailing mark and a muted title", () => {
+    const { container } = render(
+      <TkSelectableList layout="rail">
+        <TkSelectableListItem
+          title="Brightloom US"
+          description="Model ready"
+          selected
+          onSelect={() => {}}
+          icon={<span data-testid="icon" />}
+          trailing={<span data-testid="mark" />}
+        />
+        <TkSelectableListItem title="Empty shop" selected={false} muted onSelect={() => {}} />
+      </TkSelectableList>,
+    );
+    expect(container.querySelector(".tk-v1-selectable-list-rail")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-selectable-list-item-rich")).not.toBeNull();
+    expect(screen.getByTestId("icon")).toBeTruthy();
+    expect(screen.getByTestId("mark")).toBeTruthy();
+    expect(container.querySelector(".tk-v1-selectable-list-item-muted")?.textContent).toBe("Empty shop");
+  });
+});

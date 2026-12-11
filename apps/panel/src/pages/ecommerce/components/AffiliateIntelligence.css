@@ -1,353 +1,31 @@
-/* CSS ownership: affiliate intelligence and policy. Imported in original cascade order. */
+/* CSS ownership: affiliate intelligence dashboard, creator row chips and tag editor. Layout only: the
+   look of every surface here comes from Design System parts. */
 
 .affiliate-proposal-empty {
-  padding: 18px 14px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.affiliate-workspace-shop-select {
-  min-width: 220px;
-}
-
-.affiliate-workspace-region-select {
-  min-width: 140px;
-}
-
-.affiliate-prediction-comparison {
-  display: grid;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 20%, var(--tk-v1-border-subtle));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--tk-v1-accent) 3%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-prediction-comparison-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.affiliate-prediction-comparison-head em {
-  flex: 0 0 auto;
-  padding: 2px 7px;
-  border-radius: var(--tk-v1-radius-full);
-  font-style: normal;
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: none;
-}
-
-.affiliate-prediction-comparison-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.affiliate-prediction-metric {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-  min-height: 58px;
-  padding: 8px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 7px;
-  background: var(--tk-v1-bg-surface);
-}
-
-.affiliate-prediction-metric-signal {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 40%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-prediction-metric span,
-.affiliate-prediction-metric small {
-  overflow: hidden;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.affiliate-prediction-metric strong {
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.affiliate-prediction-comparison p {
-  margin: 0;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.affiliate-sample-decision-bundle {
-  overflow: hidden;
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-surface);
-}
-
-.affiliate-sample-decision-bundle-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 11px 12px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-surface);
-}
-
-.affiliate-sample-decision-bundle-head > div {
-  display: grid;
-  gap: 3px;
-}
-
-.affiliate-sample-decision-bundle-head strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.affiliate-sample-decision-bundle-head > span {
-  max-width: 390px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: right;
-}
-
-.affiliate-sample-decision-list {
-  display: grid;
-}
-
-.affiliate-sample-decision-row {
-  display: grid;
-  grid-template-columns: minmax(200px, 1.4fr) repeat(3, minmax(0, 1fr));
-  gap: 0;
-  min-width: 0;
-}
-
-.affiliate-sample-decision-row + .affiliate-sample-decision-row {
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.affiliate-sample-decision-identity,
-.affiliate-sample-decision-metric {
-  min-width: 0;
-  padding: 11px 12px;
-}
-
-.affiliate-sample-decision-identity {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 9px;
-}
-
-.affiliate-sample-decision-index {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 28%, var(--tk-v1-border-subtle));
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-accent);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.affiliate-sample-decision-identity > div {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.affiliate-sample-decision-identity strong {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.affiliate-sample-decision-identity small,
-.affiliate-sample-decision-identity p {
-  margin: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.affiliate-sample-decision-identity p {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.affiliate-sample-decision-identifiers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-}
-
-.affiliate-sample-decision-identifiers > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.affiliate-sample-decision-identifiers .affiliate-id-copy-button {
-  max-width: 128px;
-}
-
-.affiliate-sample-decision-metric {
-  display: grid;
-  align-content: start;
-  gap: 5px;
-  border-left: 1px solid var(--tk-v1-border-subtle);
-}
-
-.affiliate-sample-decision-metric > span,
-.affiliate-sample-decision-metric > small {
-  overflow: hidden;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-}
-
-.affiliate-sample-decision-metric > span {
-  font-weight: 600;
-}
-
-.affiliate-sample-decision-metric > strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-}
-
-.affiliate-sample-decision-reason {
-  grid-column: 1 / -1;
-  padding: var(--tk-v1-space-3);
-  border-top: 1px solid var(--tk-v1-border-default);
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-body);
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.affiliate-sample-decision-reason strong {
-  color: var(--tk-v1-fg-default);
-  font-weight: 600;
-}
-
-.affiliate-sample-decision-reason p {
-  margin: var(--tk-v1-space-1) 0 0;
-}
-
-.affiliate-sample-decision-history {
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 58%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-sample-decision-signal {
-  background: var(--tk-v1-bg-subtle);
-}
-
-@media (max-width: 980px) {
-  .affiliate-sample-decision-row {
-    grid-template-columns: minmax(180px, 1.4fr) repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 760px) {
-  .affiliate-sample-decision-bundle-head {
-    flex-direction: column;
-  }
-
-  .affiliate-sample-decision-bundle-head > span {
-    max-width: none;
-    text-align: left;
-  }
-
-  .affiliate-sample-decision-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .affiliate-sample-decision-identity {
-    grid-column: 1 / -1;
-  }
-
-  .affiliate-sample-decision-metric {
-    border-top: 1px solid var(--tk-v1-border-subtle);
-  }
-
-  .affiliate-sample-decision-metric:nth-of-type(2) {
-    border-left: 0;
-  }
+  padding: var(--tk-v1-space-4) var(--tk-v1-space-3);
 }
 
 .affiliate-workbench-header {
-  gap: 16px;
+  gap: var(--tk-v1-space-4);
 }
 
 .affiliate-workbench-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
   flex-wrap: wrap;
 }
 
 .affiliate-creator-row-main {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--tk-v1-space-3);
   min-width: 0;
-}
-
-.affiliate-creator-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  object-fit: cover;
-  background: var(--tk-v1-bg-subtle);
-}
-
-.affiliate-creator-avatar-empty {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--tk-v1-border-subtle);
-  color: var(--tk-v1-fg-secondary);
-  font-weight: 600;
 }
 
 .affiliate-creator-row-copy {
   display: grid;
-  gap: 7px;
+  gap: var(--tk-v1-space-2);
   min-width: 0;
 }
 
@@ -358,712 +36,107 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: var(--tk-v1-space-2);
   min-width: 0;
-}
-
-.affiliate-creator-row-meta {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.affiliate-creator-shop-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 3px 8px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 22%, var(--tk-v1-border-subtle));
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--tk-v1-accent) 6%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.affiliate-creator-state,
-.affiliate-creator-tier-chip,
-.affiliate-creator-tag,
-.affiliate-creator-tag-empty {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  border-radius: var(--tk-v1-radius-full);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-/*
- * The sample rung a creator currently holds, rendered in the same pill
- * vocabulary as the selected chip in the progress filter — the reader should
- * recognise it as the thing they just filtered on. Absent means no rung has
- * been reached, and absent renders nothing at all.
- */
-.affiliate-creator-tier-chip {
-  padding: 4px 9px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-accent);
-}
-
-.affiliate-creator-state {
-  padding: 4px 8px;
-  background: color-mix(in srgb, var(--tk-v1-success) 10%, var(--tk-v1-bg-surface));
-  color: color-mix(in srgb, var(--tk-v1-success) 82%, var(--tk-v1-fg-default));
-}
-
-.affiliate-creator-state-attention {
-  background: color-mix(in srgb, var(--tk-v1-warning) 14%, var(--tk-v1-bg-surface));
-  color: color-mix(in srgb, var(--tk-v1-warning) 82%, var(--tk-v1-fg-default));
-}
-
-.affiliate-creator-tag {
-  gap: 3px;
-  padding: 3px 4px 3px 9px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 24%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-accent);
-}
-
-.affiliate-creator-tag button {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border: 0;
-  border-radius: var(--tk-v1-radius-full);
-  background: transparent;
-  color: currentColor;
-  cursor: pointer;
-  font-size: 15px;
-  line-height: 1;
-}
-
-.affiliate-creator-tag button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--tk-v1-accent) 12%, transparent);
-}
-
-.affiliate-creator-tag button:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-/* The pencil is a taller glyph than the ×, so it needs less size to weigh the same. */
-.affiliate-creator-tag-rename {
-  font-size: 13px;
-}
-
-.affiliate-creator-tag-empty {
-  padding: 4px 8px;
-  color: var(--tk-v1-fg-muted);
-  background: var(--tk-v1-bg-subtle);
-}
-
-/* Overflow chip standing in for the manual tags the row could not fit. */
-.affiliate-creator-tag-overflow {
-  padding: 3px 9px;
-  border-style: dashed;
-}
-
-.affiliate-creator-system-tag {
-  border-color: color-mix(in srgb, var(--tk-v1-warning) 45%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-warning) 12%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-fg-default);
 }
 
 .affiliate-creator-filter-group {
   display: grid;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
   min-width: 0;
 }
-
-/* Marks a label whose explanation is on its tooltip instead of a visible line. */
 
 /* Manual tag editor in the relationship detail drawer. */
 .affiliate-manual-tag-card {
   display: grid;
-  gap: 10px;
+  gap: var(--tk-v1-space-3);
 }
 
 .affiliate-system-tag-editor {
   display: grid;
-  gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  gap: var(--tk-v1-space-2);
 }
 
 .affiliate-system-tag-options {
   display: grid;
-  gap: 8px;
-}
-
-.affiliate-system-tag-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-warning) 35%, var(--tk-v1-border-default));
-  border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--tk-v1-warning) 8%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-system-tag-option > div {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.affiliate-system-tag-option span,
-.affiliate-system-tag-scope {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.35;
+  gap: var(--tk-v1-space-2);
 }
 
 .affiliate-tag-editor-section-title {
-  padding-top: 2px;
+  padding-top: var(--tk-v1-space-1);
 }
 
 .affiliate-manual-tag-search {
   max-width: 100%;
 }
 
-/* A bounded list under the search field, so it is its own field surface: a
-   subtle TkPanel whose TkPanelBody scroll carries the inset and the scrollbar.
-   Only the height cap is local. */
+/* A bounded list under the search field: only the height cap is local. */
 .affiliate-manual-tag-options-frame {
   max-height: 180px;
 }
 
-/*
- * Rename is a catalog write, not a change to this one relationship, so it is
- * set apart from the assign/remove controls around it and states its reach
- * before the seller commits.
- */
+.affiliate-manual-tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+}
+
+/* Rename is a catalog write, not a change to this one relationship, so it is set apart from the
+   assign/remove controls around it. */
 .affiliate-manual-tag-rename {
   display: grid;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 26%, var(--tk-v1-border-subtle));
-  border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--tk-v1-accent) 5%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-manual-tag-rename-scope {
-  margin: 0;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.affiliate-manual-tag-rename-error {
-  margin: 0;
-  color: var(--tk-v1-danger);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
+  gap: var(--tk-v1-space-2);
 }
 
 .affiliate-manual-tag-rename-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
 }
 
 .affiliate-manual-tag-create {
   justify-self: start;
 }
 
-.affiliate-manual-tag-last-change {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-/* Read-only sample tier line inside a relationship shop-state row. */
-.affiliate-relationship-shop-tier {
-  color: var(--tk-v1-fg-secondary);
-  font-weight: 600;
-}
-
-/* Manual tag changes a proposal will apply. */
-.affiliate-card-manual-tag-section {
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 26%, var(--tk-v1-border-subtle));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--tk-v1-accent) 5%, var(--tk-v1-bg-surface));
-}
-
 .affiliate-manual-tag-change-list {
   display: grid;
-  gap: 6px;
+  gap: var(--tk-v1-space-2);
 }
 
 .affiliate-manual-tag-change {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
-  font-size: 13px;
-}
-
-.affiliate-manual-tag-operation {
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 3px 9px;
-  border-radius: var(--tk-v1-radius-full);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.affiliate-manual-tag-operation-add {
-  background: color-mix(in srgb, var(--tk-v1-success) 12%, var(--tk-v1-bg-surface));
-  color: color-mix(in srgb, var(--tk-v1-success) 82%, var(--tk-v1-fg-default));
-}
-
-.affiliate-manual-tag-operation-remove {
-  background: color-mix(in srgb, var(--tk-v1-warning) 14%, var(--tk-v1-bg-surface));
-  color: color-mix(in srgb, var(--tk-v1-warning) 82%, var(--tk-v1-fg-default));
-}
-
-.affiliate-manual-tag-change-target {
-  color: var(--tk-v1-fg-muted);
-}
-
-/*
- * Right column of a creator row: one primary "next step" block over a compact
- * fact list. Only the next step answers "why would I open this row", so it is
- * the only entry that keeps a box. The supporting facts are label/value lines
- * instead of boxes — an even grid of boxes ranked every fact the same and left
- * an orphan cell whenever the count was odd.
- */
-
-.affiliate-whatsapp-panel {
-  display: grid;
-  gap: 14px;
-  padding: 14px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-surface);
-}
-
-.affiliate-whatsapp-head > div,
-.affiliate-whatsapp-connect-row label,
-.affiliate-whatsapp-account-main,
-.affiliate-whatsapp-qr-copy {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-}
-
-.affiliate-whatsapp-head strong,
-.affiliate-whatsapp-qr-copy strong,
-.affiliate-whatsapp-account-main strong {
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.affiliate-whatsapp-head span,
-.affiliate-whatsapp-connect-row label > span,
-.affiliate-whatsapp-qr-copy span,
-.affiliate-whatsapp-account-main small,
-.affiliate-whatsapp-account-main em {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.affiliate-whatsapp-qr {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 176px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--color-whatsapp-brand) 28%, var(--tk-v1-border-subtle));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--color-whatsapp-brand) 5%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-whatsapp-qr-frame {
-  display: grid;
-  place-items: center;
-  width: 176px;
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--color-whatsapp-brand) 24%, var(--tk-v1-border-subtle));
-  border-radius: 8px;
-  background: var(--color-qr-quiet-zone);
-  box-shadow: 0 14px 30px color-mix(in srgb, var(--color-whatsapp-brand-shade) 12%, transparent);
-}
-
-.affiliate-whatsapp-qr-frame img {
-  display: block;
-  width: 158px;
-  height: 158px;
-  object-fit: contain;
-}
-
-.affiliate-whatsapp-qr-frame span {
-  padding: 10px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.affiliate-whatsapp-qr-copy code {
-  width: fit-content;
-  max-width: 100%;
-  padding: 5px 8px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tk-v1-bg-surface) 85%, transparent);
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.affiliate-whatsapp-scan-panel {
-  position: relative;
-  overflow: hidden;
-  gap: 16px;
-  padding: 18px;
-  border-color: color-mix(in srgb, var(--color-whatsapp-brand) 34%, var(--tk-v1-border-subtle));
-  background: var(--tk-v1-bg-surface);
-}
-
-.affiliate-whatsapp-scan-panel::after {
-  position: absolute;
-  top: -42px;
-  right: -30px;
-  width: 122px;
-  height: 122px;
-  border: 1px solid color-mix(in srgb, var(--color-whatsapp-brand) 18%, transparent);
-  border-radius: 50%;
-  content: "";
-  pointer-events: none;
+  gap: var(--tk-v1-space-2);
 }
 
 .affiliate-whatsapp-scan-head {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: flex-start;
-  gap: 11px;
+  gap: var(--tk-v1-space-3);
 }
 
 .affiliate-whatsapp-scan-head > div {
   display: grid;
-  gap: 4px;
+  gap: var(--tk-v1-space-1);
 }
 
-.affiliate-whatsapp-scan-head strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.affiliate-whatsapp-scan-head span,
-.affiliate-whatsapp-qr-copy small {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.affiliate-whatsapp-reconnect-pulse {
-  position: relative;
-  flex: 0 0 11px;
-  width: 11px;
-  height: 11px;
-  margin-top: 4px;
-  border-radius: 50%;
-  background: var(--color-whatsapp-brand);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-whatsapp-brand) 14%, transparent);
-}
-
-.affiliate-whatsapp-reconnect-pulse::after {
-  position: absolute;
-  inset: -5px;
-  border: 1px solid color-mix(in srgb, var(--color-whatsapp-brand) 42%, transparent);
-  border-radius: 50%;
-  animation: affiliate-reconnect-pulse 1.8s ease-out infinite;
-  content: "";
-}
-
-@keyframes affiliate-reconnect-pulse {
-  from {
-    opacity: 0.8;
-    transform: scale(0.75);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.45);
-  }
-}
-
-.affiliate-whatsapp-qr .affiliate-whatsapp-qr-copy {
-  gap: 8px;
-}
-
-.affiliate-whatsapp-qr-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 2px;
-}
-
-.affiliate-whatsapp-steps {
-  display: grid;
-  gap: 5px;
-  margin: 0;
-  padding-left: 17px;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.affiliate-whatsapp-steps li::marker {
-  color: var(--tk-v1-fg-muted);
-  font-weight: 600;
-}
-
-.affiliate-whatsapp-done {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 26px 18px;
-  border: 1px solid color-mix(in srgb, var(--color-whatsapp-brand) 28%, var(--tk-v1-border-subtle));
-  border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--color-whatsapp-brand) 6%, var(--tk-v1-bg-surface));
-  text-align: center;
-}
-
-.affiliate-whatsapp-done strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.affiliate-whatsapp-done span {
-  overflow-wrap: anywhere;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.affiliate-whatsapp-done-mark {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--color-whatsapp-brand);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-whatsapp-brand) 14%, transparent);
-}
-
-.affiliate-whatsapp-done-mark::after {
-  position: absolute;
-  top: 11px;
-  left: 14px;
-  width: 8px;
-  height: 15px;
-  border: solid var(--color-whatsapp-brand-contrast);
-  border-width: 0 2.5px 2.5px 0;
-  content: "";
-  transform: rotate(45deg);
-}
-
-.affiliate-whatsapp-scan-loading,
-.affiliate-whatsapp-scan-warning {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 64px;
-  padding: 13px 14px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 60%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.affiliate-whatsapp-scan-warning {
-  justify-content: space-between;
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 26%, var(--tk-v1-border-subtle));
-  color: var(--tk-v1-danger);
-}
-
-.affiliate-whatsapp-scan-spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid color-mix(in srgb, var(--color-whatsapp-brand) 22%, transparent);
-  border-top-color: var(--color-whatsapp-brand);
-  border-radius: 50%;
-  animation: affiliate-reconnect-spin 0.8s linear infinite;
-}
-
-@keyframes affiliate-reconnect-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.affiliate-policy-option-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.affiliate-policy-option {
-  max-width: 100%;
-  padding: 6px 9px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-secondary);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.affiliate-policy-option:hover,
-.affiliate-policy-option-selected {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 52%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-accent);
-}
-
-.affiliate-policy-option-empty {
-  width: 100%;
-  padding: 9px 10px;
-  border: 1px dashed var(--tk-v1-border-subtle);
-  border-radius: 8px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 68%, var(--tk-v1-bg-surface));
-}
-
-@media (max-width: 1040px) {
-  .affiliate-policy-card {
-    grid-template-columns: minmax(170px, 0.9fr) minmax(220px, 1.2fr);
-  }
-
-  .affiliate-policy-card-actions {
-    justify-content: flex-end;
-  }
-
-  .affiliate-whatsapp-connector,
-  .affiliate-whatsapp-account,
-  .affiliate-whatsapp-proxy-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .affiliate-whatsapp-connector-metrics,
-  .affiliate-whatsapp-account-actions {
-    justify-content: flex-start;
-  }
-
-  .affiliate-email-connect {
-    grid-template-columns: 1fr;
-  }
-
-  .affiliate-whatsapp-proxy-form {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 720px) {
-  .affiliate-policy-drawer-summary {
-    flex-direction: column;
-  }
-
-  .affiliate-policy-drawer-actions {
-    max-width: 100%;
-    justify-content: flex-start;
-    border-radius: var(--tk-v1-radius-3);
-  }
-
-  .affiliate-policy-action-detail-head {
-    grid-template-columns: 1fr;
-  }
-
-  .affiliate-policy-action-detail-meta {
-    align-items: flex-start;
-  }
-
-  .affiliate-policy-card {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .affiliate-policy-card-actions {
-    flex-wrap: wrap;
-  }
-
-  .affiliate-whatsapp-head,
-  .affiliate-whatsapp-connect-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  /* The 260px basis is a width for the side-by-side row; in a column it would become a height. */
-  .affiliate-whatsapp-connect-row label {
-    flex: 0 0 auto;
-  }
-
-  .affiliate-whatsapp-qr {
-    grid-template-columns: 1fr;
-  }
-
-  .affiliate-whatsapp-qr-frame {
-    width: min(176px, 100%);
-  }
-
-  .affiliate-whatsapp-proxy-head {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .affiliate-whatsapp-proxy-form {
-    grid-template-columns: 1fr;
-  }
-}
-
+/* Intelligence page. */
 .affiliate-intelligence-page {
-  gap: 12px;
+  gap: var(--tk-v1-space-3);
 }
 
 .affiliate-intelligence-controls {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: var(--tk-v1-space-3);
   flex-wrap: wrap;
 }
 
 .affiliate-ml-insights {
+  --affiliate-intelligence-gap: var(--tk-v1-space-3);
   display: grid;
-  --affiliate-intelligence-gap: 12px;
   gap: var(--affiliate-intelligence-gap);
   padding: var(--affiliate-intelligence-gap);
 }
@@ -1078,102 +151,13 @@
 
 .affiliate-intelligence-scope-picker {
   display: grid;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
   min-width: 0;
   max-width: 100%;
 }
 
-.affiliate-intelligence-scope-search {
-  width: min(280px, 100%);
-  min-height: 34px;
-  padding: 6px 10px;
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: 8px;
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-default);
-  font: inherit;
-  font-size: 13px;
-}
-
-.affiliate-intelligence-scope-rail {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
-  gap: 8px;
-  min-width: 0;
-  max-width: 100%;
-  max-height: 140px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 2px 4px;
-  overscroll-behavior-y: contain;
-  scroll-snap-type: y proximity;
-  scrollbar-width: thin;
-}
-
-.affiliate-intelligence-scope {
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) 14px;
-  align-items: center;
-  gap: 7px;
-  width: auto;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 8px;
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-default);
-  text-align: left;
-  scroll-snap-align: start;
-  cursor: pointer;
-  transition:
-    border-color var(--tk-v1-fast),
-    box-shadow var(--tk-v1-fast),
-    transform var(--tk-v1-fast);
-}
-
-.affiliate-intelligence-scope:first-child {
-  background: color-mix(in srgb, var(--tk-v1-accent) 5%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-intelligence-scope:hover,
-.affiliate-intelligence-scope-active {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 52%, var(--tk-v1-border-subtle));
-  box-shadow: var(--tk-v1-elevation-1);
-}
-
-.affiliate-intelligence-scope-empty {
-  color: var(--tk-v1-fg-muted);
-}
-
-.affiliate-intelligence-scope-icon {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--tk-v1-accent) 9%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-accent);
-}
-
-.affiliate-intelligence-scope-copy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.affiliate-intelligence-scope-copy strong {
-  overflow: hidden;
-  color: inherit;
-  font-size: 13px;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.affiliate-intelligence-scope-copy small {
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
+.affiliate-intelligence-scope-body {
+  max-height: 232px;
 }
 
 .affiliate-intelligence-main {
@@ -1182,173 +166,32 @@
   min-width: 0;
 }
 
-.affiliate-intelligence-production-banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-success) 34%, var(--tk-v1-border-default));
-  border-radius: var(--tk-v1-radius-4);
-  background: color-mix(in srgb, var(--tk-v1-success) 7%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-intelligence-production-banner > span {
-  padding: 4px 8px;
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-success);
-  color: white;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-
-.affiliate-intelligence-production-banner > strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-}
-
-.affiliate-intelligence-production-banner > small {
-  margin-left: auto;
-  color: var(--tk-v1-fg-secondary);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-}
-
 .affiliate-model-stage-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--affiliate-intelligence-gap);
 }
 
-.affiliate-model-stage-card {
+.affiliate-model-stage-body,
+.affiliate-intelligence-card-body,
+.affiliate-intelligence-distribution-body,
+.affiliate-prediction-comparison-body {
+  display: grid;
+  gap: var(--tk-v1-space-3);
   min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-surface);
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--tk-v1-fg-default) 5%, transparent);
-}
-
-.affiliate-model-stage-card > header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--tk-v1-space-4);
-  padding: var(--tk-v1-panel-header-block) var(--tk-v1-panel-header-inline);
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.affiliate-model-stage-card-bootstrap > header {
-  background: color-mix(in srgb, var(--tk-v1-warning) 7%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-model-stage-card h2 {
-  margin: 3px 0 0;
-  color: var(--tk-v1-fg-default);
-  font-size: 18px;
-  letter-spacing: -0.02em;
-}
-
-.affiliate-model-stage-eyebrow {
-  color: var(--tk-v1-fg-muted);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-
-.affiliate-model-stage-note {
-  margin: 0;
-  padding: 11px 20px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: color-mix(in srgb, var(--tk-v1-accent) 6%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.affiliate-model-family-list {
-  display: grid;
-}
-
-.affiliate-model-family-row {
-  display: grid;
-  gap: 12px;
-  padding: 18px 20px;
-}
-
-.affiliate-model-family-row + .affiliate-model-family-row {
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.affiliate-model-evaluation-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.affiliate-model-evaluation-strip > div {
-  display: grid;
-  gap: 4px;
-  padding: 9px 10px;
-  border-radius: 7px;
-  background: var(--color-bg-subtle);
-}
-
-.affiliate-model-evaluation-strip span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.affiliate-model-evaluation-strip strong {
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.affiliate-model-no-evaluation,
-.affiliate-model-unavailable-reason {
-  margin: 0;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.affiliate-model-family-row code {
-  overflow: hidden;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .affiliate-intelligence-model-source {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  align-items: stretch;
-  padding: 8px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--tk-v1-bg-surface) 86%, var(--color-bg-subtle));
-}
-
-.affiliate-intelligence-model-source-label {
-  display: flex;
+  gap: var(--tk-v1-space-3);
   align-items: center;
-  padding-inline: 8px;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
 }
 
 .affiliate-intelligence-model-source-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
 }
 
 .affiliate-intelligence-claim-section {
@@ -1357,487 +200,29 @@
   min-width: 0;
 }
 
-.affiliate-intelligence-empty,
-.affiliate-intelligence-verdict,
-.affiliate-intelligence-comparison,
-.affiliate-intelligence-distribution-card,
-.affiliate-intelligence-explainer,
-.affiliate-intelligence-footnote {
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 8px;
-  background: var(--tk-v1-bg-surface);
-}
-
-.affiliate-intelligence-empty {
-  display: grid;
-  place-items: center;
-  gap: 8px;
-  min-height: 260px;
-  padding: 24px;
-  color: var(--tk-v1-fg-secondary);
-  text-align: center;
-}
-
-.affiliate-intelligence-empty strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 16px;
-}
-
-.affiliate-intelligence-verdict-icon,
-.affiliate-intelligence-race-icon,
-.affiliate-intelligence-explainer > span {
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-}
-
-.affiliate-intelligence-verdict svg,
-.affiliate-intelligence-race-icon svg,
-.affiliate-intelligence-explainer svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.affiliate-intelligence-verdict span,
-.affiliate-intelligence-card-head span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.affiliate-intelligence-comparison {
-  display: grid;
-  gap: 16px;
-  padding: 16px;
-}
-
-.affiliate-intelligence-comparison-secondary {
-  background: var(--tk-v1-bg-surface);
-}
-
-.affiliate-intelligence-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.affiliate-intelligence-card-title {
-  min-width: 0;
-}
-
-.affiliate-intelligence-card-head strong {
-  display: block;
-  margin-top: 2px;
-  color: var(--tk-v1-fg-default);
-  font-size: 22px;
-  line-height: 1.16;
-}
-
-.affiliate-intelligence-card-title p {
-  max-width: 760px;
-  margin: 7px 0 0;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
 .affiliate-intelligence-card-aside {
   display: grid;
   justify-items: end;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
   min-width: 0;
-}
-
-.affiliate-intelligence-lift-badge {
-  display: inline-grid;
-  justify-items: end;
-  gap: 2px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--tk-v1-success) 12%, var(--color-surface));
-  color: var(--tk-v1-success);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tk-v1-success) 24%, transparent);
-}
-
-.affiliate-intelligence-lift-badge strong {
-  margin: 0;
-  color: inherit;
-  font-size: 24px;
-  line-height: 1;
-}
-
-.affiliate-intelligence-lift-badge span {
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.affiliate-intelligence-lift-badge-negative {
-  background: color-mix(in srgb, var(--tk-v1-danger) 10%, var(--color-surface));
-  color: var(--tk-v1-danger);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tk-v1-danger) 20%, transparent);
-}
-
-.affiliate-intelligence-evidence-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
-  overflow: visible;
-  margin-top: 14px;
-}
-
-.affiliate-intelligence-evidence-card {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 7px;
-  min-width: 0;
-  min-height: 70px;
-  padding: 11px 13px 12px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-border-subtle) 88%, var(--tk-v1-fg-muted));
-  border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--tk-v1-bg-surface) 97%, var(--tk-v1-fg-default));
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--tk-v1-fg-default) 4%, transparent);
-}
-
-.affiliate-intelligence-evidence-card > strong {
-  margin: 0;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.affiliate-intelligence-evidence-card > span {
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.05;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.affiliate-intelligence-evidence-card-probability > span {
-  color: color-mix(in srgb, var(--tk-v1-success) 82%, var(--tk-v1-fg-default));
-}
-
-.affiliate-intelligence-evidence-card-foundation > span {
-  align-self: start;
-  width: fit-content;
-  padding: 6px 10px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 16%, transparent);
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--tk-v1-accent) 11%, var(--tk-v1-bg-surface));
-  color: color-mix(in srgb, var(--tk-v1-accent) 78%, var(--tk-v1-fg-default));
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1;
 }
 
 .affiliate-metric-label {
   display: inline-flex;
-  gap: 5px;
+  gap: var(--tk-v1-space-1);
   align-items: center;
   max-width: 100%;
-}
-
-.affiliate-metric-label > span:first-child {
-  font-size: inherit;
-  line-height: inherit;
-}
-
-.affiliate-metric-tooltip-trigger {
-  display: inline-grid;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  place-items: center;
-  background: transparent;
-  color: var(--tk-v1-fg-muted);
-  cursor: help;
-  transition:
-    color 140ms ease,
-    background-color 140ms ease;
-}
-
-.affiliate-metric-tooltip-trigger:hover,
-.affiliate-metric-tooltip-trigger:focus-visible {
-  background: color-mix(in srgb, var(--tk-v1-accent) 10%, transparent);
-  color: var(--tk-v1-accent);
-  outline: none;
-}
-
-.affiliate-metric-tooltip-trigger svg {
-  width: 14px;
-  height: 14px;
-  color: currentColor;
-}
-
-.affiliate-intelligence-card-head small {
-  max-width: 360px;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: right;
 }
 
 .affiliate-intelligence-race {
   display: grid;
-  gap: 10px;
-}
-
-.affiliate-intelligence-race-row {
-  display: grid;
-  grid-template-columns: 34px minmax(120px, 0.22fr) minmax(0, 1fr) minmax(66px, auto);
-  align-items: center;
-  gap: 10px;
-}
-
-.affiliate-intelligence-race-icon {
-  width: 34px;
-  height: 34px;
-  background: var(--color-surface);
-  color: var(--tk-v1-fg-secondary);
-}
-
-.affiliate-intelligence-race-model .affiliate-intelligence-race-icon {
-  background: color-mix(in srgb, var(--tk-v1-success) 13%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-success);
-}
-
-.affiliate-intelligence-race-label {
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.affiliate-intelligence-race-row > strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  text-align: right;
-}
-
-.affiliate-intelligence-distribution-card {
-  display: grid;
-  gap: 14px;
-  padding: 16px;
-}
-
-.affiliate-intelligence-distribution-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.affiliate-intelligence-distribution-head span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.affiliate-intelligence-distribution-head strong {
-  display: block;
-  margin-top: 3px;
-  color: var(--tk-v1-fg-default);
-  font-size: 18px;
-  line-height: 1.2;
-}
-
-.affiliate-intelligence-distribution-head small {
-  max-width: 430px;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: right;
-}
-
-.affiliate-intelligence-stat-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
-}
-
-.affiliate-intelligence-tiny-stat {
-  display: grid;
-  gap: 3px;
-  padding: 9px 10px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 8px;
-  background: var(--color-surface);
-}
-
-.affiliate-intelligence-tiny-stat strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 18px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.affiliate-intelligence-tiny-stat small {
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.affiliate-intelligence-distribution-legend,
-.affiliate-intelligence-bucket-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.affiliate-intelligence-distribution-legend span,
-.affiliate-intelligence-bucket-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.affiliate-intelligence-distribution-legend i,
-.affiliate-intelligence-bucket-legend i {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--tk-v1-radius-full);
-}
-
-.affiliate-intelligence-bucket-legend strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-}
-
-.affiliate-intelligence-bucket-legend small {
-  color: var(--tk-v1-fg-muted);
-  font-weight: 600;
-}
-
-.affiliate-bucket-bar-selected,
-.affiliate-bucket-bar-model,
-.affiliate-bucket-legend-selected,
-.affiliate-bucket-legend-model {
-  --affiliate-bucket-color: var(--tk-v1-success);
-}
-
-.affiliate-bucket-bar-historical,
-.affiliate-bucket-bar-rejected,
-.affiliate-bucket-legend-historical,
-.affiliate-bucket-legend-rejected {
-  --affiliate-bucket-color: var(--tk-v1-fg-muted);
-}
-
-.affiliate-bucket-legend-selected i,
-.affiliate-bucket-legend-model i {
-  background: var(--tk-v1-success);
-}
-
-.affiliate-bucket-legend-historical i,
-.affiliate-bucket-legend-rejected i {
-  background: var(--tk-v1-fg-muted);
-}
-
-.affiliate-intelligence-distribution-empty {
-  padding: 14px;
-  border: 1px dashed var(--tk-v1-border-subtle);
-  border-radius: 8px;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  text-align: center;
+  gap: var(--tk-v1-space-3);
 }
 
 .affiliate-intelligence-histogram-panel {
   display: grid;
-  gap: 10px;
+  gap: var(--tk-v1-space-3);
   min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 8px;
-  background: var(--color-surface);
-}
-
-.affiliate-intelligence-histogram-scroll {
-  min-width: 0;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-
-.affiliate-intelligence-histogram-svg {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  height: auto;
-}
-
-.affiliate-intelligence-histogram-grid {
-  stroke: var(--tk-v1-border-subtle);
-  stroke-width: 1;
-}
-
-.affiliate-intelligence-histogram-bar {
-  fill: var(--tk-v1-fg-muted);
-}
-
-.affiliate-intelligence-histogram-bar-actual {
-  fill: var(--tk-v1-accent);
-}
-
-.affiliate-intelligence-histogram-bar-model {
-  fill: var(--tk-v1-success);
-}
-
-.affiliate-intelligence-histogram-bar-below {
-  fill: color-mix(in srgb, var(--tk-v1-fg-muted) 44%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-intelligence-histogram-label {
-  fill: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.affiliate-bucket-legend-actual i {
-  background: var(--tk-v1-accent);
-}
-
-.affiliate-bucket-legend-below i {
-  background: color-mix(in srgb, var(--tk-v1-fg-muted) 44%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-intelligence-footnote {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  padding: 10px 12px;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-}
-
-.affiliate-intelligence-disclaimer {
-  display: inline-grid;
-  place-items: center;
-  color: var(--tk-v1-fg-muted);
-  cursor: help;
 }
 
 @media (max-width: 900px) {
@@ -1846,18 +231,10 @@
     min-width: 0;
   }
 
-  .affiliate-intelligence-controls .affiliate-workspace-shop-select {
-    width: 100%;
-  }
-
   .affiliate-intelligence-dashboard,
   .affiliate-intelligence-model-source,
   .affiliate-model-stage-grid,
-  .affiliate-intelligence-claim-grid,
-  .affiliate-intelligence-claim-section,
-  .affiliate-intelligence-explainers,
-  .affiliate-intelligence-evidence-grid,
-  .affiliate-intelligence-stat-strip {
+  .affiliate-intelligence-claim-section {
     grid-template-columns: 1fr;
   }
 
@@ -1865,46 +242,8 @@
     grid-template-columns: 1fr;
   }
 
-  .affiliate-model-evaluation-strip {
-    grid-template-columns: 1fr;
-  }
-
-  .affiliate-intelligence-scope-rail {
-    margin-inline: 0;
-    padding-inline: 4px;
-  }
-
-  .affiliate-intelligence-card-head,
-  .affiliate-intelligence-distribution-head,
-  .affiliate-intelligence-footnote {
-    grid-template-columns: 1fr;
-  }
-
-  .affiliate-intelligence-card-head,
-  .affiliate-intelligence-distribution-head {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
   .affiliate-intelligence-card-aside {
     justify-items: start;
     min-width: 0;
-  }
-
-  .affiliate-intelligence-card-head small,
-  .affiliate-intelligence-distribution-head small {
-    text-align: left;
-  }
-
-  .affiliate-intelligence-race-row {
-    grid-template-columns: 34px minmax(0, 1fr) minmax(60px, auto);
-  }
-
-  .affiliate-intelligence-race-row > .tk-v1-progress {
-    grid-column: 1 / -1;
-  }
-
-  .affiliate-intelligence-footnote {
-    gap: 4px;
   }
 }

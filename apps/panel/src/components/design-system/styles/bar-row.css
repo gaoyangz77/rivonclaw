@@ -1,0 +1,31 @@
+/* CSS ownership: Design System bar row (TkBarRow; README 6.60). */
+
+.tk-v1-bar-row {
+  display: grid;
+  grid-template-columns: 34px minmax(120px, 0.22fr) minmax(0, 1fr) minmax(66px, auto);
+  align-items: center;
+  gap: var(--tk-v1-space-3);
+}
+
+.tk-v1-bar-row-label {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+}
+
+.tk-v1-bar-row-value {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .tk-v1-bar-row {
+    grid-template-columns: 34px minmax(0, 1fr) minmax(60px, auto);
+  }
+
+  .tk-v1-bar-row > .tk-v1-progress {
+    grid-column: 1 / -1;
+  }
+}

@@ -116,13 +116,14 @@ export function AffiliateMessageAttachmentCard({
               />
             )}
           </MediaPreview>
-          <button
-            type="button"
+          <TkButton
+            variant="link"
+            size="sm"
             className="affiliate-inline-link-button"
             onClick={() => setPreview(null)}
           >
             {t("common.close")}
-          </button>
+          </TkButton>
         </>
       ) : part.attachmentRef ? (
         <TkButton

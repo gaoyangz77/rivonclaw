@@ -28,7 +28,6 @@ export function AffiliateCreatorImportModal({
       onClose={closeProtectionImport}
       title={t("ecommerce.affiliateTeam.protectionImportModalTitle")}
       size="xl"
-      className="affiliate-team-tokens"
       padding="none"
       hideHeader
       closeLabel={t("common.close")}

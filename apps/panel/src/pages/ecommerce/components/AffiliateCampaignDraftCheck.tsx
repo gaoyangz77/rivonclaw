@@ -87,11 +87,12 @@ export function AffiliateCampaignDraftCheck({
   return (
     <TkPanel as="section" padding="none" data-testid="campaign-draft-check">
       <TkPanelHeader
+        density="compact"
         headingLevel={3}
         title={t(`${KEY}.title${mode}`)}
         actions={headline ? <TkBadge tone={headline.tone}>{headline.text}</TkBadge> : undefined}
       />
-      <TkPanelBody>
+      <TkPanelBody padding="sm">
         {phase === "loading" && <TkLoadingState size="inline" label={t(`${KEY}.loading`)} />}
         {phase === "failed" && (
           <TkAlert
@@ -317,68 +318,64 @@ function DraftCheckResult({
       </div>
       <aside className="affiliate-campaign-draft-check-quota" data-testid="campaign-draft-quota">
         {quota && (
-          <TkPanel variant="subtle" padding="md">
-            <div className="affiliate-campaign-draft-check-quota-body">
-              <div>
-                <TkText as="p" strong>
-                  {quota.title}
+          <div className="affiliate-campaign-draft-check-quota-body">
+            <div>
+              <TkText as="p" strong>
+                {quota.title}
+              </TkText>
+              {quota.subtitle && (
+                <TkText as="p" size="supporting" tone="muted">
+                  {quota.subtitle}
                 </TkText>
-                {quota.subtitle && (
-                  <TkText as="p" size="supporting" tone="muted">
-                    {quota.subtitle}
-                  </TkText>
-                )}
-              </div>
-              {quota.oneOff?.used != null && (
-                <TkProgress
-                  label={quota.title}
-                  hideLabel
-                  value={
-                    quota.oneOff.limit !== null && quota.oneOff.limit > 0 ? quota.oneOff.used : 0
-                  }
-                  max={
-                    quota.oneOff.limit !== null && quota.oneOff.limit > 0 ? quota.oneOff.limit : 1
-                  }
-                  valueText={quota.oneOff.valueText ?? undefined}
-                  tone={
-                    quota.oneOff.limit === null
-                      ? "neutral"
-                      : quota.oneOff.used >= quota.oneOff.limit
-                        ? "warning"
-                        : "accent"
-                  }
-                />
               )}
-              {quota.groups.map((group) => (
-                <div
-                  key={group.key}
-                  className="affiliate-campaign-draft-check-group"
-                  data-testid="campaign-draft-quota-group"
-                >
-                  <TkProgress
-                    label={group.label}
-                    value={group.value}
-                    max={group.max}
-                    valueText={group.valueText}
-                    tone={group.tone}
-                    size="sm"
-                  />
-                  <TkCluster>
-                    {group.exhausted ? (
-                      <TkBadge tone="warning">{group.note}</TkBadge>
-                    ) : (
-                      <TkText tone="muted" size="supporting">
-                        {group.note}
-                      </TkText>
-                    )}
-                    {group.targeted && (
-                      <TkBadge tone="info">{t(`${QUOTA_KEY}.card.targeted`)}</TkBadge>
-                    )}
-                  </TkCluster>
-                </div>
-              ))}
             </div>
-          </TkPanel>
+            {quota.oneOff?.used != null && (
+              <TkProgress
+                label={quota.title}
+                hideLabel
+                value={
+                  quota.oneOff.limit !== null && quota.oneOff.limit > 0 ? quota.oneOff.used : 0
+                }
+                max={quota.oneOff.limit !== null && quota.oneOff.limit > 0 ? quota.oneOff.limit : 1}
+                valueText={quota.oneOff.valueText ?? undefined}
+                tone={
+                  quota.oneOff.limit === null
+                    ? "neutral"
+                    : quota.oneOff.used >= quota.oneOff.limit
+                      ? "warning"
+                      : "accent"
+                }
+              />
+            )}
+            {quota.groups.map((group) => (
+              <div
+                key={group.key}
+                className="affiliate-campaign-draft-check-group"
+                data-testid="campaign-draft-quota-group"
+              >
+                <TkProgress
+                  label={group.label}
+                  value={group.value}
+                  max={group.max}
+                  valueText={group.valueText}
+                  tone={group.tone}
+                  size="sm"
+                />
+                <TkCluster>
+                  {group.exhausted ? (
+                    <TkBadge tone="warning">{group.note}</TkBadge>
+                  ) : (
+                    <TkText tone="muted" size="supporting">
+                      {group.note}
+                    </TkText>
+                  )}
+                  {group.targeted && (
+                    <TkBadge tone="info">{t(`${QUOTA_KEY}.card.targeted`)}</TkBadge>
+                  )}
+                </TkCluster>
+              </div>
+            ))}
+          </div>
         )}
         <div className="affiliate-campaign-draft-check-limits" data-testid="campaign-draft-limits">
           {limits.map((line) => (

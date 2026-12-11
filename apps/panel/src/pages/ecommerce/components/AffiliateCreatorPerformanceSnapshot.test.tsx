@@ -128,7 +128,7 @@ it("leaves every field empty at a shop the projection has not reached, never bor
   renderWith(<CreatorPerformanceCompactRow source={source} scopeShopId={OTHER_SHOP} />);
   const row = document.querySelector(".affiliate-creator-compact-performance") as HTMLElement;
   const values = within(row)
-    .getAllByText(/./, { selector: "dd" })
+    .getAllByText(/./, { selector: "strong" })
     .map((node) => node.textContent);
   expect(values).toEqual(Array(7).fill("—"));
 });

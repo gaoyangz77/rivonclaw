@@ -23,4 +23,10 @@ describe("DataPartsLab (Design System page, section 13)", () => {
     fireEvent.click(screen.getByRole("button", { name: "View creators" }));
     expect(panes.getAttribute("data-view")).toBe("second");
   });
+
+  it("shows the compact summary group", () => {
+    const { container } = render(<DataPartsLab />);
+    expect(container.querySelector('[data-density="compact"]')).not.toBeNull();
+    expect(container.querySelector(".tk-v1-kv-compact")).not.toBeNull();
+  });
 });

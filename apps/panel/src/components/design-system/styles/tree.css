@@ -1,0 +1,85 @@
+/* CSS ownership: Design System tree (TkTreeList, TkTreeNode, TkTreeRow, TkTreeGroup; README 6.55). */
+
+.tk-v1-tree-list {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A nested list hangs off a guide line, so depth reads without a fixed level count. */
+.tk-v1-tree-list-nested {
+  margin: var(--tk-v1-space-2) 0 0 var(--tk-v1-space-4);
+  padding-left: var(--tk-v1-space-4);
+  border-left: 1px solid var(--tk-v1-border-default);
+}
+
+.tk-v1-tree-node {
+  min-width: 0;
+}
+
+.tk-v1-tree-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-tree-row-identity {
+  display: flex;
+  flex: 1 1 220px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.tk-v1-tree-row-controls {
+  display: flex;
+  flex: 0 1 300px;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-tree-row-controls > :first-child:not(:last-child) {
+  flex: none;
+}
+
+.tk-v1-tree-row-controls > :last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tk-v1-tree-row-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  margin-left: auto;
+}
+
+.tk-v1-tree-group {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-tree-group-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tk-v1-space-2);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-tree-group-header small {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+}

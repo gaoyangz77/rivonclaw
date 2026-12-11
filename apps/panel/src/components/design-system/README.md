@@ -939,6 +939,10 @@ label column (`labelWidth` `sm` 120px, `md` 160px; `--tk-v1-kv-label-*`).
   (`overflow="truncate"`, per list or per item).
 - An item with `sensitive` is marked for privacy mode exactly as `TkPrivate` does, and its tooltip
   is suppressed while masked.
+- `density="compact"` tightens the row pitch from 32px to 24px for a summary that sits beside
+  others and must fit one screen (the wizard's review groups). `TkPanelHeader density="compact"`
+  trims the band's top and bottom inset from 12px to 8px for the same case. Everywhere else keep
+  the default.
 - Product code never places a label at one edge of a wide surface and its value at the other, and
   never builds its own label/value rows.
 
@@ -1443,6 +1447,148 @@ a 36px avatar (the first letter of the name when the picture is missing or fails
 detail line. With `onOpen` and `openLabel` the whole cell is one button. A status is a `TkBadge`
 inside `primary`. `TkInteractiveTableRow highlighted` tints a row the seller just created.
 `.data-card-hover` (6.36) gives a custom data surface the card hover elevation.
+
+### 6.55 Tree (`TkTreeList`, `TkTreeNode`, `TkTreeRow`, `TkTreeGroup`)
+
+A hierarchy of people or things that each have a place in it: a lead and the BDs who report to them,
+a category and its children. `TkTreeList` is one level, `TkTreeNode` one entry, and `nested` on a
+list inside a node hangs it off a guide line, so a tree of any depth is the same two parts repeated.
+`TkTreeRow` is the framed row of a node with three slots: `identity` (a role badge, a name over its
+detail line as `TkCellStack`, status badges) takes the spare width; `controls` places the node in the
+tree (a "Reports to" label and a compact select; its last child stretches); `actions` are the row's
+own small ghost buttons at the trailing edge. The slots wrap onto a second line rather than squeeze
+each other. `TkTreeGroup` is a titled set of nodes beside the tree ("Not under any lead") with a
+quiet `count`. For a flat list with no placement use `TkItemList`; for a list of records use a table.
+
+### 6.56 Drop zone (`TkDropZone`)
+
+The area a file is dropped on, with a button for the other way in. `icon`, `title`, an optional
+`description`, `action` (a secondary `TkButton`) and `hint` (the accepted formats). `dragging` raises
+the accent while a file is over it; `busy` dims it and shows the progress cursor while the file is
+read (`title` then says what is happening). The caller owns the drag handlers and the hidden file
+input. A file field inside a form is a plain field, not a drop zone.
+
+### 6.57 Option grid (`TkOptionGrid`)
+
+A responsive grid of short options, mostly checkboxes: the shops of a region, the regions of a site.
+As many columns as fit; `minWidth` `xs` (96px) for a short code such as a region, `md` (180px, the
+default) for a name such as a shop. `as="ul"` when the options are list items. A choice between a
+few explained alternatives is `TkChoiceCards`; chips are `TkChipSelect`.
+
+### 6.58 Text value styles and panel dividers
+
+`TkText` takes `mono` (a value the seller copies, such as a generated password), `breakAnywhere`
+(a long address or code wraps instead of overflowing) and `selectAll` (one click selects the whole
+value), and the `danger` tone for a short error or an irreversible-action note. `TkPanelBody`
+takes `divided` (a hairline above, for a later row of a framed panel such as an account scope row)
+and `tone="danger"` (the tinted zone for removing the thing the panel shows). `TkCluster as="ul"`
+is a wrapping set of badges that a screen reader should count; `nowrap` keeps the actions of a table
+row on one line.
+
+### 6.59 Tag (`TkTag`, `TkBadge dashed`)
+
+A short label stuck on a record: a creator's tags, the shops it works with, the tier it holds.
+`tone` `accent` (default) a tag the seller or the AI put on, `warning` a system flag, `neutral` a
+quiet empty state. `dashed` marks the tag that stands for the ones that did not fit ("+3"), with
+the full list in `title`. With `onEdit` and `onRemove` the tag carries its own pencil and cross
+buttons (name them with `editLabel` and `removeLabel`), so a list of tags is edited in place.
+A status is `TkBadge` (`dashed` there is the same overflow outline); a toggle among options is
+`TkChipSelect`; a pick from a long list is `TkTagPicker`.
+
+### 6.60 Icon tile, figure badge and bar row (`TkIconTile`, `TkFigureBadge`, `TkBarRow`)
+
+`TkIconTile` is a rounded square that holds one decorative icon (`tone` neutral, accent, success;
+`size` sm 26px, md 34px); the tile sizes and strokes the child `svg`. `TkFigureBadge` is one big
+result in a tinted badge (`value`, `caption`, `tone` success or danger), the figure a comparison
+card leads with at the end of its `TkPanelHeader`. `TkBarRow` is one row of a head-to-head: tile,
+label, `TkProgress` bar, figure. Give each row `share` (0 to 100) scaled against the longest of the
+group, `tone="success"` for the row the card is about and `neutral` for the baseline. The row stacks
+the bar under the label below 900px. A single quota is `TkProgress`; a split of a whole is
+`TkSegmentedMeter`.
+
+### 6.61 Decision bundle (`TkDecisionBundle`, `TkDecisionRow`, `TkDecisionCell`, `TkDecisionFacts`, `TkDecisionReason`)
+
+Several items approved together, side by side. `TkDecisionBundle` is the bordered frame: `eyebrow`,
+a one-line `summary`, a quiet `note` at the head's trailing end for what approving covers, and an
+optional `lead` for facts that hold for every row. Each `TkDecisionRow` has the item's `index`, its
+`identity` (name, `TkDecisionFacts` for ids and shop, stock) and up to three `TkDecisionCell`s
+(`tone` `signal` for the figure the model's call rests on, `history` for past behaviour, `plain`).
+A rejection's `reason` (`TkDecisionReason` with a `title` and an explanation) takes the full width
+under the cells. Below 980px the cells wrap under the identity. A plain list of records is
+`TkItemList`; a table to browse is `TkTableFrame`.
+
+### 6.62 Device pairing (`TkQrPanel`, `TkQrCard`, `TkQrSuccess`, `TkLiveDot`)
+
+The flow that links a phone to a channel. `TkQrPanel brand="whatsapp"` is the tinted surface that
+holds a head, the card and any waiting or error state (a `TkAlert danger` with actions, or
+`TkLoadingState inline`). `TkQrCard` puts the QR image beside the numbered `steps`, a `hint` of what
+happens next, an optional pairing `code` and `actions`; the QR is always black on white so a phone
+can read it, and it stacks under 720px. `TkQrSuccess` is the finished state: a brand tick, the
+`title`, the `detail` of what was connected and an `action`. `TkLiveDot` pulses beside a head that
+waits for the phone (reduced motion stops it). Brand colours are the `--tk-v1-brand-*` tokens.
+
+### 6.63 Extensions added in ADR-169 phase 2
+
+- `TkMetric`: `labelInfo` (an info tip after the label), `valueTone="success"`, `highlight` (the one
+  card of a row the verdict rests on), `size="sm"` (supporting-size figure for a row of facts inside a
+  list row), `notes` (several quiet lines), and a node as `value` (a badge instead of a number).
+- `TkPanel`: `tone="accent" | "warning"` tints a `subtle` or `framed` panel for a suggestion or flag.
+- `TkEmptyState`: `title` may be a node, for a masked name (`TkPrivate`).
+- `TkSelectableList`: `layout="rail"` lays the rows out as a wrapping grid of cards; an item takes
+  `icon` (a `TkIconTile`), `trailing` (a check or an info mark) and `muted` (nothing to show yet).
+- `TkInfoTip`: `ariaLabel` for a button name that says what the tip is about.
+- Avatar classes (`tkAvatarClass("lg")`, `tkAvatarFallbackClass`): the rounded-square avatar a
+  `CreatorAvatarImage` wears (the photo, or the first letter when there is none).
+- `TkChartLegend`, `TkChartHistogram`, `TkChartDonut`, `TkChartShareList` (6.30): the legend, the
+  grouped histogram, the donut and the share list of a distribution; `TK_CHART_TONE` maps the tones
+  `accent`, `success`, `muted`, `faint` to the chart tokens.
+
+### 6.64 Record cards, insets and small record parts
+
+- `TkRecordCard` (`as`, `interactive`, `flat`) is the card a record is shown in: a bordered surface
+  with a hover state when it opens something. `TkRecordCardHead` is its quiet band (who it is about
+  on the left, badges on the right); `TkRecordCardFoot` is the decision bar at the bottom.
+- `TkRecordName` is the name on a card as a button that opens the record (semibold, one line, accent
+  on hover); `disabled` keeps the look and opens nothing. `TkStackedBadge` is a badge of two lines
+  (a status over its kind) for a card head; with no second line use `TkBadge`.
+- `TkInset` (`as`, `tone`, `padding`, `dashed`) is a bordered box inside a panel or card, with no
+  title. Tones: `surface` (card colour inside a subtle area), `subtle` (default), `accent` (a decision
+  to review), `info` (a bundled message), `success`, `warning`, `danger`; `dashed` marks an area that
+  is missing something. Use it for a message preview, a shop's state, a fact tile, an id row.
+- `TkRoundAvatar` (`name`, `size="sm"` 34px or `"md"` 42px, `onOpen` + `openLabel`) is a person as a
+  circle: the picture as `children`, or the first letter on an accent tint. With `onOpen` it is a
+  button with a hover ring. The rounded-square avatar of 6.63 (`tkAvatarClass`) is a different
+  contract.
+- `TkCopyChip` (`tone="neutral" | "muted" | "accent"`) is a pill button with a copy icon for a
+  platform id (accent) or a system id (muted).
+- `tkTextRole.label | caption | copy | title | fine` are class lists for a text element whose tag
+  matters (`h3`, `small`, a `div` a stylesheet places): `className={`${tkTextRole.label} my-slot`}`.
+  `tkFocusRegionClass` marks a region the keyboard scrolls (`tabIndex={0}`); a `TkPanelBody scroll`
+  with a tabIndex already has the inside focus ring. `TkModalBody tone="subtle"` puts a dialog body on
+  the quiet page colour when its content is a set of cards.
+
+### 6.65 Timeline and conversation
+
+- `TkTimeline` (an `ol`) with `TkTimelineItem` (`meta`, `current`), `TkTimelineGap` (a "3 days later"
+  divider, `as="li" | "div"`) and `TkTimelineDot` lists events on a rail. The event itself is usually
+  a `TkInset`. A view that lays out its own rows (events on two sides of a centre rail) uses
+  `TkTimelineDot` and `TkTimelineGap as="div"` directly.
+- `TkChatThread` is the scroll area of a conversation read as a record; `TkChatMessage`
+  (`side="start" | "end" | "center"`, `meta`, `text`) is one bubble; `TkChatRefStack` and
+  `TkChatRefCard` (`tone="product" | "sample" | "collaboration"`, `leading` a 52px picture or letter)
+  are the cards a message points at; `TkChatChips` is the quiet chip row (files, ids).
+
+### 6.66 Product shown inside another record
+
+- `TkProductSummary` (`label`, `cover`, `interactive`, `missing`, `bodyClassName`) names a product in
+  another record: an 88px cover and the product's own lines. `TkProductSummaryCover` takes the picture
+  as `children` (an empty one is a placeholder) and `onEnlarge` + `enlargeLabel` to make it a zoom
+  button; `TkProductSummaryTitle` is the two-line title (masked in privacy mode unless `sensitive`
+  is false). `TkProductGallery` (`primary`, `thumbs`, `onEnlarge`) is one large picture and a strip of
+  thumbnails; `TkImagePreview` (`label`, `closeLabel`) shows a picture large in a dialog.
+- `TkText` gained the elements `p`, `div`, `small`, `strong`, `time`, `h3`, `h4`, the sizes `micro`
+  (12px), `lead` (16px) and `title` (18px), `lines` (2, 3 or 4 lines then an ellipsis),
+  `preserveBreaks` (keep the writer's line breaks), `numeric` (tabular figures) and `dateTime`.
 
 ## 7. AI interaction patterns
 

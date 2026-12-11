@@ -3,7 +3,7 @@
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { TkAlert, TkBadge, TkButton, TkEmptyState } from "./Primitives.js";
+import { TkAlert, TkBadge, TkButton, TkEmptyState, TkMetric, TkPanel } from "./Primitives.js";
 
 afterEach(cleanup);
 
@@ -201,5 +201,51 @@ describe("TkButton badges", () => {
       </>,
     );
     expect(container.querySelector(".tk-v1-button-badges")).toBeNull();
+  });
+});
+
+describe("TkMetric extensions", () => {
+  it("adds an info tip to the label, a success value, a highlight and several notes", () => {
+    const { container } = render(
+      <TkMetric
+        label="Probability"
+        labelInfo="How likely the AI beats the baseline"
+        value="90%"
+        valueTone="success"
+        highlight
+        size="sm"
+        notes={["First note", "Second note"]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "How likely the AI beats the baseline" })).toBeTruthy();
+    expect(container.querySelector("strong.tk-v1-metric-value-success")?.textContent).toBe("90%");
+    expect(container.querySelector(".tk-v1-metric-highlight.tk-v1-metric-sm")).not.toBeNull();
+    expect(Array.from(container.querySelectorAll(".tk-v1-metric-note-line")).map((n) => n.textContent)).toEqual([
+      "First note",
+      "Second note",
+    ]);
+  });
+
+  it("renders a node as the value, for a badge in place of a number", () => {
+    render(<TkMetric label="Foundation" value={<TkBadge tone="info">Strong</TkBadge>} />);
+    expect(screen.getByText("Strong")).toBeTruthy();
+  });
+});
+
+describe("TkPanel tone", () => {
+  it("adds the tone class", () => {
+    const { container } = render(
+      <TkPanel variant="subtle" tone="accent">
+        body
+      </TkPanel>,
+    );
+    expect(container.querySelector(".tk-v1-panel-tone-accent")).not.toBeNull();
+  });
+});
+
+describe("TkEmptyState title node", () => {
+  it("accepts a node as the title", () => {
+    render(<TkEmptyState title={<em>Masked name</em>} />);
+    expect(screen.getByText("Masked name").tagName).toBe("EM");
   });
 });

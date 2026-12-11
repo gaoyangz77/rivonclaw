@@ -8,7 +8,10 @@ import {
   TkButton,
   TkCluster,
   TkConfirmDialog as ConfirmDialog,
+  TkDisclosure,
   TkEmptyState,
+  TkItemList,
+  TkItemListRow,
   TkLoadingState,
   TkPanel,
   TkPanelBody,
@@ -275,27 +278,30 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
       </TkPanel>
 
       {archivedCount > 0 && (
-        <details className="affiliate-team-structure-archived">
-          <summary>
-            {t("ecommerce.affiliateTeam.teamStructureArchivedTitle", { count: archivedCount })}
-          </summary>
-          <ul className="affiliate-team-structure-list">
+        <TkDisclosure
+          label={t("ecommerce.affiliateTeam.teamStructureArchivedTitle", { count: archivedCount })}
+        >
+          <TkItemList>
             {tree.archivedLeads.map((lead) => (
-              <li className="affiliate-team-structure-archived-row" key={lead.id}>
-                <TkBadge tone="info">{t("ecommerce.affiliateTeam.teamLeadRole")}</TkBadge>
-                <TkPrivate>{lead.displayName}</TkPrivate>
-                <small>{formatLocalizedDate(lead.archivedAt, i18n.language)}</small>
-              </li>
+              <TkItemListRow
+                key={lead.id}
+                title={<TkPrivate>{lead.displayName}</TkPrivate>}
+                badges={<TkBadge tone="info">{t("ecommerce.affiliateTeam.teamLeadRole")}</TkBadge>}
+                description={formatLocalizedDate(lead.archivedAt, i18n.language)}
+              />
             ))}
             {archivedAdmins.map((admin) => (
-              <li className="affiliate-team-structure-archived-row" key={admin.id}>
-                <TkBadge tone="accent">{t("ecommerce.affiliateTeam.regionAdminRole")}</TkBadge>
-                <TkPrivate>{admin.displayName}</TkPrivate>
-                <small>{formatLocalizedDate(admin.archivedAt, i18n.language)}</small>
-              </li>
+              <TkItemListRow
+                key={admin.id}
+                title={<TkPrivate>{admin.displayName}</TkPrivate>}
+                badges={
+                  <TkBadge tone="accent">{t("ecommerce.affiliateTeam.regionAdminRole")}</TkBadge>
+                }
+                description={formatLocalizedDate(admin.archivedAt, i18n.language)}
+              />
             ))}
-          </ul>
-        </details>
+          </TkItemList>
+        </TkDisclosure>
       )}
 
       {leadEditor && !leadEditorMissing && (

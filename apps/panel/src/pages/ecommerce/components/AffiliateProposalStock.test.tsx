@@ -59,8 +59,8 @@ describe("Affiliate proposal stock", () => {
     const reason = screen.getByText(
       rejection.steps[0].sampleReviewIntent!.rejectReasonExplanation!,
     );
-    expect(reason.closest(".affiliate-sample-decision-reason")).toBeTruthy();
-    expect(reason.closest(".affiliate-sample-decision-metric")).toBeNull();
+    expect(reason.closest(".tk-v1-decision-reason")).toBeTruthy();
+    expect(reason.closest(".tk-v1-decision-cell")).toBeNull();
     expect(container.querySelector(".tk-v1-badge-danger")?.textContent).toBe("拒绝");
   });
 

@@ -18,7 +18,15 @@ import {
   creatorSystemTagLabel,
 } from "../affiliate-creator-system-tags.js";
 import panelI18n from "../../../i18n/index.js";
-import { TkButton, TkPanel, TkPanelBody } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkButton,
+  TkField,
+  TkPanel,
+  TkPanelBody,
+  TkTag,
+  TkText,
+} from "../../../components/design-system/index.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
 
 export type CreatorManualTagChange = {
@@ -321,39 +329,41 @@ export function AffiliateCreatorManualTagEditor({
       <div className="affiliate-relationship-work-side-card-head">
         <span>{t("ecommerce.affiliateWorkspace.systemTags.editorTitle")}</span>
       </div>
-      <div className="affiliate-system-tag-editor">
-        <strong>{t("ecommerce.affiliateWorkspace.systemTags.title")}</strong>
+      <TkPanel variant="subtle" padding="sm" className="affiliate-system-tag-editor">
+        <TkText strong>{t("ecommerce.affiliateWorkspace.systemTags.title")}</TkText>
         <p className="form-hint">{t("ecommerce.affiliateWorkspace.systemTags.hint")}</p>
         <div className="affiliate-system-tag-options">
           {systemTagDefinitions.map((definition) => {
             const attached = systemTags.includes(definition.tag);
             return (
-              <div className="affiliate-system-tag-option" key={definition.tag}>
-                <div>
-                  <strong>{creatorSystemTagLabel(t, definition.tag)}</strong>
-                  <span>{creatorSystemTagDescription(t, definition.tag)}</span>
-                </div>
-                <TkButton
-                  variant={attached ? "secondary" : "primary"}
-                  size="sm"
-                  type="button"
-                  onClick={() => void setSystemTag(definition.tag, attached)}
-                  disabled={busy}
-                >
-                  {t(
-                    attached
-                      ? "ecommerce.affiliateWorkspace.systemTags.remove"
-                      : "ecommerce.affiliateWorkspace.systemTags.add",
-                  )}
-                </TkButton>
-              </div>
+              <TkAlert
+                key={definition.tag}
+                tone="warning"
+                title={creatorSystemTagLabel(t, definition.tag)}
+                actions={
+                  <TkButton
+                    variant={attached ? "secondary" : "primary"}
+                    size="sm"
+                    type="button"
+                    onClick={() => void setSystemTag(definition.tag, attached)}
+                    disabled={busy}
+                  >
+                    {t(
+                      attached
+                        ? "ecommerce.affiliateWorkspace.systemTags.remove"
+                        : "ecommerce.affiliateWorkspace.systemTags.add",
+                    )}
+                  </TkButton>
+                }
+              >
+                {creatorSystemTagDescription(t, definition.tag)}
+              </TkAlert>
             );
           })}
         </div>
-        <div className="affiliate-manual-tag-last-change">
-          {lastSystemTagChange ? (
-            <span>
-              {t(
+        <TkText as="div" tone="muted" size="supporting">
+          {lastSystemTagChange
+            ? t(
                 lastSystemTagChange.added
                   ? "ecommerce.affiliateWorkspace.systemTags.lastChangeAdded"
                   : "ecommerce.affiliateWorkspace.systemTags.lastChangeRemoved",
@@ -361,84 +371,56 @@ export function AffiliateCreatorManualTagEditor({
                   time: formatManualTagChangeTime(lastSystemTagChange.occurredAt),
                   source: manualTagChangeSourceLabel(t, lastSystemTagChange.actorType),
                 },
-              )}
-            </span>
-          ) : (
-            <span>{t("ecommerce.affiliateWorkspace.systemTags.noChanges")}</span>
-          )}
-        </div>
-      </div>
+              )
+            : t("ecommerce.affiliateWorkspace.systemTags.noChanges")}
+        </TkText>
+      </TkPanel>
 
-      <div className="affiliate-tag-editor-section-title">
-        <strong>{t("ecommerce.affiliateWorkspace.manualTags.title")}</strong>
-      </div>
+      <TkText strong className="affiliate-tag-editor-section-title">
+        {t("ecommerce.affiliateWorkspace.manualTags.title")}
+      </TkText>
       <p className="form-hint">{t("ecommerce.affiliateWorkspace.manualTags.hint")}</p>
 
       <div className="affiliate-creator-tag-list">
         {manualTags.length ? (
           manualTags.map((tag) => (
-            <span className="affiliate-creator-tag" key={tag.id}>
-              <span>{tag.name}</span>
-              {canEditTagDefinitions ? (
-                <button
-                  className="affiliate-creator-tag-rename"
-                  type="button"
-                  onClick={() => openRename(tag.id, tag.name)}
-                  disabled={busy}
-                  aria-label={t("ecommerce.affiliateWorkspace.manualTags.rename", {
-                    name: tag.name,
-                  })}
-                  title={t("ecommerce.affiliateWorkspace.manualTags.rename", { name: tag.name })}
-                >
-                  ✎
-                </button>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => void remove(tag.id)}
-                disabled={busy}
-                aria-label={t("ecommerce.affiliateWorkspace.manualTags.remove", { name: tag.name })}
-                title={t("ecommerce.affiliateWorkspace.manualTags.remove", { name: tag.name })}
-              >
-                ×
-              </button>
-            </span>
+            <TkTag
+              key={tag.id}
+              onEdit={canEditTagDefinitions ? () => openRename(tag.id, tag.name) : undefined}
+              editLabel={t("ecommerce.affiliateWorkspace.manualTags.rename", { name: tag.name })}
+              onRemove={() => void remove(tag.id)}
+              removeLabel={t("ecommerce.affiliateWorkspace.manualTags.remove", { name: tag.name })}
+              disabled={busy}
+            >
+              {tag.name}
+            </TkTag>
           ))
         ) : (
-          <span className="affiliate-creator-tag-empty">
-            {t("ecommerce.affiliateWorkspace.manualTagsEmpty")}
-          </span>
+          <TkTag tone="neutral">{t("ecommerce.affiliateWorkspace.manualTagsEmpty")}</TkTag>
         )}
       </div>
 
       {renameTarget ? (
-        <div className="affiliate-manual-tag-rename">
-          <label className="affiliate-filter-field">
-            <span>
-              {t("ecommerce.affiliateWorkspace.manualTags.renameLabel", {
-                name: renameTarget.name,
-              })}
-            </span>
-            <input
-              className="affiliate-attention-search"
-              value={renameDraft}
-              onChange={(event) => setRenameDraft(event.target.value)}
-              placeholder={t("ecommerce.affiliateWorkspace.manualTags.renamePlaceholder")}
-              aria-label={t("ecommerce.affiliateWorkspace.manualTags.renameLabel", {
-                name: renameTarget.name,
-              })}
-              autoFocus
-            />
-          </label>
-          <p className="affiliate-manual-tag-rename-scope">
+        <TkPanel variant="subtle" tone="accent" padding="sm" className="affiliate-manual-tag-rename">
+          <TkField
+            width="lg"
+            label={t("ecommerce.affiliateWorkspace.manualTags.renameLabel", {
+              name: renameTarget.name,
+            })}
+            value={renameDraft}
+            onChange={(event) => setRenameDraft(event.target.value)}
+            placeholder={t("ecommerce.affiliateWorkspace.manualTags.renamePlaceholder")}
+            autoFocus
+          />
+          <TkText as="p" tone="secondary" size="supporting">
             {t("ecommerce.affiliateWorkspace.manualTags.renameScopeWarning")}
-          </p>
+          </TkText>
           {renameIssue === "DUPLICATE" ? (
-            <p className="affiliate-manual-tag-rename-error">
+            <TkAlert tone="danger">
               {t("ecommerce.affiliateWorkspace.manualTags.renameDuplicate", {
                 name: renameDraft.trim(),
               })}
-            </p>
+            </TkAlert>
           ) : null}
           <div className="affiliate-manual-tag-rename-actions">
             <TkButton
@@ -462,41 +444,36 @@ export function AffiliateCreatorManualTagEditor({
                 : t("ecommerce.affiliateWorkspace.manualTags.renameConfirm")}
             </TkButton>
           </div>
-        </div>
+        </TkPanel>
       ) : null}
 
-      <label className="affiliate-filter-field affiliate-manual-tag-search">
-        <span>{t("ecommerce.affiliateWorkspace.manualTags.searchLabel")}</span>
-        <input
-          className="affiliate-attention-search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t("ecommerce.affiliateWorkspace.manualTags.searchPlaceholder")}
-          aria-label={t("ecommerce.affiliateWorkspace.manualTags.searchLabel")}
-        />
-      </label>
+      <TkField
+        width="lg"
+        className="affiliate-manual-tag-search"
+        label={t("ecommerce.affiliateWorkspace.manualTags.searchLabel")}
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder={t("ecommerce.affiliateWorkspace.manualTags.searchPlaceholder")}
+      />
 
       <TkPanel variant="subtle" padding="none" className="affiliate-manual-tag-options-frame">
-        <TkPanelBody
-          scroll
-          padding="sm"
-          className="affiliate-policy-option-grid affiliate-manual-tag-options"
-        >
+        <TkPanelBody scroll padding="sm" className="affiliate-manual-tag-options">
           {selectable.length === 0 ? (
-            <div className="affiliate-policy-option-empty">
+            <TkText tone="muted" size="supporting">
               {t("ecommerce.affiliateWorkspace.manualTags.noSelectable")}
-            </div>
+            </TkText>
           ) : (
             selectable.map((tag) => (
-              <button
+              <TkButton
                 key={tag.id}
-                className="affiliate-policy-option"
+                variant="secondary"
+                size="sm"
                 type="button"
                 onClick={() => void assign(tag.id)}
                 disabled={busy}
               >
                 {tag.name}
-              </button>
+              </TkButton>
             ))
           )}
         </TkPanelBody>
@@ -515,10 +492,9 @@ export function AffiliateCreatorManualTagEditor({
         </TkButton>
       ) : null}
 
-      <div className="affiliate-manual-tag-last-change">
-        {lastChange ? (
-          <span>
-            {t(
+      <TkText as="div" tone="muted" size="supporting">
+        {lastChange
+          ? t(
               lastChange.added
                 ? "ecommerce.affiliateWorkspace.manualTags.lastChangeAdded"
                 : "ecommerce.affiliateWorkspace.manualTags.lastChangeRemoved",
@@ -526,12 +502,9 @@ export function AffiliateCreatorManualTagEditor({
                 time: formatManualTagChangeTime(lastChange.occurredAt),
                 source: manualTagChangeSourceLabel(t, lastChange.actorType),
               },
-            )}
-          </span>
-        ) : (
-          <span>{t("ecommerce.affiliateWorkspace.manualTags.noChanges")}</span>
-        )}
-      </div>
+            )
+          : t("ecommerce.affiliateWorkspace.manualTags.noChanges")}
+      </TkText>
     </section>
   );
 }

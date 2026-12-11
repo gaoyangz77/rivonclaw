@@ -1,0 +1,78 @@
+/* CSS ownership: Design System timeline (TkTimeline, TkTimelineItem, TkTimelineGap; README 6.65). */
+
+.tk-v1-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-v1-timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 10px;
+  padding: 2px 0 var(--tk-v1-space-3);
+}
+
+.tk-v1-timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: calc(-1 * var(--tk-v1-space-3));
+  left: 6px;
+  width: 1px;
+  background: var(--tk-v1-border-subtle);
+}
+
+.tk-v1-timeline-dot {
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border: 2px solid color-mix(in srgb, var(--tk-v1-accent) 60%, var(--tk-v1-border-subtle));
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-timeline-item-current > .tk-v1-timeline-dot {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-accent);
+}
+
+.tk-v1-timeline-content {
+  min-width: 0;
+}
+
+.tk-v1-timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  margin-bottom: var(--tk-v1-space-1);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-timeline-gap {
+  display: grid;
+  grid-template-columns: minmax(24px, 1fr) auto minmax(24px, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 3px 2px 7px;
+  list-style: none;
+}
+
+.tk-v1-timeline-gap-line {
+  height: 1px;
+  background: var(--tk-v1-border-subtle);
+}
+
+.tk-v1-timeline-gap-label {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+}

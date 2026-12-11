@@ -277,10 +277,13 @@ export function TkTooltip({
 /** Accessible help affordance backed by the shared portal tooltip. */
 export function TkInfoTip({
   label,
+  ariaLabel,
   placement = "top",
   className,
 }: {
   label: string;
+  /** The button's accessible name when it must say what the tip is about ("Reference range: ..."); defaults to `label`. */
+  ariaLabel?: string;
   placement?: TkTooltipPlacement;
   className?: string;
 }) {
@@ -289,7 +292,7 @@ export function TkInfoTip({
       label={label}
       placement={placement}
       trigger={(props) => (
-        <button {...props} className={cx("tk-v1-info-tip", className)} aria-label={label}>
+        <button {...props} className={cx("tk-v1-info-tip", className)} aria-label={ariaLabel ?? label}>
           <CircleHelp size={15} strokeWidth={1.75} aria-hidden="true" />
         </button>
       )}
@@ -759,6 +762,8 @@ export interface TkModalBodyProps extends HTMLAttributes<HTMLDivElement> {
    * stay in place and the inset stays inside the scroll box, so the scrollbar meets the edge.
    */
   scroll?: boolean;
+  /** `subtle` puts the body on the quiet page colour, for a dialog whose content is a set of cards. */
+  tone?: "subtle";
 }
 
 /**
@@ -766,10 +771,21 @@ export interface TkModalBodyProps extends HTMLAttributes<HTMLDivElement> {
  * inset, the way `TkPanelBody` does inside `TkPanel padding="none"`. Between `TkModalHeader` and
  * `TkModalFooter`.
  */
-export function TkModalBody({ scroll = false, className, children, ...props }: TkModalBodyProps) {
+export function TkModalBody({
+  scroll = false,
+  tone,
+  className,
+  children,
+  ...props
+}: TkModalBodyProps) {
   return (
     <div
-      className={cx("tk-v1-modal-body", scroll && "tk-v1-modal-body-scroll", className)}
+      className={cx(
+        "tk-v1-modal-body",
+        scroll && "tk-v1-modal-body-scroll",
+        tone && `tk-v1-modal-body-${tone}`,
+        className,
+      )}
       {...props}
     >
       {children}

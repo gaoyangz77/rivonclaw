@@ -1,0 +1,21 @@
+/* CSS ownership: Design System option grid (TkOptionGrid; README 6.57). */
+
+.tk-v1-option-grid {
+  display: grid;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-v1-option-grid-xs {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+.tk-v1-option-grid-md {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.tk-v1-option-grid > * {
+  min-width: 0;
+}

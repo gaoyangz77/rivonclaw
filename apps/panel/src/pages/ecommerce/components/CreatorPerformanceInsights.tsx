@@ -4,13 +4,17 @@ import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { normalizeLanguageCode } from "../../../i18n/meta.js";
 import {
-  TkEmptyState,
   TkButton,
-  TkTooltip,
+  TkChartDonut,
+  TkChartShareList,
+  TkEmptyState,
   TkMetric,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
+  TkStatGrid,
+  TkText,
+  TkTooltip,
 } from "../../../components/design-system/index.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
 import "./CreatorPerformanceInsights.css";
@@ -94,7 +98,9 @@ export const CreatorPerformanceInsights = observer(function CreatorPerformanceIn
             formatPercent={percent}
           />
         ) : (
-          <p className="creator-performance-unavailable">{text("unavailable")}</p>
+          <TkText as="p" tone="muted" size="supporting">
+            {text("unavailable")}
+          </TkText>
         )}
       </TkPanelBody>
     </TkPanel>
@@ -103,11 +109,11 @@ export const CreatorPerformanceInsights = observer(function CreatorPerformanceIn
     <TkPanel as="section" padding="none" aria-label={text(title)}>
       <TkPanelHeader title={text(title)} />
       <TkPanelBody>
-        <div className="creator-performance-metrics">
+        <TkStatGrid minItemWidth="xs">
           {rows.map(([key, value]) => (
             <TkMetric key={key} label={text(key)} value={value ?? "—"} />
           ))}
-        </div>
+        </TkStatGrid>
       </TkPanelBody>
     </TkPanel>
   );
@@ -121,10 +127,12 @@ export const CreatorPerformanceInsights = observer(function CreatorPerformanceIn
   return (
     <div className="creator-performance-insights">
       <div className="creator-performance-caption">
-        <span>{text("snapshot")}</span>
-        <time dateTime={details.observedAt}>
+        <TkText tone="muted" size="supporting">
+          {text("snapshot")}
+        </TkText>
+        <TkText as="time" tone="muted" size="supporting" dateTime={details.observedAt}>
           {formatLocalizedDateTime(details.observedAt, i18n.language)}
-        </time>
+        </TkText>
       </div>
       <div className="creator-performance-sales">
         {card("channelGmv", details.contentGmvDistribution, "donut")}
@@ -143,7 +151,9 @@ export const CreatorPerformanceInsights = observer(function CreatorPerformanceIn
           "bars",
         )}
       </div>
-      <p className="creator-performance-note">{text("shareNote")}</p>
+      <TkText as="p" tone="muted" size="supporting">
+        {text("shareNote")}
+      </TkText>
       <div className="creator-performance-activity">
         {metrics("collaboration", [
           ["promotedProducts", count(details.promotedProductCount)],
@@ -192,100 +202,33 @@ function ShareChart({
   title: string;
   formatPercent: (value: number) => string;
 }) {
-  let offset = 0;
-  // A neutral track remains visible for shares the platform did not report.
-  // Never stretch partial demographics or top-region results to fill 100%.
-  const segments = items.map((item) => {
-    const start = offset;
-    const size = Math.min(item.share * 100, Math.max(0, 100 - start));
-    offset += size;
-    return { ...item, start, size };
-  });
+  const segments = items.map((item) => ({
+    key: item.key,
+    share: item.share,
+    valueText: formatPercent(item.share),
+    label: item.tooltip ? (
+      <TkTooltip
+        label={`${item.label} (${item.tooltip})`}
+        trigger={(props) => (
+          <TkButton {...props} variant="ghost" size="sm">
+            {item.label}
+          </TkButton>
+        )}
+      />
+    ) : (
+      item.label
+    ),
+  }));
   return (
     <div className={`creator-performance-share-chart creator-performance-share-chart-${kind}`}>
       {kind === "donut" ? (
-        <svg
-          className="creator-performance-donut"
-          viewBox="0 0 120 120"
-          role="img"
-          aria-label={title}
-        >
-          <title>
-            {items.map((item) => `${item.label}: ${formatPercent(item.share)}`).join(", ")}
-          </title>
-          <circle
-            className="creator-performance-track"
-            cx="60"
-            cy="60"
-            r="46"
-            fill="none"
-            strokeWidth="14"
-          />
-          {segments.map((item, index) => (
-            <circle
-              key={item.key}
-              className={`creator-performance-tone-${index % 5}`}
-              cx="60"
-              cy="60"
-              r="46"
-              fill="none"
-              strokeWidth="14"
-              pathLength="100"
-              strokeDasharray={`${item.size} ${100 - item.size}`}
-              strokeDashoffset={-item.start}
-              transform="rotate(-90 60 60)"
-            />
-          ))}
-        </svg>
+        <TkChartDonut
+          segments={segments}
+          label={title}
+          summary={items.map((item) => `${item.label}: ${formatPercent(item.share)}`).join(", ")}
+        />
       ) : null}
-      <ul className="creator-performance-share-list">
-        {items.map((item, index) => (
-          <li key={item.key}>
-            <div className="creator-performance-share-label">
-              <span
-                className={`creator-performance-swatch creator-performance-tone-${index % 5}`}
-                aria-hidden="true"
-              />
-              <span className="creator-performance-label">
-                {item.tooltip ? (
-                  <TkTooltip
-                    label={`${item.label} (${item.tooltip})`}
-                    trigger={(props) => (
-                      <TkButton
-                        {...props}
-                        variant="ghost"
-                        size="sm"
-                        className="creator-performance-category-label"
-                      >
-                        {item.label}
-                      </TkButton>
-                    )}
-                  />
-                ) : (
-                  item.label
-                )}
-              </span>
-              <strong>{formatPercent(item.share)}</strong>
-            </div>
-            {kind === "bars" ? (
-              <svg
-                className="creator-performance-bar"
-                viewBox="0 0 100 5"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <rect className="creator-performance-track" width="100" height="5" rx="2" />
-                <rect
-                  className={`creator-performance-tone-${index % 5}`}
-                  width={item.share * 100}
-                  height="5"
-                  rx="2"
-                />
-              </svg>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      <TkChartShareList segments={segments} bars={kind === "bars"} />
     </div>
   );
 }
