@@ -7406,6 +7406,7 @@ export const AgentRunErrorClass = {
   ModelResourceExhausted: "MODEL_RESOURCE_EXHAUSTED",
   NoActiveSubscription: "NO_ACTIVE_SUBSCRIPTION",
   NoText: "NO_TEXT",
+  ProtectedSkillContent: "PROTECTED_SKILL_CONTENT",
   QuotaExceeded: "QUOTA_EXCEEDED",
   RunTimeout: "RUN_TIMEOUT",
   SkillBundleMismatch: "SKILL_BUNDLE_MISMATCH",
@@ -10625,6 +10626,7 @@ export interface DemoAccountLogin {
 
 export const DemoAccountLoginRole = {
   Bd: "BD",
+  Cs: "CS",
   Owner: "OWNER",
 } as const;
 
@@ -15273,6 +15275,8 @@ export interface Mutation {
   requestCaptcha: CaptchaResponse;
   /** Request one user's authenticated desktop client to upload its current local log (admin only) */
   requestClientLogUpload: ClientLogUploadRequestPayload;
+  /** Send a one-time email code to reset a password. The response is the same for unregistered emails, which receive nothing. */
+  requestPasswordResetEmailCode: PasswordResetEmailCodeResponse;
   /** Send a one-time SMS code to a mainland China phone for registration or password reset. Daily login never needs a code. */
   requestPhoneVerificationCode: PhoneVerificationCodeResponse;
   /** Send a one-time email code for browser account registration */
@@ -15283,6 +15287,8 @@ export interface Mutation {
   resetAffiliateBusinessDeveloperLoginPassword: AffiliateBusinessDeveloper;
   /** Admin-only: reset a demo account to the template. Can take up to about four minutes. */
   resetDemoAccount: DemoAccount;
+  /** Set a new password for an email account with an emailed code, ending all of its sessions */
+  resetPasswordWithEmail: Scalars["Boolean"]["output"];
   /** Set a new password for a phone account with an SMS code, ending all of its sessions */
   resetPasswordWithPhone: Scalars["Boolean"]["output"];
   /** Resolve one affiliate work item and return only whether the exact work boundary was accepted. Every completed REQUEST_ACTION or NO_ACTION_NEEDED result is persisted as an ActionProposal work bundle; proposal details and model evidence remain available only through staff review APIs. */
@@ -16414,6 +16420,10 @@ export interface MutationRequestClientLogUploadArgs {
   reason?: InputMaybe<Scalars["String"]["input"]>;
 }
 
+export interface MutationRequestPasswordResetEmailCodeArgs {
+  input: RequestPasswordResetEmailCodeInput;
+}
+
 export interface MutationRequestPhoneVerificationCodeArgs {
   input: RequestPhoneVerificationCodeInput;
 }
@@ -16434,6 +16444,10 @@ export interface MutationResetAffiliateBusinessDeveloperLoginPasswordArgs {
 
 export interface MutationResetDemoAccountArgs {
   copyNumber: Scalars["Int"]["input"];
+}
+
+export interface MutationResetPasswordWithEmailArgs {
+  input: ResetPasswordWithEmailInput;
 }
 
 export interface MutationResetPasswordWithPhoneArgs {
@@ -16818,6 +16832,12 @@ export interface OAuthCompletePayload {
 export interface OAuthShopResponse {
   shopId: Scalars["ID"]["output"];
   shopName: Scalars["String"]["output"];
+}
+
+/** Password reset email verification challenge */
+export interface PasswordResetEmailCodeResponse {
+  expiresAt: Scalars["DateTimeISO"]["output"];
+  token: Scalars["String"]["output"];
 }
 
 /** Unified payment record across payment providers. */
@@ -19585,6 +19605,13 @@ export interface ReportAffiliateCampaignSearchPlanGenerationFailureInput {
   leaseToken: Scalars["String"]["input"];
 }
 
+/** Request a password reset email code */
+export interface RequestPasswordResetEmailCodeInput {
+  captchaAnswer: Scalars["String"]["input"];
+  captchaToken: Scalars["String"]["input"];
+  email: Scalars["String"]["input"];
+}
+
 /** Request an SMS verification code for a mainland China phone number */
 export interface RequestPhoneVerificationCodeInput {
   captchaAnswer: Scalars["String"]["input"];
@@ -19598,6 +19625,14 @@ export interface RequestRegistrationEmailCodeInput {
   captchaAnswer: Scalars["String"]["input"];
   captchaToken: Scalars["String"]["input"];
   email: Scalars["String"]["input"];
+}
+
+/** Reset an email account's password with an emailed code */
+export interface ResetPasswordWithEmailInput {
+  email: Scalars["String"]["input"];
+  emailVerificationCode: Scalars["String"]["input"];
+  emailVerificationToken: Scalars["String"]["input"];
+  newPassword: Scalars["String"]["input"];
 }
 
 /** Reset a phone account's password with an SMS code */
