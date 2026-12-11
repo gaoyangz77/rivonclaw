@@ -1,0 +1,2357 @@
+/* CSS ownership: Design System Agent Chat surface primitives (ChatSurface.tsx).
+ *
+ * Gemini + Antigravity-inspired open editorial canvas for B2B vertical agents:
+ * - Zero box-in-box clutter: Agent mark, thinking shimmer, and collapsible execution traces sit
+ *   directly on the open surface without pill containers or heavy borders.
+ * - Calm, restrained motion: 60fps liquid ink streaming + text-sweep shimmer while active;
+ *   zero spring-pop / slide-up / bounce animations on container boxes.
+ * - Inherits every TK Copilot light/dark & brand token with full prefers-reduced-motion support. */
+
+.tk-v1-chat-canvas {
+  --tk-chat-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --tk-chat-hairline: color-mix(in srgb, var(--tk-v1-fg-default) 11%, transparent);
+  --tk-chat-hairline-strong: color-mix(in srgb, var(--tk-v1-fg-default) 20%, transparent);
+  --tk-chat-tint-subtle: color-mix(in srgb, var(--tk-v1-fg-default) 3%, var(--tk-v1-bg-surface));
+  position: relative;
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
+  overflow: hidden;
+  transition: grid-template-columns 200ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-canvas ::selection {
+  background: color-mix(in srgb, var(--tk-v1-accent) 16%, transparent);
+  color: inherit;
+}
+
+.tk-v1-chat-canvas.is-rail-collapsed {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+/* ===== Bespoke TK Agent Mark (Bare on Open Canvas) ===== */
+
+.tk-v1-agent-mark {
+  display: block;
+  overflow: visible;
+}
+
+.tk-v1-agent-mark-orbit {
+  opacity: 0;
+  transform-origin: 16px 16px;
+  transition: opacity 200ms ease;
+}
+
+.tk-v1-agent-mark-blade-left,
+.tk-v1-agent-mark-blade-right,
+.tk-v1-agent-mark-core {
+  transform-origin: 16px 16px;
+}
+
+.tk-v1-agent-mark.is-thinking .tk-v1-agent-mark-orbit,
+.tk-v1-agent-mark.is-streaming .tk-v1-agent-mark-orbit {
+  opacity: 0.85;
+  animation: tk-v1-chat-spin 2.2s linear infinite;
+}
+
+.tk-v1-agent-mark.is-thinking .tk-v1-agent-mark-core,
+.tk-v1-agent-mark.is-streaming .tk-v1-agent-mark-core {
+  animation: tk-v1-chat-core-breathe 1.8s ease-in-out infinite;
+}
+
+/* ===== Native SignalTrace Working Row (Zero Gradient Text) ===== */
+
+.tk-v1-chat-working-trace.tk-v1-signal-trace {
+  flex: 0 1 auto;
+  max-width: 360px;
+}
+
+/* ===== Drag-and-drop file highlight ===== */
+
+.tk-v1-chat-drop-overlay {
+  position: absolute;
+  inset: var(--tk-v1-space-4);
+  z-index: var(--tk-v1-z-sticky);
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed color-mix(in srgb, var(--tk-v1-accent) 60%, transparent);
+  border-radius: var(--tk-v1-radius-5);
+  background: color-mix(in srgb, var(--tk-v1-bg-surface) 88%, var(--tk-v1-accent-soft));
+  pointer-events: none;
+  animation: tk-v1-chat-fade-in 140ms ease-out both;
+}
+
+/* Single elevation declaration: floating drag pill uses shadow without competing border. */
+.tk-v1-chat-drop-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border: 0;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-bg-raised);
+  box-shadow: var(--tk-v1-elevation-2);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 500;
+}
+
+/* ===== Recessed Session Rail ===== */
+
+.tk-v1-chat-rail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--tk-v1-bg-sidebar);
+  border-inline-end: 1px solid var(--tk-chat-hairline);
+  overflow: hidden;
+  transition: opacity 150ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-canvas.is-rail-collapsed .tk-v1-chat-rail {
+  opacity: 0;
+  border-inline-end-width: 0;
+  pointer-events: none;
+}
+
+.tk-v1-chat-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+  min-height: 52px;
+  padding: 10px 12px 6px 16px;
+  flex-shrink: 0;
+}
+
+.tk-v1-chat-rail-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tk-v1-chat-rail-title {
+  margin: 0;
+  font-size: var(--tk-v1-type-section-title);
+  line-height: var(--tk-v1-line-section-title);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-rail-close {
+  display: none;
+}
+
+.tk-v1-chat-rail-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 12px 10px;
+  flex-shrink: 0;
+}
+
+/* Compact architectural header action: saves vertical rail space so conversations sit higher. */
+.tk-v1-chat-rail-new.tk-v1-button {
+  height: 30px;
+  padding-inline: 10px;
+  border: 1px solid var(--tk-chat-hairline);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition:
+    border-color 150ms var(--tk-chat-ease),
+    transform 90ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-rail-new.tk-v1-button:hover:not(:disabled) {
+  border-color: var(--tk-chat-hairline-strong);
+  background: var(--tk-v1-bg-surface);
+  transform: translateY(-1px);
+}
+
+.tk-v1-chat-rail-new.tk-v1-button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.tk-v1-chat-rail-search .tk-v1-input-shell {
+  height: 32px;
+  border-color: var(--tk-chat-hairline);
+  background: var(--tk-v1-bg-surface);
+  transition: border-color 150ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-rail-search .tk-v1-input-shell:hover:not(:has(.tk-v1-input:disabled)) {
+  border-color: var(--tk-chat-hairline-strong);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-chat-rail-search .tk-v1-input-shell:focus-within {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-chat-rail-search .tk-v1-input {
+  font-size: 13px;
+}
+
+.tk-v1-chat-rail-search .tk-v1-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.tk-v1-chat-rail-tabs.tk-v1-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  border-color: var(--tk-chat-hairline);
+  background: color-mix(in srgb, var(--tk-v1-fg-default) 4%, transparent);
+}
+
+.tk-v1-chat-rail-tabs .tk-v1-segmented-content {
+  gap: 6px;
+}
+
+.tk-v1-chat-rail-tabs .tk-v1-segmented-content > .tk-v1-chat-rail-tab-count {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--tk-v1-radius-full);
+  background: color-mix(in srgb, var(--tk-v1-fg-default) 7%, transparent);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.tk-v1-chat-rail.is-archived-view .tk-v1-chat-rail-tabs .tk-v1-chat-rail-tab-count {
+  background: color-mix(in srgb, var(--tk-v1-fg-default) 10%, transparent);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-rail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 10px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tk-v1-border-strong) 45%, transparent) transparent;
+}
+
+/* Archived view: crisp neutral editorial note on hairline paper — no warm warning alert blob. */
+.tk-v1-chat-rail-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--tk-chat-hairline);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.tk-v1-chat-rail-notice > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-chat-rail-empty.tk-v1-empty-state {
+  padding-block: 32px;
+}
+
+.tk-v1-chat-rail-nomatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-chat-rail-skeleton .tk-v1-skeleton-avatar {
+  display: none;
+}
+
+.tk-v1-chat-rail-skeleton.tk-v1-skeleton-list {
+  padding: 4px 8px;
+}
+
+.tk-v1-chat-rail-more.tk-v1-button {
+  align-self: center;
+}
+
+.tk-v1-chat-rail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tk-v1-chat-rail-group-label {
+  margin: 0;
+  padding: 2px 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.4;
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-chat-session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tk-v1-chat-session-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--tk-v1-radius-4);
+  transition:
+    background-color 150ms var(--tk-chat-ease),
+    border-color 150ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-session-item:hover,
+.tk-v1-chat-session-item:focus-within {
+  background: color-mix(in srgb, var(--tk-v1-fg-default) 4.5%, var(--tk-v1-bg-sidebar));
+}
+
+/* Active row: crisp paper card on hairline ink — eliminates double blue left-bar collision with app nav. */
+.tk-v1-chat-session-item.is-active {
+  background: var(--tk-v1-bg-surface);
+  border-color: var(--tk-chat-hairline);
+}
+
+.tk-v1-chat-session-open {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 4px 7px 10px;
+  border: 0;
+  border-radius: var(--tk-v1-radius-4);
+  background: transparent;
+  color: var(--tk-v1-fg-secondary);
+  font: 450 13.5px / 1.4 var(--tk-v1-font-sans);
+  text-align: start;
+  cursor: pointer;
+  transition: color 150ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-session-item:hover .tk-v1-chat-session-open,
+.tk-v1-chat-session-item.is-active .tk-v1-chat-session-open {
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-session-item.is-active .tk-v1-chat-session-open {
+  font-weight: 600;
+}
+
+.tk-v1-chat-session-item.is-archived .tk-v1-chat-session-open {
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-chat-session-open:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-chat-session-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-session-mark {
+  padding: 0 1px;
+  border-radius: var(--tk-v1-radius-1);
+  background: color-mix(in srgb, var(--tk-v1-accent) 18%, transparent);
+  color: inherit;
+}
+
+.tk-v1-chat-session-beacon {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-ai-teal);
+  animation: tk-v1-chat-pulse 1.8s ease-in-out infinite;
+}
+
+/* Trailing slot: the time rests here; hover or focus swaps it for the row's actions in place. */
+.tk-v1-chat-session-trail {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 40px;
+  height: 36px;
+  padding-inline-end: 8px;
+}
+
+.tk-v1-chat-session-time {
+  color: var(--tk-v1-fg-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: opacity 120ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-session-actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 2px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline-start: 28px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-session-item:hover .tk-v1-chat-session-actions,
+.tk-v1-chat-session-item:focus-within .tk-v1-chat-session-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tk-v1-chat-session-item:hover .tk-v1-chat-session-time,
+.tk-v1-chat-session-item:focus-within .tk-v1-chat-session-time {
+  opacity: 0;
+}
+
+.tk-v1-chat-session-actions .tk-v1-button {
+  height: 26px;
+}
+
+.tk-v1-chat-session-restore.tk-v1-button {
+  padding-inline: 8px;
+  color: var(--tk-v1-accent-text);
+  font-weight: 500;
+}
+
+/* Opaque gradient apron ensures Restore + menu never smash into truncated row titles. */
+.tk-v1-chat-session-item:hover .tk-v1-chat-session-actions,
+.tk-v1-chat-session-item:focus-within .tk-v1-chat-session-actions {
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--tk-v1-fg-default) 4.5%, var(--tk-v1-bg-sidebar)) 24px
+  );
+}
+
+.tk-v1-chat-session-item.is-active .tk-v1-chat-session-actions {
+  background: linear-gradient(to right, transparent, var(--tk-v1-bg-surface) 24px);
+}
+
+@media (hover: none) {
+  .tk-v1-chat-session-time {
+    display: none;
+  }
+
+  .tk-v1-chat-session-actions {
+    position: static;
+    padding-inline-start: 4px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Messaging-app tag: real brand vector mark in its own colour — zero generic grey dot. */
+.tk-v1-chat-channel-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 5px;
+  border: 1px solid var(--tk-chat-hairline);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-channel-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Narrow layout: the list is a drawer over a dimmed chat. */
+.tk-v1-chat-drawer-scrim {
+  display: none;
+}
+
+/* ===== Main Open Stage (Gemini / Antigravity Clean Canvas) ===== */
+
+.tk-v1-chat-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--tk-v1-bg-surface);
+  overflow: hidden;
+}
+
+.tk-v1-chat-stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-3);
+  min-height: 52px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--tk-chat-hairline);
+  background: var(--tk-v1-bg-surface);
+  flex-shrink: 0;
+  transition: border-color var(--tk-v1-fast);
+}
+
+.tk-v1-chat-stage-header.is-scrolled {
+  border-bottom-color: var(--tk-chat-hairline-strong);
+}
+
+.tk-v1-chat-stage-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.tk-v1-chat-stage-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14.5px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-stage-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Quiet neutral status pill in header (zero competing pulse dots) */
+.tk-v1-chat-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border: 1px solid var(--tk-chat-hairline);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-chat-tint-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-ai-teal);
+  animation: tk-v1-chat-pulse 1.6s ease-in-out infinite;
+}
+
+.tk-v1-chat-rail-toggle-mobile {
+  display: none;
+}
+
+/* ===== Centered Editorial Scroll & Thread ===== */
+
+.tk-v1-chat-scroll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 32px 64px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tk-v1-border-strong) 45%, transparent) transparent;
+}
+
+.tk-v1-chat-scroll::-webkit-scrollbar,
+.tk-v1-chat-rail-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.tk-v1-chat-scroll::-webkit-scrollbar-thumb,
+.tk-v1-chat-rail-body::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--tk-v1-border-strong) 45%, transparent);
+  border: 2px solid transparent;
+  border-radius: var(--tk-v1-radius-full);
+  background-clip: content-box;
+}
+
+.tk-v1-chat-canvas-thread {
+  width: 100%;
+  max-width: 740px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.tk-v1-chat-older {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 4px;
+}
+
+/* ===== Turns: Soft Borderless User Pill & Bare Editorial Assistant ===== */
+
+.tk-v1-chat-turn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tk-v1-chat-turn.is-live,
+.tk-v1-chat-tool-wrap.is-live {
+  animation: tk-v1-chat-fade-in 180ms ease-out both;
+}
+
+/* Tighter intra-turn rhythm (12px) linking consecutive steps of the same run vs 40px inter-turn rhythm. */
+.tk-v1-chat-intra-turn {
+  margin-top: -28px;
+}
+
+.tk-v1-chat-turn-user {
+  align-items: flex-end;
+}
+
+.tk-v1-chat-user-chip {
+  max-width: min(78%, 560px);
+  min-width: 0;
+  padding: 12px 18px;
+  border: 1px solid var(--tk-chat-hairline);
+  border-radius: var(--tk-v1-radius-5) var(--tk-v1-radius-5) var(--tk-v1-radius-2) var(--tk-v1-radius-5);
+  background: var(--tk-chat-tint-subtle);
+  color: var(--tk-v1-fg-default);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-chat-user-text {
+  white-space: pre-wrap;
+}
+
+.tk-v1-chat-turn-assistant {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* Bare TkAgentMark directly on the open canvas — zero square box, zero border, zero drop shadow */
+.tk-v1-chat-ai-avatar {
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tk-v1-chat-assistant-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Editorial Markdown typography inside assistant turns (Taste legibility floor: 15.5px / 1.72) */
+.tk-v1-chat-prose {
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: var(--tk-v1-fg-default);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-chat-prose h1,
+.tk-v1-chat-prose h2,
+.tk-v1-chat-prose h3,
+.tk-v1-chat-prose h4 {
+  margin: 28px 0 10px;
+  color: var(--tk-v1-fg-default);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.tk-v1-chat-prose > :first-child {
+  margin-top: 0;
+}
+
+.tk-v1-chat-prose p {
+  margin: 0 0 16px;
+}
+
+.tk-v1-chat-prose > :last-child {
+  margin-bottom: 0;
+}
+
+.tk-v1-chat-prose ul,
+.tk-v1-chat-prose ol {
+  margin: 6px 0 16px;
+  padding-inline-start: 22px;
+}
+
+.tk-v1-chat-prose li + li {
+  margin-top: 8px;
+}
+
+.tk-v1-chat-prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 16px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
+  font-family: var(--tk-v1-font-mono);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.6;
+}
+
+.tk-v1-chat-prose code {
+  font-family: var(--tk-v1-font-mono);
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-chat-prose pre code {
+  padding: 0;
+  background: none;
+}
+
+/* Actionable Data Table Card (Single-surface hairline card — no double-tinted toolbar+thead stripe) */
+.tk-v1-chat-table-card {
+  margin: 20px 0;
+  border: 1px solid var(--tk-chat-hairline);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  overflow: hidden;
+}
+
+.tk-v1-chat-table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px 7px 16px;
+  border-bottom: 1px solid var(--tk-chat-hairline);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-chat-table-meta {
+  min-width: 0;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-table-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tk-v1-chat-table-btn.tk-v1-button {
+  height: 26px;
+  padding-inline: 8px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 12px;
+}
+
+.tk-v1-chat-table-btn.tk-v1-button.is-done {
+  color: var(--tk-v1-success);
+}
+
+.tk-v1-chat-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tk-v1-border-strong) 45%, transparent) transparent;
+}
+
+.tk-v1-chat-prose table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 18px 0;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-chat-prose .tk-v1-chat-table-scroll table {
+  display: table;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.tk-v1-chat-prose th,
+.tk-v1-chat-prose td {
+  border-bottom: 1px solid var(--tk-chat-hairline);
+  padding: 11px 16px;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tk-v1-chat-prose thead tr:first-child th {
+  background: var(--tk-chat-tint-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.tk-v1-chat-prose tbody tr:hover td {
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 50%, transparent);
+}
+
+.tk-v1-chat-prose blockquote {
+  margin: 16px 0;
+  padding: 4px 0 4px 16px;
+  border-inline-start: 2px solid var(--tk-v1-border-strong);
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-chat-prose a {
+  color: var(--tk-v1-accent-text);
+  text-underline-offset: 3px;
+}
+
+.tk-v1-chat-prose img {
+  max-width: 100%;
+  border-radius: var(--tk-v1-radius-4);
+}
+
+/* Liquid Ink Reveal for Live Streaming Blocks (pure opacity, zero layout shift) */
+.tk-v1-chat-streaming .tk-v1-chat-prose > * {
+  animation: tk-v1-chat-fade-in 240ms ease-out both;
+}
+
+/* Feather-soft breathing ink dot at the streaming frontier (replaces rigid terminal bar) */
+.tk-v1-chat-streaming .tk-v1-chat-prose > p:last-child::after,
+.tk-v1-chat-streaming .tk-v1-chat-prose > ul:last-child > li:last-child::after,
+.tk-v1-chat-streaming .tk-v1-chat-prose > ol:last-child > li:last-child::after,
+.tk-v1-chat-streaming .tk-v1-chat-prose > h1:last-child::after,
+.tk-v1-chat-streaming .tk-v1-chat-prose > h2:last-child::after,
+.tk-v1-chat-streaming .tk-v1-chat-prose > h3:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 5px;
+  vertical-align: 1px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-ai-teal);
+  animation: tk-v1-chat-ink-dot 1.1s ease-in-out infinite;
+}
+
+.tk-v1-chat-turn-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: -4px;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.tk-v1-chat-turn-assistant:hover .tk-v1-chat-turn-actions,
+.tk-v1-chat-turn-assistant:focus-within .tk-v1-chat-turn-actions,
+.tk-v1-chat-turn-actions.is-copied {
+  opacity: 1;
+}
+
+.tk-v1-chat-turn-actions.is-copied .tk-v1-button {
+  color: var(--tk-v1-success);
+}
+
+@media (hover: none) {
+  .tk-v1-chat-turn-actions {
+    opacity: 1;
+  }
+}
+
+.tk-v1-chat-run-note {
+  margin: var(--tk-v1-space-1) 0 0;
+  font-size: var(--tk-v1-type-supporting);
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-chat-run-note.is-failed {
+  color: var(--tk-v1-danger);
+}
+
+/* ===== Borderless Working Row & Antigravity Collapsible Execution Trace ===== */
+
+.tk-v1-chat-tool-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-inline-start: 44px;
+}
+
+/* Legacy single capsule compatibility (kept minimal and flat) */
+.tk-v1-chat-tool-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 2px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tk-v1-chat-tool-capsule.is-running {
+  color: var(--tk-v1-ai-teal);
+  font-weight: 500;
+}
+
+.tk-v1-chat-tool-capsule.is-done .tk-v1-chat-tool-icon {
+  color: var(--tk-v1-success);
+}
+
+.tk-v1-chat-tool-capsule.is-failed {
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-chat-tool-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.tk-v1-chat-tool-capsule.is-running .tk-v1-chat-tool-icon svg {
+  animation: tk-v1-chat-spin 1s linear infinite;
+}
+
+.tk-v1-chat-tool-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Open, borderless working row: bare TkAgentMark + shimmering text */
+.tk-v1-chat-working {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13.5px;
+  animation: tk-v1-chat-fade-in 160ms ease-out both;
+}
+
+/* Antigravity-style borderless collapsible execution trace */
+.tk-v1-chat-trace {
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: 44px;
+  min-width: 0;
+}
+
+.tk-v1-chat-trace-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 6px 4px 0;
+  border: 0;
+  border-radius: var(--tk-v1-radius-3);
+  background: transparent;
+  color: var(--tk-v1-fg-secondary);
+  font: 500 13px / 1.45 var(--tk-v1-font-sans);
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.tk-v1-chat-trace-toggle:hover {
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-trace-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-chat-trace.is-running .tk-v1-chat-trace-summary {
+  color: var(--tk-v1-ai-teal);
+  font-weight: 500;
+  animation: tk-v1-chat-core-breathe 1.6s var(--tk-v1-ease-standard) infinite;
+}
+
+.tk-v1-chat-trace.is-failed .tk-v1-chat-trace-toggle {
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-chat-trace-status-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-chat-trace.is-running .tk-v1-chat-trace-status-icon {
+  color: var(--tk-v1-ai-teal);
+}
+
+.tk-v1-chat-trace.is-running .tk-v1-chat-trace-status-icon svg {
+  animation: tk-v1-chat-spin 1s linear infinite;
+}
+
+.tk-v1-chat-trace.is-done .tk-v1-chat-trace-status-icon {
+  color: var(--tk-v1-success);
+}
+
+.tk-v1-chat-trace-summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-trace-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-chat-trace-chevron {
+  flex-shrink: 0;
+  color: var(--tk-v1-fg-muted);
+  transition: transform var(--tk-v1-base);
+}
+
+.tk-v1-chat-trace.is-expanded .tk-v1-chat-trace-chevron {
+  transform: rotate(90deg);
+}
+
+.tk-v1-chat-trace-collapse.tk-v1-collapsible {
+  min-width: 0;
+}
+
+.tk-v1-chat-trace-list {
+  list-style: none;
+  margin: 6px 0 0 6px;
+  padding: 2px 0 2px 14px;
+  border-inline-start: 1px solid var(--tk-v1-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tk-v1-chat-trace-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Bare status icon without circled container */
+.tk-v1-chat-trace-node {
+  width: 16px;
+  height: 20px;
+  color: var(--tk-v1-fg-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tk-v1-chat-trace-step.is-running .tk-v1-chat-trace-node {
+  color: var(--tk-v1-ai-teal);
+}
+
+.tk-v1-chat-trace-step.is-running .tk-v1-chat-trace-node svg {
+  animation: tk-v1-chat-spin 1s linear infinite;
+}
+
+.tk-v1-chat-trace-step.is-done .tk-v1-chat-trace-node {
+  color: var(--tk-v1-success);
+}
+
+.tk-v1-chat-trace-step.is-failed .tk-v1-chat-trace-node {
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-chat-trace-step-content {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tk-v1-chat-trace-step-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.tk-v1-chat-trace-step-title {
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--tk-v1-fg-secondary);
+  line-height: 1.45;
+}
+
+.tk-v1-chat-trace-step.is-running .tk-v1-chat-trace-step-title {
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-trace-step-meta {
+  font-family: var(--tk-v1-font-mono);
+  font-size: 11.5px;
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-chat-trace-step-files {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ===== B2B Action Proposal Card & Immutable Execution Receipt (Flat 2-level Hairline Card) ===== */
+
+.tk-v1-chat-action-card {
+  margin: 20px 0;
+  border: 1px solid var(--tk-chat-hairline-strong);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  overflow: hidden;
+  transition: border-color 150ms var(--tk-chat-ease), opacity 150ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-action-card.is-approved {
+  border-color: color-mix(in srgb, var(--tk-v1-success) 42%, var(--tk-chat-hairline));
+}
+
+.tk-v1-chat-action-card.is-cancelled {
+  opacity: 0.72;
+}
+
+.tk-v1-chat-action-head {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--tk-chat-hairline);
+  background: var(--tk-v1-bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tk-v1-chat-action-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tk-v1-chat-action-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--tk-v1-warning);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.tk-v1-chat-action-sep {
+  color: var(--tk-v1-fg-muted);
+  font-size: 12.5px;
+}
+
+.tk-v1-chat-action-card.tone-info .tk-v1-chat-action-badge {
+  color: var(--tk-v1-accent-text);
+}
+
+.tk-v1-chat-action-card.tone-danger .tk-v1-chat-action-badge {
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-chat-action-scope {
+  font-size: 12.5px;
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-chat-action-title,
+.tk-v1-chat-prose .tk-v1-chat-action-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-action-grid,
+.tk-v1-chat-prose .tk-v1-chat-action-grid {
+  margin: 0;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tk-v1-chat-action-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 140px) minmax(0, 1fr);
+  gap: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.tk-v1-chat-action-row dt {
+  color: var(--tk-v1-fg-secondary);
+  font-weight: 500;
+}
+
+.tk-v1-chat-action-row dd {
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-chat-action-row.is-highlight dd {
+  color: var(--tk-v1-fg-default);
+  font-weight: 600;
+}
+
+.tk-v1-chat-action-foot {
+  padding: 14px 20px;
+  border-top: 1px solid var(--tk-chat-hairline);
+  background: var(--tk-chat-tint-subtle);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tk-v1-chat-action-cta.tk-v1-button {
+  min-height: 32px;
+  transition:
+    background-color 150ms var(--tk-chat-ease),
+    border-color 150ms var(--tk-chat-ease),
+    transform 90ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-action-cta.tk-v1-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.tk-v1-chat-action-cta.tk-v1-button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.tk-v1-chat-action-receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tk-v1-chat-action-receipt.is-approved {
+  color: var(--tk-v1-success);
+}
+
+.tk-v1-chat-action-receipt.is-cancelled {
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-chat-action-time {
+  font-family: var(--tk-v1-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--tk-v1-fg-muted);
+}
+
+/* ===== Deliverable File Artifact Cards ===== */
+
+.tk-v1-chat-file-card {
+  padding: 10px 12px 10px 14px;
+  border: 1px solid var(--tk-chat-hairline);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
+  transition:
+    border-color 150ms var(--tk-chat-ease),
+    background-color 150ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-file-card:hover {
+  border-color: var(--tk-chat-hairline-strong);
+  background: var(--tk-chat-tint-subtle);
+}
+
+.tk-v1-chat-file-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: var(--tk-v1-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.tk-v1-chat-file-badge.tone-sheet {
+  background: var(--tk-v1-success-soft);
+  color: var(--tk-v1-success);
+}
+
+.tk-v1-chat-file-badge.tone-pdf {
+  background: var(--tk-v1-danger-soft);
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-chat-file-badge.tone-doc {
+  background: var(--tk-v1-info-soft);
+  color: var(--tk-v1-info);
+}
+
+.tk-v1-chat-file-badge.tone-media {
+  background: var(--tk-v1-ai-teal-soft);
+  color: var(--tk-v1-ai-teal);
+}
+
+.tk-v1-chat-file-badge.tone-neutral {
+  background: var(--tk-v1-neutral-soft);
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-chat-file-name {
+  font-size: var(--tk-v1-type-control);
+  font-weight: 500;
+  color: var(--tk-v1-fg-default);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-file-size {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-chat-file-action-primary {
+  color: var(--tk-v1-accent-text);
+  font-weight: 500;
+}
+
+.tk-v1-chat-file-action-secondary {
+  color: var(--tk-v1-fg-secondary);
+}
+
+/* ===== Shop Copilot Empty Launchpad (Calm Gemini Centerpiece) ===== */
+
+/* Fixed breakpoint padding (zero clamp() on UI chrome). */
+.tk-v1-chat-launchpad {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 0 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.tk-v1-chat-starter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.tk-v1-chat-starter-card {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  border-radius: var(--tk-v1-radius-4);
+}
+
+.tk-v1-chat-starter-card:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-chat-starter-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 18px 20px;
+  border: 1px solid var(--tk-chat-hairline);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  transition:
+    border-color 150ms var(--tk-chat-ease),
+    transform 150ms var(--tk-chat-ease),
+    box-shadow 150ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-starter-card:hover .tk-v1-chat-starter-inner {
+  border-color: var(--tk-chat-hairline-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--tk-v1-elevation-1);
+}
+
+.tk-v1-chat-starter-card:active .tk-v1-chat-starter-inner {
+  transform: scale(0.985);
+}
+
+.tk-v1-chat-starter-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tk-v1-chat-starter-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tk-v1-ai-teal);
+  flex-shrink: 0;
+}
+
+.tk-v1-chat-starter-label {
+  flex: 1 1 auto;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-starter-arrow {
+  display: inline-flex;
+  align-items: center;
+  color: var(--tk-v1-fg-muted);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.tk-v1-chat-starter-card:hover .tk-v1-chat-starter-arrow,
+.tk-v1-chat-starter-card:focus-visible .tk-v1-chat-starter-arrow {
+  opacity: 1;
+}
+
+.tk-v1-chat-starter-prompt {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--tk-v1-fg-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Bare architectural Launchpad mark without heavy drop shadow */
+.tk-v1-chat-launchpad-emblem {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+
+.tk-v1-chat-launchpad-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-launchpad-desc {
+  margin: 0;
+  max-width: 52ch;
+  text-wrap: balance;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-chat-launchpad-prompts {
+  width: 100%;
+  margin-top: 16px;
+  text-align: start;
+}
+
+/* ===== Gemini-Style Quiet Floating Composer Dock ===== */
+
+.tk-v1-chat-dock {
+  position: relative;
+  flex-shrink: 0;
+  padding: 8px 32px 22px;
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-chat-dock::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 22px;
+  background: linear-gradient(to top, var(--tk-v1-bg-surface) 20%, transparent);
+  pointer-events: none;
+}
+
+.tk-v1-chat-dock-inner {
+  position: relative;
+  width: 100%;
+  max-width: 740px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Single elevation declaration: floating pill uses shadow only (no competing border). */
+.tk-v1-chat-jump-btn {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  transform: translateX(-50%);
+  z-index: var(--tk-v1-z-sticky);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-bg-raised);
+  box-shadow: var(--tk-v1-elevation-2);
+  color: var(--tk-v1-fg-default);
+  font: 500 12.5px / 1.4 var(--tk-v1-font-sans);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--tk-v1-fast), transform var(--tk-v1-duration-press) var(--tk-chat-ease);
+}
+
+.tk-v1-chat-jump-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tk-v1-chat-jump-btn:hover {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-chat-jump-btn:active {
+  transform: translateX(-50%) scale(0.985);
+}
+
+.tk-v1-chat-jump-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-chat-quick-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  gap: 8px;
+  padding-inline-end: 28px;
+  padding-bottom: 2px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent 100%);
+}
+
+.tk-v1-chat-quick-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.tk-v1-chat-quick-pill {
+  flex: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-full);
+  background: transparent;
+  color: var(--tk-v1-fg-secondary);
+  font: 500 12px / 1.4 var(--tk-v1-font-sans);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.tk-v1-chat-quick-pill:hover {
+  border-color: var(--tk-v1-border-strong);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-quick-pill:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+/* Explicit Shop Context Bar & Slash Playbook Menu */
+.tk-v1-chat-composer-shell {
+  position: relative;
+}
+
+.tk-v1-chat-context-bar {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  margin-inline-end: 2px;
+}
+
+.tk-v1-chat-context-pill,
+.tk-v1-chat-context-bar .tk-v1-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--tk-chat-hairline);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-chat-tint-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font: 500 12.5px / 1.4 var(--tk-v1-font-sans);
+}
+
+.tk-v1-chat-context-bar .tk-v1-button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Single-accent discipline: shop context sits in quiet neutral hairline so primary CTAs stay unmistakable. */
+.tk-v1-chat-context-bar .tk-v1-button {
+  min-width: 0;
+  background: var(--tk-chat-tint-subtle);
+  border-color: var(--tk-chat-hairline);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-context-pill.is-interactive {
+  cursor: pointer;
+  transition: border-color 150ms var(--tk-chat-ease), color 150ms var(--tk-chat-ease), background-color 150ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-context-bar .tk-v1-button:hover:not(:disabled),
+.tk-v1-chat-context-bar .tk-v1-button[aria-expanded="true"] {
+  border-color: var(--tk-chat-hairline-strong);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-context-pill.is-interactive:hover {
+  border-color: var(--tk-v1-border-strong);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-context-pill-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+/* Single elevation declaration: floating command popover uses shadow elevation without competing border. */
+.tk-v1-chat-slash-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: var(--tk-v1-z-popover);
+  border: 0;
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-raised);
+  box-shadow: var(--tk-v1-elevation-2);
+  padding: 6px;
+  animation: tk-v1-chat-fade-in var(--tk-v1-duration-fast) var(--tk-v1-ease-emphasized) both;
+}
+
+.tk-v1-chat-slash-head {
+  padding: 4px 10px 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-chat-slash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.tk-v1-chat-slash-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--tk-v1-radius-3);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.tk-v1-chat-slash-item:hover,
+.tk-v1-chat-slash-item.is-active {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-chat-slash-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--tk-v1-ai-teal);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tk-v1-chat-slash-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tk-v1-chat-slash-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tk-v1-chat-slash-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-slash-cmd {
+  font-family: var(--tk-v1-font-mono);
+  font-size: 11.5px;
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-chat-slash-desc {
+  font-size: 12px;
+  color: var(--tk-v1-fg-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-slash-foot {
+  margin: 6px -6px -6px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--tk-v1-border-subtle);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 60%, var(--tk-v1-bg-surface));
+  border-radius: 0 0 var(--tk-v1-radius-4) var(--tk-v1-radius-4);
+  color: var(--tk-v1-fg-muted);
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+}
+
+.tk-v1-chat-slash-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--tk-v1-radius-3);
+  background: transparent;
+  color: var(--tk-v1-fg-secondary);
+  font: 500 12px / 1.3 var(--tk-v1-font-sans);
+  cursor: pointer;
+  transition: background-color var(--tk-v1-fast), color var(--tk-v1-fast);
+}
+
+.tk-v1-chat-slash-trigger:hover,
+.tk-v1-chat-slash-trigger.is-active {
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-slash-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-chat-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid var(--tk-chat-hairline-strong);
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-chat-tint-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-family: var(--tk-v1-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* In-place Send <-> Stop morph while a run is active */
+.tk-v1-chat-composer-shell .tk-v1-composer-action {
+  position: relative;
+}
+
+.tk-v1-chat-composer-shell.is-running .tk-v1-composer-action > .tk-v1-button-primary,
+.tk-v1-chat-composer-shell.is-running .tk-v1-composer-action > .tk-v1-button-primary:disabled {
+  position: absolute;
+  clip-path: inset(50%);
+  min-width: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  border-width: 0;
+}
+
+.tk-v1-chat-stop-morph.tk-v1-button {
+  gap: 6px;
+  min-width: 72px;
+  border-radius: var(--tk-v1-radius-4);
+  animation: tk-v1-chat-fade-in 140ms ease-out both;
+}
+
+/* Crisp zero-shadow hairline composer at rest (Taste cards.md); lifts cleanly on focus-within. */
+.tk-v1-chat-composer-shell .tk-v1-composer {
+  border-radius: var(--tk-v1-radius-5);
+  border: 1px solid var(--tk-chat-hairline-strong);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: none;
+  padding: 12px 14px 10px 18px;
+  transition:
+    border-color 150ms var(--tk-chat-ease),
+    box-shadow 150ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-composer-shell .tk-v1-composer:focus-within {
+  border-color: var(--tk-v1-accent);
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-chat-composer-shell .tk-v1-composer-input {
+  font-size: 15px;
+  line-height: 1.6;
+  caret-color: var(--tk-v1-accent);
+  resize: none;
+}
+
+.tk-v1-chat-composer-shell .tk-v1-composer-action > .tk-v1-button-primary {
+  border-radius: var(--tk-v1-radius-4);
+  transition:
+    background-color 150ms var(--tk-chat-ease),
+    transform 90ms var(--tk-chat-ease),
+    opacity 120ms var(--tk-chat-ease);
+}
+
+.tk-v1-chat-composer-shell .tk-v1-composer-action > .tk-v1-button-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.tk-v1-chat-composer-shell .tk-v1-composer-action > .tk-v1-button-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.tk-v1-chat-composer-shell .tk-v1-composer-action > .tk-v1-button-primary:disabled {
+  opacity: 0.65;
+  border-color: var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-chat-composer-hint {
+  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  margin-inline-start: 4px;
+}
+
+.tk-v1-chat-attachments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tk-v1-chat-attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 8px 5px 12px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
+  font-size: var(--tk-v1-type-supporting);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-attachment-chip.is-failed {
+  border-color: var(--tk-v1-danger);
+  background: var(--tk-v1-danger-soft);
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-chat-attachment-chip.is-uploading {
+  border-color: color-mix(in srgb, var(--tk-v1-ai-teal) 32%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-ai-teal-soft);
+  color: var(--tk-v1-ai-teal);
+}
+
+.tk-v1-chat-attachment-chip.is-uploading > svg {
+  animation: tk-v1-chat-spin 1s linear infinite;
+}
+
+.tk-v1-chat-attachment-name {
+  min-width: 0;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.tk-v1-chat-attachment-meta {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-v1-fg-muted);
+}
+
+/* ===== Preview table & text surfaces ===== */
+
+.tk-v1-chat-preview-frame {
+  border: 0;
+}
+
+.tk-v1-chat-preview-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--tk-v1-font-mono);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.6;
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chat-preview-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-chat-preview-table th,
+.tk-v1-chat-preview-table td {
+  border: 1px solid var(--tk-v1-border-default);
+  padding: 6px 12px;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-preview-table th {
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-chat-preview-note {
+  margin: var(--tk-v1-space-2) 0 0;
+  font-size: var(--tk-v1-type-supporting);
+  color: var(--tk-v1-fg-muted);
+}
+
+/* ===== Messaging-App Read-Only Bar ===== */
+
+.tk-v1-chat-readonly {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-5);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 70%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-chat-readonly-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: inset 0 0 0 1px var(--tk-v1-border-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-readonly-text {
+  margin: 0;
+  min-width: 0;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Short viewports keep the whole Launchpad (mark, title, cards) above the dock. */
+@media (max-height: 760px) {
+  .tk-v1-chat-launchpad {
+    padding-top: 12px;
+    gap: 8px;
+  }
+
+  .tk-v1-chat-launchpad-emblem {
+    width: 36px;
+    height: 36px;
+  }
+
+  .tk-v1-chat-launchpad-title {
+    font-size: 20px;
+  }
+
+  .tk-v1-chat-launchpad-desc {
+    font-size: 13.5px;
+  }
+
+  .tk-v1-chat-launchpad-prompts {
+    margin-top: 8px;
+  }
+}
+
+/* ===== Responsive ===== */
+
+@media (max-width: 767px) {
+  .tk-v1-chat-canvas,
+  .tk-v1-chat-canvas.is-rail-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The list slides in as a drawer over the chat instead of replacing it. */
+  .tk-v1-chat-rail,
+  .tk-v1-chat-canvas.is-rail-collapsed .tk-v1-chat-rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: calc(var(--tk-v1-z-sticky) + 2);
+    width: min(86%, 340px);
+    opacity: 1;
+    border-inline-end: 1px solid var(--tk-v1-border-subtle);
+    box-shadow: var(--tk-v1-elevation-2);
+    transform: translateX(-104%);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 240ms var(--tk-chat-ease),
+      visibility 0s linear 240ms;
+  }
+
+  .tk-v1-chat-canvas.is-mobile-list-open .tk-v1-chat-rail {
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 240ms var(--tk-chat-ease);
+  }
+
+  .tk-v1-chat-drawer-scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: calc(var(--tk-v1-z-sticky) + 1);
+    padding: 0;
+    border: 0;
+    background: color-mix(in srgb, #0b1220 32%, transparent);
+    cursor: default;
+    animation: tk-v1-chat-fade-in 200ms ease-out both;
+  }
+
+  .tk-v1-chat-rail-close {
+    display: inline-flex;
+  }
+
+  .tk-v1-chat-rail-head {
+    padding-inline: 16px 10px;
+  }
+
+  .tk-v1-chat-rail-toggle-desktop {
+    display: none;
+  }
+
+  .tk-v1-chat-rail-toggle-mobile {
+    display: inline-flex;
+  }
+
+  .tk-v1-chat-stage-header {
+    padding: 10px 16px;
+  }
+
+  .tk-v1-chat-scroll {
+    padding: 20px 16px 40px;
+  }
+
+  .tk-v1-chat-canvas-thread {
+    gap: 28px;
+  }
+
+  .tk-v1-chat-intra-turn {
+    margin-top: -16px;
+  }
+
+  .tk-v1-chat-dock {
+    padding: 8px 16px 16px;
+  }
+
+  .tk-v1-chat-turn-assistant {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .tk-v1-chat-ai-avatar {
+    width: 24px;
+    height: 24px;
+  }
+
+  .tk-v1-chat-tool-wrap,
+  .tk-v1-chat-trace {
+    padding-inline-start: 34px;
+  }
+
+  .tk-v1-chat-action-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .tk-v1-chat-starter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tk-v1-chat-composer-hint {
+    display: none;
+  }
+
+  /* One row of chrome above the keyboard: the composer carries the shop and playbooks itself. */
+  .tk-v1-chat-quick-strip {
+    display: none;
+  }
+
+  .tk-v1-chat-context-pill-text {
+    max-width: 112px;
+  }
+
+  /* Icon-only playbook trigger keeps Send on the tool row with comfortable 40-44px touch targets. */
+  .tk-v1-chat-slash-trigger {
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  .tk-v1-chat-slash-trigger > span {
+    display: none;
+  }
+
+  .tk-v1-chat-session-open {
+    min-height: 44px;
+  }
+
+  .tk-v1-chat-action-cta.tk-v1-button {
+    min-height: 40px;
+  }
+
+  .tk-v1-chat-file-card .tk-v1-button {
+    min-height: 36px;
+  }
+
+  .tk-v1-chat-composer-shell .tk-v1-composer-footer {
+    flex-wrap: nowrap;
+  }
+
+  .tk-v1-chat-composer-shell .tk-v1-composer-tools {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .tk-v1-chat-readonly {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+/* ===== Keyframes & Reduced Motion ===== */
+
+@keyframes tk-v1-chat-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tk-v1-chat-ink-dot {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.22;
+  }
+}
+
+@keyframes tk-v1-chat-core-breathe {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes tk-v1-chat-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes tk-v1-chat-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-chat-canvas,
+  .tk-v1-chat-rail,
+  .tk-v1-chat-drawer-scrim,
+  .tk-v1-chat-turn.is-live,
+  .tk-v1-chat-tool-wrap.is-live,
+  .tk-v1-chat-working,
+  .tk-v1-chat-drop-overlay,
+  .tk-v1-chat-jump-btn,
+  .tk-v1-chat-trace-chevron,
+  .tk-v1-chat-slash-menu,
+  .tk-v1-chat-stop-morph.tk-v1-button,
+  .tk-v1-chat-streaming .tk-v1-chat-prose > * {
+    animation: none;
+    transition: opacity 120ms ease, border-color 120ms ease, background-color 120ms ease;
+  }
+
+  .tk-v1-chat-session-beacon,
+  .tk-v1-chat-live-dot,
+  .tk-v1-chat-trace.is-running .tk-v1-chat-trace-summary,
+  .tk-v1-chat-trace.is-running .tk-v1-chat-trace-status-icon svg,
+  .tk-v1-chat-trace-step.is-running .tk-v1-chat-trace-node svg,
+  .tk-v1-chat-tool-capsule.is-running .tk-v1-chat-tool-icon svg,
+  .tk-v1-chat-attachment-chip.is-uploading > svg,
+  .tk-v1-agent-mark.is-thinking .tk-v1-agent-mark-orbit,
+  .tk-v1-agent-mark.is-streaming .tk-v1-agent-mark-orbit,
+  .tk-v1-agent-mark.is-thinking .tk-v1-agent-mark-core,
+  .tk-v1-agent-mark.is-streaming .tk-v1-agent-mark-core,
+  .tk-v1-chat-streaming .tk-v1-chat-prose > p:last-child::after,
+  .tk-v1-chat-streaming .tk-v1-chat-prose > ul:last-child > li:last-child::after,
+  .tk-v1-chat-streaming .tk-v1-chat-prose > ol:last-child > li:last-child::after,
+  .tk-v1-chat-streaming .tk-v1-chat-prose > h1:last-child::after,
+  .tk-v1-chat-streaming .tk-v1-chat-prose > h2:last-child::after,
+  .tk-v1-chat-streaming .tk-v1-chat-prose > h3:last-child::after {
+    animation: none;
+  }
+}

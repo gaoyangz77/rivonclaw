@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { TkButton, TkFileRow } from "../../../components/design-system/index.js";
+import { Download, Eye } from "lucide-react";
+import { classifyChatFile, TkButton } from "../../../components/design-system/index.js";
 import { formatBytes } from "../agent-chat-format.js";
 
 export interface FileCardProps {
@@ -10,25 +11,40 @@ export interface FileCardProps {
   onDownload: (path: string, name: string) => void;
 }
 
-/** One workspace file a message or tool produced, with the two things to do with it. Primitives only. */
+/** One workspace file a message or tool produced, with file-type badge and preview/download actions. */
 export function FileCard({ path, name, sizeBytes, onPreview, onDownload }: FileCardProps) {
   const { t } = useTranslation();
   const size = formatBytes(sizeBytes);
+  const { ext, tone } = classifyChatFile(name);
   return (
-    <TkFileRow
-      name={name}
-      nameTitle={path}
-      meta={size || undefined}
-      actions={
-        <>
-          <TkButton size="sm" variant="ghost" onClick={() => onPreview(path, name)}>
-            {t("agentChat.file.preview")}
-          </TkButton>
-          <TkButton size="sm" variant="ghost" onClick={() => onDownload(path, name)}>
-            {t("agentChat.file.download")}
-          </TkButton>
-        </>
-      }
-    />
+    <div className="agent-chat-file tk-v1-chat-file-card">
+      <span className={`tk-v1-chat-file-badge tone-${tone}`} aria-hidden="true">
+        {ext}
+      </span>
+      <span className="agent-chat-file-name tk-v1-chat-file-name" title={path}>
+        {name}
+      </span>
+      {size && <span className="tk-v1-chat-file-size">{size}</span>}
+      <span className="agent-chat-file-actions">
+        <TkButton
+          size="sm"
+          variant="ghost"
+          className="tk-v1-chat-file-action-primary"
+          leadingIcon={<Eye size={13} aria-hidden="true" />}
+          onClick={() => onPreview(path, name)}
+        >
+          {t("agentChat.file.preview")}
+        </TkButton>
+        <TkButton
+          size="sm"
+          variant="ghost"
+          className="tk-v1-chat-file-action-secondary"
+          leadingIcon={<Download size={13} aria-hidden="true" />}
+          onClick={() => onDownload(path, name)}
+        >
+          {t("agentChat.file.download")}
+        </TkButton>
+      </span>
+    </div>
   );
 }

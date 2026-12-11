@@ -3,15 +3,12 @@ import { useTranslation } from "react-i18next";
 import {
   TkAlert,
   TkButton,
-  TkEmbedFrame,
   TkLoadingState,
   TkModal,
   TkModalBody,
   TkModalFooter,
-  TkProse,
   TkTableFrame,
   TkTabs,
-  TkText,
 } from "../../../components/design-system/index.js";
 import { WorkspaceFileUnavailableError } from "../../../api/workspace-file-unavailable.js";
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
@@ -29,9 +26,9 @@ function SheetTable({ sheet }: { sheet: PreviewSheet }) {
   const { t } = useTranslation();
   const [head, ...body] = sheet.rows;
   return (
-    <div>
-      <TkTableFrame compact nowrap>
-        <table>
+    <div className="agent-chat-sheet">
+      <TkTableFrame compact>
+        <table className="tk-v1-chat-preview-table">
           {head && (
             <thead>
               <tr>
@@ -52,11 +49,7 @@ function SheetTable({ sheet }: { sheet: PreviewSheet }) {
           </tbody>
         </table>
       </TkTableFrame>
-      {sheet.truncated && (
-        <TkText as="p" size="supporting" tone="muted" className="agent-chat-preview-note">
-          {t("agentChat.preview.truncated", { count: MAX_PREVIEW_ROWS })}
-        </TkText>
-      )}
+      {sheet.truncated && <p className="tk-v1-chat-preview-note">{t("agentChat.preview.truncated", { count: MAX_PREVIEW_ROWS })}</p>}
     </div>
   );
 }
@@ -80,20 +73,16 @@ function PreviewBody({
         </MediaPreview>
       );
     case "pdf":
-      return <TkEmbedFrame src={content.url} title={name} />;
+      return <iframe className="agent-chat-preview-frame tk-v1-chat-preview-frame" src={content.url} title={name} />;
     case "markdown":
       return (
-        <TkProse>
+        <div className="tk-v1-chat-prose">
           <MarkdownMessage text={content.text} />
-        </TkProse>
+        </div>
       );
     case "text":
     case "json":
-      return (
-        <TkText as="pre" mono size="supporting" preserveBreaks>
-          {content.text}
-        </TkText>
-      );
+      return <pre className="tk-v1-chat-preview-text">{content.text}</pre>;
     case "table": {
       const sheet = content.sheets[Math.min(sheetIndex, content.sheets.length - 1)];
       return (
@@ -114,9 +103,7 @@ function PreviewBody({
     case "download":
       return (
         <TkAlert tone="info">
-          {content.reason === "too-large"
-            ? t("agentChat.preview.tooLarge")
-            : t("agentChat.preview.unsupported")}
+          {content.reason === "too-large" ? t("agentChat.preview.tooLarge") : t("agentChat.preview.unsupported")}
         </TkAlert>
       );
   }
@@ -146,11 +133,7 @@ export function FilePreviewModal({
       .catch((error: unknown) => {
         if (!current) return;
         if (error instanceof WorkspaceFileUnavailableError) setState({ status: "unavailable" });
-        else
-          setState({
-            status: "failed",
-            message: error instanceof Error ? error.message : String(error),
-          });
+        else setState({ status: "failed", message: error instanceof Error ? error.message : String(error) });
       });
     return () => {
       current = false;
@@ -166,9 +149,7 @@ export function FilePreviewModal({
       padding="none"
     >
       <TkModalBody className="agent-chat-preview">
-        {state.status === "loading" && (
-          <TkLoadingState size="inline" label={t("agentChat.preview.loading")} />
-        )}
+        {state.status === "loading" && <TkLoadingState size="inline" label={t("agentChat.preview.loading")} />}
         {state.status === "unavailable" && (
           <TkAlert tone="warning" title={t("agentChat.preview.unavailableTitle")}>
             {t("agentChat.preview.unavailable")}
@@ -179,21 +160,16 @@ export function FilePreviewModal({
             {state.message}
           </TkAlert>
         )}
-        {state.status === "ready" && file && (
-          <PreviewBody
+        {state.status === "ready" && file && <PreviewBody
             name={file.name}
             content={state.content}
             onDownload={() => void controller.download(file.sessionId, file.path, file.name)}
-          />
-        )}
+          />}
       </TkModalBody>
       {file && (
         <TkModalFooter
           primary={
-            <TkButton
-              variant="primary"
-              onClick={() => void controller.download(file.sessionId, file.path, file.name)}
-            >
+            <TkButton variant="primary" onClick={() => void controller.download(file.sessionId, file.path, file.name)}>
               {t("agentChat.file.download")}
             </TkButton>
           }

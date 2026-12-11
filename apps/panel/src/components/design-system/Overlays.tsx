@@ -467,8 +467,8 @@ export function TkMenu({
   triggerSize = "md",
 }: {
   label: string;
-  triggerLabel: string;
-  /** Names the trigger for assistive technology when its visible label is a glyph such as "…". */
+  triggerLabel: ReactNode;
+  /** Names the trigger for assistive technology when its visible label is a glyph or icon. */
   triggerAriaLabel?: string;
   /** An icon in place of the label: the trigger becomes a `TkIconButton` named by `triggerLabel`. */
   triggerIcon?: ReactNode;
@@ -529,7 +529,7 @@ export function TkMenu({
         triggerIcon ? (
           <TkIconButton
             {...props}
-            label={triggerAriaLabel ?? triggerLabel}
+            label={triggerAriaLabel ?? (typeof triggerLabel === "string" ? triggerLabel : label)}
             ref={(node) => {
               props.ref(node);
               triggerRef.current = node;

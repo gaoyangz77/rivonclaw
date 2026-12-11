@@ -1,15 +1,18 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
+import { Check, Copy } from "lucide-react";
 import { GQL } from "@rivonclaw/core";
 import {
-  TkAiBubble,
+  TkAgentMark,
   TkButton,
-  TkEmptyState,
+  TkChatLaunchpad,
+  TkChatStarterGrid,
+  TkChatTraceGroup,
+  TkChatTraceStep,
+  TkChatWorkingIndicator,
   TkLoadingState,
-  TkProse,
-  TkStatusDot,
-  TkText,
+  type TkChatStarterItem,
 } from "../../../components/design-system/index.js";
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
 import { MediaGallery } from "../../../components/media/MediaGallery.js";
@@ -34,31 +37,133 @@ type Message = IChatStore["messages"][number];
 const KNOWN_ERROR_CLASSES: readonly string[] = Object.values(GQL.AgentRunErrorClass);
 /** How close to the end counts as "following the reply". */
 const STICK_THRESHOLD_PX = 80;
+/** How far up before revealing the floating jump-to-latest pill. */
+const JUMP_THRESHOLD_PX = 140;
+
+const KNOWN_TOOL_LABEL_KEYS: Readonly<Record<string, string>> = {
+  query_shop_orders: "queryShopOrders",
+  query_shop_diagnostics: "queryShopDiagnostics",
+  query_affiliate_pipeline: "queryAffiliatePipeline",
+  analyze_bad_reviews: "analyzeBadReviews",
+  check_inventory: "checkInventory",
+  write_file: "writeFile",
+  read_file: "readFile",
+};
+
+const IS_TEST_ENV = import.meta.env.MODE === "test";
+
+/**
+ * Hides an incomplete trailing ```tk-action JSON fence while streaming so the user never sees raw
+ * JSON flashing before the structured Action Proposal Card closes cleanly.
+ */
+function sanitizeStreamingDisplay(raw: string, streaming: boolean): string {
+  if (!streaming) return raw;
+  const openIdx = raw.lastIndexOf("```tk-action");
+  if (openIdx === -1) return raw;
+  const afterOpen = raw.slice(openIdx + "```tk-action".length);
+  if (afterOpen.includes("```")) return raw;
+  return raw.slice(0, openIdx).trimEnd();
+}
+
+/**
+ * Adaptive 60fps requestAnimationFrame ink-flow interpolator for live streaming messages.
+ * Smooths bursty WebSocket/SSE chunks into continuous liquid reading rhythm while staying
+ * instantaneous for historical messages, reduced motion, and unit tests.
+ */
+function useSmoothStreamText(targetText: string, streaming: boolean): string {
+  const prefersReduced =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const bypass = IS_TEST_ENV || !streaming || prefersReduced;
+
+  const [shownLen, setShownLen] = useState(() => (bypass ? targetText.length : 0));
+  const shownLenRef = useRef(shownLen);
+  shownLenRef.current = shownLen;
+
+  useEffect(() => {
+    if (bypass) {
+      setShownLen(targetText.length);
+      return;
+    }
+    if (targetText.length < shownLenRef.current) {
+      setShownLen(targetText.length);
+      return;
+    }
+    if (shownLenRef.current >= targetText.length) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(48, Math.max(8, now - lastTime));
+      lastTime = now;
+      const remaining = targetText.length - shownLenRef.current;
+      if (remaining <= 0) return;
+
+      // Fluid catch-up velocity: gentle 1–2 chars/frame when caught up, glides smoothly faster on bursts.
+      const charsPerMs = Math.max(0.09, Math.min(0.45, remaining / 180));
+      const advance = Math.max(1, Math.round(charsPerMs * dt));
+      const next = Math.min(targetText.length, shownLenRef.current + advance);
+      shownLenRef.current = next;
+      setShownLen(next);
+
+      if (next < targetText.length) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [bypass, targetText]);
+
+  const rawVisible = bypass ? targetText : targetText.slice(0, shownLen);
+  return sanitizeStreamingDisplay(rawVisible, streaming);
+}
 
 function errorKey(errorClass: string | null): string {
   return errorClass && KNOWN_ERROR_CLASSES.includes(errorClass) ? errorClass : "UNKNOWN";
 }
 
+function resolveToolTitle(
+  toolName: string | null | undefined,
+  stateKey: "running" | "done" | "failed",
+  t: (key: string, params?: Record<string, unknown>) => string,
+): { title: string; auditLabel: string } {
+  const raw = toolName ?? "";
+  const auditLabel = t(`agentChat.tool.${stateKey}`, { tool: raw });
+  const labelKey = raw ? KNOWN_TOOL_LABEL_KEYS[raw] : undefined;
+  if (!labelKey) return { title: auditLabel, auditLabel };
+  return {
+    title: t(`agentChat.toolLabels.${labelKey}`),
+    auditLabel,
+  };
+}
+
 interface RowProps {
   message: Message;
-  toolDisplay: ToolDisplaySettings;
+  intraTurn: boolean;
   onPreview: (path: string, name: string) => void;
   onDownload: (path: string, name: string) => void;
 }
 
-const MessageRow = observer(function MessageRow({
-  message,
-  toolDisplay,
-  onPreview,
-  onDownload,
-}: RowProps) {
+const MessageRow = observer(function MessageRow({ message, intraTurn, onPreview, onDownload }: RowProps) {
   const { t } = useTranslation();
-  const { role, text, status, toolName, errorClass } = message;
-  const files = message.files.map((file) => ({
-    path: file.path,
-    name: file.name,
-    sizeBytes: file.sizeBytes,
-  }));
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    },
+    [],
+  );
+
+  const { role, text, status, errorClass, live } = message;
+  const isStreaming = role === "ASSISTANT" && status === "RUNNING";
+  const displayText = useSmoothStreamText(text, isStreaming);
+  const rowMotionClass = [live && "is-live", intraTurn && "tk-v1-chat-intra-turn"].filter(Boolean).join(" ");
+  const files = message.files.map((file) => ({ path: file.path, name: file.name, sizeBytes: file.sizeBytes }));
   const fileCards = files.length > 0 && (
     <div className="agent-chat-files">
       {files.map((file) => (
@@ -67,55 +172,46 @@ const MessageRow = observer(function MessageRow({
     </div>
   );
 
-  if (role === "TOOL") {
-    const display = toolRowDisplay(status, files.length, toolDisplay);
-    if (display === "hidden") return null;
-    if (display === "files") {
-      return (
-        <div className="agent-chat-tool" data-testid="agent-chat-tool-files">
-          {fileCards}
-        </div>
-      );
-    }
-    const stateKey = status === "RUNNING" ? "running" : status === "FAILED" ? "failed" : "done";
-    return (
-      <div className={`agent-chat-tool agent-chat-tool-${stateKey}`} data-testid="agent-chat-tool">
-        <TkText size="supporting" tone="secondary" className="agent-chat-tool-line">
-          {status === "RUNNING" ? (
-            <span className="tk-v1-spinner" aria-hidden="true" />
-          ) : (
-            <TkStatusDot tone={status === "FAILED" ? "danger" : "success"} aria-hidden="true" />
-          )}
-          <span>{t(`agentChat.tool.${stateKey}`, { tool: toolName ?? "" })}</span>
-        </TkText>
-        {fileCards}
-      </div>
-    );
-  }
-
   if (role === "USER") {
     return (
-      <div className="agent-chat-row agent-chat-row-user">
-        <TkAiBubble role="user">
-          {text && (
-            <TkText as="div" preserveBreaks>
-              {text}
-            </TkText>
-          )}
+      <div className={`tk-v1-chat-turn tk-v1-chat-turn-user${rowMotionClass ? ` ${rowMotionClass}` : ""}`}>
+        <div className="tk-v1-chat-user-chip">
+          {text && <div className="tk-v1-chat-user-text">{text}</div>}
           {fileCards}
-        </TkAiBubble>
+        </div>
       </div>
     );
   }
 
   const problem = status === "FAILED" || status === "ABORTED";
+  const canCopy = status === "COMPLETED" && text.trim().length > 0;
+
+  async function handleCopy() {
+    if (!text) return;
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopied(true);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable in restricted browser context.
+    }
+  }
+
   return (
-    <div className="agent-chat-row agent-chat-row-assistant">
-      <TkAiBubble role="assistant">
-        {text && (
-          <TkProse streaming={status === "RUNNING"}>
+    <article className={`tk-v1-chat-turn tk-v1-chat-turn-assistant${rowMotionClass ? ` ${rowMotionClass}` : ""}`}>
+      <span
+        className={`tk-v1-chat-ai-avatar${status === "RUNNING" ? " is-streaming" : ""}`}
+        aria-hidden="true"
+      >
+        <TkAgentMark size={20} state={status === "RUNNING" ? "streaming" : "idle"} />
+      </span>
+      <div className={`tk-v1-chat-assistant-body${status === "RUNNING" ? " tk-v1-chat-streaming" : ""}`}>
+        {displayText && (
+          <div className="tk-v1-chat-prose">
             <MarkdownMessage
-              text={text}
+              text={displayText}
+              enableActionableBlocks
               onLinkClick={(href, event) => {
                 const file = workspaceFileFromHref(href);
                 if (!file) return;
@@ -123,31 +219,93 @@ const MessageRow = observer(function MessageRow({
                 onDownload(file.path, file.name);
               }}
             />
-          </TkProse>
+          </div>
         )}
         {fileCards}
         {problem && (
-          <TkText
-            as="p"
-            size="supporting"
-            tone={status === "FAILED" ? "danger" : "secondary"}
-            className="agent-chat-run-note"
-          >
-            {status === "ABORTED"
-              ? t("agentChat.runStopped")
-              : t(`agentChat.runError.${errorKey(errorClass)}`)}
-          </TkText>
+          <p className={`tk-v1-chat-run-note${status === "FAILED" ? " is-failed" : ""}`}>
+            {status === "ABORTED" ? t("agentChat.runStopped") : t(`agentChat.runError.${errorKey(errorClass)}`)}
+          </p>
         )}
-      </TkAiBubble>
-    </div>
+        {canCopy ? (
+          <div className={`tk-v1-chat-turn-actions${copied ? " is-copied" : ""}`}>
+            <TkButton
+              size="sm"
+              variant="ghost"
+              leadingIcon={
+                copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />
+              }
+              onClick={() => void handleCopy()}
+            >
+              {copied ? t("agentChat.copied") : t("agentChat.copy")}
+            </TkButton>
+          </div>
+        ) : null}
+      </div>
+    </article>
   );
 });
 
+type RenderBlock =
+  | { kind: "message"; message: Message; intraTurn: boolean }
+  | { kind: "tool-files"; message: Message; intraTurn: boolean }
+  | { kind: "tool-trace"; key: string; runId: string; messages: Message[]; intraTurn: boolean };
+
+function buildRenderBlocks(messages: readonly Message[], toolDisplay: ToolDisplaySettings): RenderBlock[] {
+  const blocks: RenderBlock[] = [];
+  let prevVisibleRole: Message["role"] | null = null;
+  let prevVisibleRunId: string | null = null;
+
+  for (const message of messages) {
+    if (message.role === "TOOL") {
+      const display = toolRowDisplay(message.status, message.files.length, toolDisplay);
+      if (display === "hidden") continue;
+      const intraTurn = prevVisibleRole !== null && prevVisibleRole !== "USER" && prevVisibleRunId === message.runId;
+      if (display === "files") {
+        blocks.push({ kind: "tool-files", message, intraTurn });
+        prevVisibleRole = "TOOL";
+        prevVisibleRunId = message.runId;
+        continue;
+      }
+      const tail = blocks[blocks.length - 1];
+      if (tail && tail.kind === "tool-trace" && tail.runId === message.runId) {
+        tail.messages.push(message);
+      } else {
+        blocks.push({
+          kind: "tool-trace",
+          key: `trace:${message.id}`,
+          runId: message.runId,
+          messages: [message],
+          intraTurn,
+        });
+      }
+      prevVisibleRole = "TOOL";
+      prevVisibleRunId = message.runId;
+      continue;
+    }
+
+    const intraTurn =
+      prevVisibleRole !== null &&
+      message.role !== "USER" &&
+      prevVisibleRole !== "USER" &&
+      prevVisibleRunId === message.runId;
+    blocks.push({ kind: "message", message, intraTurn });
+    prevVisibleRole = message.role;
+    prevVisibleRunId = message.runId;
+  }
+
+  return blocks;
+}
+
 export const MessageList = observer(function MessageList({
+  scrollContainerRef,
+  onScrollStateChange,
   onPreview,
   onSelectStorePrompt,
   highlightDiagnosticPrompts = false,
 }: {
+  scrollContainerRef?: RefObject<HTMLDivElement | null>;
+  onScrollStateChange?: (scrolledUp: boolean) => void;
   /** Opens a file of the shown chat; the chat is named because files belong to its subject. */
   onPreview: (sessionId: string, path: string, name: string) => void;
   onSelectStorePrompt?: (prompt: string, topicId?: string) => void;
@@ -165,45 +323,118 @@ export const MessageList = observer(function MessageList({
   };
   const endRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
+  const hasMessagesRef = useRef(false);
+  const rafRef = useRef<number | null>(null);
+  const lastLiveUserIdRef = useRef<string | null>(null);
 
   const messages = store.messages;
+  hasMessagesRef.current = messages.length > 0;
   const run = store.activeRun;
+  // Re-engage auto-follow immediately whenever the person sends a fresh message.
+  const newestUserMsg = [...messages].reverse().find((m) => m.role === "USER" && m.live);
+  if (newestUserMsg && newestUserMsg.id !== lastLiveUserIdRef.current) {
+    lastLiveUserIdRef.current = newestUserMsg.id;
+    followRef.current = true;
+  }
   // The signature changes whenever the end of the chat grows: a new row, or streamed text.
   const last = messages[messages.length - 1];
-  const growth = `${messages.length}:${last?.text.length ?? 0}:${last?.status ?? ""}:${run?.state ?? ""}`;
+  const growth = `${messages.length}:${last?.text.length ?? 0}:${last?.status ?? ""}:${run?.state ?? ""}:${store.historyLoaded ? "1" : "0"}`;
 
   useEffect(() => {
     const end = endRef.current;
-    const scroller = end?.closest<HTMLElement>(".tk-v1-panel-body-scroll");
-    if (!end || !scroller) return;
-    const onScroll = () => {
-      followRef.current =
-        scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < STICK_THRESHOLD_PX;
-    };
-    scroller.addEventListener("scroll", onScroll);
-    return () => scroller.removeEventListener("scroll", onScroll);
-  }, []);
+    const scroller =
+      scrollContainerRef?.current ?? end?.closest<HTMLElement>(".tk-v1-chat-scroll, .tk-v1-panel-body-scroll");
+    if (!scroller) return;
 
-  // A different chat starts at its end.
+    const syncScrollState = () => {
+      const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+      followRef.current = distanceFromBottom < STICK_THRESHOLD_PX;
+      onScrollStateChange?.(hasMessagesRef.current && distanceFromBottom > JUMP_THRESHOLD_PX);
+    };
+
+    // Distinguish deliberate human upward wheel/touch intent from programmatic DOM growth.
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY < 0) {
+        followRef.current = false;
+      }
+    };
+    const onTouchMove = () => {
+      const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+      if (distanceFromBottom > STICK_THRESHOLD_PX) followRef.current = false;
+    };
+    // Keyboard reading (PageUp, arrows, Home) and a grab of the scrollbar are deliberate too.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (["PageUp", "ArrowUp", "Home"].includes(event.key)) followRef.current = false;
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target === scroller) followRef.current = false;
+    };
+
+    scroller.addEventListener("scroll", syncScrollState, { passive: true });
+    scroller.addEventListener("wheel", onWheel, { passive: true });
+    scroller.addEventListener("touchmove", onTouchMove, { passive: true });
+    scroller.addEventListener("keydown", onKeyDown);
+    scroller.addEventListener("pointerdown", onPointerDown);
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        if (followRef.current && hasMessagesRef.current) {
+          endRef.current?.scrollIntoView?.({ block: "end" });
+        }
+      });
+      resizeObserver.observe(scroller);
+    }
+    return () => {
+      scroller.removeEventListener("scroll", syncScrollState);
+      scroller.removeEventListener("wheel", onWheel);
+      scroller.removeEventListener("touchmove", onTouchMove);
+      scroller.removeEventListener("keydown", onKeyDown);
+      scroller.removeEventListener("pointerdown", onPointerDown);
+      resizeObserver?.disconnect();
+    };
+  }, [onScrollStateChange, scrollContainerRef]);
+
+  // A different chat starts at its end (or at top for empty Launchpad).
   const sessionId = store.activeSessionId;
   useEffect(() => {
     followRef.current = true;
-  }, [sessionId]);
+    onScrollStateChange?.(false);
+  }, [onScrollStateChange, sessionId]);
 
   useEffect(() => {
-    if (followRef.current) endRef.current?.scrollIntoView?.({ block: "end" });
-  }, [growth, sessionId]);
+    if (messages.length === 0) {
+      const scroller =
+        scrollContainerRef?.current ??
+        endRef.current?.closest<HTMLElement>(".tk-v1-chat-scroll, .tk-v1-panel-body-scroll");
+      if (scroller) scroller.scrollTop = 0;
+      onScrollStateChange?.(false);
+      return;
+    }
+    if (!followRef.current) return;
+    // Batch streaming scroll updates to animation frames so rapid tokens never jitter.
+    if (typeof window.requestAnimationFrame === "function") {
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        if (followRef.current) endRef.current?.scrollIntoView?.({ block: "end" });
+      });
+    } else {
+      endRef.current?.scrollIntoView?.({ block: "end" });
+    }
+    return () => {
+      if (rafRef.current !== null && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, [growth, messages.length, onScrollStateChange, scrollContainerRef, sessionId]);
 
   const channel = store.activeChannel;
-  const toolShown = (message: Message) =>
-    toolRowDisplay(message.status, message.files.length, toolDisplay) !== "hidden";
-  const replyRows = run
-    ? messages.filter((message) => message.runId === run.runId && message.role !== "USER")
-    : [];
+  const toolShown = (message: Message) => toolRowDisplay(message.status, message.files.length, toolDisplay) !== "hidden";
+  const replyRows = run ? messages.filter((message) => message.runId === run.runId && message.role !== "USER") : [];
   // A tool call that is running but not shown would leave a working run looking idle.
-  const hiddenToolRunning = replyRows.some(
-    (message) => message.role === "TOOL" && message.status === "RUNNING" && !toolShown(message),
-  );
+  const hiddenToolRunning = replyRows.some((message) => message.role === "TOOL" && message.status === "RUNNING" && !toolShown(message));
   const replyVisible = replyRows.some((message) => message.role !== "TOOL" || toolShown(message));
   const waiting = run !== null && (run.state === "QUEUED" || !replyVisible || hiddenToolRunning);
 
@@ -219,17 +450,39 @@ export const MessageList = observer(function MessageList({
     });
   };
 
+  const starterItems: TkChatStarterItem[] = [
+    {
+      id: "restock",
+      label: t("agentChat.starters.restockLabel"),
+      prompt: t("agentChat.starters.restockPrompt"),
+    },
+    {
+      id: "reviews",
+      label: t("agentChat.starters.reviewsLabel"),
+      prompt: t("agentChat.starters.reviewsPrompt"),
+    },
+    {
+      id: "creators",
+      label: t("agentChat.starters.creatorsLabel"),
+      prompt: t("agentChat.starters.creatorsPrompt"),
+    },
+    {
+      id: "report",
+      label: t("agentChat.starters.reportLabel"),
+      prompt: t("agentChat.starters.reportPrompt"),
+    },
+  ];
+
   if (!sessionId || (store.historyLoaded && messages.length === 0 && !run)) {
     return (
       <>
         {channel ? (
           <ChannelEmptyState channel={channel} />
         ) : (
-          <>
-            <TkEmptyState
-              title={t("agentChat.empty.title")}
-              description={t("agentChat.empty.description")}
-            />
+          <TkChatLaunchpad
+            title={t("agentChat.empty.title")}
+            description={t("agentChat.empty.description")}
+          >
             {storeDiagnosis.shopName && storeDiagnosis.prompts.length > 0 ? (
               <StoreDiagnosticPromptStrip
                 shopName={storeDiagnosis.shopName}
@@ -237,49 +490,125 @@ export const MessageList = observer(function MessageList({
                 highlighted={highlightDiagnosticPrompts}
                 onSelectPrompt={handleStorePrompt}
               />
-            ) : null}
-          </>
+            ) : (
+              <TkChatStarterGrid items={starterItems} onSelect={handleStorePrompt} />
+            )}
+          </TkChatLaunchpad>
         )}
         <div ref={endRef} />
       </>
     );
   }
 
-  const onDownload = (path: string, name: string) =>
-    void controller.download(sessionId, path, name);
+  const onDownload = (path: string, name: string) => void controller.download(sessionId, path, name);
   const onPreviewFile = (path: string, name: string) => onPreview(sessionId, path, name);
+  const blocks = buildRenderBlocks(messages, toolDisplay);
+
+  const renderFileCards = (message: Message): ReactNode => {
+    const files = message.files.map((file) => ({ path: file.path, name: file.name, sizeBytes: file.sizeBytes }));
+    if (files.length === 0) return null;
+    return (
+      <div className="agent-chat-files">
+        {files.map((file) => (
+          <FileCard key={file.path} {...file} onPreview={onPreviewFile} onDownload={onDownload} />
+        ))}
+      </div>
+    );
+  };
+
   return (
     <MediaGallery>
-      <div className="agent-chat-thread">
+      <div className="tk-v1-chat-canvas-thread">
         {store.hasMore && (
-          <div className="agent-chat-older">
-            <TkButton
-              size="sm"
-              variant="ghost"
-              loading={store.historyLoading}
-              onClick={() => void controller.loadOlder()}
-            >
+          <div className="tk-v1-chat-older">
+            <TkButton size="sm" variant="ghost" loading={store.historyLoading} onClick={() => void controller.loadOlder()}>
               {t("agentChat.loadOlder")}
             </TkButton>
           </div>
         )}
-        {!store.historyLoaded && store.historyLoading && (
-          <TkLoadingState size="inline" label={t("agentChat.loading")} />
-        )}
-        {messages.map((message) => (
-          <MessageRow
-            key={message.id}
-            message={message}
-            toolDisplay={toolDisplay}
-            onPreview={onPreviewFile}
-            onDownload={onDownload}
-          />
-        ))}
+        {!store.historyLoaded && store.historyLoading && <TkLoadingState size="inline" label={t("agentChat.loading")} />}
+        {blocks.map((block) => {
+          if (block.kind === "tool-files") {
+            const motion = [block.message.live && "is-live", block.intraTurn && "tk-v1-chat-intra-turn"]
+              .filter(Boolean)
+              .join(" ");
+            return (
+              <div
+                key={block.message.id}
+                className={`tk-v1-chat-tool-wrap${motion ? ` ${motion}` : ""}`}
+                data-testid="agent-chat-tool-files"
+              >
+                {renderFileCards(block.message)}
+              </div>
+            );
+          }
+
+          if (block.kind === "tool-trace") {
+            const runningStep = [...block.messages].reverse().find((m) => m.status === "RUNNING");
+            const hasFailed = block.messages.some((m) => m.status === "FAILED");
+            const hasFiles = block.messages.some((m) => m.files.length > 0);
+            const hasLive = block.messages.some((m) => m.live);
+            const groupState: "running" | "done" | "failed" = runningStep
+              ? "running"
+              : hasFailed
+                ? "failed"
+                : "done";
+
+            const summary = runningStep
+              ? resolveToolTitle(runningStep.toolName, "running", t).title
+              : hasFailed
+                ? t("agentChat.trace.failed", { count: block.messages.length })
+                : t("agentChat.trace.done", { count: block.messages.length });
+
+            const motion = [hasLive && "is-live", block.intraTurn && "tk-v1-chat-intra-turn"].filter(Boolean).join(" ");
+
+            return (
+              <TkChatTraceGroup
+                key={block.key}
+                state={groupState}
+                summary={summary}
+                count={runningStep ? block.messages.length : undefined}
+                keepOpen={Boolean(runningStep) || hasFiles}
+                className={motion || undefined}
+              >
+                {block.messages.map((toolMessage) => {
+                  const stateKey =
+                    toolMessage.status === "RUNNING"
+                      ? "running"
+                      : toolMessage.status === "FAILED"
+                        ? "failed"
+                        : "done";
+                  const { title, auditLabel } = resolveToolTitle(toolMessage.toolName, stateKey, t);
+                  return (
+                    <TkChatTraceStep
+                      key={toolMessage.id}
+                      state={stateKey}
+                      title={title}
+                      auditLabel={auditLabel}
+                      files={renderFileCards(toolMessage)}
+                      data-testid="agent-chat-tool"
+                    />
+                  );
+                })}
+              </TkChatTraceGroup>
+            );
+          }
+
+          return (
+            <MessageRow
+              key={block.message.id}
+              message={block.message}
+              intraTurn={block.intraTurn}
+              onPreview={onPreviewFile}
+              onDownload={onDownload}
+            />
+          );
+        })}
         {waiting && (
-          <TkText size="supporting" tone="secondary" className="agent-chat-working" role="status">
-            <span className="tk-v1-spinner" aria-hidden="true" />
-            <span>{run?.state === "QUEUED" ? t("agentChat.queued") : t("agentChat.working")}</span>
-          </TkText>
+          <TkChatWorkingIndicator
+            className="agent-chat-working"
+            label={run.state === "QUEUED" ? t("agentChat.queued") : t("agentChat.working")}
+          />
         )}
         <div ref={endRef} />
       </div>

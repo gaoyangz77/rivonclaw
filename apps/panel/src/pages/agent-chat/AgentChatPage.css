@@ -1,93 +1,17 @@
-/* Backend chat page layout. Panels, buttons, the composer, bubbles, file rows and Markdown come from
-   the Design System; this file only places them. */
+/* Layout-only feature stylesheet for Web Agent Chat (ADR-123 phase 4).
+ * Visual contracts, typography, motion and browser-surface polish live in
+ * `components/design-system/styles/chat-surface.css`. */
+
+.workspace-page:has(.agent-chat) {
+  --tk-v1-shell-content-top: 0;
+  --tk-v1-shell-content-inline: 0;
+  --tk-v1-shell-content-bottom: 0;
+}
 
 .agent-chat.agent-chat-page {
-  display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-  gap: var(--tk-v1-space-4);
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-}
-
-.agent-chat-sessions,
-.agent-chat-main {
-  min-height: 0;
-  min-width: 0;
-}
-
-.agent-chat-list-toggle {
-  display: none;
-}
-
-.agent-chat-footer {
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--tk-v1-space-3);
-}
-
-@media (max-width: 767px) {
-  .agent-chat.agent-chat-page {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .agent-chat .agent-chat-sessions {
-    display: none;
-  }
-
-  .agent-chat.agent-chat-list-open .agent-chat-sessions {
-    display: flex;
-  }
-
-  .agent-chat.agent-chat-list-open .agent-chat-main {
-    display: none;
-  }
-
-  .agent-chat-list-toggle {
-    display: inline-flex;
-  }
-}
-
-/* ===== Chat list ===== */
-
-.agent-chat-session-list {
-  margin: var(--tk-v1-space-3) 0 0;
-}
-
-/* ===== Thread ===== */
-
-.agent-chat-thread {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-3);
-}
-
-.agent-chat-older {
-  display: flex;
-  justify-content: center;
-}
-
-.agent-chat-row {
-  display: flex;
-}
-
-.agent-chat-row-user {
-  justify-content: flex-end;
-}
-
-.agent-chat-run-note {
-  margin: var(--tk-v1-space-2) 0 0;
-}
-
-.agent-chat-working,
-.agent-chat-tool-line {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-}
-
-.agent-chat-tool {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-2);
 }
 
 /* ===== Files ===== */
@@ -100,6 +24,27 @@
   margin-top: var(--tk-v1-space-2);
 }
 
+/* A row is as wide as its name, size and buttons need; it never outgrows the conversation. */
+.agent-chat-file {
+  display: flex;
+  max-width: min(100%, 560px);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+}
+
+.agent-chat-file-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.agent-chat-file-actions {
+  display: inline-flex;
+  gap: var(--tk-v1-space-1);
+}
+
 /* ===== Composer ===== */
 
 .agent-chat-composer {
@@ -109,6 +54,12 @@
 }
 
 /* ===== Preview window ===== */
+
+.agent-chat-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+}
 
 .agent-chat-preview {
   min-height: 160px;
@@ -122,6 +73,7 @@
   margin: 0 auto;
 }
 
-.agent-chat-preview-note {
-  margin: var(--tk-v1-space-2) 0 0;
+.agent-chat-preview-frame {
+  width: 100%;
+  height: 65vh;
 }

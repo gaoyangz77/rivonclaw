@@ -91,3 +91,4 @@ export * from "./SwatchPicker.js";
 export * from "./Tiles.js";
 export * from "./VisuallyHidden.js";
 export * from "./Entry.js";
+export * from "./ChatSurface.js";

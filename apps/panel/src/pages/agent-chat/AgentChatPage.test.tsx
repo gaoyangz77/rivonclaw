@@ -321,6 +321,97 @@ describe("AgentChatPage", () => {
     await user.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(store.error).toBeNull();
   });
+
+  it("collapses and expands the desktop session rail, groups pinned sessions, and copies assistant replies", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    const { container } = await mountPage({
+      listSessions: vi.fn(async () => ({
+        sessions: [
+          session("s1", "Quarterly review", { pinned: true }),
+          session("s2", "Pricing ideas", { lastMessageAt: new Date().toISOString() }),
+        ],
+        nextCursor: null,
+      })),
+    });
+    await screen.findByText("What sold best?");
+
+    // Pinned chats lead; the rest are grouped by the day they were last active.
+    expect(screen.getByRole("region", { name: "Pinned" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Today" })).getByRole("button", { name: "Pricing ideas" })).toBeTruthy();
+
+    const toggleRail = screen.getByRole("button", { name: "Toggle chat list" });
+    expect(toggleRail.getAttribute("aria-expanded")).toBe("true");
+    await user.click(toggleRail);
+    expect(toggleRail.getAttribute("aria-expanded")).toBe("false");
+    expect(container.querySelector(".tk-v1-chat-canvas.is-rail-collapsed")).not.toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(writeText).toHaveBeenCalledWith("**Candles** led the month.");
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+
+  it("finds a chat by its title as the person types, and clears the search with Escape", async () => {
+    const user = userEvent.setup();
+    await mountPage();
+    await screen.findByText("What sold best?");
+
+    const search = screen.getByRole("searchbox", { name: "Search chats" });
+    await user.type(search, "pric");
+    expect(screen.getByRole("button", { name: "Pricing ideas" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Quarterly review" })).toBeNull();
+
+    await user.type(search, "zzz");
+    expect(screen.getByText("No chats match “priczzz”")).toBeTruthy();
+
+    await user.type(search, "{Escape}");
+    expect((search as HTMLInputElement).value).toBe("");
+    expect(screen.getByRole("button", { name: "Quarterly review" })).toBeTruthy();
+  });
+
+  it("explains the archived list, restores a chat in one click, and keeps the open chat's name", async () => {
+    const user = userEvent.setup();
+    const archivedAt = "2026-11-20T10:00:00.000Z";
+    const listSessions = vi.fn(async ({ archived }: { archived?: boolean }) =>
+      archived
+        ? { sessions: [session("a1", "Old campaign", { archivedAt })], nextCursor: null }
+        : { sessions: [session("s1", "Quarterly review"), session("s2", "Pricing ideas")], nextCursor: null },
+    );
+    const setArchived = vi.fn(async (id: string, archived: boolean) =>
+      session(id, "Old campaign", { archivedAt: archived ? archivedAt : null }),
+    );
+    const { api } = await mountPage({ listSessions, setArchived } as Partial<AgentChatApi>);
+    await screen.findByText("What sold best?");
+
+    await user.click(screen.getByRole("radio", { name: /Archived/ }));
+    expect(await screen.findByText(/never deleted/)).toBeTruthy();
+    // The header still names the chat that is open, though the list now shows another view.
+    expect(screen.getByRole("heading", { level: 2, name: "Quarterly review" })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Restore" }));
+    await waitFor(() => expect(api.setArchived).toHaveBeenCalledWith("a1", false));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Old campaign" })).toBeNull());
+    expect(await screen.findByText("No archived chats")).toBeTruthy();
+  });
+
+  it("attaches dropped files via the canvas dropzone", async () => {
+    const { api, container } = await mountPage();
+    await screen.findByText("What sold best?");
+
+    const canvas = container.querySelector(".tk-v1-chat-canvas") as HTMLElement;
+    const dropped = new File(["sku,qty"], "restock.csv", { type: "text/csv" });
+    fireEvent.dragEnter(canvas, { dataTransfer: { types: ["Files"], files: [dropped] } });
+    expect(screen.getByText("Drop files to attach")).toBeTruthy();
+    fireEvent.drop(canvas, { dataTransfer: { types: ["Files"], files: [dropped] } });
+    await waitFor(() =>
+      expect(api.upload).toHaveBeenCalledWith("s1", expect.objectContaining({ name: "restock.csv" })),
+    );
+  });
 });
 
 describe("AgentChatPage, a chat of a messaging app", () => {

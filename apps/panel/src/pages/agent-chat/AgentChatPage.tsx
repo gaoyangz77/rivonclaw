@@ -1,20 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import {
+  ArrowDown,
+  ArrowUpRight,
+  History,
+  PanelLeftClose,
+  PanelLeftOpen,
+  SquarePen,
+} from "lucide-react";
+import {
   TkAlert,
   TkButton,
+  TkChatCanvas,
+  TkIconButton,
   TkPageFrame,
-  TkPanel,
-  TkPanelBody,
-  TkPanelFooter,
-  TkPanelHeader,
 } from "../../components/design-system/index.js";
 import { WorkspaceTabActivity } from "../../components/WorkspaceTabActivity.js";
-import {
-  StoreDiagnosticPromptStrip,
-  useStoreDiagnosticPrompts,
-} from "../../components/onboarding/ModuleNuxBanner.js";
+import { useStoreDiagnosticPrompts } from "../../components/onboarding/ModuleNuxBanner.js";
 import {
   CHAT_ONBOARDING_REQUIRED_COUNT,
   completeOnboardingMilestone,
@@ -43,6 +46,7 @@ interface FrozenAgentChatViewSnapshot {
   errorDetail: IChatStore["errorDetail"];
   hasMessages: boolean;
   hasActiveRun: boolean;
+  activeRunState: string | null;
 }
 
 /** The page without its services: a test supplies the store and controller through `AgentChatServices`. */
@@ -57,14 +61,17 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   const controller = useAgentChatController();
   const onboarding = useOnboardingState();
   const storeDiagnosis = useStoreDiagnosticPrompts();
-  // UI-only state: which file is open, and whether the chat list covers the page on a narrow screen.
-  const [previewing, setPreviewing] = useState<{
-    sessionId: string;
-    path: string;
-    name: string;
-  } | null>(null);
+  // UI-only state: file preview modal, desktop rail collapse, mobile list toggle, scroll jump, drag overlay.
+  const [previewing, setPreviewing] = useState<{ sessionId: string; path: string; name: string } | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [guidedChatHighlight, setGuidedChatHighlight] = useState(false);
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [scrolledUp, setScrolledUp] = useState(false);
+  const [draggingFiles, setDraggingFiles] = useState(false);
+  const dragDepthRef = useRef(0);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  // The open chat keeps its name and messaging app while the list shows the other view (Archived).
+  const knownSessionRef = useRef<{ id: string; title: string; channel: IChatStore["activeChannel"] } | null>(null);
 
   const frozenViewRef = useRef<FrozenAgentChatViewSnapshot>({
     title: t("agentChat.untitled"),
@@ -73,19 +80,31 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
     errorDetail: null,
     hasMessages: false,
     hasActiveRun: false,
+    activeRunState: null,
   });
+
+  if (store.activeSession) {
+    knownSessionRef.current = {
+      id: store.activeSession.id,
+      title: store.activeSession.title,
+      channel: store.activeSession.channel,
+    };
+  }
+  const known = knownSessionRef.current?.id === store.activeSessionId ? knownSessionRef.current : null;
 
   if (active) {
     frozenViewRef.current = {
-      title: store.activeSession?.title || t("agentChat.untitled"),
-      channel: store.activeChannel,
+      title: known?.title || t("agentChat.untitled"),
+      channel: store.activeChannel ?? known?.channel ?? null,
       error: store.error,
       errorDetail: store.errorDetail,
       hasMessages: store.messages.length > 0,
       hasActiveRun: Boolean(store.activeRun),
+      activeRunState: store.activeRun?.state ?? null,
     };
   }
-  const { title, channel, error, errorDetail, hasMessages, hasActiveRun } = frozenViewRef.current;
+  const { title, channel, error, errorDetail, hasMessages, hasActiveRun, activeRunState } =
+    frozenViewRef.current;
 
   const handleStorePrompt = useCallback(
     async (prompt: string, topicId?: string) => {
@@ -113,6 +132,67 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
     },
     [handleStorePrompt],
   );
+
+  const handleJumpToLatest = useCallback(() => {
+    const scroller = scrollContainerRef.current;
+    if (!scroller) return;
+    scroller.scrollTo?.({ top: scroller.scrollHeight, behavior: "smooth" });
+    setScrolledUp(false);
+  }, []);
+
+  const hasDragFiles = (event: DragEvent) =>
+    Array.from(event.dataTransfer?.types ?? []).includes("Files");
+
+  const handleDragEnter = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      if (channel || !hasDragFiles(event)) return;
+      event.preventDefault();
+      dragDepthRef.current += 1;
+      setDraggingFiles(true);
+    },
+    [channel],
+  );
+
+  const handleDragOver = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      if (channel || !hasDragFiles(event)) return;
+      event.preventDefault();
+    },
+    [channel],
+  );
+
+  const handleDragLeave = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      if (channel) return;
+      event.preventDefault();
+      dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+      if (dragDepthRef.current === 0) setDraggingFiles(false);
+    },
+    [channel],
+  );
+
+  const handleDrop = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      dragDepthRef.current = 0;
+      setDraggingFiles(false);
+      if (channel) return;
+      const files = Array.from(event.dataTransfer?.files ?? []);
+      if (files.length === 0) return;
+      event.preventDefault();
+      void controller.attachFiles(files);
+    },
+    [channel, controller],
+  );
+
+  // The narrow layout's list drawer closes on Escape like any other sheet.
+  useEffect(() => {
+    if (!listOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setListOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [listOpen]);
 
   useEffect(() => {
     if (!active || onboarding.pendingWizard !== "chat-diagnosis") return;
@@ -143,70 +223,156 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
     !onboarding.milestones.chatDiagnosisDone;
 
   return (
-    <TkPageFrame
-      layout="workspace"
-      className={`agent-chat agent-chat-page${listOpen ? " agent-chat-list-open" : ""}`}
-    >
-      <SessionList onOpened={() => setListOpen(false)} />
-      <TkPanel padding="none" className="agent-chat-main">
-        <TkPanelHeader
-          headingLevel={2}
-          title={title}
-          actions={
-            <>
-              {channel && <ChannelBadge channel={channel} />}
-              <TkButton
+    <TkPageFrame layout="workspace" className="agent-chat agent-chat-page">
+      <TkChatCanvas
+        railCollapsed={railCollapsed}
+        mobileListOpen={listOpen}
+        onMobileListClose={listOpen ? () => setListOpen(false) : undefined}
+        mobileListCloseLabel={t("agentChat.sessions.closeList")}
+        draggingFiles={draggingFiles}
+        dropLabel={t("agentChat.dropFiles")}
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        <SessionList onOpened={() => setListOpen(false)} onClose={() => setListOpen(false)} />
+
+        <section className="tk-v1-chat-stage">
+          <header className={`tk-v1-chat-stage-header${scrolledUp ? " is-scrolled" : ""}`}>
+            <div className="tk-v1-chat-stage-head-left">
+              <TkIconButton
                 size="sm"
-                variant="secondary"
-                className="agent-chat-list-toggle"
+                variant="ghost"
+                className="tk-v1-chat-rail-toggle-mobile"
+                label={t("agentChat.sessions.listButton")}
                 aria-expanded={listOpen}
                 onClick={() => setListOpen((open) => !open)}
               >
-                {t("agentChat.sessions.title")}
-              </TkButton>
-            </>
-          }
-        />
-        <TkPanelBody scroll className="agent-chat-messages">
-          {hasActivated ? (
-            <WorkspaceTabActivity active={active}>
-              <MessageList
-                onPreview={handlePreview}
-                onSelectStorePrompt={handleSelectStorePrompt}
-                highlightDiagnosticPrompts={highlightDiagnosticStrip}
-              />
-            </WorkspaceTabActivity>
-          ) : null}
-        </TkPanelBody>
-        <TkPanelFooter align="end" className="agent-chat-footer">
-          {error && (
-            <TkAlert
-              tone="danger"
-              title={t(`agentChat.error.${error}`)}
-              actions={
-                <TkButton size="sm" variant="ghost" onClick={() => store.setError(null)}>
-                  {t("agentChat.dismiss")}
-                </TkButton>
-              }
-            >
-              {errorDetail}
-            </TkAlert>
-          )}
-          {!channel &&
-          storeDiagnosis.shopName &&
-          storeDiagnosis.prompts.length > 0 &&
-          hasMessages &&
-          !hasActiveRun ? (
-            <StoreDiagnosticPromptStrip
-              shopName={storeDiagnosis.shopName}
-              prompts={storeDiagnosis.prompts}
-              highlighted={highlightDiagnosticStrip}
-              onSelectPrompt={handleSelectStorePrompt}
-            />
-          ) : null}
-          {channel ? <ChannelReadOnlyNotice channel={channel} /> : <ChatComposer />}
-        </TkPanelFooter>
-      </TkPanel>
+                <History size={16} aria-hidden="true" />
+              </TkIconButton>
+              <TkIconButton
+                size="sm"
+                variant="ghost"
+                className="tk-v1-chat-rail-toggle-desktop"
+                label={t("agentChat.toggleRail")}
+                aria-expanded={!railCollapsed}
+                onClick={() => setRailCollapsed((collapsed) => !collapsed)}
+              >
+                {railCollapsed ? (
+                  <PanelLeftOpen size={16} aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose size={16} aria-hidden="true" />
+                )}
+              </TkIconButton>
+              <h2 className="tk-v1-chat-stage-title" title={title}>
+                {title}
+              </h2>
+              {channel && <ChannelBadge channel={channel} />}
+              {hasActiveRun && scrolledUp ? (
+                <span className="tk-v1-chat-live-pill" role="status" aria-live="polite">
+                  <span className="tk-v1-chat-live-dot" aria-hidden="true" />
+                  <span>
+                    {activeRunState === "QUEUED"
+                      ? t("agentChat.queued")
+                      : t("agentChat.working")}
+                  </span>
+                </span>
+              ) : null}
+            </div>
+            <div className="tk-v1-chat-stage-head-right">
+              {railCollapsed ? (
+                <TkIconButton
+                  size="sm"
+                  variant="ghost"
+                  className="tk-v1-chat-rail-toggle-desktop"
+                  label={t("agentChat.newChat")}
+                  onClick={() => void controller.newChat()}
+                >
+                  <SquarePen size={16} aria-hidden="true" />
+                </TkIconButton>
+              ) : null}
+              <TkIconButton
+                size="sm"
+                variant="ghost"
+                className="tk-v1-chat-rail-toggle-mobile"
+                label={t("agentChat.newChat")}
+                onClick={() => void controller.newChat()}
+              >
+                <SquarePen size={16} aria-hidden="true" />
+              </TkIconButton>
+            </div>
+          </header>
+
+          <div ref={scrollContainerRef} className="tk-v1-chat-scroll">
+            {hasActivated ? (
+              <WorkspaceTabActivity active={active}>
+                <MessageList
+                  scrollContainerRef={scrollContainerRef}
+                  onScrollStateChange={setScrolledUp}
+                  onPreview={handlePreview}
+                  onSelectStorePrompt={handleSelectStorePrompt}
+                  highlightDiagnosticPrompts={highlightDiagnosticStrip}
+                />
+              </WorkspaceTabActivity>
+            ) : null}
+          </div>
+
+          <div className="tk-v1-chat-dock">
+            <div className="tk-v1-chat-dock-inner">
+              <button
+                type="button"
+                className={`tk-v1-chat-jump-btn${scrolledUp && hasMessages ? " is-visible" : ""}`}
+                aria-hidden={!(scrolledUp && hasMessages)}
+                tabIndex={scrolledUp && hasMessages ? 0 : -1}
+                onClick={handleJumpToLatest}
+              >
+                {hasActiveRun ? <span className="tk-v1-chat-live-dot" aria-hidden="true" /> : null}
+                <ArrowDown size={13} aria-hidden="true" />
+                <span>{t("agentChat.jumpToLatest")}</span>
+              </button>
+
+              {error && (
+                <TkAlert
+                  tone="danger"
+                  title={t(`agentChat.error.${error}`)}
+                  actions={
+                    <TkButton size="sm" variant="ghost" onClick={() => store.setError(null)}>
+                      {t("agentChat.dismiss")}
+                    </TkButton>
+                  }
+                >
+                  {errorDetail}
+                </TkAlert>
+              )}
+
+              {!channel &&
+              storeDiagnosis.shopName &&
+              storeDiagnosis.prompts.length > 0 &&
+              hasMessages &&
+              !hasActiveRun ? (
+                <div className="tk-v1-chat-quick-strip" data-testid="store-diagnostic-strip">
+                  {storeDiagnosis.prompts.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="tk-v1-chat-quick-pill"
+                      data-testid={`store-diag-card-${item.id}`}
+                      title={item.prompt}
+                      onClick={() => handleSelectStorePrompt(item.prompt, item.id)}
+                    >
+                      <ArrowUpRight size={12} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+
+              {channel ? <ChannelReadOnlyNotice channel={channel} /> : <ChatComposer />}
+            </div>
+          </div>
+        </section>
+      </TkChatCanvas>
       <FilePreviewModal file={previewing} onClose={() => setPreviewing(null)} />
     </TkPageFrame>
   );
