@@ -79,6 +79,7 @@ export function FeishuConnectModal({ onClose }: { onClose: () => void }) {
               <strong>{t("backendChannels.feishu.setupTitle")}</strong>
               <ul>
                 <li>{t("backendChannels.feishu.setupEvent")}</li>
+                <li>{t("backendChannels.feishu.setupCallback")}</li>
                 <li>{t("backendChannels.feishu.setupPermission")}</li>
               </ul>
             </div>
