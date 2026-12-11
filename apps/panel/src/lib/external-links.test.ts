@@ -42,7 +42,13 @@ describe("EXTERNAL_LINKS", () => {
 describe("agentInviteLink", () => {
   it("always points at the global website, even on the cn-relay route", () => {
     setFirstPartyDomainRoute("cn-relay");
-    expect(agentInviteLink("ABC123")).toBe("https://www.tkcopilot.com/?invite=ABC123");
+    expect(agentInviteLink("ABC123", "website")).toBe("https://www.tkcopilot.com/?invite=ABC123");
+    resetFirstPartyDomainRouteForTests();
+  });
+
+  it("points the app link at the browser app, which captures the code before sign-in", () => {
+    setFirstPartyDomainRoute("cn-relay");
+    expect(agentInviteLink("ABC123", "app")).toBe("https://app.tkcopilot.com/?invite=ABC123");
     resetFirstPartyDomainRouteForTests();
   });
 });

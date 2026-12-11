@@ -13,11 +13,18 @@ function firstPartyWebUrl(path: string): string {
 }
 
 /**
- * An agent's invite link (ADR-152). Always the global website: the cookie it sets is scoped to
- * `.tkcopilot.com`, and the domestic route serves the same host names.
+ * Where an agent's invite link lands: the website home page (product and prices first) or the
+ * browser app, which sends a signed-out visitor straight to sign-in and sign-up.
  */
-export function agentInviteLink(inviteCode: string): string {
-  const url = new URL("/", GLOBAL_WEBSITE_ORIGIN);
+export type AgentInviteLinkTarget = "website" | "app";
+
+/**
+ * An agent's invite link (ADR-152). Always a global `*.tkcopilot.com` host: the cookie it sets is
+ * scoped to `.tkcopilot.com`, and the domestic route serves the same host names. Both the website
+ * and the app capture `?invite=` before anything else, so either link credits the agent.
+ */
+export function agentInviteLink(inviteCode: string, target: AgentInviteLinkTarget): string {
+  const url = new URL("/", target === "app" ? WEB_APP_ORIGIN : GLOBAL_WEBSITE_ORIGIN);
   url.searchParams.set("invite", inviteCode);
   return url.toString();
 }

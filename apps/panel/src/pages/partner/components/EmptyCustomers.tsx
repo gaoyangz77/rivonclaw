@@ -25,7 +25,7 @@ export function EmptyCustomers({ inviteCode }: { inviteCode: string | null }) {
               <TkButton
                 variant="primary"
                 leadingIcon={copied === "link" ? <CheckIcon /> : <CopyIcon />}
-                onClick={() => void copy("link", agentInviteLink(inviteCode))}
+                onClick={() => void copy("link", agentInviteLink(inviteCode, "website"))}
               >
                 {copied === "link" ? t("common.copied") : t("partner.empty.copyLink")}
               </TkButton>

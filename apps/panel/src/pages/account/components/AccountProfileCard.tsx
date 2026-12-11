@@ -10,7 +10,7 @@ import {
 import { CheckIcon, CopyIcon } from "../../../components/icons.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useCopyFeedback } from "../../../hooks/useCopyFeedback.js";
-import { agentInviteLink } from "../../../lib/external-links.js";
+import { InviteLinkCopyButton } from "../../../components/partner/InviteLinkCopyButton.js";
 import { getUserAccountLabel } from "../../../lib/user-manager.js";
 import { formatLocalizedDate, formatShortDateTime } from "../../../lib/format-datetime.js";
 import {
@@ -36,7 +36,7 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
   const { t, i18n } = useTranslation();
   const entityStore = useEntityStore();
   const user = entityStore.currentUser;
-  const { copied: copiedInvite, copy: copyInvite } = useCopyFeedback<"code" | "link">();
+  const { copied: copiedInvite, copy: copyInvite } = useCopyFeedback<"code">();
   if (!user) return null;
   const billingOverview = entityStore.billingOverview;
   const planDefinitions = entityStore.billingPlanDefinitions;
@@ -93,13 +93,8 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
           >
             {copiedInvite === "code" ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
           </TkIconButton>
-          <TkButton
-            size="sm"
-            variant="ghost"
-            onClick={() => void copyInvite("link", agentInviteLink(inviteCode))}
-          >
-            {copiedInvite === "link" ? t("common.copied") : t("account.copyInviteLink")}
-          </TkButton>
+          <InviteLinkCopyButton inviteCode={inviteCode} target="website" variant="ghost" size="sm" />
+          <InviteLinkCopyButton inviteCode={inviteCode} target="app" variant="ghost" size="sm" />
         </TkCluster>
       ),
     });
