@@ -3157,7 +3157,6 @@ export default {
       queueHint: "Server-paginiert, aktualisiert durch Desktop-Abonnementereignisse.",
       conversationQueueHint:
         "Materialisiert aus Plattform-Webhooks und Abgleichssynchronisierungen.",
-      llmUnavailableTooltip: "No active AI model key is available.",
       refresh: "Aktualisieren",
       conversationEmpty: "Keine Kundengespräche entsprechen den aktuellen Filtern.",
       empty: "Keine offenen Eskalationen.",
@@ -3174,9 +3173,6 @@ export default {
       disableAi: "KI deaktivieren",
       aiEnabledToast: "KI-Verwaltung für diese Konversation aktiviert.",
       aiDisabledToast: "Die KI-Verarbeitung ist für diese Konversation deaktiviert.",
-      startAi: "Führen Sie jetzt AI aus",
-      startAiSuccess: "Kundenservice-KI gestartet.",
-      startAiFailed: "Die Kundenservice-KI konnte nicht gestartet werden.",
       endSession: "Sitzung beenden",
       endSessionTooltip:
         "Beenden Sie die Kundendienstsitzung der Plattform, nachdem das Problem des Käufers vollständig bearbeitet wurde.",

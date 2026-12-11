@@ -11,7 +11,6 @@ import {
   CS_DISMISS_CONVERSATION_ESCALATIONS_MUTATION,
   CS_DISMISS_ESCALATION_MUTATION,
   CS_RESPOND_ESCALATION_MUTATION,
-  CS_START_SESSION_MUTATION,
   CS_END_CUSTOMER_SERVICE_SESSION_MUTATION,
   CS_ESCALATION_BY_ID_QUERY,
   CS_CONVERSATION_INBOX_COUNTS_QUERY,
@@ -417,7 +416,6 @@ export const CustomerServiceWorkspaceModel = types
     conversationMessagesNextPageToken: types.maybeNull(types.string),
     conversationMessages: types.optional(types.array(types.frozen<Record<string, any>>()), []),
     updatingConversationAiIds: types.optional(types.array(types.string), []),
-    startingConversationIds: types.optional(types.array(types.string), []),
     clearingConversationEscalationIds: types.optional(types.array(types.string), []),
     endingConversationSessionIds: types.optional(types.array(types.string), []),
     selectedConversationShopId: types.maybeNull(types.string),
@@ -593,9 +591,6 @@ export const CustomerServiceWorkspaceModel = types
     },
     isConversationAiUpdating(conversationId: string) {
       return self.updatingConversationAiIds.includes(conversationId);
-    },
-    isConversationStarting(conversationId: string) {
-      return self.startingConversationIds.includes(conversationId);
     },
     isConversationEscalationClearing(conversationId: string) {
       return self.clearingConversationEscalationIds.includes(conversationId);
@@ -1453,42 +1448,6 @@ export const CustomerServiceWorkspaceModel = types
           removeValue(self.updatingConversationAiIds as unknown as string[], item.conversationId);
         }
         return key;
-      }),
-      startConversationAiRun: flow(function* (item: any, operatorInstruction?: string) {
-        const shopId = item.shopId as string;
-        const conversationId = item.conversationId as string;
-        const buyerUserId = (item.buyerUserId ?? item.buyerImUserId ?? undefined) as string | undefined;
-        const orderId = (item.orderId ?? undefined) as string | undefined;
-        pushUnique(self.startingConversationIds as unknown as string[], conversationId);
-        try {
-          if (!hostSupports("csBridge")) {
-            // No Desktop bridge (web host): publish the manual-start signal; the backend CS
-            // executor (or the assigned Desktop) picks it up.
-            const result = yield client().mutate({
-              mutation: CS_START_SESSION_MUTATION,
-              variables: { shopId, conversationId, buyerUserId, orderId, operatorInstruction },
-            });
-            return { ok: true, signal: result.data?.csStartSession ?? null };
-          }
-          const result = yield fetchJson<{ ok?: boolean; error?: string }>(
-            clientPath(API["csBridge.startConversation"]),
-            {
-              method: "POST",
-              body: JSON.stringify({
-                shopId,
-                conversationId,
-                buyerUserId,
-                orderId,
-                operatorInstruction,
-              }),
-            },
-          );
-          if (result.ok === false)
-            throw new Error(result.error ?? "Failed to start customer-service run");
-          return result;
-        } finally {
-          removeValue(self.startingConversationIds as unknown as string[], conversationId);
-        }
       }),
       /**
        * Opens an order-search hit that has no conversation: creates (or reopens) the platform

@@ -1,7 +1,7 @@
 import { types } from "mobx-state-tree";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
-import { CS_RESPOND_ESCALATION_MUTATION, CS_START_SESSION_MUTATION } from "../../api/shops-queries.js";
+import { CS_RESPOND_ESCALATION_MUTATION } from "../../api/shops-queries.js";
 import { fetchJson, fetchVoid } from "../../api/client.js";
 import { hostSupports } from "../../host/index.js";
 import { CustomerServiceWorkspaceModel } from "./CustomerServiceWorkspaceModel.js";
@@ -69,45 +69,6 @@ describe("escalation response per host", () => {
       decision: "Refund it",
       instructions: "",
       resolved: false,
-    });
-    expect(mutate).not.toHaveBeenCalled();
-  });
-});
-
-describe("start AI run per host", () => {
-  const item = { shopId: "shop", conversationId: "chat", buyerUserId: "buyer", orderId: "order" };
-
-  it("web host: publishes the manual-start signal through csStartSession", async () => {
-    bridge(false);
-    const mutate = vi.fn(async () => ({ data: { csStartSession: { type: "MANUAL_START", source: "MANUAL" } } }));
-    const workspace = fixture(mutate);
-    await workspace.startConversationAiRun(item, "be nice");
-    expect(mutate).toHaveBeenCalledWith({
-      mutation: CS_START_SESSION_MUTATION,
-      variables: {
-        shopId: "shop",
-        conversationId: "chat",
-        buyerUserId: "buyer",
-        orderId: "order",
-        operatorInstruction: "be nice",
-      },
-    });
-    expect(fetchJson).not.toHaveBeenCalled();
-    expect(workspace.isConversationStarting("chat")).toBe(false);
-  });
-
-  it("desktop host: keeps the Desktop REST dispatch and sends no mutation", async () => {
-    bridge(true);
-    vi.mocked(fetchJson).mockResolvedValue({ ok: true });
-    const mutate = vi.fn();
-    const workspace = fixture(mutate);
-    await workspace.startConversationAiRun(item);
-    const [, init] = vi.mocked(fetchJson).mock.calls[0]!;
-    expect(JSON.parse((init as { body: string }).body)).toMatchObject({
-      shopId: "shop",
-      conversationId: "chat",
-      buyerUserId: "buyer",
-      orderId: "order",
     });
     expect(mutate).not.toHaveBeenCalled();
   });

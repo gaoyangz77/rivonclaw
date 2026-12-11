@@ -3145,7 +3145,6 @@ export default {
         "Paginado por el servidor y actualizado mediante eventos de suscripción de escritorio.",
       conversationQueueHint:
         "Materializado a partir de webhooks de plataforma y sincronizaciones de conciliación.",
-      llmUnavailableTooltip: "No active AI model key is available.",
       refresh: "Actualizar",
       conversationEmpty: "Ninguna conversación con clientes coincide con los filtros actuales.",
       empty: "No hay escaladas abiertas.",
@@ -3162,9 +3161,6 @@ export default {
       disableAi: "Deshabilitar la IA",
       aiEnabledToast: "Manejo de IA habilitado para esta conversación.",
       aiDisabledToast: "Manejo de IA deshabilitado para esta conversación.",
-      startAi: "Ejecute IA ahora",
-      startAiSuccess: "IA de atención al cliente iniciada.",
-      startAiFailed: "No se pudo iniciar la IA de atención al cliente.",
       endSession: "Finalizar sesión",
       endSessionTooltip:
         "Finalice la sesión de servicio al cliente de la plataforma después de que el problema del comprador se haya solucionado por completo.",

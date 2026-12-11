@@ -3736,7 +3736,6 @@ export default {
       openCount: "{{count}} open escalation(s)",
       queueHint: "Updates automatically as new escalations arrive.",
       conversationQueueHint: "Synced automatically from TikTok Shop.",
-      llmUnavailableTooltip: "No active AI key is available.",
       refresh: "Refresh",
       conversationEmpty: "No customer conversations match the current filters.",
       empty: "No open escalations.",
@@ -3782,9 +3781,6 @@ export default {
       disableAi: "Disable AI",
       aiEnabledToast: "AI handling enabled for this conversation.",
       aiDisabledToast: "AI handling disabled for this conversation.",
-      startAi: "Run AI now",
-      startAiSuccess: "Customer support AI started.",
-      startAiFailed: "Couldn't start customer support AI.",
       endSession: "End session",
       endSessionTooltip:
         "End this support session after the buyer's issue is fully resolved.",

@@ -1123,14 +1123,6 @@
   justify-self: end;
 }
 
-.cs-conversation-popover-footer {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 8px;
-  margin-top: 8px;
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
 .cs-message-panel {
   position: relative;
   display: flex;

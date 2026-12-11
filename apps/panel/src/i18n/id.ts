@@ -3098,7 +3098,6 @@ export default {
       openCount: "{{count}} eskalasi terbuka",
       queueHint: "Dinomori di server, disegarkan oleh peristiwa langganan desktop.",
       conversationQueueHint: "Terwujud dari webhook platform dan sinkronisasi rekonsiliasi.",
-      llmUnavailableTooltip: "No active AI model key is available.",
       refresh: "Segarkan",
       conversationEmpty: "Tidak ada percakapan pelanggan yang cocok dengan filter saat ini.",
       empty: "Tidak ada eskalasi terbuka.",
@@ -3115,9 +3114,6 @@ export default {
       disableAi: "Nonaktifkan AI",
       aiEnabledToast: "Penanganan AI diaktifkan untuk percakapan ini.",
       aiDisabledToast: "Penanganan AI dinonaktifkan untuk percakapan ini.",
-      startAi: "Jalankan AI sekarang",
-      startAiSuccess: "AI layanan pelanggan dimulai.",
-      startAiFailed: "Tidak dapat memulai AI layanan pelanggan.",
       endSession: "Akhiri sesi",
       endSessionTooltip:
         "Akhiri sesi layanan pelanggan platform setelah masalah pembeli ditangani sepenuhnya.",

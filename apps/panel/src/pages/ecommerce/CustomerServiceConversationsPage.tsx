@@ -23,7 +23,7 @@ import {
   TagIcon,
   RefreshIcon,
 } from "../../components/icons.js";
-import { getHost, hostSupports } from "../../host/index.js";
+import { getHost } from "../../host/index.js";
 import panelI18n from "../../i18n/index.js";
 import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
 import {
@@ -336,8 +336,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     quickstartShop,
   ]);
   // A Desktop run needs a local provider key; on the web host the backend runs on the cloud model.
-  const hasActiveLlmProvider = entityStore.providerKeys.some((key) => key.isDefault);
-  const canRunAi = !hostSupports("csBridge") || hasActiveLlmProvider;
 
   useEffect(() => {
     if (user) entityStore.ensureShopsLoaded().catch(() => {});
@@ -625,18 +623,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       );
     } catch (err) {
       showToast(err instanceof Error ? err.message : t("ecommerce.updateFailed"), "error");
-    }
-  }
-
-  async function startConversation(item: Conversation) {
-    try {
-      await workspace.startConversationAiRun(item);
-      showToast(t("ecommerce.customerServiceWorkspace.startAiSuccess"), "success");
-    } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : t("ecommerce.customerServiceWorkspace.startAiFailed"),
-        "error",
-      );
     }
   }
 
@@ -1571,26 +1557,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                               onCopy={copyMeta}
                             />
                           )}
-                        </div>
-                        <div className="cs-conversation-popover-footer">
-                          <TkButton
-                            variant="primary"
-                            size="sm"
-                            onClick={() => void startConversation(selectedConversation)}
-                            disabled={
-                              !canRunAi ||
-                              workspace.isConversationStarting(selectedConversation.conversationId)
-                            }
-                            title={
-                              !canRunAi
-                                ? t("ecommerce.customerServiceWorkspace.llmUnavailableTooltip")
-                                : undefined
-                            }
-                          >
-                            {workspace.isConversationStarting(selectedConversation.conversationId)
-                              ? t("common.loading")
-                              : t("ecommerce.customerServiceWorkspace.startAi")}
-                          </TkButton>
                         </div>
                       </div>
                     </div>
