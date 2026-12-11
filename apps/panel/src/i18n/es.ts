@@ -1960,6 +1960,8 @@ export default {
       none: "Sin saldo",
     },
     reauthorize: "Reautorizar",
+    promotionPriceReauthorizeHint:
+      'Tras reautorizar, el servicio al cliente con IA indica el precio promocional actual de la tienda (venta flash, precio fijo, descuento) cuando un comprador pregunta por el precio. Haz clic en "Reautorizar" en las tiendas que lo necesiten. Los ajustes de la tienda no cambian.',
     disconnect: "Desconectar",
     confirmDisconnect:
       "¿Desconectar esta tienda? Su saldo de servicio se conservará y restaurará si se vuelve a conectar más tarde.",

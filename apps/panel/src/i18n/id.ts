@@ -1933,6 +1933,8 @@ export default {
       none: "Tidak ada keseimbangan",
     },
     reauthorize: "Otorisasi ulang",
+    promotionPriceReauthorizeHint:
+      'Setelah diotorisasi ulang, layanan pelanggan AI menyebutkan harga promosi toko saat ini (flash sale, harga tetap, diskon) ketika pembeli menanyakan harga. Klik "Otorisasi ulang" pada toko di bawah yang membutuhkannya. Pengaturan toko tidak berubah.',
     disconnect: "Putuskan sambungan",
     confirmDisconnect:
       "Putuskan sambungan toko ini? Saldo layanan Anda akan dipertahankan dan dipulihkan jika Anda menyambung kembali nanti.",

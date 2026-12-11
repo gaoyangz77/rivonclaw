@@ -1973,6 +1973,8 @@ export default {
       none: "Kein Gleichgewicht",
     },
     reauthorize: "Erneut autorisieren",
+    promotionPriceReauthorizeHint:
+      'Nach der erneuten Autorisierung nennt der KI-Kundenservice bei Preisfragen den aktuellen Aktionspreis des Shops (Flash Sale, Festpreis, Rabatt). Klicken Sie bei den betroffenen Shops unten auf "Erneut autorisieren". Die Shop-Einstellungen bleiben unverändert.',
     disconnect: "Trennen",
     confirmDisconnect:
       "Diesen Shop trennen? Ihr Dienstguthaben bleibt erhalten und wird wiederhergestellt, wenn Sie sich später erneut verbinden.",

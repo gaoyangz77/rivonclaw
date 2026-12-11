@@ -10,6 +10,7 @@ export const SHOP_FIELDS_FRAGMENT = gql`
     shopName
     alias
     authStatus
+    promotionPriceAccess
     region
     timezone
     timezoneSource
@@ -3758,7 +3759,6 @@ export const AFFILIATE_RELATIONSHIP_SAMPLE_APPLICATIONS_QUERY = gql`
     }
   }
 `;
-
 
 export const AFFILIATE_RELATIONSHIP_CONTENTS_QUERY = gql`
   ${AFFILIATE_SAMPLE_CONTENT_FRAGMENT}

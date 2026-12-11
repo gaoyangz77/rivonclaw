@@ -1979,6 +1979,8 @@ export default {
       none: "Pas de solde",
     },
     reauthorize: "Réautoriser",
+    promotionPriceReauthorizeHint:
+      'Après la réautorisation, le service client IA indique le prix promotionnel actuel de la boutique (vente flash, prix fixe, remise) quand un acheteur demande le prix. Cliquez sur "Réautoriser" pour les boutiques concernées ci-dessous. Les réglages de la boutique ne changent pas.',
     disconnect: "Déconnecter",
     confirmDisconnect:
       "Déconnecter cette boutique? Votre solde de service sera préservé et restauré si vous vous reconnectez plus tard.",

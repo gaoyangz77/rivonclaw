@@ -1956,6 +1956,8 @@ export default {
       none: "Nessun equilibrio",
     },
     reauthorize: "Riautorizza",
+    promotionPriceReauthorizeHint:
+      'Dopo la riautorizzazione, il servizio clienti IA indica il prezzo promozionale attuale del negozio (vendita flash, prezzo fisso, sconto) quando un acquirente chiede il prezzo. Fai clic su "Riautorizza" nei negozi qui sotto che lo richiedono. Le impostazioni del negozio restano invariate.',
     disconnect: "Disconnetti",
     confirmDisconnect:
       "Scollegare questo negozio? Il saldo del tuo servizio verrà preservato e ripristinato se ti riconnetterai in seguito.",

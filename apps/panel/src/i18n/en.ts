@@ -1992,6 +1992,8 @@ export default {
     },
     // Actions
     reauthorize: "Reauthorize",
+    promotionPriceReauthorizeHint:
+      'Once reauthorized, the AI customer service quotes a store\'s current promotion price (flash sale, fixed price, discount) when a buyer asks about price. Click "Reauthorize" on the stores below that need it. Store settings stay as they are.',
     disconnect: "Disconnect",
     confirmDisconnect:
       "Disconnect this store? Your service balance is saved and restored if you reconnect later.",

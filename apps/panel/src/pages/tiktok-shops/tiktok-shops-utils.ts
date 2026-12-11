@@ -61,3 +61,14 @@ export function getAuthStatusBadgeTone(status: string): TkBadgeTone {
       return "neutral";
   }
 }
+
+/**
+ * The shop's TikTok app grants promotion prices but the shop's current authorization
+ * predates that grant, so authorizing again enables it. `APP_NOT_GRANTED` is excluded on
+ * purpose: re-authorizing cannot help until TikTok approves the app.
+ */
+export function needsPromotionPriceReauthorization(shop: {
+  promotionPriceAccess: string;
+}): boolean {
+  return shop.promotionPriceAccess === "REAUTHORIZE_REQUIRED";
+}

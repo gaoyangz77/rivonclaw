@@ -588,6 +588,19 @@ export interface AdminDevicePresenceProbeResponseInput {
   requestId: Scalars["String"]["input"];
 }
 
+export interface AdminFreePlanCredits {
+  /** What the account gets without a grant: 100, or 200 when invited by an agent. */
+  defaultMonthlyCredits: Scalars["Int"]["output"];
+  /** GRANT only. */
+  grantedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** GRANT only: who set it. Null otherwise, or when that account is gone. */
+  grantedBy?: Maybe<AdminPersonRef>;
+  monthlyCredits: Scalars["Int"]["output"];
+  /** GRANT only, when given. */
+  note?: Maybe<Scalars["String"]["output"]>;
+  source: FreePlanCreditSource;
+}
+
 export interface AdminPageInput {
   /** Rows to return. Default 50, at most 100. */
   limit?: InputMaybe<Scalars["Int"]["input"]>;
@@ -626,6 +639,8 @@ export interface AdminUserRow {
   /** The Copilot plan in force now, paid or assigned. Null: Free. */
   currentPlan?: Maybe<AdminUserPlan>;
   email?: Maybe<Scalars["String"]["output"]>;
+  /** The account's Free allowance, used while no paid plan covers it. */
+  freePlanCredits: AdminFreePlanCredits;
   /** Null: not invited. */
   invitedBy?: Maybe<AdminPersonRef>;
   invitedByInviteCode?: Maybe<Scalars["String"]["output"]>;
@@ -9001,22 +9016,6 @@ export interface CsOpenEscalationPage {
   total: Scalars["Int"]["output"];
 }
 
-export interface CsOrderStatusWebhookInput {
-  eventTime: Scalars["String"]["input"];
-  isOnHoldOrder?: InputMaybe<Scalars["Boolean"]["input"]>;
-  notificationId: Scalars["String"]["input"];
-  orderId: Scalars["String"]["input"];
-  orderStatus: Scalars["String"]["input"];
-  platformShopId: Scalars["String"]["input"];
-  updateTime: Scalars["String"]["input"];
-}
-
-export interface CsOrderStatusWebhookResult {
-  accepted: Scalars["Boolean"]["output"];
-  duplicate: Scalars["Boolean"]["output"];
-  shopId?: Maybe<Scalars["String"]["output"]>;
-}
-
 /** One customer-service escalation still waiting for the merchant, with its shop's names for display */
 export interface CsPendingEscalation {
   buyerNickname?: Maybe<Scalars["String"]["output"]>;
@@ -10389,6 +10388,15 @@ export interface DuplicateAffiliateCampaignInput {
   name?: InputMaybe<Scalars["String"]["input"]>;
 }
 
+/** AVAILABLE: the shop's ongoing price activities were checked; a SKU without `activityPrice` has none. NOT_AUTHORIZED: the shop's authorization does not allow reading promotion activities, so current activity prices are unknown. LOOKUP_FAILED: the platform call failed, so current activity prices are unknown. */
+export const EcomActivityPriceStatus = {
+  Available: "AVAILABLE",
+  LookupFailed: "LOOKUP_FAILED",
+  NotAuthorized: "NOT_AUTHORIZED",
+} as const;
+
+export type EcomActivityPriceStatus =
+  (typeof EcomActivityPriceStatus)[keyof typeof EcomActivityPriceStatus];
 /** Affiliate category chain */
 export interface EcomAffiliateCategoryChain {
   id?: Maybe<Scalars["String"]["output"]>;
@@ -12192,6 +12200,8 @@ export const EcomPackageStatus = {
 export type EcomPackageStatus = (typeof EcomPackageStatus)[keyof typeof EcomPackageStatus];
 /** Product */
 export interface EcomProduct {
+  /** Whether SKU `activityPrice` values can be trusted. Filled only by the customer-service product lookup. */
+  activityPriceStatus?: Maybe<EcomActivityPriceStatus>;
   brand?: Maybe<EcomProductBrand>;
   categoryChains?: Maybe<Array<EcomProductCategory>>;
   /** Unix seconds */
@@ -12269,6 +12279,8 @@ export interface EcomProductDiagnosesAcrossShopsResult {
 
 /** Product SKU */
 export interface EcomProductSku {
+  /** Ongoing seller promotion price for this SKU. Filled only by the customer-service product lookup, and only when the product's `activityPriceStatus` is AVAILABLE; null means no ongoing price activity. */
+  activityPrice?: Maybe<EcomSkuActivityPrice>;
   externalListPrices?: Maybe<Array<EcomProductSkuExternalListPrice>>;
   fees?: Maybe<Array<EcomProductSkuFee>>;
   /** Unique ID of this SKU */
@@ -12811,6 +12823,31 @@ export interface EcomShopWarehouse {
   shopName: Scalars["String"]["output"];
   subType?: Maybe<Scalars["String"]["output"]>;
   type: Scalars["String"]["output"];
+}
+
+/** One ongoing seller promotion that changes a SKU's unit price. */
+export interface EcomSkuActivityOffer {
+  /** Platform activity ID (internal; not for buyers). */
+  activityId?: Maybe<Scalars["String"]["output"]>;
+  activityType: PromotionActivityType;
+  /** Unit price of this SKU while the activity runs. Null for a percentage-off activity (see discountPercent). */
+  amount?: Maybe<Scalars["String"]["output"]>;
+  /** Currency of `amount`. */
+  currency?: Maybe<Scalars["String"]["output"]>;
+  /** Percentage off the listed price, e.g. "10" for 10% off. Set only when the activity gives no fixed price. */
+  discountPercent?: Maybe<Scalars["String"]["output"]>;
+  /** When the activity ends (ISO 8601, UTC). */
+  endsAt?: Maybe<Scalars["String"]["output"]>;
+  /** Activity title as the seller named it. */
+  title?: Maybe<Scalars["String"]["output"]>;
+}
+
+/** A SKU's ongoing price activities. `current` is the one expected to apply. */
+export interface EcomSkuActivityPrice {
+  /** The expected activity offer: the lowest fixed activity price when any activity gives one, otherwise the largest percentage off. Buyers can still pay less at checkout (vouchers, platform subsidies). */
+  current: EcomSkuActivityOffer;
+  /** Other ongoing price activities on this SKU. Percentage-off offers here are not priced, so one may be lower than `current`. */
+  others: Array<EcomSkuActivityOffer>;
 }
 
 /** Order-derived per-SKU demand metrics for shop analytics */
@@ -13729,6 +13766,14 @@ export const FeishuDomain = {
 } as const;
 
 export type FeishuDomain = (typeof FeishuDomain)[keyof typeof FeishuDomain];
+/** DEFAULT: the catalog's Free credits (100). INVITED: registered through an agent's invite link, doubled (ADR-155). GRANT: an operator's special grant on the account. */
+export const FreePlanCreditSource = {
+  Default: "DEFAULT",
+  Grant: "GRANT",
+  Invited: "INVITED",
+} as const;
+
+export type FreePlanCreditSource = (typeof FreePlanCreditSource)[keyof typeof FreePlanCreditSource];
 export interface GenerateAffiliateCampaignMessageTemplateInput {
   guidance?: InputMaybe<Scalars["String"]["input"]>;
   mode: AffiliateCampaignTemplateGenerationMode;
@@ -14503,8 +14548,6 @@ export interface Mutation {
   affiliateIgnoreUnknownSender: AffiliateIgnoreUnknownSenderResult;
   /** Link an unknown inbound sender to a creator relationship, materialize the creator channel contact for the address they wrote from, and confirm the expectation row that predicted them. */
   affiliateLinkUnknownSender: AffiliateLinkUnknownSenderResult;
-  /** Publish an affiliate observation. Message webhooks are durably accepted before asynchronous materialization; duplicate messages are idempotent. */
-  affiliatePublishRelationshipSignal: AffiliateRelationshipSignal;
   /** Ask an unidentified inbound sender who they are, on the channel they wrote from. Spends one of the row's limited identification attempts and is subject to a cooldown. */
   affiliateReplyUnknownSender: AffiliateReplyUnknownSenderResult;
   affiliateResolve: AffiliateEscalationToolResult;
@@ -14612,9 +14655,6 @@ export interface Mutation {
   csGenerateConversationSummary: CsConversationSummaryView;
   /** Get an existing CS session or create a new one for a conversation */
   csGetOrCreateSession: CsSessionResult;
-  csIngestOrderStatusWebhook: CsOrderStatusWebhookResult;
-  /** Publish a CS conversation signal. Buyer-message and unread-detected signals also mark the conversation pending. */
-  csPublishConversationSignal: CsConversationSignal;
   /** Write a manager response to a CS escalation and queue a local CS-agent wake event */
   csRespond: CsRespondResult;
   /** Publish a manual CS conversation signal that asks the assigned desktop to start a CS agent session */
@@ -14914,6 +14954,8 @@ export interface Mutation {
   setChannelNoticeLanguage: AgentChannelAccount;
   /** Set or clear the default RunProfile for the current user */
   setDefaultRunProfile: MeResponse;
+  /** Admin-only: set the Free plan's monthly credits for one account (a special grant), or pass null to go back to the default (100, or 200 when invited by an agent). */
+  setFreePlanCredits: Scalars["Boolean"]["output"];
   /** Admin-only: set an absolute offline account-service membership deadline. */
   setManualAccountServiceMembership: BillingSubscription;
   /** Enable or disable a task. Disabling also stops the run in progress. */
@@ -14948,9 +14990,6 @@ export interface Mutation {
   syncWmsInventoryGoods: SyncWmsInventoryGoodsPayload;
   /** Pull warehouses from one WMS account and upsert canonical Warehouse records. */
   syncWmsWarehouses: WmsWarehouseSyncPayload;
-  tiktokIngestCancellationStatusWebhook: TikTokAfterSaleWebhookResult;
-  tiktokIngestReturnStatusWebhook: TikTokAfterSaleWebhookResult;
-  tiktokIngestSellerDeauthorizationWebhook: TikTokSellerDeauthorizationWebhookResult;
   /** Translates an operator's draft reply on the backend model (ADR-123) without sending it. Used by Customer Service and Affiliate reply composers. Requires an account LLM subscription (CS_ONE_SHOT_SUBSCRIPTION_REQUIRED) and remaining quota (CS_ONE_SHOT_QUOTA_EXHAUSTED). Stores nothing. */
   translateCsReply: CsReplyTranslation;
   /** Translates conversation messages the caller already holds into the target language, one result per message in input order. Requires an account LLM subscription (CS_MESSAGE_TRANSLATION_SUBSCRIPTION_REQUIRED) and, when messages are not cached, remaining quota (CS_MESSAGE_TRANSLATION_QUOTA_EXHAUSTED). Stores no messages. */
@@ -15059,10 +15098,6 @@ export interface MutationAffiliateIgnoreUnknownSenderArgs {
 
 export interface MutationAffiliateLinkUnknownSenderArgs {
   input: AffiliateLinkUnknownSenderInput;
-}
-
-export interface MutationAffiliatePublishRelationshipSignalArgs {
-  input: PublishAffiliateRelationshipSignalInput;
 }
 
 export interface MutationAffiliateReplyUnknownSenderArgs {
@@ -15334,14 +15369,6 @@ export interface MutationCsGenerateConversationSummaryArgs {
 export interface MutationCsGetOrCreateSessionArgs {
   conversationId: Scalars["String"]["input"];
   shopId: Scalars["ID"]["input"];
-}
-
-export interface MutationCsIngestOrderStatusWebhookArgs {
-  input: CsOrderStatusWebhookInput;
-}
-
-export interface MutationCsPublishConversationSignalArgs {
-  input: PublishCsConversationSignalInput;
 }
 
 export interface MutationCsRespondArgs {
@@ -16141,6 +16168,12 @@ export interface MutationSetDefaultRunProfileArgs {
   runProfileId?: InputMaybe<Scalars["String"]["input"]>;
 }
 
+export interface MutationSetFreePlanCreditsArgs {
+  monthlyCredits?: InputMaybe<Scalars["Int"]["input"]>;
+  note?: InputMaybe<Scalars["String"]["input"]>;
+  ownerUserId: Scalars["String"]["input"];
+}
+
 export interface MutationSetManualAccountServiceMembershipArgs {
   ownerUserId: Scalars["String"]["input"];
   product: BillableProduct;
@@ -16220,18 +16253,6 @@ export interface MutationSyncWmsInventoryGoodsArgs {
 
 export interface MutationSyncWmsWarehousesArgs {
   wmsAccountId: Scalars["ID"]["input"];
-}
-
-export interface MutationTiktokIngestCancellationStatusWebhookArgs {
-  input: TikTokCancellationStatusWebhookInput;
-}
-
-export interface MutationTiktokIngestReturnStatusWebhookArgs {
-  input: TikTokReturnStatusWebhookInput;
-}
-
-export interface MutationTiktokIngestSellerDeauthorizationWebhookArgs {
-  input: TikTokSellerDeauthorizationWebhookInput;
 }
 
 export interface MutationTranslateCsReplyArgs {
@@ -16950,6 +16971,29 @@ export interface PromoteImageAssetInput {
   linkedEntityType: Scalars["String"]["input"];
 }
 
+/** Kind of seller promotion activity. */
+export const PromotionActivityType = {
+  BuyMoreSaveMore: "BUY_MORE_SAVE_MORE",
+  BuyXGetY: "BUY_X_GET_Y",
+  DirectDiscount: "DIRECT_DISCOUNT",
+  FixedPrice: "FIXED_PRICE",
+  Flashsale: "FLASHSALE",
+  GiftWithPurchase: "GIFT_WITH_PURCHASE",
+  ShippingDiscount: "SHIPPING_DISCOUNT",
+  Unknown: "UNKNOWN",
+} as const;
+
+export type PromotionActivityType =
+  (typeof PromotionActivityType)[keyof typeof PromotionActivityType];
+/** AVAILABLE: the shop's authorization allows reading promotion prices. REAUTHORIZE_REQUIRED: it does not, but the shop's TikTok app currently grants that access, so authorizing the shop again enables it. APP_NOT_GRANTED: no shop on the shop's TikTok app has the access (the platform has not granted it to that app), so authorizing again would not help. NOT_APPLICABLE: the shop is not on a platform with promotion prices. */
+export const PromotionPriceAccess = {
+  AppNotGranted: "APP_NOT_GRANTED",
+  Available: "AVAILABLE",
+  NotApplicable: "NOT_APPLICABLE",
+  ReauthorizeRequired: "REAUTHORIZE_REQUIRED",
+} as const;
+
+export type PromotionPriceAccess = (typeof PromotionPriceAccess)[keyof typeof PromotionPriceAccess];
 export interface ProtectAffiliateCreatorRelationshipInput {
   businessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
   creatorRelationshipId: Scalars["ID"]["input"];
@@ -16994,158 +17038,6 @@ export const ProxyStatus = {
 } as const;
 
 export type ProxyStatus = (typeof ProxyStatus)[keyof typeof ProxyStatus];
-/** Affiliate observation input. Message webhooks are durably received before asynchronous materialization. */
-export interface PublishAffiliateRelationshipSignalInput {
-  /** Optional related AffiliateCollaboration platform ID when the publisher already resolved collaboration context. */
-  affiliateCollaborationId?: InputMaybe<Scalars["ID"]["input"]>;
-  /** Provider Sample Application approval expiration as Unix seconds. */
-  approveExpirationTime?: InputMaybe<Scalars["Int"]["input"]>;
-  /** Sample shipment carrier or logistics provider when available. */
-  carrier?: InputMaybe<Scalars["String"]["input"]>;
-  /** Outreach channel where the relationship-level message was observed. */
-  channel?: InputMaybe<AffiliateMessageChannel>;
-  /** Open or target collaboration type when known. */
-  collaborationType?: InputMaybe<AffiliateCollaborationType>;
-  /** Sample commission snapshot as a decimal ratio in [0, 1]. */
-  commissionRate?: InputMaybe<Scalars["Float"]["input"]>;
-  /** Observed content comment count when available. */
-  contentCommentCount?: InputMaybe<Scalars["Float"]["input"]>;
-  /** Observed content description/title when available. */
-  contentDescription?: InputMaybe<Scalars["String"]["input"]>;
-  /** Observed content format, e.g. VIDEO or LIVE. */
-  contentFormat?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform content ID if available. */
-  contentId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Observed content like count when available. */
-  contentLikeCount?: InputMaybe<Scalars["Float"]["input"]>;
-  /** Observed TikTok content page link when available. */
-  contentPageLink?: InputMaybe<Scalars["String"]["input"]>;
-  /** Observed paid order count attributed to the content when available. */
-  contentPaidOrderCount?: InputMaybe<Scalars["Float"]["input"]>;
-  /** Observed content source URL when available. */
-  contentUrl?: InputMaybe<Scalars["String"]["input"]>;
-  /** Observed content view count when available. */
-  contentViewCount?: InputMaybe<Scalars["Float"]["input"]>;
-  /** Provider route evidence for message-related signals. This is not the CreatorRelationship workspace key. */
-  conversationId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Best-known creator avatar URL from platform sync. */
-  creatorAvatarUrl?: InputMaybe<Scalars["String"]["input"]>;
-  /** Sample Application 30-day content count. */
-  creatorContentCount30d?: InputMaybe<Scalars["Int"]["input"]>;
-  /** Best-known creator follower count from platform sync. */
-  creatorFollowerCount?: InputMaybe<Scalars["Float"]["input"]>;
-  /** Sample Application 30-day GMV amount. */
-  creatorGmv30dAmount?: InputMaybe<Scalars["String"]["input"]>;
-  /** ISO 4217 currency for the Sample Application 30-day GMV. */
-  creatorGmv30dCurrency?: InputMaybe<Scalars["String"]["input"]>;
-  /** Creator IM user ID if available. */
-  creatorImId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Best-known creator display nickname from platform sync. */
-  creatorNickname?: InputMaybe<Scalars["String"]["input"]>;
-  /** Creator open ID if available. */
-  creatorOpenId?: InputMaybe<Scalars["String"]["input"]>;
-  /** User-level AffiliateCreatorRelationship ID for channel-agnostic affiliate sessions. */
-  creatorRelationshipId?: InputMaybe<Scalars["ID"]["input"]>;
-  /** Best-known creator username from platform sync. */
-  creatorUsername?: InputMaybe<Scalars["String"]["input"]>;
-  /** Event timestamp as an ISO string. Defaults to server publish time. */
-  eventTime?: InputMaybe<Scalars["String"]["input"]>;
-  /** Provider message content JSON for canonical message normalization; transient attachment URLs are not retained in lifecycle events. */
-  messageContentJson?: InputMaybe<Scalars["String"]["input"]>;
-  /** Observed message direction. Relationship message signals require this or sender role evidence. */
-  messageDirection?: InputMaybe<AffiliateCreatorMessageDirection>;
-  /** Platform message ID for creator message signals. */
-  messageId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform message index when available. */
-  messageIndex?: InputMaybe<Scalars["String"]["input"]>;
-  /** Creator/seller visible message text for materializing relationship-level message facts. Not a provider route identifier. */
-  messageText?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform message type, e.g. TEXT or IMAGE. */
-  messageType?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform notification ID if available. */
-  notificationId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Order ID for affiliate order attribution signals. */
-  orderId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform sample application ID for sample workflow signals. */
-  platformApplicationId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform collaboration ID normalized across open and target collaborations. */
-  platformCollaborationId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform content/fulfillment ID if available. */
-  platformFulfillmentId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform fulfillment status for sample content fulfillment sync. */
-  platformFulfillmentStatus?: InputMaybe<TikTokSampleContentFulfillmentPlatformStatus>;
-  /** Platform open collaboration ID for open collaboration sample/update signals. */
-  platformOpenCollaborationId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform affiliate program ID if available. */
-  platformProgramId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform shop ID. Relay/webhook publishers provide this when they do not know the MongoDB shop ID. */
-  platformShopId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform status string if available. */
-  platformStatus?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform target collaboration ID for collaboration workflow signals. */
-  platformTargetCollaborationId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Product ID if available. */
-  productId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform sender ID if available. */
-  senderId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Sender role from the platform event, e.g. CREATOR. */
-  senderRole?: InputMaybe<Scalars["String"]["input"]>;
-  /** MongoDB shop ID. Provide this from authenticated clients when available. */
-  shopId?: InputMaybe<Scalars["ID"]["input"]>;
-  /** SKU ID the Creator applied for, if available. */
-  skuId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Raw platform SKU image URL if available. Stored unchanged; UI/media-cache resolution turns it into a MinIO URL at render time. */
-  skuImageUrl?: InputMaybe<Scalars["String"]["input"]>;
-  /** SKU name the Creator applied for, if available. */
-  skuName?: InputMaybe<Scalars["String"]["input"]>;
-  /** Origin of the signal. */
-  source: AffiliateRelationshipSignalSource;
-  /** Sample shipment tracking number when available. */
-  trackingNumber?: InputMaybe<Scalars["String"]["input"]>;
-  /** Business signal to publish. */
-  type: AffiliateRelationshipSignalType;
-}
-
-/** Input for publishing an ephemeral CS conversation signal */
-export interface PublishCsConversationSignalInput {
-  /** Buyer display nickname if already known. */
-  buyerNickname?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform buyer user ID if available. */
-  buyerUserId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform conversation/thread ID that desktop should inspect. */
-  conversationId: Scalars["String"]["input"];
-  /** Current platform customer-service session ID if already known. */
-  currentSessionId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Dispatch attempt timestamp as an ISO string. Defaults to server publish time. */
-  dispatchEventTime?: InputMaybe<Scalars["String"]["input"]>;
-  /** Event timestamp as an ISO string. Defaults to server publish time. */
-  eventTime?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform IM user ID if available. */
-  imUserId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Human-readable preview of the latest platform message when available. */
-  latestMessagePreview?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform message ID for MESSAGE_RECEIVED signals. */
-  messageId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform message index when available for event ordering. */
-  messageIndex?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform message type, e.g. TEXT or IMAGE. */
-  messageType?: InputMaybe<Scalars["String"]["input"]>;
-  /** Optional operator instruction/comment to inject into the local CS agent catch-up prompt. */
-  operatorInstruction?: InputMaybe<Scalars["String"]["input"]>;
-  /** Related order ID if available. */
-  orderId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Platform shop ID. Relay/webhook publishers provide this when they do not know the MongoDB shop ID. */
-  platformShopId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Sender role from the platform event, e.g. BUYER. */
-  senderRole?: InputMaybe<Scalars["String"]["input"]>;
-  /** MongoDB shop ID. Provide this from authenticated clients when available. */
-  shopId?: InputMaybe<Scalars["ID"]["input"]>;
-  /** Origin of the signal. */
-  source: CsConversationSignalSource;
-  /** Business signal to publish. */
-  type: CsConversationSignalType;
-}
-
 export interface Query {
   /** List member accounts under the current account */
   accountMembers: Array<AccountMember>;
@@ -19892,6 +19784,8 @@ export interface Shop {
   platform: ShopPlatform;
   platformAppId: Scalars["String"]["output"];
   platformShopId: Scalars["String"]["output"];
+  /** Whether the customer-service AI can read this shop's promotion (activity) prices, and whether authorizing the shop again would enable it. */
+  promotionPriceAccess: PromotionPriceAccess;
   refreshTokenExpiresAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   region?: Maybe<ShopRegion>;
   revokedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
@@ -21105,22 +20999,6 @@ export const TagMatchMode = {
 } as const;
 
 export type TagMatchMode = (typeof TagMatchMode)[keyof typeof TagMatchMode];
-export interface TikTokAfterSaleWebhookResult {
-  accepted: Scalars["Boolean"]["output"];
-  shopId?: Maybe<Scalars["String"]["output"]>;
-}
-
-export interface TikTokCancellationStatusWebhookInput {
-  cancelId: Scalars["String"]["input"];
-  cancelRole?: InputMaybe<Scalars["String"]["input"]>;
-  cancelStatus: Scalars["String"]["input"];
-  eventTime: Scalars["String"]["input"];
-  notificationId: Scalars["String"]["input"];
-  orderId: Scalars["String"]["input"];
-  platformShopId: Scalars["String"]["input"];
-  updateTime: Scalars["String"]["input"];
-}
-
 export interface TikTokOAuthBrowserStart {
   authUrl: Scalars["String"]["output"];
   expiresAt: Scalars["DateTimeISO"]["output"];
@@ -21135,18 +21013,6 @@ export const TikTokPlatformErrorRetryability = {
 
 export type TikTokPlatformErrorRetryability =
   (typeof TikTokPlatformErrorRetryability)[keyof typeof TikTokPlatformErrorRetryability];
-export interface TikTokReturnStatusWebhookInput {
-  eventTime: Scalars["String"]["input"];
-  notificationId: Scalars["String"]["input"];
-  orderId: Scalars["String"]["input"];
-  platformShopId: Scalars["String"]["input"];
-  returnId: Scalars["String"]["input"];
-  returnRole?: InputMaybe<Scalars["String"]["input"]>;
-  returnStatus: Scalars["String"]["input"];
-  returnType?: InputMaybe<Scalars["String"]["input"]>;
-  updateTime: Scalars["String"]["input"];
-}
-
 /** Raw TikTok sample content fulfillment status values. */
 export const TikTokSampleContentFulfillmentPlatformStatus = {
   Cancelled: "CANCELLED",
@@ -21161,20 +21027,6 @@ export const TikTokSampleContentFulfillmentPlatformStatus = {
 
 export type TikTokSampleContentFulfillmentPlatformStatus =
   (typeof TikTokSampleContentFulfillmentPlatformStatus)[keyof typeof TikTokSampleContentFulfillmentPlatformStatus];
-export interface TikTokSellerDeauthorizationWebhookInput {
-  appKey: Scalars["String"]["input"];
-  eventTime: Scalars["String"]["input"];
-  notificationId: Scalars["String"]["input"];
-  platformShopId: Scalars["String"]["input"];
-}
-
-export interface TikTokSellerDeauthorizationWebhookResult {
-  accepted: Scalars["Boolean"]["output"];
-  duplicate: Scalars["Boolean"]["output"];
-  ignoredReason?: Maybe<Scalars["String"]["output"]>;
-  shopId?: Maybe<Scalars["String"]["output"]>;
-}
-
 export interface TikTokShopClaimResult {
   shops: Array<TikTokShopClaimShop>;
   status: TikTokShopClaimResultStatus;

@@ -1924,6 +1924,8 @@ export default {
     },
     // Actions
     reauthorize: "重新授权",
+    promotionPriceReauthorizeHint:
+      "重新授权后，买家问价格时，AI 客服会按店铺当前的活动价（秒杀、固定价、折扣）回答。点下面店铺行里的「重新授权」即可，店铺原有设置不变。",
     disconnect: "断开连接",
     confirmDisconnect: "断开此店铺的连接？您的服务余额将被保留，重新连接后可恢复。",
     disconnectSuccess: "店铺已断开连接。余额已保留。",

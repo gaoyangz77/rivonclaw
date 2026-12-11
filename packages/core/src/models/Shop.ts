@@ -167,6 +167,7 @@ export const ShopModel = types
     shopName: types.string,
     alias: types.optional(types.maybeNull(types.string), null),
     authStatus: types.optional(types.string, ""),
+    promotionPriceAccess: types.optional(types.string, ""),
     region: types.optional(types.maybeNull(types.string), null),
     timezone: types.optional(types.maybeNull(types.string), null),
     accessTokenExpiresAt: types.maybeNull(types.string),
