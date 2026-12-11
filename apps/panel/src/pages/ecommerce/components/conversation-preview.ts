@@ -14,23 +14,30 @@ interface PreviewKind {
   labelKey: string;
   /** Payload fields holding the id shown after the label, in order of preference. */
   idFields?: readonly string[];
+  /** The same id in a card TikTok sent as text ("Order card shared: - Order ID: …;"). */
+  idPatterns?: readonly RegExp[];
 }
 
 const ORDER_ID_FIELDS = ["order_id", "orderId"] as const;
+// The patterns the message view reads card ids with (`parseRichMessage`).
+const ORDER_ID_PATTERNS = [/Order ID:\s*([^\n;]+)/i, /order_no=([^&\s]+)/i] as const;
+const PRODUCT_ID_PATTERNS = [/Product ID:\s*([^\n;]+)/i] as const;
+const ORDER = { idFields: ORDER_ID_FIELDS, idPatterns: ORDER_ID_PATTERNS };
+const PRODUCT = { idFields: ["product_id", "productId"], idPatterns: PRODUCT_ID_PATTERNS };
 
 const PREVIEW_KINDS: Record<string, PreviewKind> = {
   IMAGE: { labelKey: "imageMessage" },
   EMOTICONS: { labelKey: "previewSticker" },
   VIDEO: { labelKey: "videoMessage" },
-  PRODUCT_CARD: { labelKey: "productCard", idFields: ["product_id", "productId"] },
-  BUYER_ENTER_FROM_PRODUCT: { labelKey: "productCard", idFields: ["product_id", "productId"] },
-  ORDER_CARD: { labelKey: "orderCard", idFields: ORDER_ID_FIELDS },
-  BUYER_ENTER_FROM_ORDER: { labelKey: "orderCard", idFields: ORDER_ID_FIELDS },
-  LOGISTICS_CARD: { labelKey: "logisticsCard", idFields: ORDER_ID_FIELDS },
+  PRODUCT_CARD: { labelKey: "productCard", ...PRODUCT },
+  BUYER_ENTER_FROM_PRODUCT: { labelKey: "productCard", ...PRODUCT },
+  ORDER_CARD: { labelKey: "orderCard", ...ORDER },
+  BUYER_ENTER_FROM_ORDER: { labelKey: "orderCard", ...ORDER },
+  LOGISTICS_CARD: { labelKey: "logisticsCard", ...ORDER },
   COUPON_CARD: { labelKey: "couponCard", idFields: ["coupon_id", "couponId"] },
   NEGOTIATED_CANCELLATION_CARD: {
     labelKey: "previewCancellationRequest",
-    idFields: ORDER_ID_FIELDS,
+    ...ORDER,
   },
   REVERSE_LOGISTICS_CARD: { labelKey: "previewReturnShipment" },
 };
@@ -51,12 +58,18 @@ function jsonObject(text: string): Record<string, unknown> | null {
 }
 
 function firstId(
+  kind: PreviewKind,
   payload: Record<string, unknown> | null,
-  fields: readonly string[] | undefined,
+  text: string,
 ): string | null {
-  for (const field of fields ?? []) {
+  for (const field of kind.idFields ?? []) {
     const value = payload?.[field];
     if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  if (payload) return null;
+  for (const pattern of kind.idPatterns ?? []) {
+    const value = pattern.exec(text)?.[1]?.trim();
+    if (value) return value;
   }
   return null;
 }
@@ -64,10 +77,11 @@ function firstId(
 function labelled(
   kind: PreviewKind,
   payload: Record<string, unknown> | null,
+  text: string,
   t: Translate,
 ): string {
   const label = `[${t(`ecommerce.customerServiceWorkspace.${kind.labelKey}`)}]`;
-  const id = firstId(payload, kind.idFields);
+  const id = firstId(kind, payload, text);
   return id ? `${label} ${id}` : label;
 }
 
@@ -84,7 +98,7 @@ export function conversationPreviewText(
 
   const payload = jsonObject(text);
   const kind = PREVIEW_KINDS[type] ?? PREVIEW_KINDS[MEDIA_MARKER.exec(text)?.[1] ?? ""];
-  if (kind) return labelled(kind, payload, t);
+  if (kind) return labelled(kind, payload, text, t);
   // A payload of a message type this list has no label for: never show the raw JSON.
   if (payload) return `[${t("ecommerce.customerServiceWorkspace.previewOtherMessage")}]`;
   return text || noPreview;

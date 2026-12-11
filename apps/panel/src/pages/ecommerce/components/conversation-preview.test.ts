@@ -39,6 +39,26 @@ describe("conversationPreviewText", () => {
     ).toBe("[previewReturnShipment]");
   });
 
+  it("reads the id from a card TikTok sent as text", () => {
+    expect(
+      conversationPreviewText(
+        "ORDER_CARD",
+        "Order card shared:\n- Order ID: 584533183400740093; \n- Current order status: Delivered; \n- Number of items: 1;",
+        t,
+      ),
+    ).toBe("[orderCard] 584533183400740093");
+    expect(
+      conversationPreviewText(
+        "LOGISTICS_CARD",
+        "Logistics card shared:\n- Order ID: 577385347457978511;\n- Package ID: 1156330729655472271;",
+        t,
+      ),
+    ).toBe("[logisticsCard] 577385347457978511");
+    expect(
+      conversationPreviewText("PRODUCT_CARD", "Product card shared:\n- Product ID: 1729; ", t),
+    ).toBe("[productCard] 1729");
+  });
+
   it("labels media without its URL", () => {
     expect(
       conversationPreviewText(
