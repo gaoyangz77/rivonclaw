@@ -127,6 +127,7 @@ import { useToast } from "../../components/Toast.js";
 import {
   CheckIcon,
   CopyIcon,
+  ExternalLinkIcon,
   InfoIcon,
   RefreshIcon,
   ShopIcon,
@@ -11905,7 +11906,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
               <TkText tone="muted">
                 {t("ecommerce.affiliateWorkspace.creatorRelationshipPrimaryObject")}
               </TkText>
-              <CreatorPlatformId handle={handle} platformId={platformId} />
+              <CreatorPlatformId handle={handle} platformId={platformId} showProfileLink />
               <div className="affiliate-relationship-seller-uid">
                   <span>{t("ecommerce.affiliateWorkspace.sellerProvidedUid")}</span>
                   {sellerUidEditing ? (
@@ -13543,9 +13544,12 @@ function CreatorDetailCopyRow({
 function CreatorPlatformId({
   handle,
   platformId,
+  showProfileLink = false,
 }: {
   handle: string | null;
   platformId: string | null;
+  /** The creator detail header also offers the creator's TikTok profile, opened in a new tab. */
+  showProfileLink?: boolean;
 }) {
   if (!handle && !platformId) return null;
   return (
@@ -13554,6 +13558,7 @@ function CreatorPlatformId({
         <>
           <span className="affiliate-creator-platform-label">TikTok</span>
           <CreatorHandleCopy handle={handle} />
+          {showProfileLink ? <CreatorTikTokProfileLink handle={handle} /> : null}
         </>
       ) : null}
       <PlatformIdCopy
@@ -13571,6 +13576,28 @@ function CreatorPlatformHandle({ handle }: { handle: string | null }) {
       <span className="affiliate-creator-platform-label">TikTok</span>
       <CreatorHandleCopy handle={handle} />
     </span>
+  );
+}
+
+/** A creator's public TikTok profile page, or null when the handle names no username. */
+export function creatorTikTokProfileUrl(handle: string | null | undefined): string | null {
+  const username = normalizeTikTokUsername(handle);
+  return username ? `https://www.tiktok.com/@${encodeURIComponent(username)}` : null;
+}
+
+function CreatorTikTokProfileLink({ handle }: { handle: string }) {
+  const { t } = useTranslation();
+  const url = creatorTikTokProfileUrl(handle);
+  if (!url) return null;
+  return (
+    <TkIconButton
+      label={t("ecommerce.affiliateWorkspace.openCreatorTikTokProfile")}
+      size="sm"
+      variant="ghost"
+      onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
+    >
+      <ExternalLinkIcon />
+    </TkIconButton>
   );
 }
 

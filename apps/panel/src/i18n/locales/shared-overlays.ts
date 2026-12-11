@@ -22,6 +22,7 @@ import { AFFILIATE_ACTOR_TRANSLATIONS } from "../affiliate-actor-translations.js
 import { AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS } from "../affiliate-sample-review-result-translations.js";
 import { AFFILIATE_SAMPLE_SOURCE_TRANSLATIONS } from "../affiliate-sample-source-translations.js";
 import { AFFILIATE_SAMPLE_CONTENT_TRANSLATIONS } from "../affiliate-sample-content-translations.js";
+import { AFFILIATE_CREATOR_TIKTOK_LINK_TRANSLATIONS } from "../affiliate-creator-tiktok-link-translations.js";
 import { AFFILIATE_COLLABORATION_OPERATION_TRANSLATIONS } from "../affiliate-collaboration-operations-translations.js";
 import { AFFILIATE_MESSAGE_TARGET_TRANSLATIONS } from "../affiliate-message-target-translations.js";
 import { AFFILIATE_MESSAGE_CARD_TRANSLATIONS } from "../affiliate-message-card-translations.js";
@@ -108,6 +109,7 @@ export function applyMidAffiliateOverlays(
     AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS[code],
     AFFILIATE_SAMPLE_SOURCE_TRANSLATIONS[code],
     AFFILIATE_SAMPLE_CONTENT_TRANSLATIONS[code],
+    AFFILIATE_CREATOR_TIKTOK_LINK_TRANSLATIONS[code],
     AFFILIATE_COLLABORATION_OPERATION_TRANSLATIONS[code],
     AFFILIATE_MESSAGE_TARGET_TRANSLATIONS[code],
     AFFILIATE_MESSAGE_CARD_TRANSLATIONS[code],

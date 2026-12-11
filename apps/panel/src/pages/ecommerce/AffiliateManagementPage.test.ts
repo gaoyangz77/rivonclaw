@@ -10,6 +10,7 @@ import {
   affiliateProposalPagedQueryKey,
   affiliateProposalPageQueryKey,
   appendAffiliateProposalPageBuffer,
+  creatorTikTokProfileUrl,
   initialAffiliateProposalPageCursorStack,
   parseAffiliateProposalPageSize,
   resetAffiliateProposalPageCursorStack,
@@ -2483,5 +2484,28 @@ describe("creator tag catalog wiring", () => {
     expect(creatorDetail).toContain('saveSellerMetadata("sellerProvidedUid"');
     expect(creatorDetail).toContain('saveSellerMetadata("sellerNote"');
     expect(creatorDetail).not.toContain("operationalConfigRevision:");
+  });
+});
+
+describe("creator TikTok profile link", () => {
+  it("builds the public profile URL from the stored handle, with or without a leading @", () => {
+    expect(creatorTikTokProfileUrl("astar.2026")).toBe("https://www.tiktok.com/@astar.2026");
+    expect(creatorTikTokProfileUrl(" @astar.2026 ")).toBe("https://www.tiktok.com/@astar.2026");
+  });
+
+  it("offers no link when the creator has no username", () => {
+    expect(creatorTikTokProfileUrl(null)).toBeNull();
+    expect(creatorTikTokProfileUrl("  ")).toBeNull();
+    expect(creatorTikTokProfileUrl("@")).toBeNull();
+  });
+
+  it("has the button label in every locale", async () => {
+    for (const code of ["en", "zh", "de", "es", "fr", "id", "it", "th"]) {
+      await i18n.changeLanguage(code);
+      const label = i18n.t("ecommerce.affiliateWorkspace.openCreatorTikTokProfile");
+      expect(label).not.toBe("ecommerce.affiliateWorkspace.openCreatorTikTokProfile");
+      expect(label).toContain("TikTok");
+    }
+    await i18n.changeLanguage("en");
   });
 });
