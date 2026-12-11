@@ -15,6 +15,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeManual: "Manual follow-up",
           badReviewModeAiHint: "AI messages the buyer automatically for eligible low-rating reviews.",
           badReviewModeManualHint: "Low-rating reviews wait on the Low-rating review follow-up page for your team. AI won't message the buyer on its own. After you click \"Start follow-up\", AI replies to that buyer pause until the review is resolved.",
+          badReviewReachoutRecentDaysManualHint: "Low-rating reviews posted within the last N days are marked \"To follow up\" automatically. Older ones stay in the list and can still be followed up with \"Start follow-up\"; reviews imported from Excel are not limited by this window. Enter 1 to 90.",
         },
       },
       badReview: {
@@ -232,6 +233,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeManual: "人工跟进",
           badReviewModeAiHint: "符合条件的差评由 AI 主动联系买家。",
           badReviewModeManualHint: "差评进入“差评跟进”页等人处理，AI 不主动联系买家。点“开始跟进”后，这位买家的 AI 回复会暂停，直到差评处理结束。",
+          badReviewReachoutRecentDaysManualHint: "最近 N 天内创建的差评会自动标为“待跟进”。更早的差评仍在列表里，可以手动“开始跟进”；导入 Excel 的差评不受天数限制。请输入 1 到 90。",
         },
       },
       badReview: {
@@ -438,6 +440,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeManual: "Ein Mensch kümmert sich",
           badReviewModeAiHint: "Die KI kontaktiert den Käufer bei passenden negativen Bewertungen.",
           badReviewModeManualHint: "Negative Bewertungen warten auf der Seite „Nachverfolgung negativer Bewertungen“ auf eine Person; die KI kontaktiert den Käufer nicht von sich aus. Nach „Nachverfolgung starten“ pausieren die KI-Antworten an diesen Käufer, bis die Bewertung erledigt ist.",
+          badReviewReachoutRecentDaysManualHint: "Negative Bewertungen der letzten N Tage werden automatisch als „Offen“ markiert. Ältere bleiben in der Liste und lassen sich weiterhin mit „Nachverfolgung starten“ bearbeiten; aus Excel importierte Bewertungen gelten unabhängig vom Zeitraum. Verwenden Sie einen Wert von 1 bis 90.",
         },
       },
       badReview: {
@@ -659,6 +662,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeAiHint:
             "La IA contacta al comprador en las reseñas negativas que cumplen los requisitos.",
           badReviewModeManualHint: "Las reseñas negativas esperan en la página «Seguimiento de reseñas negativas» a una persona; la IA no contacta al comprador por su cuenta. Tras «Iniciar seguimiento», las respuestas de la IA a ese comprador se pausan hasta que la reseña se resuelva.",
+          badReviewReachoutRecentDaysManualHint: "Las reseñas negativas de los últimos N días se marcan como «Pendiente» automáticamente. Las anteriores siguen en la lista y aún se pueden atender con «Iniciar seguimiento»; las importadas desde Excel no dependen de este plazo. Use de 1 a 90.",
         },
       },
       badReview: {
@@ -876,6 +880,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeManual: "Une personne assure le suivi",
           badReviewModeAiHint: "L'IA contacte l'acheteur pour les avis négatifs éligibles.",
           badReviewModeManualHint: "Les avis négatifs attendent une personne sur la page « Suivi des avis négatifs » ; l'IA ne contacte pas l'acheteur d'elle-même. Après « Démarrer le suivi », les réponses de l'IA à cet acheteur sont suspendues jusqu'à la fin du traitement de l'avis.",
+          badReviewReachoutRecentDaysManualHint: "Les avis négatifs des N derniers jours sont marqués « À suivre » automatiquement. Les plus anciens restent dans la liste et peuvent toujours être suivis avec « Démarrer le suivi » ; les avis importés depuis Excel ne dépendent pas de cette période. Utilisez une valeur de 1 à 90.",
         },
       },
       badReview: {
@@ -1095,6 +1100,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeManual: "Ditangani orang",
           badReviewModeAiHint: "AI menghubungi pembeli untuk ulasan buruk yang memenuhi syarat.",
           badReviewModeManualHint: "Ulasan buruk menunggu orang di halaman Tindak lanjut ulasan buruk; AI tidak menghubungi pembeli dengan sendirinya. Setelah “Mulai tindak lanjut”, balasan AI untuk pembeli itu dijeda sampai ulasan selesai ditangani.",
+          badReviewReachoutRecentDaysManualHint: "Ulasan buruk dalam N hari terakhir otomatis ditandai “Perlu ditindaklanjuti”. Ulasan yang lebih lama tetap ada di daftar dan masih bisa ditangani dengan “Mulai tindak lanjut”; ulasan yang diimpor dari Excel tidak dibatasi oleh jangka waktu ini. Gunakan 1 hingga 90.",
         },
       },
       badReview: {
@@ -1315,6 +1321,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeManual: "Una persona segue il caso",
           badReviewModeAiHint: "L'IA contatta l'acquirente per le recensioni negative idonee.",
           badReviewModeManualHint: "Le recensioni negative attendono una persona nella pagina «Follow-up recensioni negative»; l'IA non contatta l'acquirente di propria iniziativa. Dopo «Avvia follow-up», le risposte dell'IA a quell'acquirente restano in pausa finché la recensione non è gestita.",
+          badReviewReachoutRecentDaysManualHint: "Le recensioni negative degli ultimi N giorni vengono segnate «Da seguire» automaticamente. Quelle più vecchie restano nell'elenco e si possono comunque seguire con «Avvia follow-up»; le recensioni importate da Excel non dipendono da questo periodo. Usa un valore da 1 a 90.",
         },
       },
       badReview: {
@@ -1532,6 +1539,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeManual: "คนติดตาม",
           badReviewModeAiHint: "AI ติดต่อผู้ซื้อสำหรับรีวิวเชิงลบที่เข้าเงื่อนไข",
           badReviewModeManualHint: "รีวิวเชิงลบจะรอคนจัดการในหน้า “ติดตามรีวิวเชิงลบ” AI จะไม่ติดต่อผู้ซื้อเอง หลังกด “เริ่มติดตาม” การตอบของ AI ถึงผู้ซื้อคนนี้จะหยุดชั่วคราวจนกว่ารีวิวจะจัดการเสร็จ",
+          badReviewReachoutRecentDaysManualHint: "รีวิวเชิงลบภายใน N วันที่ผ่านมาจะถูกทำเครื่องหมาย “รอติดตาม” โดยอัตโนมัติ รีวิวที่เก่ากว่ายังอยู่ในรายการและยังกด “เริ่มติดตาม” ได้ รีวิวที่นำเข้าจาก Excel ไม่ถูกจำกัดด้วยจำนวนวันนี้ ใช้ค่า 1 ถึง 90",
         },
       },
       badReview: {

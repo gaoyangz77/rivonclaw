@@ -4181,13 +4181,13 @@ export default {
         badReviewReachoutTitle: "Low-rating review follow-up",
         badReviewReachoutEnabled: "Enable low-rating review follow-up",
         badReviewReachoutHint:
-          "Eligible new low-rating reviews enter your support queue, and AI support on this device follows up with the buyer based on the review.",
+          "When on, new low-rating reviews that match the star rating and lookback window below are handled the chosen way: AI contacts the buyer, or they wait on the Low-rating review follow-up page for your team.",
         badReviewReachoutStars: "Star rating threshold",
         badReviewReachoutStarsHint:
-          "Reviews at or below this rating are treated as low-rating reviews. Enter 1 to 3.",
+          "Reviews at or below this rating count as low-rating reviews and appear on the Low-rating review follow-up page. Enter 1 to 3.",
         badReviewReachoutRecentDays: "Lookback window (days)",
         badReviewReachoutRecentDaysHint:
-          "Only follow up on reviews posted within the last N days. Enter 1 to 90.",
+          "AI contacts buyers only about low-rating reviews posted within the last N days. Enter 1 to 90.",
         reviewOptimizationInvalidStars: "Star rating threshold must be a whole number from 1 to 3.",
         badReviewReachoutMaxAttempts: "Maximum contacts (including first)",
         badReviewReachoutAttemptCount: "{{count}} contacts",

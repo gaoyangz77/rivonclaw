@@ -135,13 +135,13 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Nachverfolgung negativer Bewertungen",
           badReviewReachoutEnabled: "Nachverfolgung negativer Bewertungen aktivieren",
           badReviewReachoutHint:
-            "Passende neue negative Bewertungen kommen in die Kundenservice-Warteschlange, und die Kundenservice-KI auf diesem Gerät kontaktiert den Käufer anhand der Bewertung.",
+            "Wenn an, werden neue negative Bewertungen, die zu Sternen und Zeitraum unten passen, auf die gewählte Art nachverfolgt: Die KI kontaktiert den Käufer, oder sie warten auf der Seite „Nachverfolgung negativer Bewertungen“ auf eine Person.",
           badReviewReachoutStars: "Sterne für negative Bewertungen",
           badReviewReachoutStarsHint:
-            "Bewertungen mit höchstens dieser Sternezahl gelten als negativ. Verwenden Sie einen Wert von 1 bis 3.",
+            "Bewertungen mit höchstens dieser Sternezahl gelten als negativ und erscheinen auf der Seite „Nachverfolgung negativer Bewertungen“. Verwenden Sie einen Wert von 1 bis 3.",
           badReviewReachoutRecentDays: "Nachverfolgungszeitraum",
           badReviewReachoutRecentDaysHint:
-            "Nur Bewertungen der letzten N Tage müssen nachverfolgt werden. Verwenden Sie einen Wert von 1 bis 90.",
+            "Die KI kontaktiert Käufer nur zu negativen Bewertungen der letzten N Tage. Verwenden Sie einen Wert von 1 bis 90.",
           reviewOptimizationInvalidStars:
             "Die Sternezahl für negative Bewertungen muss eine ganze Zahl von 1 bis 3 sein.",
           reviewOptimizationInvalidRecentDays:
@@ -228,13 +228,13 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Seguimiento de reseñas negativas",
           badReviewReachoutEnabled: "Activar el seguimiento de reseñas negativas",
           badReviewReachoutHint:
-            "Las nuevas reseñas negativas que cumplan los requisitos pasan a la cola de atención al cliente y la IA de atención al cliente de este dispositivo contacta al comprador según la reseña.",
+            "Si está activado, las nuevas reseñas negativas que cumplan las estrellas y los días de abajo se gestionan del modo elegido: la IA contacta al comprador o esperan a una persona en la página «Seguimiento de reseñas negativas».",
           badReviewReachoutStars: "Estrellas de reseña negativa",
           badReviewReachoutStarsHint:
-            "Las reseñas con esta calificación o menos se consideran negativas. Use de 1 a 3.",
+            "Las reseñas con esta calificación o menos se consideran negativas y aparecen en la página «Seguimiento de reseñas negativas». Use de 1 a 3.",
           badReviewReachoutRecentDays: "Días de seguimiento",
           badReviewReachoutRecentDaysHint:
-            "Solo requieren seguimiento las reseñas de los últimos N días. Use de 1 a 90.",
+            "La IA solo contacta a compradores por reseñas negativas publicadas en los últimos N días. Use de 1 a 90.",
           reviewOptimizationInvalidStars:
             "Las estrellas de reseña negativa deben ser un número entero entre 1 y 3.",
           reviewOptimizationInvalidRecentDays:
@@ -320,13 +320,13 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Suivi des avis négatifs",
           badReviewReachoutEnabled: "Activer le suivi des avis négatifs",
           badReviewReachoutHint:
-            "Les nouveaux avis négatifs éligibles entrent dans la file du service client, et l’IA du service client de cet appareil contacte l’acheteur selon l’avis.",
+            "Si l'option est activée, les nouveaux avis négatifs qui correspondent aux étoiles et aux jours ci-dessous sont traités selon le mode choisi : l'IA contacte l'acheteur, ou ils attendent une personne sur la page « Suivi des avis négatifs ».",
           badReviewReachoutStars: "Étoiles d'un avis négatif",
           badReviewReachoutStarsHint:
-            "Les avis dont la note est inférieure ou égale à ce seuil sont négatifs. Utilisez une valeur de 1 à 3.",
+            "Les avis dont la note est inférieure ou égale à ce seuil sont négatifs et apparaissent sur la page « Suivi des avis négatifs ». Utilisez une valeur de 1 à 3.",
           badReviewReachoutRecentDays: "Jours de suivi",
           badReviewReachoutRecentDaysHint:
-            "Seuls les avis des N derniers jours nécessitent un suivi. Utilisez une valeur de 1 à 90.",
+            "L'IA ne contacte les acheteurs que pour les avis négatifs publiés au cours des N derniers jours. Utilisez une valeur de 1 à 90.",
           reviewOptimizationInvalidStars:
             "Le nombre d'étoiles doit être un entier compris entre 1 et 3.",
           reviewOptimizationInvalidRecentDays:
@@ -419,13 +419,13 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Tindak lanjut ulasan buruk",
           badReviewReachoutEnabled: "Aktifkan tindak lanjut ulasan buruk",
           badReviewReachoutHint:
-            "Ulasan negatif baru yang memenuhi syarat masuk ke antrean layanan pelanggan, dan AI layanan pelanggan di perangkat ini menghubungi pembeli berdasarkan ulasan.",
+            "Saat aktif, ulasan buruk baru yang sesuai dengan bintang dan jumlah hari di bawah ditangani sesuai cara yang dipilih: AI menghubungi pembeli, atau ulasan menunggu orang di halaman Tindak lanjut ulasan buruk.",
           badReviewReachoutStars: "Bintang ulasan buruk",
           badReviewReachoutStarsHint:
-            "Ulasan dengan nilai ini atau lebih rendah dianggap buruk. Gunakan 1 hingga 3.",
+            "Ulasan dengan nilai ini atau lebih rendah dianggap buruk dan muncul di halaman Tindak lanjut ulasan buruk. Gunakan 1 hingga 3.",
           badReviewReachoutRecentDays: "Hari tindak lanjut",
           badReviewReachoutRecentDaysHint:
-            "Hanya ulasan dari N hari terakhir yang perlu ditindaklanjuti. Gunakan 1 hingga 90.",
+            "AI hanya menghubungi pembeli untuk ulasan buruk yang dibuat dalam N hari terakhir. Gunakan 1 hingga 90.",
           reviewOptimizationInvalidStars:
             "Bintang ulasan buruk harus berupa bilangan bulat dari 1 hingga 3.",
           reviewOptimizationInvalidRecentDays:
@@ -510,13 +510,13 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Follow-up delle recensioni negative",
           badReviewReachoutEnabled: "Abilita il follow-up delle recensioni negative",
           badReviewReachoutHint:
-            "Le nuove recensioni negative idonee entrano nella coda del servizio clienti e l’IA del servizio clienti di questo dispositivo contatta l’acquirente in base alla recensione.",
+            "Se attiva, le nuove recensioni negative che rientrano nelle stelle e nei giorni qui sotto vengono gestite nel modo scelto: l'IA contatta l'acquirente, oppure attendono una persona nella pagina «Follow-up recensioni negative».",
           badReviewReachoutStars: "Stelle recensione negativa",
           badReviewReachoutStarsHint:
-            "Le recensioni con questo numero di stelle o meno sono considerate negative. Usa un valore da 1 a 3.",
+            "Le recensioni con questo numero di stelle o meno sono considerate negative e compaiono nella pagina «Follow-up recensioni negative». Usa un valore da 1 a 3.",
           badReviewReachoutRecentDays: "Giorni di follow-up",
           badReviewReachoutRecentDaysHint:
-            "Solo le recensioni degli ultimi N giorni richiedono follow-up. Usa un valore da 1 a 90.",
+            "L'IA contatta gli acquirenti solo per le recensioni negative pubblicate negli ultimi N giorni. Usa un valore da 1 a 90.",
           reviewOptimizationInvalidStars:
             "Le stelle della recensione negativa devono essere un numero intero da 1 a 3.",
           reviewOptimizationInvalidRecentDays:
@@ -603,11 +603,11 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "การติดตามรีวิวเชิงลบ",
           badReviewReachoutEnabled: "เปิดใช้การติดตามรีวิวเชิงลบ",
           badReviewReachoutHint:
-            "รีวิวเชิงลบใหม่ที่เข้าเงื่อนไขจะเข้าคิวฝ่ายบริการลูกค้า และ AI ฝ่ายบริการลูกค้าบนอุปกรณ์นี้จะติดต่อผู้ซื้อตามเนื้อหารีวิว",
+            "เมื่อเปิด รีวิวเชิงลบใหม่ที่ตรงกับจำนวนดาวและจำนวนวันด้านล่างจะถูกจัดการตามวิธีที่เลือก: AI ติดต่อผู้ซื้อ หรือรอคนติดตามในหน้า “ติดตามรีวิวเชิงลบ”",
           badReviewReachoutStars: "ดาวสำหรับรีวิวเชิงลบ",
-          badReviewReachoutStarsHint: "รีวิวที่มีคะแนนเท่ากับหรือต่ำกว่านี้ถือเป็นรีวิวเชิงลบ ใช้ค่า 1 ถึง 3",
+          badReviewReachoutStarsHint: "รีวิวที่มีคะแนนเท่ากับหรือต่ำกว่านี้ถือเป็นรีวิวเชิงลบและจะแสดงในหน้า “ติดตามรีวิวเชิงลบ” ใช้ค่า 1 ถึง 3",
           badReviewReachoutRecentDays: "จำนวนวันที่ติดตาม",
-          badReviewReachoutRecentDaysHint: "ติดตามเฉพาะรีวิวในช่วง N วันที่ผ่านมา ใช้ค่า 1 ถึง 90",
+          badReviewReachoutRecentDaysHint: "AI จะติดต่อผู้ซื้อเฉพาะรีวิวเชิงลบที่สร้างภายใน N วันที่ผ่านมา ใช้ค่า 1 ถึง 90",
           reviewOptimizationInvalidStars: "จำนวนดาวของรีวิวเชิงลบต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 3",
           reviewOptimizationInvalidRecentDays: "จำนวนวันที่ติดตามต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 90",
           unpaidExperimentStopped: "หยุดการทดลองแล้ว ออเดอร์ที่อยู่ในการทดลองแล้วจะถูกสังเกตต่อจนกว่าจะได้ผล",

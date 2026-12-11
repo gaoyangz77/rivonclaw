@@ -159,7 +159,13 @@ export function BadReviewFollowUpEditor({
       />
       <WholeNumberField
         label={t(`${AI_STEM}.badReviewReachoutRecentDays`)}
-        hint={t(`${AI_STEM}.badReviewReachoutRecentDaysHint`)}
+        hint={t(
+          // MANUAL: the window only decides which reviews are marked "to follow up" on their own;
+          // AI: it decides which reviews the AI contacts.
+          reachout.mode === GQL.BadReviewFollowUpMode.Manual
+            ? `${AI_STEM}.badReviewReachoutRecentDaysManualHint`
+            : `${AI_STEM}.badReviewReachoutRecentDaysHint`,
+        )}
         value={reachout.recentDays}
         min={BAD_REVIEW_RECENT_DAYS_RANGE.min}
         max={BAD_REVIEW_RECENT_DAYS_RANGE.max}
