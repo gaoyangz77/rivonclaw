@@ -20,7 +20,6 @@ import {
   useBackendChannelsController,
   useBackendChannelsStore,
 } from "../BackendChannelsProvider.js";
-import { ConnectNotice } from "./ConnectNotice.js";
 
 /** The WeChat QR login: the Backend keeps the login, this dialog shows what it reports. */
 export const WechatConnectModal = observer(function WechatConnectModal({
@@ -105,7 +104,6 @@ export const WechatConnectModal = observer(function WechatConnectModal({
       <TkModalHeader title={t("backendChannels.wechat.title")} />
       <TkModalBody scroll>
         <TkFormStack>
-          <ConnectNotice />
           {startError && (
             <TkAlert
               tone="danger"

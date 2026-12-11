@@ -321,11 +321,6 @@ export const FeishuConnectModal = observer(function FeishuConnectModal({
           )}
         </TkModalBody>
         <TkModalFooter
-          start={
-            <TkText tone="muted" size="supporting">
-              {t("backendChannels.feishu.desktopNote")}
-            </TkText>
-          }
           cancel={
             <TkButton variant="secondary" onClick={onClose} disabled={submitting}>
               {t("backendChannels.feishu.cancel")}

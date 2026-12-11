@@ -25,7 +25,6 @@ import {
 } from "../../lib/onboarding-state.js";
 import { AccountCard } from "./components/AccountCard.js";
 import { AssignedPeersSection } from "./components/AssignedPeersSection.js";
-import { ConnectNotice } from "./components/ConnectNotice.js";
 import { FeishuConnectModal } from "./components/FeishuConnectModal.js";
 import { WechatConnectModal } from "./components/WechatConnectModal.js";
 import {
@@ -154,7 +153,6 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
         feature={GQL.PlanFeature.FeishuConnection}
         subject={t("backendChannels.connectFeishu")}
       />
-      <ConnectNotice />
       {store.error && (
         <TkAlert
           tone="danger"

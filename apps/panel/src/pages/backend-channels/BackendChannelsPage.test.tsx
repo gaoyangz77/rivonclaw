@@ -199,7 +199,8 @@ describe("BackendChannelsPage", () => {
     expect(within(wechat).getByTestId("peer-p3").textContent).toContain("Owner");
     // The decided contact shows no preview; only a pending one needs recognizing.
     expect(within(wechat).queryByText("Waiting for approval")).toBeNull();
-    expect(screen.getAllByText(/Disconnect an account in the desktop app/).length).toBeGreaterThan(0);
+    // Desktop is retired: the page no longer asks to disconnect accounts there first.
+    expect(screen.queryByText(/desktop app/)).toBeNull();
     // A Feishu account links to its own page in the developer console; a WeChat bot has none.
     const console = within(card).getByTestId("console-f1") as HTMLAnchorElement;
     expect(console.href).toBe("https://open.feishu.cn/app/cli_f1");
@@ -293,7 +294,7 @@ describe("BackendChannelsPage", () => {
     await userEvent.selectOptions(within(dialog).getByLabelText("Platform"), "LARK");
     expect(consoleLink.href).toBe("https://open.larksuite.com/app");
     await userEvent.selectOptions(within(dialog).getByLabelText("Platform"), "FEISHU");
-    expect(within(dialog).getByText(/disconnect it there first/)).toBeTruthy();
+    expect(within(dialog).queryByText(/desktop app/)).toBeNull();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
     expect(within(dialog).getByText("Enter the App ID")).toBeTruthy();
@@ -518,7 +519,7 @@ describe("BackendChannelsPage", () => {
       expect(link.getAttribute("href")).toBe("https://feishu.example/qr2");
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
-      expect(within(dialog).getByText(/disconnect it there first/)).toBeTruthy();
+      expect(within(dialog).queryByText(/desktop app/)).toBeNull();
       expect(within(dialog).queryByLabelText("App ID")).toBeNull();
       unmount();
     });
@@ -627,7 +628,7 @@ describe("BackendChannelsPage", () => {
     // The first code, then the code WeChat refreshed it to.
     await waitFor(() => expect(toDataURL).toHaveBeenCalledWith("https://wx.example/qr1", expect.anything()));
     await waitFor(() => expect(toDataURL).toHaveBeenCalledWith("https://wx.example/qr2", expect.anything()));
-    expect(within(dialog).getByText(/Disconnect an account in the desktop app/)).toBeTruthy();
+    expect(within(dialog).queryByText(/desktop app/)).toBeNull();
 
     const input = await within(dialog).findByLabelText("Code on your phone");
     expect(within(dialog).getByText("Enter the number shown on the phone")).toBeTruthy();
