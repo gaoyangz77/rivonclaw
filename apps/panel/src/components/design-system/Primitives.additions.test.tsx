@@ -1,0 +1,172 @@
+// @vitest-environment jsdom
+
+import { createRef } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { TkAlert, TkBadge, TkButton, TkEmptyState } from "./Primitives.js";
+
+afterEach(cleanup);
+
+describe("TkButton variant=link", () => {
+  it("is a button with the link class and an underlined label span", () => {
+    const onClick = vi.fn();
+    render(
+      <TkButton variant="link" size="sm" onClick={onClick}>
+        Skip for now
+      </TkButton>,
+    );
+    const button = screen.getByRole("button", { name: "Skip for now" });
+    expect(button.className).toContain("tk-v1-button-link");
+    expect(button.className).toContain("tk-v1-button-sm");
+    expect(button.getAttribute("type")).toBe("button");
+    expect(button.querySelector(":scope > span")?.textContent).toBe("Skip for now");
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("does not click while disabled", () => {
+    const onClick = vi.fn();
+    render(
+      <TkButton variant="link" disabled onClick={onClick}>
+        Edit
+      </TkButton>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+describe("TkButton href", () => {
+  it("renders an anchor with the button look", () => {
+    render(
+      <TkButton href="/billing" variant="primary" leadingIcon={<svg data-testid="icon" />}>
+        Open billing
+      </TkButton>,
+    );
+    const link = screen.getByRole("link", { name: "Open billing" });
+    expect(link.tagName).toBe("A");
+    expect(link.getAttribute("href")).toBe("/billing");
+    expect(link.className).toContain("tk-v1-button-primary");
+    expect(link.getAttribute("rel")).toBeNull();
+    expect(screen.getByTestId("icon")).toBeTruthy();
+  });
+
+  it("always adds noopener noreferrer when it opens a new tab, keeping the caller's tokens", () => {
+    render(
+      <>
+        <TkButton href="https://example.com" target="_blank">
+          Plain
+        </TkButton>
+        <TkButton href="https://example.com/x" target="_blank" rel="nofollow noopener">
+          Custom
+        </TkButton>
+      </>,
+    );
+    expect(screen.getByRole("link", { name: "Plain" }).getAttribute("rel")).toBe(
+      "noopener noreferrer",
+    );
+    expect(screen.getByRole("link", { name: "Custom" }).getAttribute("rel")).toBe(
+      "nofollow noopener noreferrer",
+    );
+  });
+
+  it("forwards a ref to the anchor", () => {
+    const ref = createRef<HTMLAnchorElement>();
+    render(
+      <TkButton href="/a" ref={ref}>
+        Go
+      </TkButton>,
+    );
+    expect(ref.current?.tagName).toBe("A");
+  });
+
+  it("drops href and ignores clicks while disabled", () => {
+    const onClick = vi.fn();
+    render(
+      <TkButton href="/a" disabled onClick={onClick}>
+        Go
+      </TkButton>,
+    );
+    const link = screen.getByRole("link", { name: "Go" });
+    expect(link.getAttribute("href")).toBeNull();
+    expect(link.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(link);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("keeps a button a button when there is no href", () => {
+    render(<TkButton>Save</TkButton>);
+    expect(screen.getByRole("button", { name: "Save" }).tagName).toBe("BUTTON");
+  });
+});
+
+describe("TkAlert badge and onDismiss", () => {
+  it("puts the badge before the title on one line", () => {
+    const { container } = render(
+      <TkAlert badge={<TkBadge tone="accent">Step 1</TkBadge>} title="Connect a shop">
+        Pick a market first.
+      </TkAlert>,
+    );
+    const heading = container.querySelector(".tk-v1-alert-heading");
+    expect(heading?.firstElementChild?.textContent).toBe("Step 1");
+    expect(heading?.querySelector("strong")?.textContent).toBe("Connect a shop");
+    expect(screen.getByText("Pick a market first.")).toBeTruthy();
+  });
+
+  it("keeps the plain title markup when there is no badge", () => {
+    const { container } = render(<TkAlert title="Heads up">Body</TkAlert>);
+    expect(container.querySelector(".tk-v1-alert-heading")).toBeNull();
+    expect(container.querySelector(".tk-v1-alert-copy > strong")?.textContent).toBe("Heads up");
+  });
+
+  it("adds a dismiss button after the actions, named by dismissLabel", () => {
+    const onDismiss = vi.fn();
+    const { container } = render(
+      <TkAlert
+        title="Guide"
+        actions={<button type="button">Review first item</button>}
+        onDismiss={onDismiss}
+        dismissLabel="Got it, hide this"
+      >
+        Body
+      </TkAlert>,
+    );
+    const actions = container.querySelector(".tk-v1-alert-actions");
+    expect(actions?.children).toHaveLength(2);
+    expect(actions?.firstElementChild?.textContent).toBe("Review first item");
+    fireEvent.click(screen.getByRole("button", { name: "Got it, hide this" }));
+    expect(onDismiss).toHaveBeenCalledOnce();
+  });
+
+  it("has no actions area without actions or dismiss", () => {
+    const { container } = render(<TkAlert title="Plain">Body</TkAlert>);
+    expect(container.querySelector(".tk-v1-alert-actions")).toBeNull();
+  });
+
+  it("still announces danger immediately", () => {
+    render(
+      <TkAlert tone="danger" title="Failed" onDismiss={() => {}} dismissLabel="Close">
+        Body
+      </TkAlert>,
+    );
+    expect(screen.getByRole("alert")).toBeTruthy();
+  });
+});
+
+describe("TkEmptyState busy", () => {
+  it("is a polite busy status with the busy class", () => {
+    render(<TkEmptyState busy title="Waiting for the browser" description="Come back here." />);
+    const state = screen.getByRole("status");
+    expect(state.className).toContain("tk-v1-empty-state-busy");
+    expect(state.getAttribute("aria-busy")).toBe("true");
+    expect(state.getAttribute("aria-live")).toBe("polite");
+  });
+
+  it("stays a plain block when not busy", () => {
+    const { container } = render(<TkEmptyState title="Nothing here" />);
+    const state = container.querySelector(".tk-v1-empty-state");
+    expect(state?.getAttribute("role")).toBeNull();
+    expect(state?.getAttribute("aria-busy")).toBeNull();
+    expect(state?.className).not.toContain("busy");
+  });
+});

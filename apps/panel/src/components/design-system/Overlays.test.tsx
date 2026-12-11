@@ -353,4 +353,29 @@ describe("design-system overlays", () => {
     );
     expect(screen.getByRole("complementary", { name: "Creator facts" })).toBeTruthy();
   });
+
+  it("takes the extra-small aside width for a step rail and can keep the dialog's height", () => {
+    render(
+      <TkModal isOpen onClose={() => {}} title="Wizard" padding="none">
+        <TkModalPanes aside={<p>Steps</p>} asideLabel="Wizard steps" asideWidth="xs" fillHeight>
+          <p>Step body</p>
+        </TkModalPanes>
+      </TkModal>,
+    );
+    const panes = screen.getByRole("complementary", { name: "Wizard steps" }).parentElement;
+    expect(panes?.className).toContain("tk-v1-modal-panes-xs");
+    expect(panes?.hasAttribute("data-fill-height")).toBe(true);
+  });
+
+  it("does not fix the dialog's height unless asked", () => {
+    render(
+      <TkModal isOpen onClose={() => {}} title="Creator" padding="none">
+        <TkModalPanes aside={<p>Facts</p>} asideLabel="Creator facts">
+          <p>Thread</p>
+        </TkModalPanes>
+      </TkModal>,
+    );
+    const panes = screen.getByRole("complementary", { name: "Creator facts" }).parentElement;
+    expect(panes?.hasAttribute("data-fill-height")).toBe(false);
+  });
 });

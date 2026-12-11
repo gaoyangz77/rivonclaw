@@ -62,3 +62,44 @@
   font-size: var(--tk-v1-type-supporting);
   line-height: var(--tk-v1-line-supporting);
 }
+
+/* A card that stays selected still shows it when the option cannot be changed (edit mode). */
+.tk-v1-choice-card-selected:disabled {
+  border-color: var(--tk-v1-accent);
+  color: var(--tk-v1-fg-secondary);
+}
+
+/* Foot line: what choosing costs or who can use it; the reason when the option is disabled. */
+.tk-v1-choice-card-note {
+  margin-top: auto;
+  padding-top: var(--tk-v1-space-1);
+  color: var(--tk-v1-accent-text);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-choice-card:disabled .tk-v1-choice-card-note {
+  color: var(--tk-v1-fg-muted);
+}
+
+/* An option with a tip is wrapped so the tip sits beside the button, not inside it. */
+.tk-v1-choice-card-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.tk-v1-choice-card-wrap > .tk-v1-choice-card {
+  flex: 1 1 auto;
+}
+
+.tk-v1-choice-card-has-tip .tk-v1-choice-card-title {
+  padding-inline-end: var(--tk-v1-space-6);
+}
+
+.tk-v1-choice-card-tip {
+  position: absolute;
+  top: var(--tk-v1-space-2);
+  right: var(--tk-v1-space-2);
+  display: inline-flex;
+}

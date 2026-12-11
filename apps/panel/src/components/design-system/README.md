@@ -382,6 +382,15 @@ Variants are Primary, Secondary, Ghost, and Danger.
 - Loading preserves button width, sets `aria-busy`, and prevents duplicate submission.
 - Icon-only actions use `TkIconButton`; the accessible label and square control geometry are part of
   the component contract, never reconstructed with an unstyled page button.
+- Link (`variant="link"`) is a text button for a low-key action inside a sentence, a header or a
+  row: "skip for now", "refresh", "use the default name", "edit". It has no border, fill or fixed
+  height; the label is underlined in the accent text colour and the hover takes the accent hover
+  colour. `size="md"` (default) reads at the surrounding text size; `sm` is the supporting size and
+  `lg` the body size. A link is never the primary way to finish a decision: that is a button. Do not
+  restyle a native `<button>` into a link in a page stylesheet.
+- With `href` the same part renders an anchor with the button look (any variant, including `link`),
+  for going to another address. `target="_blank"` always gets `rel="noopener noreferrer"` (your own
+  `rel` tokens are kept). A disabled link drops its `href`. An anchor has no `loading` state.
 
 ### 6.2 Field
 
@@ -448,6 +457,21 @@ does not set its own gap between sections, and a feature stylesheet never declar
 Vertical settings and edit forms use `TkFormStack`; a titled subset of related fields uses
 `TkFormGroup`. Framed composites use `TkPanelBody` for content padding and `TkPanelFooter` for
 actions. Product code must not rely on an unrelated feature stylesheet to provide these spaces.
+
+`TkFormGroup` is also the titled section of a wizard step. `description` is one short line under the
+title. `actions` puts the group's own action (one or two `TkButton size="sm"`: "Refresh", "Open the
+knowledge base") at the trailing end of the title row, on the title's line; it is not for the form's
+save button. A group sets itself off from what is above it with a line; `divider={false}` drops it
+for the first group of a column, and a group right after a `TkStepIntro` drops it by itself. In a
+`TkFormStack` of the default gap the space is the stack gap on both sides of the line, so a page
+never adds a margin between groups.
+
+`TkSegmentedField` is a `TkSegmented` with the field contract: `label` (shown above, and the radio
+group's accessible name), optional `labelInfo` (a `TkInfoTip` beside the label, one line per
+option), `hint` under the control, `hideLabel` when a section title already names it. The control
+keeps its own width. Use it for every mode choice in a form (a scope, a category, a limit, a
+translation mode); never a hand-written label row in front of a bare `TkSegmented`. The `size`,
+`items`, `value` and `onChange` are those of `TkSegmented`.
 
 An editable value inside a table cell uses `.tk-v1-inline-input`: it reads as the cell's text until
 hovered and becomes a field only while focused, so a column of editable values never turns the table
@@ -609,7 +633,7 @@ material is allowed only when underlying content remains legible and does not be
 Overlays enter on the emphasized curve and leave faster than they came: a dialog comes in over 200ms
 and leaves in 140ms (opacity, 0.98 scale and 4px down; its backdrop fades in 120ms); `TkPopover`,
 `TkMenu` and `TkTooltip` come in over 180ms and leave in 100ms. A corner drawer
-(`.tk-v1-corner-drawer`, the onboarding assistant) grows out of the bottom-right corner over 220ms
+(`TkCornerDrawer`, README 6.45; the onboarding assistant) grows out of the bottom-right corner over 220ms
 (14px, 0.98 scale) and tucks back in 150ms. `useTkExitPresence` (in
 `MotionPrimitives.tsx`) keeps a closing overlay mounted with `data-state="closed"`, inert and hidden
 from assistive technology, then unmounts it. A closing `Modal` replays its last open content, so a
@@ -647,6 +671,18 @@ Feature-specific states may add domain content, but pages must not recreate the 
 loading states expose polite status; empty states use copy and a restrained signal mark rather
 than decorative illustration.
 
+- `TkAlert` takes a `badge` (a `TkBadge`: "Step 2 of 4", "Important") that sits before the title on
+  one line, and `onDismiss` with `dismissLabel` (the name a screen reader says) for a close button
+  that sits after `actions` (a ghost, small icon button). Use them for a guide or notice the seller
+  can put away. The caller keeps whether it is shown (and any exit animation, for example
+  `tk-v1-reveal` with `useTkExitPresence`); the alert only reports the click. A guide banner is one
+  `TkAlert`, never a `TkPanel` around a borderless alert with its own row styles.
+- `TkEmptyState` takes `busy` for a wait screen (waiting for the browser to finish authorising,
+  for a link to be made): the state is centred, a ring turns around the mark, and it is announced as
+  a polite status. `title` says what is being waited for, `description` what the seller does
+  meanwhile, and `action` holds the way out ("Cancel", "Try again"). For the default size only. A
+  wait inside a button is the button's own `loading`; a one-line wait in a list is `TkLoadingState`.
+
 ### 6.10 Choice cards
 
 `TkChoiceCards` is a mutually exclusive choice whose options need a sentence of explanation: a
@@ -656,6 +692,16 @@ Home and End move and select, as in `TkSegmented`. Columns follow the available 
 (`auto-fit`, 160px minimum), so three options stack on a narrow dialog without a media query.
 Use `TkSegmented` for short mode labels and `TkChoiceSelect` for long option lists; never build
 cards from `role="radio"` buttons in a feature.
+
+An option may also carry three optional lines. `note` is a short secondary line at the foot of the
+card (what choosing costs, who can use it), in the accent text colour, and is the button's
+`aria-describedby`. `tip` is a help affordance, normally a `TkInfoTip`: it is rendered as a sibling
+of the button in the card's top-right corner (a button cannot hold another button), so only an
+option that has a tip is wrapped in `.tk-v1-choice-card-wrap`; options without one keep the original
+markup. `disabled` with `disabledReason` greys the card and shows the reason in the note line instead
+of the note; a disabled card that is also the selected one keeps its accent border. Three source
+cards with a note each (and no small tags) replace a hand-drawn option list; four or more options or
+options without a description are not choice-card material.
 
 ### 6.11 Selectable list and master-detail
 
@@ -803,6 +849,21 @@ top-down.)
 | A template or another long single line | `xl` |
 | Paragraphs | `TkTextArea`, full width |
 
+**Wizard with a step rail (a form dialog with several steps the seller may revisit).** The dialog is
+`TkModal size="2xl" padding="none" hideHeader`: `TkModalHeader` (title, status and shop in `meta`) ·
+`TkModalPanes asideWidth="xs" fillHeight` with a `TkStepRail` in `aside` and the step in the work
+column · `TkModalFooter`. A step is a `TkFormStack` that begins with a `TkStepIntro` (title and one
+sentence), followed by `TkFormGroup`s; the first group of a second column takes `divider={false}`.
+The rail shows a summary of what each step holds, so the step body never repeats a progress line or
+a "01 / 02" heading. A new record locks the later steps (`state: "locked"`); an existing record
+opens all of them and marks the one that blocks saving `attention`. `fillHeight` keeps the dialog
+at one height from step to step (the viewport less the backdrop margin, at most 920px) and each
+pane scrolls inside it, so the footer never jumps; design a step to fit the visible body at 1600 x
+900 where it can, and let a long step scroll. Notices that must stay prominent (an authorisation
+statement) are a `TkAlert` in the step body, not a footer sentence. The sizes a column holds: a
+field is as wide as its content (README 6.2); two groups side by side use `TkFormRow`-style columns
+and keep every control inside its column.
+
 **Which width a dialog takes.** `TkModal size`: `sm` 440 (a confirmation), `md` 560 (a short form),
 `lg` 760 (a form with two columns or a preview table), `xl` 960 (an editor), `2xl` 1200 (a record
 detail). Product code does not pass a pixel `maxWidth`.
@@ -875,7 +936,8 @@ label column (`labelWidth` `sm` 120px, `md` 160px; `--tk-v1-kv-label-*`).
 ### 6.23 Numbers (`TkStatGrid`)
 
 `TkStatGrid` lays `TkMetric` children out as cards of equal height on an auto-fit grid
-(`minItemWidth` `xs` 150px, `sm` 180px, `md` 220px; `--tk-v1-stat-min-*`). Each card takes four of the grid's
+(`minItemWidth` `2xs` 112px, `xs` 150px, `sm` 180px, `md` 220px; `--tk-v1-stat-min-*`; `2xs` also takes the cards
+a 12px inset and is for five short numbers in one row of a `lg` dialog). Each card takes four of the grid's
 row tracks as a subgrid (label, number, `delta`, `note`), so a label that wraps lowers every number
 in its row together and the numbers stay on one baseline. `TkMetric` gained `note`, a muted line
 under the number, and `labelInfo`, a `TkInfoTip` after the label saying in one sentence what is
@@ -885,6 +947,13 @@ number is toward a limit); a grid with any bar gets a fifth row track between th
 note, so the bars of a row share one line. Grids without a bar keep four tracks. Product code does not wrap metrics in
 cards or grids of its own. `value` is usually text; a number that updates live passes a
 `TkNumberTicker`. On first load, `TkSkeleton variant="metric"` takes each card's place.
+
+**Recipe: the shop diagnosis strip.** Five numbers with a heading, a "shop connected" line and a refresh
+action are `TkPanel variant="framed" padding="none"` + `TkPanelHeader` (title, description, a ghost
+refresh button) + `TkPanelBody` holding a `TkStatGrid minItemWidth="xs"` of `TkMetric` with a `note` each. In a
+dialog the strip is the bare `TkStatGrid minItemWidth="2xs"` without notes. Because the strip carries
+onboarding wording it is one application component, `components/onboarding/ShopSnapshot.tsx`
+(`variant="compact" | "detailed"`), not a Design System part; the Design System part is the grid.
 
 ### 6.24 Dialog parts (`TkModal size`, `TkModalBody`, `TkModalFooter`)
 
@@ -925,6 +994,35 @@ current step keeps its label. `current` must be one of the step ids; anything el
   same inset as `TkModalTabs`, a line of its own, and it does not scroll with the body. Used in a
   form dialog with several steps.
 
+#### Step rail and step intro (`TkStepRail`, `TkStepIntro`)
+
+`TkStepRail` is the steps of a wizard in a column, for a dialog the seller moves through and may
+return to. An `ol` named by `label`; each step has a numbered marker, a `title` and a one-line
+`summary` (what the step holds now, why it is locked, what needs attention). It is not a
+`TkSteps` with a vertical layout: `TkSteps` derives done/current/upcoming from the order, the rail
+takes each step's `state` from the caller, because a saved wizard can have a later step done and an
+earlier one blocking.
+
+- `steps`: `{ id, title, summary?, state? }`. `state` is `done` (a check), `todo` (the number, the
+  default), `attention` (a "!" in the warning tone, and the summary in the same tone: this step
+  stops the whole from being saved) or `locked` (a lock, dimmed, a disabled button).
+- `current`: the step the seller is on; any state can be current. It gets the accent fill and
+  `aria-current="step"` (the marker takes the accent unless the step is `attention`). It must be one
+  of the ids, otherwise the part throws.
+- `onSelect`: makes every step that is not `locked` a button that reports its id. Without it the
+  steps are plain text. A new wizard passes it with later steps `locked`; editing an existing record
+  has no locked step.
+- `foot`: a note under the rail ("Saving keeps the step you are on").
+- Wording (`title`, `summary`, `foot`, `label`) is the caller's; the part holds none. The part
+  repeats the state in no text of its own, so a `locked` or `attention` step says why in its
+  `summary`.
+- Lives in the `aside` of `TkModalPanes asideWidth="xs"` (README 6.28); never on its own page. Below
+  960px the panes stack and the rail becomes the first block of the scroll region.
+
+`TkStepIntro` is the top of one step: `title` (an `h3`, `headingLevel` 2 or 3) and `children`, one
+sentence about what the seller decides here. It replaces hand-drawn "01 / 02" headings, and it is
+the first child of the step's `TkFormStack`; the `TkFormGroup` after it drops its divider.
+
 ### 6.26 Chip select (`TkChipSelect`)
 
 "Any of these" for a short list of options, as pill toggles: a `group` named by `label`, each chip
@@ -956,8 +1054,12 @@ A record detail with a context column beside a work column, each scrolling on it
 the place of `TkModalBody` in a dialog composed from parts (`TkModal padding="none" hideHeader`),
 between `TkModalHeader` and `TkModalFooter`.
 
-- `aside` and `asideLabel` (the column is an `<aside aria-label>`); `asideWidth` `sm` 320px or `md`
-  400px (default); `children` is the work column.
+- `aside` and `asideLabel` (the column is an `<aside aria-label>`); `asideWidth` `xs` 248px (a
+  wizard's `TkStepRail`), `sm` 320px or `md` 400px (default); `children` is the work column.
+- `fillHeight` (default false): the dialog keeps one height whatever the panes hold, for a wizard
+  that must not grow and shrink from step to step. It takes the viewport height less the backdrop's
+  24px margin on each side (the dialog's own maximum), up to 920px; without it the dialog is as tall
+  as its content up to that maximum.
 - `asideTabs` and `tabs` are a `TkTabs` for each column, fixed above its scroll region (the look of
   `TkModalTabs`). Each scroll region carries the standard body inset; a divider separates the panes.
 - `asideOpen` (default true): when false the aside is `hidden` and unreachable and the work column
@@ -1043,6 +1145,17 @@ Nothing is measured and no timer runs: `display` transitions as a discrete prope
 `@starting-style` gives the first frame its closed shape. The content is clipped while it grows,
 with room left for focus rings. Under reduced motion it opens and closes at once. `TkFilterBar` and
 the inline groups of `TkHierarchicalNav` use it; a feature never animates a height of its own.
+
+`TkDisclosure` is the usual trigger for it: one button that owns the `aria-expanded` /
+`aria-controls` pair, a chevron that turns and the `TkCollapsible` under it, so a "show more" is
+never built from a native `<details>` (its triangle, snap-open and default styling are not part of
+the system) or from a hand-written button. `label` is the trigger's text and may change with the
+state; `hint` is a quiet phrase after it ("5 rules"); `count` is a short value (a number or "-")
+shown as a `TkBadge` inside the same button, so there is one click target, not a button and a badge
+beside it. The content is indented under the label. Uncontrolled by default (`defaultOpen`);
+controlled with `open` + `onOpenChange` when the caller must close it (outside press, another
+panel opening). Not for a choice between views (`TkTabs`) and not for a floating panel
+(`TkPopover`).
 
 ### 6.34 Step transition and animated queue (`TkStepTransition`, `TkAnimatedQueue`)
 
@@ -1165,6 +1278,128 @@ paints its four paths from those tokens. Product code never carries a brand hex;
 part. QR codes are drawn by the `qrcode` library, which needs hex strings, so `TK_QR_COLORS`
 (`qr-colors.ts`) is the single place holding them; a test keeps it equal to `--tk-v1-qr-dark` and
 `--tk-v1-qr-light`.
+
+### 6.45 Corner drawer (`TkCornerDrawer`)
+
+A floating, non-modal drawer in the viewport's bottom-right corner, beside its launcher: today only the
+onboarding assistant. It is a raised `TkPanel` (`as="aside"`, `padding="none"`) of three pieces, so it
+takes the panel contract and nothing is hand-drawn: a `TkPanelHeader` band (title, optional `badge`
+beside it, `description`, and a ghost `TkIconButton` close when `onClose` and `closeLabel` are given), one
+`TkPanelBody scroll` (children, stacked 12px apart) and an optional footer band (`footer`, a column
+with 8px between rows). Size: 416px wide, shrinking to the viewport minus 32px on a narrow window; at
+most 620px or 76% of the viewport tall; the body scrolls, the header and footer stay. It sits 24px from
+the right and 76px from the bottom, clear of the guide launcher.
+
+- `aria-label` is required (the drawer is a complementary landmark). No copy lives in the part.
+- It grows out of the corner and tucks back (README 6.8). The owner sets `closing` while it leaves
+  (`data-state="closed"`, `inert`), and unmounts it after `--tk-v1-duration-drawer-out`
+  (`useTkExitPresence`). `innerRef` reaches the element for focus handling.
+- Rows inside the body are `TkAlert` (a hand-off or graduation notice, buttons at the end of its
+  text because the 416px width has no room for a side `actions` slot) and step cards. No page
+  stylesheet places or colours the drawer.
+- Not for a modal task (`TkModal`), for a detail that belongs beside a record (`TkModalPanes`), or for a
+  second drawer: one drawer belongs in the corner.
+
+### 6.46 Guided focus (`TkGuidedFocus`)
+
+The highlight of a guided tour. While `active`, the wrapped control gets a 2px accent ring with a slow
+glow (it holds still under `prefers-reduced-motion`), a pointer pill with an arrow and the `label`
+above (`placement="top"`, arrow down) or below (`"bottom"`, arrow up) the control, lined up with its
+start or `align="end"`; with `coach` it also shows a `TkAlert tone="info"` card under the control (progress
+badge, title, description, and skip, previous and next buttons from `coach`). It never dims or covers the
+page and never takes pointer events from the control, so the seller can use the control while it is
+highlighted. The wrapper adds no padding: the ring is an outline, so the layout does not move when a tour
+steps from one control to the next. Inactive, the children render in a plain wrapper (`inline` renders
+no wrapper at all).
+
+- Props: `active`, `label`, `placement`, `align`, `inline` (the wrapper hugs a button or chip),
+  `autoScroll` (scroll into view when it becomes active or the label changes), `className` (layout
+  only), `coach` (`TkGuidedCoachProps`: `progress`, `title`, `description`, `nextLabel`/`onNext`, and
+  optional `prevLabel`/`onPrev`, `skipLabel`/`onSkip`). All text comes from the caller.
+- Tests and tours find the active wrapper by `data-guided-focus="active"` and the card's buttons by
+  `guided-coach-card`, `guided-coach-skip`, `guided-coach-prev`, `guided-coach-next`.
+- One tour step is active at a time. The part is the look and the markup; which step is active, the
+  labels and the step state stay with the caller (`GuidedCoach.tsx` in `components/onboarding/` today).
+- Not for a hint that does not belong to a sequence (`TkAlert`) or a definition (`TkInfoTip`).
+
+### 6.47 Action card (`TkActionCard`)
+
+A card with an icon tile, a title, a description, an optional status badge (`status`, a `TkBadge`)
+and ONE action in its foot (`children`, normally a single `TkButton`). Use it for a next step, a
+setup choice or a guided-start card; several cards in a grid keep equal height and their foot buttons
+line up at the bottom (`margin-top: auto`).
+
+- A group of equal choices uses secondary buttons; the recommended card carries `emphasis="primary"`
+  (accent border) and the primary button. There is one primary per decision group.
+- `state="done"` is a finished card: quiet fill, no shadow; the status badge says so.
+- `body` is content between the description and the foot (a short check list, a reassurance line).
+- `headingLevel` is 3 by default; use 4 inside a section that already has a level-3 heading.
+- `interactive` (with `onClick`) makes the whole card one button for a choice or an example the user
+  tries: title, status and description with a chevron, no foot action and no heading (a button cannot
+  hold one). `busy` disables it and sets `aria-busy`. The card never lifts; it gives under the pointer.
+- Width comes from the grid that holds it (`repeat(auto-fit, minmax(240px, 1fr))` is typical); the
+  card fills its cell. All text arrives through props. Not for a metric (`TkMetric`), a record row
+  (`TkItemList`) or a selectable option in a form (`TkChoiceCards`).
+
+### 6.48 Product parts (`TkProductCover`, `TkProductCard`, `TkProductChip`, `TkProductChipGrid`)
+
+- `TkProductCover` is the square picture: `size` `sm` (40px) or `md` (64px). It is decorative
+  (`aria-hidden`, empty `alt`); the title beside it names the product. With no `src`, a picture that
+  fails to load, or privacy mode on, it shows a neutral placeholder (a package icon, or `placeholder`).
+  While privacy mode is on the picture is neither requested nor painted.
+- `TkProductCard` is a product shown on its own: cover, the title with a `status` badge, `meta` lines
+  (one muted line each, truncated) and an `aside` slot aligned to the bottom edge. `size="sm"` is the
+  tight 40px form for an attachment line.
+- `TkProductChip` is a compact pick tile (a toggle button with `aria-pressed`; `pressed` marks the
+  picked product) with a cover, a title and one meta line. Put chips in a `TkProductChipGrid` (named
+  by `label`, columns of at least 210px) so the grid follows its container.
+- The title is wrapped in `TkPrivate`, so privacy mode blurs it and drops its tooltip. Do not put
+  the title in a native `title` attribute on the chip. Reuse `TkMediaTile` for a posted video, not a
+  product cover; the cover here is for a catalogue product.
+
+### 6.49 Recipient preview (`TkRecipientPreview`)
+
+A message bubble with a caption: what the other side will actually receive. It is a `figure` named by
+its caption (`label`, with an info icon), the bubble keeps line breaks, an optional `attachment`
+(normally `<TkProductCard size="sm">`) follows the bubble, and `footnote` says in one line what the
+preview does not show. Put it beside the editor that writes the message (a wizard step with a
+`TkTextArea` on the left, the preview on the right) or use two of them for an example conversation
+(a buyer message and the AI's reply). It is a preview, not a chat transcript: a real conversation
+is the chat preview (README 6.36). All text arrives through props.
+
+### 6.50 Tag picker (`TkTagPicker`)
+
+"Any of these" from a long list of tags that can be searched: the chosen tags are removable chips
+in a row above a search box; under it is a height-capped scroll region of `TkChipSelect` chips (the
+chosen ones stay pressed). Three states: chosen tags plus all choices; a search that narrows the
+choices (the chosen tags stay in view whatever the search says); a message in the choices area when
+the search matches nothing (`noMatchLabel`) or no tag exists (`emptyLabel`, also what to show while
+tags load).
+
+- Props: `label`, `options` (`{ id, label }`), `selectedIds`, `onChange(ids)` (ids only, in the
+  order chosen), `searchLabel` (the search box's name and placeholder), `selectedLabel`,
+  `optionsLabel`, `removeLabel(name)`, `emptyLabel`, `noMatchLabel`, `disabled`.
+- `onCreate(name)` with `createLabel(name)` adds a "Create tag “…”" row (and makes Enter in the
+  search box create) when the search text matches no tag exactly. The caller adds the tag to
+  `options` and selects it; the part only reports the trimmed name.
+- The choices region is `TkPanel variant="subtle" padding="none"` + `TkPanelBody scroll`: the inset
+  lives on the element that scrolls. The 168px cap is the part's own; callers never size it.
+- The search box takes the full row: it is a search bar (6.2).
+- Not for a short list (`TkChipSelect`), not for one choice (a select), not for free text.
+
+### 6.51 Check list (`TkCheckList`, `TkCheckListItem`)
+
+A short list of one-sentence statements, each with a state icon before it and an optional badge at
+the end. `state`: `ok` (check, the default), `warning`, `fail`, `pending`. Use it for what the
+seller can rely on (the same three guarantees on the first-run dialog and the onboarding page are
+one list) and for the result of a review (a requirement and its verdict badge). The icon is
+decorative: give `stateLabel` (the words a screen reader says, such as "Needs attention") when
+neither the sentence nor the badge says the state.
+
+- Rows that have a title, a second line and an action ("Edit") stay `TkItemList` /
+  `TkItemListRow` (6.11): `badges` there is the status, `description` the second line, `action` the
+  link button. The CS setup wizard's review rows are those, not this part.
+- A bullet list in prose (`ul` with `li` and no state) is plain text, not a check list.
 
 ## 7. AI interaction patterns
 

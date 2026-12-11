@@ -1,0 +1,85 @@
+/* CSS ownership: Design System guided-tour highlight (TkGuidedFocus, README 6.34).
+ *
+ * A ring and a slow glow around the active control, a pointer pill above or below it, and the coach
+ * card under it. Nothing is dimmed and nothing blocks pointer events: the control stays usable. The
+ * wrapper adds no padding, so the control keeps its place when the highlight moves onto it. */
+
+.tk-v1-guided-focus {
+  position: relative;
+  z-index: 2;
+  border-radius: var(--tk-v1-radius-4);
+  outline: 2px solid var(--tk-v1-accent);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--tk-v1-accent) 4%, transparent);
+  box-shadow: var(--tk-v1-focus);
+  animation: tk-v1-guided-focus-pulse 2.4s ease-in-out infinite;
+  transition:
+    box-shadow var(--tk-v1-duration-base) var(--tk-v1-ease-standard),
+    background-color var(--tk-v1-duration-base) var(--tk-v1-ease-standard);
+}
+
+.tk-v1-guided-focus-inline {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tk-v1-guided-focus-pill {
+  position: absolute;
+  left: 0;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  max-width: min(360px, 85vw);
+  padding: 4px var(--tk-v1-space-3);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-accent);
+  color: var(--tk-v1-on-accent);
+  font-family: var(--tk-v1-font-sans);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-supporting);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: var(--tk-v1-elevation-2);
+  pointer-events: none;
+}
+
+.tk-v1-guided-focus-pill-icon {
+  flex: 0 0 auto;
+}
+
+.tk-v1-guided-focus-pill[data-placement="top"] {
+  bottom: calc(100% + 10px);
+}
+
+.tk-v1-guided-focus-pill[data-placement="bottom"] {
+  top: calc(100% + 10px);
+}
+
+.tk-v1-guided-focus-pill[data-align="end"] {
+  left: auto;
+  right: 0;
+}
+
+.tk-v1-guided-focus-coach {
+  margin-top: var(--tk-v1-space-2);
+}
+
+@keyframes tk-v1-guided-focus-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-v1-accent) 18%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--tk-v1-accent) 28%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-guided-focus {
+    animation: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tk-v1-accent) 22%, transparent);
+  }
+}

@@ -590,8 +590,18 @@
   overflow: hidden;
 }
 
+.tk-v1-modal-panes-xs {
+  --_tk-aside-width: 248px;
+}
+
 .tk-v1-modal-panes-sm {
   --_tk-aside-width: 320px;
+}
+
+/* A wizard's dialog keeps one height from step to step: all the viewport leaves under the
+   backdrop's 24px margin (the same bound the dialog's max-height has), up to 920px. */
+.tk-v1-modal.modal-content:has(> .tk-v1-modal-panes[data-fill-height]) {
+  height: min(calc(100dvh - 48px), 920px);
 }
 
 .tk-v1-modal-panes[data-aside="closed"] {

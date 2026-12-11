@@ -235,6 +235,33 @@ describe("design-system primitives", () => {
     expect(document.querySelector(".tk-v1-form-group-body")?.textContent).toContain("Checkpoint 1");
   });
 
+  it("puts a form group's actions on its title row and can drop its divider", () => {
+    render(
+      <TkFormGroup
+        title="Knowledge base"
+        description="Shared by every shop."
+        actions={<TkButton size="sm">Open</TkButton>}
+        divider={false}
+      >
+        <TkField label="Name" />
+      </TkFormGroup>,
+    );
+    const group = document.querySelector(".tk-v1-form-group")!;
+    expect(group.getAttribute("data-divider")).toBe("false");
+    const header = group.querySelector(".tk-v1-form-group-header")!;
+    expect(header.hasAttribute("data-has-actions")).toBe(true);
+    expect(header.querySelector(".tk-v1-form-group-heading h4")?.textContent).toBe("Knowledge base");
+    expect(header.querySelector(".tk-v1-form-group-actions")?.textContent).toBe("Open");
+  });
+
+  it("keeps a plain form group's header as it was", () => {
+    render(<TkFormGroup title="Plain">x</TkFormGroup>);
+    const group = document.querySelector(".tk-v1-form-group")!;
+    expect(group.hasAttribute("data-divider")).toBe(false);
+    expect(group.querySelector(".tk-v1-form-group-header > h4")?.textContent).toBe("Plain");
+    expect(group.querySelector(".tk-v1-form-group-actions")).toBeNull();
+  });
+
   it("announces and locks a loading action", () => {
     render(<TkButton loading>Saving</TkButton>);
 

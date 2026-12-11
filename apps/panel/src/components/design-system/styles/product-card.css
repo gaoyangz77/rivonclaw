@@ -1,0 +1,147 @@
+/* CSS ownership: Design System product parts (README 6.48): the square cover (TkProductCover), the
+   full product card (TkProductCard) and the compact pick tile with its grid (TkProductChip,
+   TkProductChipGrid). Every element carries its own class. */
+
+.tk-v1-product-cover {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-product-cover.tk-v1-product-cover-sm {
+  width: 40px;
+}
+
+.tk-v1-product-cover.tk-v1-product-cover-md {
+  width: 64px;
+}
+
+.tk-v1-product-cover .tk-v1-product-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-v1-product-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.tk-v1-product-copy .tk-v1-product-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.tk-v1-product-copy .tk-v1-product-title {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-control);
+  line-height: var(--tk-v1-line-control);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-product-copy .tk-v1-product-meta {
+  display: block;
+  overflow: hidden;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Full card: cover | identity | trailing slot. */
+.tk-v1-product-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--tk-v1-space-4);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-product-card.tk-v1-product-card-sm {
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+}
+
+.tk-v1-product-card .tk-v1-product-aside {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tk-v1-space-3);
+}
+
+/* Pick tile: the whole tile is a toggle button. */
+.tk-v1-product-chip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--tk-v1-space-3);
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  outline: 0;
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--tk-v1-fast),
+    border-color var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast),
+    transform var(--tk-v1-fast);
+}
+
+.tk-v1-product-chip:hover:not(:disabled):not([aria-pressed="true"]) {
+  border-color: var(--tk-v1-border-strong);
+}
+
+.tk-v1-product-chip:active:not(:disabled) {
+  transform: scale(var(--tk-v1-press-scale));
+}
+
+.tk-v1-product-chip[aria-pressed="true"] {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-accent-soft);
+}
+
+.tk-v1-product-chip:focus-visible {
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-product-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.tk-v1-product-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--tk-v1-space-2);
+}

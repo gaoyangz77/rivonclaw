@@ -1,0 +1,88 @@
+/* CSS ownership: Design System tag picker (TkTagPicker; README 6.50). */
+
+.tk-v1-tag-picker {
+  gap: var(--tk-v1-space-2);
+}
+
+/* Directly in a `TkFormRow` the picker is one cell, not a three-row field: it must not take part
+   in the row's shared label / control lines. */
+.tk-v1-form-row > .tk-v1-tag-picker {
+  grid-row: auto;
+  grid-template-rows: none;
+  row-gap: var(--tk-v1-space-2);
+}
+
+/* Chosen tags: removable chips above the search box; never filtered by the search. */
+.tk-v1-tag-picker-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-v1-tag-picker-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  max-width: 100%;
+  height: var(--tk-v1-control-compact);
+  padding: 0 var(--tk-v1-space-1) 0 var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-accent);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-accent-soft);
+  color: var(--tk-v1-accent-text);
+  font: 500 var(--tk-v1-type-control) / var(--tk-v1-line-control) var(--tk-v1-font-sans);
+}
+
+.tk-v1-tag-picker-tag > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-tag-picker-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tk-v1-radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tk-v1-tag-picker-remove:hover:not(:disabled) {
+  box-shadow: 0 0 0 1px var(--tk-v1-accent);
+}
+
+.tk-v1-tag-picker-remove:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-tag-picker-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* The choices are one bounded scroll region: the height cap is the only thing local to it. */
+.tk-v1-tag-picker-list {
+  max-height: 168px;
+}
+
+.tk-v1-tag-picker-options {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+  justify-items: start;
+  min-width: 0;
+}
+
+.tk-v1-tag-picker-options > .tk-v1-chip-select {
+  justify-self: stretch;
+}

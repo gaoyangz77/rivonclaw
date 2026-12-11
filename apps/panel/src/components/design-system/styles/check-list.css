@@ -1,0 +1,48 @@
+/* CSS ownership: Design System check list (TkCheckList, TkCheckListItem; README 6.51). */
+
+.tk-v1-check-list {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-v1-check-list-item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: var(--tk-v1-space-2);
+  align-items: start;
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-check-list-icon {
+  /* Sits on the first line's centre whatever the text's line height. */
+  margin-top: calc((var(--tk-v1-line-supporting) - 14px) / 2);
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-check-list-item[data-state="ok"] .tk-v1-check-list-icon {
+  color: var(--tk-v1-success);
+}
+
+.tk-v1-check-list-item[data-state="warning"] .tk-v1-check-list-icon {
+  color: var(--tk-v1-warning);
+}
+
+.tk-v1-check-list-item[data-state="fail"] .tk-v1-check-list-icon {
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-check-list-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-check-list-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+}

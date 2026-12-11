@@ -9,10 +9,11 @@ export interface TkStatGridProps extends HTMLAttributes<HTMLDivElement> {
   /** `TkMetric` elements, one per number. */
   children: ReactNode;
   /**
-   * Narrowest a card may get before the grid wraps: `xs` 150px (six short numbers in one row of a
+   * Narrowest a card may get before the grid wraps: `2xs` 112px (five short numbers in one row of a
+   * `lg` dialog; its cards also take a 12px inset), `xs` 150px (six short numbers in one row of a
    * 1280px window), `sm` 180px, `md` 220px (default).
    */
-  minItemWidth?: "xs" | "sm" | "md";
+  minItemWidth?: "2xs" | "xs" | "sm" | "md";
 }
 
 /**

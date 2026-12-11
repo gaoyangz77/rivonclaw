@@ -117,4 +117,66 @@ describe("TkChoiceCards", () => {
     );
     expect(screen.getByRole("radio", { name: "B" }).tabIndex).toBe(0);
   });
+
+  it("shows a note line and links it to the card as its description", () => {
+    render(
+      <TkChoiceCards
+        label="Source"
+        options={[{ value: "a", title: "A", description: "Does a", note: "No AI" }]}
+        value="a"
+        onChange={() => {}}
+      />,
+    );
+    const radio = screen.getByRole("radio", { name: /A/ });
+    expect(radio.textContent).toContain("No AI");
+    expect(radio.getAttribute("aria-describedby")).toBe(screen.getByText("No AI").id);
+  });
+
+  it("renders a tip beside the button, never inside it, and keeps it usable on a disabled card", () => {
+    const { container } = render(
+      <TkChoiceCards
+        label="Source"
+        options={[
+          { value: "a", title: "A" },
+          { value: "b", title: "B", disabled: true, tip: <button type="button">Help B</button> },
+        ]}
+        value="a"
+        onChange={() => {}}
+      />,
+    );
+    const tip = screen.getByRole("button", { name: "Help B" });
+    expect(tip.closest("[role='radio']")).toBeNull();
+    expect(tip.closest(".tk-v1-choice-card-wrap")?.querySelector("[role='radio']")).toBe(
+      screen.getByRole("radio", { name: "B" }),
+    );
+    expect((tip as HTMLButtonElement).disabled).toBe(false);
+    // Options without a tip keep the original markup: the card is a direct child of the group.
+    expect(screen.getByRole("radio", { name: "A" }).parentElement).toBe(
+      container.querySelector(".tk-v1-choice-cards"),
+    );
+  });
+
+  it("shows the reason instead of the note while an option is disabled", () => {
+    render(
+      <TkChoiceCards
+        label="Source"
+        options={[
+          {
+            value: "a",
+            title: "A",
+            note: "Available",
+            disabled: true,
+            disabledReason: "Cannot change after creation",
+          },
+          { value: "b", title: "B", note: "Available" },
+        ]}
+        value="b"
+        onChange={() => {}}
+      />,
+    );
+    const [a, b] = screen.getAllByRole("radio");
+    expect(a.textContent).toContain("Cannot change after creation");
+    expect(a.textContent).not.toContain("Available");
+    expect(b.textContent).toContain("Available");
+  });
 });

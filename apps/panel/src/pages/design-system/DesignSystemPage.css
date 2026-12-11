@@ -1098,3 +1098,40 @@
     gap: 3px;
   }
 }
+
+/* Onboarding specimens: the corner drawer is fixed to the viewport, so in the lab it is placed in
+   flow at the end of a stage instead (the doubled class outranks the part's own two-class rule);
+   the tour highlight needs room for its pointer label. */
+.tk-design-lab-corner-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-height: 560px;
+}
+
+.tk-design-lab-corner-stage > .tk-design-lab-corner-drawer.tk-design-lab-corner-drawer {
+  position: relative;
+  inset: auto;
+}
+
+.tk-design-lab-guided-grid {
+  display: grid;
+  gap: var(--tk-v1-space-12);
+  padding-block: var(--tk-v1-space-8) var(--tk-v1-space-12);
+}
+
+.tk-design-lab-snapshot-dialog {
+  max-width: 640px;
+  margin-top: var(--tk-v1-space-4);
+}
+
+.tk-design-lab-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+}
+
+.tk-design-lab-card-grid + .tk-design-lab-card-grid {
+  margin-top: var(--tk-v1-space-3);
+}

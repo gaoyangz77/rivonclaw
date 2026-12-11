@@ -687,8 +687,18 @@ export interface TkModalPanesProps {
   tabs?: ReactNode;
   /** The work column. Scrolls on its own. */
   children: ReactNode;
-  /** Width of the context column: `sm` 320px, `md` 400px (default). */
-  asideWidth?: "sm" | "md";
+  /**
+   * Width of the context column: `xs` 248px (a wizard's step rail), `sm` 320px, `md` 400px
+   * (default).
+   */
+  asideWidth?: "xs" | "sm" | "md";
+  /**
+   * Keeps the dialog the same height whatever the pane shows (default false: the dialog is as tall
+   * as its content, up to the viewport). For a wizard, where the dialog must not grow and shrink
+   * from step to step: it takes the viewport height less the backdrop's margin, up to 920px, and
+   * each pane scrolls inside it.
+   */
+  fillHeight?: boolean;
   /**
    * Whether the context column is shown (default true). When false it is `hidden` and unreachable
    * and the work column takes the full width. The page keeps its own toggle button in the
@@ -715,6 +725,7 @@ export function TkModalPanes({
   tabs,
   children,
   asideWidth = "md",
+  fillHeight = false,
   asideOpen = true,
   scrollRef,
 }: TkModalPanesProps) {
@@ -722,6 +733,7 @@ export function TkModalPanes({
     <div
       className={cx("tk-v1-modal-panes", `tk-v1-modal-panes-${asideWidth}`)}
       data-aside={asideOpen ? "open" : "closed"}
+      data-fill-height={fillHeight ? "" : undefined}
     >
       <aside
         className="tk-v1-modal-pane tk-v1-modal-pane-aside"

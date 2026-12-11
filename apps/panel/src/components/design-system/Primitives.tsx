@@ -4,18 +4,21 @@ import {
   useId,
   useRef,
   useState,
+  type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type FormHTMLAttributes,
   type HTMLAttributes,
   type InputHTMLAttributes,
   type KeyboardEvent,
   type MouseEventHandler,
+  type ReactElement,
   type ReactNode,
   type Ref,
+  type RefAttributes,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
-import { ChevronDown, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert } from "lucide-react";
+import { ChevronDown, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert, X } from "lucide-react";
 import * as m from "motion/react-m";
 import { Select, type SelectOption } from "../inputs/Select.js";
 import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
@@ -108,7 +111,7 @@ export type TkPanelVariant = "open" | "subtle" | "framed" | "raised";
 export type TkPanelPadding = "none" | "sm" | "md" | "lg";
 
 export interface TkPanelProps extends HTMLAttributes<HTMLElement> {
-  as?: "div" | "section" | "article";
+  as?: "div" | "section" | "article" | "aside";
   variant?: TkPanelVariant;
   padding?: TkPanelPadding;
   clip?: boolean;
@@ -279,25 +282,56 @@ export interface TkFormGroupProps extends Omit<HTMLAttributes<HTMLElement>, "tit
   title: ReactNode;
   description?: ReactNode;
   headingLevel?: 3 | 4;
+  /**
+   * Actions for the whole group, at the trailing end of the title row ("Refresh", "Open the
+   * knowledge base"): `TkButton size="sm"` or a link-like button. One or two, not a toolbar.
+   */
+  actions?: ReactNode;
+  /**
+   * Whether the group is set off from what is above it by a line (default true). Pass `false` for
+   * the first group of a column or a step, which has nothing above it to be divided from; a group
+   * right after a `TkStepIntro` drops its line without it.
+   */
+  divider?: boolean;
 }
 
-/** A semantic subgroup inside a form; owns its heading, description, and internal spacing. */
+/**
+ * A titled subgroup inside a form or a wizard step (README 6.2, 6.19); owns its heading,
+ * description, optional trailing actions and internal spacing. Stacked in a `TkFormStack`, groups
+ * keep the stack's gap on both sides of their divider.
+ */
 export function TkFormGroup({
   title,
   description,
   headingLevel = 4,
+  actions,
+  divider = true,
   className,
   children,
   ...props
 }: TkFormGroupProps) {
   const Heading = headingLevel === 3 ? "h3" : "h4";
+  const heading = (
+    <>
+      <Heading>{title}</Heading>
+      {description ? <p>{description}</p> : null}
+    </>
+  );
 
   return (
-    <section className={cx("tk-v1-form-group", className)} {...props}>
-      <header className="tk-v1-form-group-header">
-        <Heading>{title}</Heading>
-        {description ? <p>{description}</p> : null}
-      </header>
+    <section
+      className={cx("tk-v1-form-group", className)}
+      data-divider={divider ? undefined : "false"}
+      {...props}
+    >
+      {actions ? (
+        <header className="tk-v1-form-group-header" data-has-actions="">
+          <div className="tk-v1-form-group-heading">{heading}</div>
+          <div className="tk-v1-form-group-actions">{actions}</div>
+        </header>
+      ) : (
+        <header className="tk-v1-form-group-header">{heading}</header>
+      )}
       <div className="tk-v1-form-group-body">{children}</div>
     </section>
   );
@@ -425,17 +459,47 @@ function ButtonSpinner() {
   );
 }
 
-export type TkButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type TkButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "link";
 export type TkButtonSize = "sm" | "md" | "lg";
 
-export interface TkButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface TkButtonOwnProps {
+  /**
+   * `link` is a text button with an underline for a low-key action inside a sentence or a header
+   * ("skip for now", "edit"): no border, background or fixed height, and `size="md"` takes the
+   * surrounding text size (README 6.1).
+   */
   variant?: TkButtonVariant;
   size?: TkButtonSize;
-  loading?: boolean;
   leadingIcon?: ReactNode;
 }
 
-export const TkButton = forwardRef<HTMLButtonElement, TkButtonProps>(function TkButton(
+export interface TkButtonProps extends TkButtonOwnProps, ButtonHTMLAttributes<HTMLButtonElement> {
+  loading?: boolean;
+  href?: undefined;
+}
+
+/**
+ * The `href` form: an `<a>` with the button look, for going to another address. Opening a new tab
+ * (`target="_blank"`) always adds `rel="noopener noreferrer"`. A disabled link drops its `href`.
+ * There is no `loading` state: a link navigates, it does not wait.
+ */
+export interface TkButtonAnchorProps
+  extends TkButtonOwnProps, Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "type"> {
+  href: string;
+  disabled?: boolean;
+}
+
+function mergeRel(rel: string | undefined) {
+  return Array.from(new Set([...(rel?.split(/\s+/) ?? []), "noopener", "noreferrer"]))
+    .filter(Boolean)
+    .join(" ");
+}
+
+function buttonClasses(variant: TkButtonVariant, size: TkButtonSize, className?: string) {
+  return cx("tk-v1-button", `tk-v1-button-${variant}`, `tk-v1-button-${size}`, className);
+}
+
+const TkButtonControl = forwardRef<HTMLButtonElement, TkButtonProps>(function TkButtonControl(
   {
     variant = "secondary",
     size = "md",
@@ -452,7 +516,7 @@ export const TkButton = forwardRef<HTMLButtonElement, TkButtonProps>(function Tk
   return (
     <button
       ref={ref}
-      className={cx("tk-v1-button", `tk-v1-button-${variant}`, `tk-v1-button-${size}`, className)}
+      className={buttonClasses(variant, size, className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       type={type}
@@ -465,9 +529,61 @@ export const TkButton = forwardRef<HTMLButtonElement, TkButtonProps>(function Tk
   );
 });
 
+const TkButtonAnchor = forwardRef<HTMLAnchorElement, TkButtonAnchorProps>(function TkButtonAnchor(
+  {
+    variant = "secondary",
+    size = "md",
+    leadingIcon,
+    className,
+    children,
+    disabled,
+    href,
+    target,
+    rel,
+    onClick,
+    ...props
+  },
+  ref,
+) {
+  return (
+    <a
+      ref={ref}
+      className={buttonClasses(variant, size, className)}
+      href={disabled ? undefined : href}
+      role={disabled ? "link" : undefined}
+      aria-disabled={disabled || undefined}
+      target={target}
+      rel={target === "_blank" ? mergeRel(rel) : rel}
+      onClick={disabled ? (event) => event.preventDefault() : onClick}
+      {...props}
+    >
+      {leadingIcon}
+      <span>{children}</span>
+    </a>
+  );
+});
+
+type TkButtonComponent = {
+  (props: TkButtonProps & RefAttributes<HTMLButtonElement>): ReactElement | null;
+  (props: TkButtonAnchorProps & RefAttributes<HTMLAnchorElement>): ReactElement | null;
+  displayName?: string;
+};
+
+/** A button; with `href` it renders an anchor with the same look. */
+export const TkButton = forwardRef<
+  HTMLButtonElement | HTMLAnchorElement,
+  TkButtonProps | TkButtonAnchorProps
+>(function TkButton(props, ref) {
+  return props.href === undefined ? (
+    <TkButtonControl {...props} ref={ref as Ref<HTMLButtonElement>} />
+  ) : (
+    <TkButtonAnchor {...props} ref={ref as Ref<HTMLAnchorElement>} />
+  );
+}) as TkButtonComponent;
+
 export interface TkIconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
-  variant?: TkButtonVariant;
+  variant?: Exclude<TkButtonVariant, "link">;
   size?: TkButtonSize;
   loading?: boolean;
 }
@@ -1253,18 +1369,31 @@ const ALERT_TONE_ICON = {
   danger: CircleAlert,
 } as const;
 
+/** `onDismiss` adds a close button; it needs the label a screen reader says, worded by the caller. */
+type TkAlertDismiss =
+  | { onDismiss?: undefined; dismissLabel?: undefined }
+  | { onDismiss: () => void; dismissLabel: string };
+
+export type TkAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
+  tone?: "info" | "success" | "warning" | "danger";
+  title?: ReactNode;
+  /** A small badge before the title ("Step 2 of 4", "Important"): a `TkBadge`. */
+  badge?: ReactNode;
+  /** Trailing controls (README 6.9): usually one small primary button. A dismiss button sits after them. */
+  actions?: ReactNode;
+} & TkAlertDismiss;
+
 export function TkAlert({
   tone = "info",
   title,
+  badge,
   children,
   actions,
+  onDismiss,
+  dismissLabel,
   className,
   ...props
-}: HTMLAttributes<HTMLDivElement> & {
-  tone?: "info" | "success" | "warning" | "danger";
-  title?: ReactNode;
-  actions?: ReactNode;
-}) {
+}: TkAlertProps) {
   const AlertIcon = ALERT_TONE_ICON[tone];
 
   return (
@@ -1277,10 +1406,26 @@ export function TkAlert({
         <AlertIcon size={16} strokeWidth={1.75} aria-hidden="true" />
       </span>
       <div className="tk-v1-alert-copy">
-        {title ? <strong>{title}</strong> : null}
+        {badge ? (
+          <span className="tk-v1-alert-heading">
+            {badge}
+            {title ? <strong>{title}</strong> : null}
+          </span>
+        ) : title ? (
+          <strong>{title}</strong>
+        ) : null}
         {children ? <div>{children}</div> : null}
       </div>
-      {actions ? <div className="tk-v1-alert-actions">{actions}</div> : null}
+      {actions || onDismiss ? (
+        <div className="tk-v1-alert-actions">
+          {actions}
+          {onDismiss ? (
+            <TkIconButton label={dismissLabel} variant="ghost" size="sm" onClick={onDismiss}>
+              <X size={16} aria-hidden="true" />
+            </TkIconButton>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -1347,6 +1492,7 @@ export function TkEmptyState({
   action,
   headingLevel = 2,
   size = "default",
+  busy = false,
   className,
 }: {
   eyebrow?: string;
@@ -1357,12 +1503,27 @@ export function TkEmptyState({
   headingLevel?: 2 | 3 | 4;
   /** `compact` is a dashed one-row note that sits inside a card; `default` is a page or panel state. */
   size?: "default" | "compact";
+  /**
+   * A wait screen (README 6.9): the state is centred and a ring turns around the mark until the
+   * thing it waits for happens. Announced politely as a status. For the default size only.
+   */
+  busy?: boolean;
   className?: string;
 }) {
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
 
   return (
-    <div className={cx("tk-v1-empty-state", size === "compact" && "tk-v1-empty-state-compact", className)}>
+    <div
+      className={cx(
+        "tk-v1-empty-state",
+        size === "compact" && "tk-v1-empty-state-compact",
+        busy && "tk-v1-empty-state-busy",
+        className,
+      )}
+      role={busy ? "status" : undefined}
+      aria-live={busy ? "polite" : undefined}
+      aria-busy={busy || undefined}
+    >
       <span className="tk-v1-empty-mark" aria-hidden="true">
         {icon ?? <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />}
       </span>

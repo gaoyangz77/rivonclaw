@@ -137,6 +137,15 @@
   color: var(--tk-v1-fg-secondary);
 }
 
+/* A badge before the title ("Step 2 of 4"): one line, the badge first. */
+.tk-v1-alert-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
 /* Lists in an alert body: indented, flush with the text, and 8px from what follows. */
 .tk-v1-alert-copy > div > :is(ul, ol) {
   margin: 0;
@@ -280,6 +289,44 @@
 
 .tk-v1-empty-action {
   margin-top: var(--tk-v1-space-4);
+}
+
+/* Busy: a wait screen. Centred, with a ring turning around the mark. The ring is the only motion;
+   with reduced motion it stops and stays a static ring. */
+.tk-v1-empty-state.tk-v1-empty-state-busy {
+  justify-items: center;
+  max-width: none;
+  padding-top: var(--tk-v1-space-6);
+  text-align: center;
+}
+
+.tk-v1-empty-state-busy .tk-v1-empty-mark {
+  position: relative;
+  margin-bottom: var(--tk-v1-space-4);
+}
+
+.tk-v1-empty-state-busy .tk-v1-empty-mark::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--tk-v1-space-2) * -1);
+  border: 2px solid transparent;
+  border-top-color: var(--tk-v1-accent);
+  border-radius: var(--tk-v1-radius-full);
+  animation: tk-v1-spin 1.2s linear infinite;
+}
+
+.tk-v1-empty-state-busy .tk-v1-empty-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--tk-v1-space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-empty-state-busy .tk-v1-empty-mark::after {
+    border-color: var(--tk-v1-accent);
+    animation: none;
+  }
 }
 
 /* Compact: a dashed one-row note inside a card (icon at the start, title and sentence beside it). */

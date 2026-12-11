@@ -47,7 +47,11 @@ import {
 import { StructurePatternsLab } from "./StructurePatternsLab.js";
 import { PagePatternsLab } from "./PagePatternsLab.js";
 import { PartsLab } from "./PartsLab.js";
+import { WizardPartsLab } from "./WizardPartsLab.js";
+import { CardPartsLab } from "./CardPartsLab.js";
 import { BillingSpecimens } from "./BillingSpecimens.js";
+import { OnboardingSpecimens } from "./OnboardingSpecimens.js";
+import { ControlPartsLab } from "./ControlPartsLab.js";
 import "./DesignSystemPage.css";
 
 const TAB_ITEMS = [
@@ -331,6 +335,9 @@ export function DesignSystemPage() {
         <a href="#structure">07 Structure</a>
         <a href="#page-patterns">08 Page patterns</a>
         <a href="#parts">09 Added parts</a>
+        <a href="#cards">10 Cards and previews</a>
+        <a href="#wizard-parts">11 Wizard and form parts</a>
+        <a href="#control-parts">12 Links, notices and checks</a>
       </nav>
 
       <div className="tk-design-lab-layout">
@@ -726,6 +733,7 @@ export function DesignSystemPage() {
               </TkSection>
 
               <BillingSpecimens />
+              <OnboardingSpecimens />
             </div>
 
             <TkTableFrame className="tk-design-lab-contract-wrap">
@@ -979,6 +987,9 @@ export function DesignSystemPage() {
           <StructurePatternsLab />
           <PagePatternsLab />
           <PartsLab />
+          <ControlPartsLab />
+          <WizardPartsLab />
+          <CardPartsLab />
         </div>
       </div>
 

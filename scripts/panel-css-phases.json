@@ -5,7 +5,6 @@
       "title": "Form dialog and wizard",
       "files": [
         "components/ecommerce/CsRuleTemplateBuilder.css",
-        "components/modals/AuthModal.css",
         "components/onboarding/FirstRunActivationModal.css",
         "components/onboarding/GuidedCoach.css",
         "components/onboarding/ModuleNuxBanner.css",
@@ -16,8 +15,7 @@
         "pages/ecommerce/components/AffiliateCampaignInvitationComposer.css",
         "pages/ecommerce/components/AffiliateCreatorAddModal.css",
         "pages/ecommerce/components/CustomerServiceQuickstartWizard.css",
-        "pages/onboarding/OnboardingPage.css",
-        "pages/welcome/WelcomePage.css"
+        "pages/onboarding/OnboardingPage.css"
       ]
     },
     "2": {
@@ -133,6 +131,14 @@
     {
       "file": "pages/stt/SttPage.css",
       "reason": "pages/stt/SttPage.tsx is listed DESKTOP_ONLY_PAGE and no route renders it (speech settings moved into the Desktop extras page)."
+    },
+    {
+      "file": "components/modals/AuthModal.css",
+      "reason": "components/modals/AuthModal.tsx is registered GATED (desktopAuthFlows) in desktop-rest-consumers.test.ts: only the Desktop host dispatches rivonclaw:open-auth, the web host signs in on the server page. Frozen 2026-12-11 by the ADR-169 phase 1 review; deleted with Desktop."
+    },
+    {
+      "file": "pages/welcome/WelcomePage.css",
+      "reason": "Route '/welcome' requires desktopSettings (routes.tsx, internal: true); App.tsx only reaches it on the Desktop host or with VITE_FORCE_WELCOME=1. Frozen 2026-12-11 by the ADR-169 phase 1 review; deleted with Desktop."
     }
   ],
   "start": {

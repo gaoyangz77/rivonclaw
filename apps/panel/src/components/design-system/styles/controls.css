@@ -317,7 +317,8 @@
   box-shadow: var(--tk-v1-focus);
 }
 
-.tk-v1-button:disabled {
+.tk-v1-button:disabled,
+a.tk-v1-button[aria-disabled="true"] {
   border-color: var(--tk-v1-border-subtle);
   background: var(--tk-v1-bg-subtle);
   background-image: none;
@@ -409,6 +410,64 @@
   border-color: color-mix(in srgb, var(--tk-v1-danger) 42%, transparent);
   background: color-mix(in srgb, var(--tk-v1-danger) 14%, var(--tk-v1-bg-surface));
   box-shadow: none;
+}
+
+/* The `href` form renders an anchor: it keeps the button's own colour and loses the link underline
+   that the base `a` rule adds on hover. */
+a.tk-v1-button,
+a.tk-v1-button:hover {
+  color: var(--_tk-button-fg);
+  text-decoration: none;
+}
+
+a.tk-v1-button[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+/* Link (README 6.1): a text button for a low-key action inside a sentence or a header. No border,
+   fill or fixed height; the label carries the underline, a leading icon does not. `md` reads at
+   the surrounding text size; `sm` and `lg` set the supporting and body sizes. */
+.tk-v1-button.tk-v1-button-link {
+  --_tk-button-fg: var(--tk-v1-accent-text);
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tk-v1-radius-1);
+  background: transparent;
+  box-shadow: none;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: start;
+  white-space: normal;
+}
+
+.tk-v1-button.tk-v1-button-link.tk-v1-button-sm {
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-button.tk-v1-button-link.tk-v1-button-lg {
+  font-size: var(--tk-v1-type-body);
+}
+
+.tk-v1-button-link > span:not(.tk-v1-button-spinner) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tk-v1-button.tk-v1-button-link:hover:not(:disabled),
+.tk-v1-button.tk-v1-button-link:active:not(:disabled) {
+  --_tk-button-fg: var(--tk-v1-accent-hover);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.tk-v1-button.tk-v1-button-link:disabled,
+a.tk-v1-button.tk-v1-button-link[aria-disabled="true"] {
+  --_tk-button-fg: var(--tk-v1-fg-disabled);
+  background: transparent;
 }
 
 .tk-v1-spinner {
@@ -941,6 +1000,31 @@ button.tk-v1-badge-action:disabled {
   padding-top: var(--tk-v1-space-4);
   border-top: 1px solid var(--tk-v1-border-subtle);
   font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-form-group[data-divider="false"] {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Title and description on the left, the group's actions at the trailing end on the title's line. */
+.tk-v1-form-group-header[data-has-actions] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-3);
+}
+
+.tk-v1-form-group-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tk-v1-form-group-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
 }
 
 .tk-v1-form-group-header h3,

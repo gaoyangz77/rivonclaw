@@ -1,0 +1,67 @@
+/* CSS ownership: Design System disclosure (TkDisclosure; README 6.33): the trigger a seller clicks
+ * and the TkCollapsible it opens. */
+
+.tk-v1-disclosure {
+  --_tk-disclosure-icon: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-disclosure-trigger {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--tk-v1-space-1);
+  max-width: 100%;
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--tk-v1-radius-2);
+  background: transparent;
+  color: var(--tk-v1-fg-secondary);
+  font: inherit;
+  font-size: var(--tk-v1-type-control);
+  line-height: var(--tk-v1-line-control);
+  text-align: start;
+  cursor: pointer;
+}
+
+.tk-v1-disclosure-trigger:hover {
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-disclosure-trigger:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-disclosure-chevron {
+  flex: none;
+  transition: transform var(--tk-v1-fast);
+}
+
+.tk-v1-disclosure-trigger[aria-expanded="true"] .tk-v1-disclosure-chevron {
+  transform: rotate(90deg);
+}
+
+.tk-v1-disclosure-hint {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+/* The content lines up with the label, past the chevron. */
+.tk-v1-disclosure-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-1) 0 var(--tk-v1-space-1)
+    calc(var(--_tk-disclosure-icon) + var(--tk-v1-space-1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-disclosure-chevron {
+    transition: none;
+  }
+}

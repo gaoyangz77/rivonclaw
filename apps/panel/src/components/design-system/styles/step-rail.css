@@ -1,0 +1,119 @@
+/* CSS ownership: Design System step rail (TkStepRail; README 6.25).
+ *
+ * The steps of a wizard in a column: a marker, a title and a one-line summary per step. It sits in
+ * the context column of TkModalPanes, so it carries no background of its own (the column's subtle
+ * fill shows) and the column's scroll region owns the inset. Marker colours repeat TkSteps. */
+
+.tk-v1-step-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-4);
+  min-width: 0;
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-step-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-v1-step-rail-body {
+  display: grid;
+  grid-template-columns: var(--tk-v1-space-6) minmax(0, 1fr);
+  gap: var(--tk-v1-space-1) var(--tk-v1-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--tk-v1-space-3);
+  border-radius: var(--tk-v1-radius-3);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+button.tk-v1-step-rail-button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--tk-v1-fast);
+}
+
+button.tk-v1-step-rail-button:hover:not(:disabled) {
+  background: var(--tk-v1-neutral-soft);
+}
+
+button.tk-v1-step-rail-button:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+button.tk-v1-step-rail-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tk-v1-step-rail-item[data-current="true"] .tk-v1-step-rail-body {
+  background: var(--tk-v1-accent-soft);
+}
+
+.tk-v1-step-rail-marker {
+  display: grid;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: var(--tk-v1-space-6);
+  height: var(--tk-v1-space-6);
+  border: 1px solid var(--tk-v1-border-strong);
+  border-radius: var(--tk-v1-radius-full);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-micro);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.tk-v1-step-rail-item[data-state="done"] .tk-v1-step-rail-marker {
+  border-color: var(--tk-v1-success);
+  background: var(--tk-v1-success);
+  color: var(--tk-v1-on-accent);
+}
+
+.tk-v1-step-rail-item[data-state="attention"] .tk-v1-step-rail-marker {
+  border-color: var(--tk-v1-warning);
+  background: var(--tk-v1-warning);
+  color: var(--tk-v1-on-warning);
+}
+
+/* The step the seller is on takes the accent, except one that needs attention, which keeps its tone. */
+.tk-v1-step-rail-item[data-current="true"]:not([data-state="attention"]) .tk-v1-step-rail-marker {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-accent);
+  color: var(--tk-v1-on-accent);
+}
+
+.tk-v1-step-rail-title {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-control);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-control);
+}
+
+.tk-v1-step-rail-summary {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-step-rail-item[data-state="attention"] .tk-v1-step-rail-summary {
+  color: var(--tk-v1-warning);
+}
+
+.tk-v1-step-rail-foot {
+  padding-inline: var(--tk-v1-space-3);
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}

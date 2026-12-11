@@ -21,6 +21,10 @@
   --_tk-stat-row-gap: calc(var(--tk-v1-space-3) - var(--tk-v1-space-1));
 }
 
+.tk-v1-stat-grid-2xs {
+  --_tk-stat-min: var(--tk-v1-stat-min-2xs);
+}
+
 .tk-v1-stat-grid-xs {
   --_tk-stat-min: var(--tk-v1-stat-min-xs);
 }
@@ -39,6 +43,11 @@
   border-radius: var(--tk-v1-radius-4);
   background: var(--tk-v1-bg-surface);
   box-shadow: var(--tk-v1-elevation-surface);
+}
+
+/* The narrowest grid packs short numbers into a dialog, so its cards take the tighter inset. */
+.tk-v1-stat-grid-2xs > .tk-v1-metric {
+  padding: var(--tk-v1-space-3);
 }
 
 .tk-v1-stat-grid > .tk-v1-metric > span {

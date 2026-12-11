@@ -19,6 +19,15 @@ describe("TkStatGrid", () => {
     expect(grid.className).toContain("tk-v1-stat-grid-sm");
     expect(grid.querySelectorAll(":scope > .tk-v1-metric")).toHaveLength(2);
   });
+
+  it("offers a 2xs width for five short numbers in one row of a dialog", () => {
+    render(
+      <TkStatGrid minItemWidth="2xs" data-testid="grid">
+        <TkMetric label="Products" value="128" />
+      </TkStatGrid>,
+    );
+    expect(screen.getByTestId("grid").className).toContain("tk-v1-stat-grid-2xs");
+  });
 });
 
 describe("TkMetric", () => {

@@ -1,0 +1,29 @@
+/* CSS ownership: Design System step intro (TkStepIntro; README 6.19, form dialog). */
+
+.tk-v1-step-intro {
+  min-width: 0;
+  margin-bottom: var(--tk-v1-space-1);
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-step-intro > :is(h2, h3) {
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-section-title);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-section-title);
+}
+
+.tk-v1-step-intro > p {
+  max-width: 76ch;
+  margin: var(--tk-v1-space-1) 0 0;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+/* The intro is the step's top: the group right under it has nothing to be divided from. */
+.tk-v1-step-intro + .tk-v1-form-group {
+  padding-top: 0;
+  border-top: 0;
+}
