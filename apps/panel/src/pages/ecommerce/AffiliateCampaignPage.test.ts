@@ -35,8 +35,6 @@ import {
   GUIDED_STARTER_DAILY_TARGET,
   GUIDED_STARTER_END_DAYS,
   guidedStepCopyKeys,
-  latestShopSellerContactEmail,
-  countDistinctActiveCampaignShops,
   DEFAULT_CAMPAIGN_STATUS_FILTERS,
   estimateCampaignCadence,
   eligibilityReasonLabel,
@@ -45,7 +43,6 @@ import {
   isSentCreatorStatePreset,
   normalizeSuggestedDiscoveryRules,
   normalizeCampaignExplanationLocale,
-  paginateCampaigns,
   renderAffiliateCampaignTemplatePreview,
   SENT_CREATOR_STATE_STATUSES,
   toggleSentCreatorStatePreset,
@@ -209,17 +206,6 @@ describe("Affiliate Campaign presentation contracts", () => {
 
   it("defaults the campaign directory to active, paused, and draft campaigns", () => {
     expect(DEFAULT_CAMPAIGN_STATUS_FILTERS).toEqual(["ACTIVE", "PAUSED", "DRAFT"]);
-  });
-
-  it("counts distinct shops only across active campaigns", () => {
-    expect(
-      countDistinctActiveCampaignShops([
-        { shopId: "shop-a", status: GQL.AffiliateCampaignStatus.Active },
-        { shopId: "shop-a", status: GQL.AffiliateCampaignStatus.Active },
-        { shopId: "shop-b", status: GQL.AffiliateCampaignStatus.Active },
-        { shopId: "shop-c", status: GQL.AffiliateCampaignStatus.Paused },
-      ]),
-    ).toBe(2);
   });
 
   it("reports the average target rate over the twelve-hour paced window", () => {
@@ -612,14 +598,6 @@ describe("Affiliate Campaign presentation contracts", () => {
     }
   });
 
-  it("paginates the campaign directory in stable twenty-row pages", () => {
-    const campaigns = Array.from({ length: 45 }, (_, index) => `campaign-${index + 1}`);
-
-    expect(paginateCampaigns(campaigns, 1)).toEqual(campaigns.slice(0, 20));
-    expect(paginateCampaigns(campaigns, 2)).toEqual(campaigns.slice(20, 40));
-    expect(paginateCampaigns(campaigns, 3)).toEqual(campaigns.slice(40, 45));
-  });
-
   it("prefers the shop nickname and falls back to the provider shop name", () => {
     expect(
       campaignShopDisplayName(
@@ -939,51 +917,6 @@ describe("Affiliate Campaign targets step validation", () => {
         searchPlanGuidance: "g".repeat(501),
       }).map((issue) => issue.field),
     ).toEqual(["dailyTarget", "endDays", "sellerContactEmail", "searchPlanGuidance"]);
-  });
-});
-
-describe("latestShopSellerContactEmail", () => {
-  const campaign = (shopId: string, sellerContactEmail: string | null, updatedAt: string) => ({
-    shopId,
-    sellerContactEmail,
-    updatedAt,
-  });
-
-  it("returns the email of the shop's most recently updated campaign, any status", () => {
-    expect(
-      latestShopSellerContactEmail(
-        [
-          campaign("shop-a", "old@a.com", "2026-08-01T00:00:00.000Z"),
-          campaign("shop-a", "new@a.com", "2026-09-01T00:00:00.000Z"),
-          campaign("shop-b", "latest@b.com", "2026-09-10T00:00:00.000Z"),
-          campaign("shop-a", "mid@a.com", "2026-08-15T00:00:00.000Z"),
-        ],
-        "shop-a",
-      ),
-    ).toBe("new@a.com");
-  });
-
-  it("skips campaigns without an email", () => {
-    expect(
-      latestShopSellerContactEmail(
-        [
-          campaign("shop-a", "kept@a.com", "2026-08-01T00:00:00.000Z"),
-          campaign("shop-a", null, "2026-09-01T00:00:00.000Z"),
-          campaign("shop-a", "  ", "2026-09-02T00:00:00.000Z"),
-        ],
-        "shop-a",
-      ),
-    ).toBe("kept@a.com");
-  });
-
-  it("returns an empty string when the shop has no campaign with an email", () => {
-    expect(latestShopSellerContactEmail([], "shop-a")).toBe("");
-    expect(
-      latestShopSellerContactEmail(
-        [campaign("shop-b", "b@b.com", "2026-09-01T00:00:00.000Z")],
-        "shop-a",
-      ),
-    ).toBe("");
   });
 });
 

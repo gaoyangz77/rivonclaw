@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n/index.js";
 import { ToastProvider } from "../../components/Toast.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
+import { withCampaignListReads } from "../../../test/affiliate-campaign-page-fixtures.js";
 import { AffiliateCampaignRoute } from "./AffiliateStaffRoutes.js";
 import { AffiliateAccessContext } from "../../hooks/useAffiliateAccess.js";
 import {
@@ -66,7 +67,7 @@ vi.mock("@apollo/client/react", () => ({
       }),
   }),
   useQuery: (_document: DocumentNode, options?: { skip?: boolean }) => ({
-    data: options?.skip ? undefined : state.data,
+    data: options?.skip ? undefined : withCampaignListReads(state.data),
     loading: false,
     error: undefined,
     refetch: vi.fn(),
@@ -280,7 +281,7 @@ describe("exclude other BDs' Creators (ADR-137)", () => {
     fireEvent.change(template, { target: { value: "Hi {{creator_name}}" } });
     fireEvent.click(screen.getByRole("button", { name: "继续" }));
     expect(await screen.findByText("已开启：跳过其他 BD 的专属达人")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /创建/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^创建(?!时间|人)/ }));
     await waitFor(() => expect(state.write).toHaveBeenCalledOnce());
     expect(state.write.mock.calls[0][0].variables.input).toMatchObject({
       selectionPolicy: { strategy: "CREATOR_LIST" },

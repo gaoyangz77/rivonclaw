@@ -6,6 +6,7 @@ import { GQL } from "@rivonclaw/core";
 import i18n from "../../i18n/index.js";
 import { ToastProvider } from "../../components/Toast.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
+import { withCampaignListReads } from "../../../test/affiliate-campaign-page-fixtures.js";
 import { AffiliateCampaignRoute } from "./AffiliateStaffRoutes.js";
 import {
   campaignCreatorLabel,
@@ -74,7 +75,7 @@ vi.mock("@apollo/client/react", () => ({
     const data =
       operation === "AffiliateViewerCapabilities"
         ? { affiliateViewerCapabilities: state.capabilities }
-        : state.data;
+        : withCampaignListReads(state.data);
     return {
       data: options?.skip ? undefined : data,
       loading: false,
@@ -129,7 +130,7 @@ afterEach(() => cleanup());
 describe("Campaign page for a BD", () => {
   it("never requests an operation the Backend refuses a BD", () => {
     renderCampaigns(BD);
-    expect(state.operations).toContain("AffiliateCampaigns");
+    expect(state.operations).toContain("AffiliateCampaignPage");
     for (const operation of FORBIDDEN_FOR_BD) {
       expect(state.operations, operation).not.toContain(operation);
     }
@@ -185,7 +186,7 @@ describe("Campaign page for staff", () => {
   it("opens for a region admin holding CAMPAIGN and requests the search helpers", () => {
     state.capabilities = regionAdmin(["ALLOCATE", "CAMPAIGN"]);
     renderCampaigns(REGION_ADMIN);
-    expect(state.operations).toContain("AffiliateCampaigns");
+    expect(state.operations).toContain("AffiliateCampaignPage");
     expect(state.operations).toContain("AffiliateCampaignAiReadiness");
   });
 
@@ -193,7 +194,7 @@ describe("Campaign page for staff", () => {
     state.capabilities = regionAdmin(["VIEW", "OPERATE", "ALLOCATE"]);
     renderCampaigns(REGION_ADMIN);
     expect(screen.getByText(i18n.t("ecommerce.affiliateStaff.unavailableTitle"))).toBeTruthy();
-    expect(state.operations).not.toContain("AffiliateCampaigns");
+    expect(state.operations).not.toContain("AffiliateCampaignPage");
   });
 
   it("shows a team lead the unavailable state and no Campaign request", () => {
@@ -206,7 +207,7 @@ describe("Campaign page for staff", () => {
     };
     renderCampaigns(TEAM_LEAD);
     expect(screen.getByText(i18n.t("ecommerce.affiliateStaff.unavailableTitle"))).toBeTruthy();
-    expect(state.operations).not.toContain("AffiliateCampaigns");
+    expect(state.operations).not.toContain("AffiliateCampaignPage");
   });
 });
 

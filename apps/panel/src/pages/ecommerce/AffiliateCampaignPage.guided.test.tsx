@@ -7,6 +7,8 @@ import i18n from "../../i18n/index.js";
 import {
   AFFILIATE_CAMPAIGNS_QUERY,
   AFFILIATE_CAMPAIGN_AI_READINESS_QUERY,
+  AFFILIATE_CAMPAIGN_PAGE_QUERY,
+  AFFILIATE_CAMPAIGN_PORTFOLIO_QUERY,
   AFFILIATE_CAMPAIGN_PRODUCT_PREVIEW_QUERY,
   AFFILIATE_MARKETPLACE_RULE_CAPABILITIES_QUERY,
   SUGGEST_AFFILIATE_CAMPAIGN_MESSAGE_TEMPLATE_MUTATION,
@@ -19,6 +21,10 @@ import {
   resetOnboardingStateForTests,
   setAssistantDismissed,
 } from "../../lib/onboarding-state.js";
+import {
+  campaignPageFixture,
+  campaignPortfolioFixture,
+} from "../../../test/affiliate-campaign-page-fixtures.js";
 import { AffiliateCampaignPage } from "./AffiliateCampaignPage.js";
 import { campaignAiButtonLabelKey } from "./affiliate-campaign-invitation-text.js";
 
@@ -64,6 +70,22 @@ vi.mock("@apollo/client/react", () => ({
   useQuery: (document: unknown, options?: unknown) => {
     mockState.queryRequests.push({ document, options });
     const refetch = vi.fn(async () => ({}));
+    if (document === AFFILIATE_CAMPAIGN_PAGE_QUERY) {
+      return {
+        data: { affiliateCampaignPage: campaignPageFixture(mockState.campaigns) },
+        loading: false,
+        error: undefined,
+        refetch,
+      };
+    }
+    if (document === AFFILIATE_CAMPAIGN_PORTFOLIO_QUERY) {
+      return {
+        data: { affiliateCampaignPortfolio: campaignPortfolioFixture(mockState.campaigns) },
+        loading: false,
+        error: undefined,
+        refetch,
+      };
+    }
     if (document === AFFILIATE_CAMPAIGNS_QUERY) {
       return {
         data: { affiliateCampaigns: mockState.campaigns },
@@ -851,6 +873,36 @@ describe("AffiliateCampaignPage guided mode", () => {
     expect(screen.queryByTestId("affiliate-guided-banner")).toBeNull();
   });
 
+  it("starts a new Campaign's seller contact email from the portfolio's default for that shop", async () => {
+    mockState.campaigns = [
+      {
+        id: "c-existing",
+        shopId: "shop-us-1",
+        name: "Existing",
+        status: GQL.AffiliateCampaignStatus.Active,
+        market: "US",
+        templateVersion: 1,
+        dailyOutreachTarget: 30,
+        products: [],
+        selectionPolicy: { strategy: GQL.AffiliateCampaignSelectionStrategy.CreatorList },
+        searchYield: { needsAttention: false },
+        sellerContactEmail: "ops@brand.com",
+        updatedAt: "2026-12-04T00:00:00.000Z",
+        createdAt: "2026-12-01T00:00:00.000Z",
+        createdBy: null,
+      } as unknown as GQL.AffiliateCampaign,
+    ];
+    requestOnboardingWizard("affiliate", 2);
+
+    render(<AffiliateCampaignPage />);
+
+    await screen.findByTestId("affiliate-guided-banner");
+    const emailInput = screen.getByLabelText(
+      new RegExp(i18n.t("ecommerce.affiliateCampaign.sellerContactEmail"), "i"),
+    ) as HTMLInputElement;
+    expect(emailInput.value).toBe("ops@brand.com");
+  });
+
   describe("shop list and Campaign list reads", () => {
     it("reads shops from the entity store and asks no Shops query of its own", async () => {
       mockState.shops = [
@@ -869,16 +921,31 @@ describe("AffiliateCampaignPage guided mode", () => {
       expect(requested.some((body) => /query Shops\b/.test(body))).toBe(false);
     });
 
-    it("sends one unfiltered Campaign list request", async () => {
+    it("reads one page of the Campaign list from the Backend, never the whole portfolio", async () => {
       render(<AffiliateCampaignPage />);
       await waitFor(() => expect(mockState.queryRequests.length).toBeGreaterThan(0));
 
-      const listRequests = mockState.queryRequests.filter(
-        (request) => request.document === AFFILIATE_CAMPAIGNS_QUERY,
+      const pageRequests = mockState.queryRequests.filter(
+        (request) => request.document === AFFILIATE_CAMPAIGN_PAGE_QUERY,
       );
-      expect(listRequests.length).toBeGreaterThan(0);
-      for (const request of listRequests) {
-        expect(request.options.variables).toEqual({ input: { limit: 500 } });
+      expect(pageRequests.length).toBeGreaterThan(0);
+      for (const request of pageRequests) {
+        expect(request.options.variables).toEqual({
+          input: {
+            statuses: ["ACTIVE", "PAUSED", "DRAFT"],
+            sortBy: "UPDATED_AT",
+            sortOrder: "DESC",
+            offset: 0,
+            limit: 20,
+          },
+        });
+      }
+      // The portfolio facts are one request of their own, and no list read asks for 500 rows.
+      expect(
+        mockState.queryRequests.some((request) => request.document === AFFILIATE_CAMPAIGN_PORTFOLIO_QUERY),
+      ).toBe(true);
+      for (const request of mockState.queryRequests) {
+        expect(JSON.stringify(request.options?.variables ?? {})).not.toContain("500");
       }
     });
 

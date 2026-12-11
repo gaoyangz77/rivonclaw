@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n/index.js";
 import { ToastProvider } from "../../components/Toast.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
+import { withCampaignListReads } from "../../../test/affiliate-campaign-page-fixtures.js";
 import { AffiliateCampaignRoute } from "./AffiliateStaffRoutes.js";
 
 /**
@@ -41,7 +42,7 @@ vi.mock("@apollo/client/react", () => ({
     query: (options: { variables: unknown }) => state.namingContext(options.variables),
   }),
   useQuery: (_document: DocumentNode, options?: { skip?: boolean }) => ({
-    data: options?.skip ? undefined : state.data,
+    data: options?.skip ? undefined : withCampaignListReads(state.data),
     loading: false,
     error: undefined,
     refetch: vi.fn(),

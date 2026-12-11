@@ -2094,6 +2094,28 @@ export const AffiliateCampaignOutreachPacingMode = {
 
 export type AffiliateCampaignOutreachPacingMode =
   (typeof AffiliateCampaignOutreachPacingMode)[keyof typeof AffiliateCampaignOutreachPacingMode];
+/** Server-paginated Campaign list page. */
+export interface AffiliateCampaignPage {
+  hasMore: Scalars["Boolean"]["output"];
+  items: Array<AffiliateCampaign>;
+  limit: Scalars["Int"]["output"];
+  offset: Scalars["Int"]["output"];
+  /** Number of Campaigns matching the filters, across all pages. */
+  totalCount: Scalars["Int"]["output"];
+}
+
+/** Account-level Campaign totals over everything the viewer manages. */
+export interface AffiliateCampaignPortfolio {
+  activeCount: Scalars["Int"]["output"];
+  /** Sum of dailyOutreachTarget over ACTIVE Campaigns. */
+  activeDailyOutreachTarget: Scalars["Int"]["output"];
+  /** Distinct shops that have at least one ACTIVE Campaign. */
+  activeShopCount: Scalars["Int"]["output"];
+  /** One entry per shop that has a Campaign with a non-empty seller contact email: the email on its most recently updated such Campaign, whatever its status. */
+  sellerContactDefaults: Array<AffiliateCampaignSellerContactDefault>;
+  totalCount: Scalars["Int"]["output"];
+}
+
 export const AffiliateCampaignPredictionStatus = {
   DataNotReady: "DATA_NOT_READY",
   Error: "ERROR",
@@ -2453,6 +2475,12 @@ export const AffiliateCampaignSelectionStrategy = {
 
 export type AffiliateCampaignSelectionStrategy =
   (typeof AffiliateCampaignSelectionStrategy)[keyof typeof AffiliateCampaignSelectionStrategy];
+/** The seller contact email a new Campaign on one shop should start with. */
+export interface AffiliateCampaignSellerContactDefault {
+  email: Scalars["String"]["output"];
+  shopId: Scalars["ID"]["output"];
+}
+
 export interface AffiliateCampaignShopDailyCapacity {
   activeCampaignDailyTargetSum: Scalars["Int"]["output"];
   circuitOpenUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
@@ -2465,6 +2493,14 @@ export interface AffiliateCampaignShopDailyCapacity {
   targetToLimitRatio?: Maybe<Scalars["Float"]["output"]>;
 }
 
+/** What the Campaign list page orders by; sortOrder gives the direction. */
+export const AffiliateCampaignSortKey = {
+  CreatedAt: "CREATED_AT",
+  UpdatedAt: "UPDATED_AT",
+} as const;
+
+export type AffiliateCampaignSortKey =
+  (typeof AffiliateCampaignSortKey)[keyof typeof AffiliateCampaignSortKey];
 export const AffiliateCampaignStatus = {
   Active: "ACTIVE",
   Archived: "ARCHIVED",
@@ -17183,6 +17219,10 @@ export interface Query {
   affiliateCampaignGuidanceRuleSet?: Maybe<AffiliateCampaignGuidanceRuleSet>;
   /** The facts for rendering the seller's default Campaign name (ADR-120): the template, the acting Business Developer's names and today's sequence for the lead product. Authorized like a Campaign write, because a Business Developer cannot read the seller settings. */
   affiliateCampaignNamingContext: AffiliateCampaignNamingContext;
+  /** Server-paginated Campaign list with filters (status, type, creator, creation time) and a creation/update-time sort. Scoped exactly like affiliateCampaigns. */
+  affiliateCampaignPage: AffiliateCampaignPage;
+  /** Account-level Campaign totals and per-shop seller contact defaults, over everything the viewer manages (the scope of an unfiltered affiliateCampaignPage). Feeds the Campaign page's stat cards and new-Campaign defaults, which a single page cannot. */
+  affiliateCampaignPortfolio: AffiliateCampaignPortfolio;
   /** Fetch and normalize one owned-shop product for Campaign review without creating persistent draft state. */
   affiliateCampaignProductPreview: AffiliateCampaignProductPreview;
   /** Read deduplicated Product summaries of the shops the caller may create Campaigns in (ADR-118), for the Campaign page. The work views use affiliateProductSummaries. */
@@ -17725,6 +17765,10 @@ export interface QueryAffiliateCampaignGuidanceRuleSetArgs {
 
 export interface QueryAffiliateCampaignNamingContextArgs {
   input: AffiliateCampaignNamingContextInput;
+}
+
+export interface QueryAffiliateCampaignPageArgs {
+  input: ReadAffiliateCampaignPageInput;
 }
 
 export interface QueryAffiliateCampaignProductPreviewArgs {
@@ -18895,6 +18939,29 @@ export interface ReadAffiliateCampaignDailyExecutionsInput {
   limit?: InputMaybe<Scalars["Int"]["input"]>;
 }
 
+/** Filters, sort and page window for the server-paginated Campaign list. Every field is optional. */
+export interface ReadAffiliateCampaignPageInput {
+  /** When true, also keep Campaigns created by an admin, i.e. not by any Business Developer. Combined with createdByBusinessDeveloperIds as OR. A Business Developer actor may not set it. */
+  createdByAdmin?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Keep Campaigns created by one of these Business Developers. Combined with createdByAdmin as OR. */
+  createdByBusinessDeveloperIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  /** Keep Campaigns created at or after this instant. */
+  createdFrom?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
+  /** Keep Campaigns created strictly before this instant. */
+  createdTo?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
+  /** Page size. Defaults to 20, at most 100. */
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
+  shopId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** Defaults to UPDATED_AT. */
+  sortBy?: InputMaybe<AffiliateCampaignSortKey>;
+  /** Defaults to DESC (newest first). */
+  sortOrder?: InputMaybe<EcomSortOrder>;
+  statuses?: InputMaybe<Array<AffiliateCampaignStatus>>;
+  /** Keep Campaigns whose selection strategy (the Campaign type shown to sellers) is one of these. */
+  strategies?: InputMaybe<Array<AffiliateCampaignSelectionStrategy>>;
+}
+
 export interface ReadAffiliateCampaignSearchPlanCreatorStatesInput {
   campaignId: Scalars["ID"]["input"];
   cursor?: InputMaybe<Scalars["String"]["input"]>;
@@ -19471,7 +19538,7 @@ export interface SampleApplicationRecord {
   publishedContentCount: Scalars["Int"]["output"];
   reviewDisposition: AffiliateSampleReviewDisposition;
   reviewDispositionRevision: Scalars["Int"]["output"];
-  /** Inferred application type. REFUNDABLE_SAMPLE: the Creator bought the product and the seller refunds later (no seller review; TikTok's seller-side Sample Application list never returns it). Inferred from a webhook-first observation already at shipped stage or later, not a Provider field. Null means not classified: the seller's ordinary Sample. */
+  /** Inferred application type. REFUNDABLE_SAMPLE: the Creator bought the product and the seller refunds later (no seller review; TikTok's seller-side Sample Application list never returns it). Inferred from a webhook-first observation already past review (awaiting shipment or later), not a Provider field. Null means not classified: the seller's ordinary Sample. */
   sampleType?: Maybe<AffiliateSampleApplicationType>;
   /** RivonClaw-owned sample lifecycle state optimized for agent and operator understanding. */
   sampleWorkStatus: SampleWorkStatus;

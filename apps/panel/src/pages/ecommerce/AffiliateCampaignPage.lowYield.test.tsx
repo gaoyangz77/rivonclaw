@@ -7,7 +7,13 @@ import i18n from "../../i18n/index.js";
 import {
   ACKNOWLEDGE_AFFILIATE_CAMPAIGN_LOW_YIELD_MUTATION,
   AFFILIATE_CAMPAIGNS_QUERY,
+  AFFILIATE_CAMPAIGN_PAGE_QUERY,
+  AFFILIATE_CAMPAIGN_PORTFOLIO_QUERY,
 } from "../../api/shops-queries.js";
+import {
+  campaignPageFixture,
+  campaignPortfolioFixture,
+} from "../../../test/affiliate-campaign-page-fixtures.js";
 import { resetOnboardingStateForTests } from "../../lib/onboarding-state.js";
 import { AffiliateCampaignPage } from "./AffiliateCampaignPage.js";
 
@@ -17,11 +23,29 @@ const mockState = vi.hoisted(() => ({
   acknowledge: vi.fn(),
   refreshSidebar: vi.fn(),
   showToast: vi.fn(),
+  pageVariables: [] as unknown[],
 }));
 
 vi.mock("@apollo/client/react", () => ({
-  useQuery: (document: unknown) => {
+  useQuery: (document: unknown, options?: { variables?: unknown }) => {
     const refetch = vi.fn(async () => ({}));
+    if (document === AFFILIATE_CAMPAIGN_PAGE_QUERY) {
+      mockState.pageVariables.push(options?.variables);
+      return {
+        data: { affiliateCampaignPage: campaignPageFixture(mockState.campaigns) },
+        loading: false,
+        error: undefined,
+        refetch,
+      };
+    }
+    if (document === AFFILIATE_CAMPAIGN_PORTFOLIO_QUERY) {
+      return {
+        data: { affiliateCampaignPortfolio: campaignPortfolioFixture(mockState.campaigns) },
+        loading: false,
+        error: undefined,
+        refetch,
+      };
+    }
     if (document === AFFILIATE_CAMPAIGNS_QUERY) {
       return { data: { affiliateCampaigns: mockState.campaigns }, loading: false, error: undefined, refetch };
     }
@@ -107,13 +131,6 @@ function makeCampaign(id: string, name: string, searchYield: object): GQL.Affili
   } as unknown as GQL.AffiliateCampaign;
 }
 
-function archivedCampaign(id: string, name: string): GQL.AffiliateCampaign {
-  return {
-    ...makeCampaign(id, name, QUIET_YIELD),
-    status: GQL.AffiliateCampaignStatus.Archived,
-  } as GQL.AffiliateCampaign;
-}
-
 describe("AffiliateCampaignPage low-yield attention", () => {
   beforeEach(async () => {
     resetOnboardingStateForTests();
@@ -136,6 +153,7 @@ describe("AffiliateCampaignPage low-yield attention", () => {
     mockState.acknowledge.mockReset().mockResolvedValue({ data: {} });
     mockState.refreshSidebar.mockReset().mockResolvedValue([]);
     mockState.showToast.mockReset();
+    mockState.pageVariables = [];
     installHost(null as unknown as HostAdapter);
   });
   afterEach(cleanup);
@@ -174,13 +192,15 @@ describe("AffiliateCampaignPage low-yield attention", () => {
     expect(screen.queryByTestId("campaign-low-yield-notice")).toBeNull();
   });
 
-  it("applies the default status filter to the one full list without another request", async () => {
-    mockState.campaigns = [
-      makeCampaign("c-fine", "正常计划", QUIET_YIELD),
-      archivedCampaign("c-archived", "已归档计划"),
-    ];
+  it("asks the Backend for the default statuses instead of filtering the list itself", async () => {
+    mockState.campaigns = [makeCampaign("c-fine", "正常计划", QUIET_YIELD)];
     render(<AffiliateCampaignPage />);
     await screen.findByText("正常计划");
-    expect(screen.queryByText("已归档计划")).toBeNull();
+    expect(mockState.pageVariables.length).toBeGreaterThan(0);
+    for (const variables of mockState.pageVariables) {
+      expect(variables).toMatchObject({
+        input: { statuses: ["ACTIVE", "PAUSED", "DRAFT"], offset: 0, limit: 20 },
+      });
+    }
   });
 });

@@ -27,6 +27,8 @@ interface Props {
    */
   selection: AffiliateWorkbenchTimeSelection;
   className?: string;
+  /** The preset select's label; the workbench's own by default. */
+  label?: string;
 }
 
 /**
@@ -36,7 +38,7 @@ interface Props {
  * filter rows to a single extra control; the two date inputs appear only for
  * `CUSTOM`. The default is "all time", which sends no bound at all.
  */
-export function AffiliateWorkbenchTimeFilter({ value, onChange, selection, className }: Props) {
+export function AffiliateWorkbenchTimeFilter({ value, onChange, selection, className, label }: Props) {
   const { t } = useTranslation();
   const custom = value.preset === "CUSTOM";
 
@@ -46,7 +48,7 @@ export function AffiliateWorkbenchTimeFilter({ value, onChange, selection, class
       data-tutorial-id="affiliate-workbench-time"
     >
       <TkChoiceSelect
-        label={t("ecommerce.affiliateWorkspace.workbench.timeFilter")}
+        label={label ?? t("ecommerce.affiliateWorkspace.workbench.timeFilter")}
         value={value.preset}
         onChange={(next) => onChange({ ...value, preset: next as AffiliateWorkbenchTimePreset })}
         options={AFFILIATE_WORKBENCH_TIME_PRESETS.map((preset) => ({

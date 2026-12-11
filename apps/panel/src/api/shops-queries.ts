@@ -460,6 +460,40 @@ export const AFFILIATE_CAMPAIGNS_QUERY = gql`
   }
 `;
 
+// One page of the Campaign list: the Backend filters, sorts and counts, so the list never
+// downloads the whole portfolio.
+export const AFFILIATE_CAMPAIGN_PAGE_QUERY = gql`
+  ${AFFILIATE_CAMPAIGN_FIELDS}
+  query AffiliateCampaignPage($input: ReadAffiliateCampaignPageInput!) {
+    affiliateCampaignPage(input: $input) {
+      items {
+        ...AffiliateCampaignFields
+      }
+      totalCount
+      offset
+      limit
+      hasMore
+    }
+  }
+`;
+
+// Whole-portfolio facts for the summary cards and the new-Campaign defaults, independent of the
+// list's filters and page.
+export const AFFILIATE_CAMPAIGN_PORTFOLIO_QUERY = gql`
+  query AffiliateCampaignPortfolio {
+    affiliateCampaignPortfolio {
+      totalCount
+      activeCount
+      activeShopCount
+      activeDailyOutreachTarget
+      sellerContactDefaults {
+        shopId
+        email
+      }
+    }
+  }
+`;
+
 // Detail-only (ADR-097): the stored interpretation costs two reads per Campaign,
 // so it is deliberately absent from AffiliateCampaignFields and the list query.
 // It reads the same `affiliateCampaigns` field filtered to one id.
