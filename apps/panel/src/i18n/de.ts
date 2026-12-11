@@ -3332,7 +3332,6 @@ export default {
       copyFailed: "ID konnte nicht kopiert werden.",
       respondSuccess: "Eskalationsantwort gesendet.",
       conversationStatusPending: "Ausstehend",
-      conversationStatusReplied: "Erledigt",
       statusPending: "Ausstehend",
       statusInProgress: "In Bearbeitung",
       statusResolved: "Gelöst",

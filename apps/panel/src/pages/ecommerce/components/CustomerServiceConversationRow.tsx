@@ -63,13 +63,12 @@ export function CustomerServiceConversationRow({
         {item.openEscalationCount > 0 && <EscalationStateBadge conversation={item} />}
         <BadReviewBadge conversation={item} onClick={onOpenBadReviews} />
         <AfterSaleBadge conversation={item} onClick={onOpenAfterSales} />
-        <TkBadge
-          tone={
-            item.status === GQL.CustomerServiceConversationStatus.Pending ? "warning" : "info"
-          }
-        >
-          {conversationStatusLabel(item.status, t)}
-        </TkBadge>
+        {/* Only a conversation still waiting for a reply is marked; handled is the normal state. */}
+        {item.status === GQL.CustomerServiceConversationStatus.Pending && (
+          <TkBadge tone="danger">
+            {t("ecommerce.customerServiceWorkspace.conversationStatusPending")}
+          </TkBadge>
+        )}
       </span>
     </div>
   );
@@ -237,15 +236,6 @@ export function AfterSaleBadge({
       {t("ecommerce.customerServiceWorkspace.afterSaleBadge")}
     </TkBadge>
   );
-}
-
-function conversationStatusLabel(
-  status: GQL.CustomerServiceConversationStatus,
-  t: (key: string) => string,
-): string {
-  if (status === GQL.CustomerServiceConversationStatus.Resolved)
-    return t("ecommerce.customerServiceWorkspace.conversationStatusReplied");
-  return t("ecommerce.customerServiceWorkspace.conversationStatusPending");
 }
 
 function conversationPreview(item: Conversation, t: (key: string) => string): string {

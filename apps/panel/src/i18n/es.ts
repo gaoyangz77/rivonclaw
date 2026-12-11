@@ -3319,7 +3319,6 @@ export default {
       copyFailed: "No se pudo copiar ID.",
       respondSuccess: "Se envió la respuesta de escalada.",
       conversationStatusPending: "Pendiente",
-      conversationStatusReplied: "Atendido",
       statusPending: "Pendiente",
       statusInProgress: "En progreso",
       statusResolved: "Resuelto",

@@ -3315,7 +3315,6 @@ export default {
       copyFailed: "Impossibile copiare ID.",
       respondSuccess: "Risposta all'escalation inviata.",
       conversationStatusPending: "In sospeso",
-      conversationStatusReplied: "Gestito",
       statusPending: "In sospeso",
       statusInProgress: "In corso",
       statusResolved: "Risolto",

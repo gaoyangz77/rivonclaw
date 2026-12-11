@@ -3775,7 +3775,6 @@ export default {
       copyFailed: "复制 ID 失败。",
       respondSuccess: "转人工处理意见已发送。",
       conversationStatusPending: "待回复",
-      conversationStatusReplied: "已处理",
       statusPending: "待处理",
       statusInProgress: "处理中",
       statusResolved: "已解决",

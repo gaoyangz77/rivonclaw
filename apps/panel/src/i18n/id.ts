@@ -3270,7 +3270,6 @@ export default {
       copyFailed: "Gagal menyalin ID.",
       respondSuccess: "Tanggapan eskalasi dikirim.",
       conversationStatusPending: "Tertunda",
-      conversationStatusReplied: "Ditangani",
       statusPending: "Tertunda",
       statusInProgress: "Sedang berlangsung",
       statusResolved: "Terselesaikan",

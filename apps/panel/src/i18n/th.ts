@@ -3153,7 +3153,6 @@ export default {
       copyFailed: "ไม่สามารถคัดลอก ID",
       respondSuccess: "ส่งการตอบกลับการยกระดับแล้ว",
       conversationStatusPending: "รอดำเนินการ",
-      conversationStatusReplied: "จัดการแล้ว",
       statusPending: "รอดำเนินการ",
       statusInProgress: "อยู่ระหว่างดำเนินการ",
       statusResolved: "แก้ไขแล้ว",

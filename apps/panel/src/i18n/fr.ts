@@ -3339,7 +3339,6 @@ export default {
       copyFailed: "Échec de la copie de ID.",
       respondSuccess: "Réponse d'escalade envoyée.",
       conversationStatusPending: "En attente",
-      conversationStatusReplied: "Traité",
       statusPending: "En attente",
       statusInProgress: "En cours",
       statusResolved: "Résolu",

@@ -168,7 +168,7 @@ describe("CustomerServiceConversationRow", () => {
       true,
     );
     expect(screen.getByText(BAD_REVIEW_BADGE).classList.contains("cs-bad-review-badge")).toBe(true);
-    expect(screen.getByText(STATUS_PENDING).classList.contains("tk-v1-badge-warning")).toBe(true);
+    expect(screen.getByText(STATUS_PENDING).classList.contains("tk-v1-badge-danger")).toBe(true);
 
     // The name renders in full and keeps a tooltip for the day it does truncate.
     expect(name?.textContent).toBe(item.buyerNickname);
@@ -191,6 +191,15 @@ describe("CustomerServiceConversationRow", () => {
     expect(screen.queryByText(ESCALATION_BADGE)).toBeNull();
     expect(screen.queryByText(BAD_REVIEW_BADGE)).toBeNull();
     expect(screen.getByText(STATUS_PENDING)).not.toBeNull();
+  });
+
+  it("marks no status on a handled conversation", () => {
+    const { container } = renderRow(
+      conversation({ status: GQL.CustomerServiceConversationStatus.Resolved }),
+    );
+
+    expect(container.querySelectorAll(".cs-conversation-badges .tk-v1-badge")).toHaveLength(0);
+    expect(screen.queryByText(STATUS_PENDING)).toBeNull();
   });
 
   it("selects the conversation on click, but opens bad reviews without selecting", () => {
