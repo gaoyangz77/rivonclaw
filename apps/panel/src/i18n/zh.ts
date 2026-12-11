@@ -3402,7 +3402,7 @@ export default {
         refresh: "刷新规则",
         noAffiliateShops: "当前没有已启用达人联盟的店铺。",
         currentPolicies: "{{shop}} 的规则",
-        recommendedHint: "推荐基线：该卖家账号下的消息、样品审核和定向合作都需要审批。",
+        recommendedHint: "推荐设置：AI 发消息、审核样品申请、改达人标签，或判断无需处理时，都先由员工审批。",
         recommendedReady: "已启用推荐的卖家账号全局审批规则。",
         applyRecommended: "应用推荐规则",
         empty: "该卖家账号还没有配置全局审批规则。",

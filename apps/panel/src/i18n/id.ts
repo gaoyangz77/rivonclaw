@@ -2954,7 +2954,7 @@ export default {
         noAffiliateShops: "Tidak ada toko afiliasi yang aktif.",
         currentPolicies: "Kebijakan {{shop}}",
         recommendedHint:
-          "Dasar rekomendasi: wajib persetujuan untuk pesan, ulasan sampel, dan kolaborasi target di seluruh toko.",
+          "Disarankan: anggota tim menyetujui sebelum AI mengirim pesan, meninjau permintaan sampel, mengubah tag kreator, atau menutup pekerjaan tanpa tindakan.",
         recommendedReady:
           "Kebijakan persetujuan global yang direkomendasikan aktif untuk toko ini.",
         applyRecommended: "Terapkan rekomendasi",

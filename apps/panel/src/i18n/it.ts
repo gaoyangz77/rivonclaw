@@ -2990,7 +2990,7 @@ export default {
         noAffiliateShops: "Nessun negozio con affiliate abilitato.",
         currentPolicies: "Policy di {{shop}}",
         recommendedHint:
-          "Base consigliata: approvazione per messaggi, revisioni campioni e collaborazioni target su tutto il negozio.",
+          "Consigliato: un membro del team approva prima che l'IA invii un messaggio, esamini una richiesta di campione, modifichi i tag del creator o chiuda un lavoro senza azioni.",
         recommendedReady: "Le policy globali consigliate sono attive per questo negozio.",
         applyRecommended: "Applica consigliate",
         empty: "Nessuna policy di approvazione configurata per questo negozio.",

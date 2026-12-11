@@ -2994,7 +2994,7 @@ export default {
         noAffiliateShops: "No hay ninguna tienda con afiliados activados.",
         currentPolicies: "Políticas de {{shop}}",
         recommendedHint:
-          "Base recomendada: aprobación para mensajes, revisiones de muestras y colaboraciones dirigidas en toda la tienda.",
+          "Recomendado: un miembro del equipo aprueba antes de que la IA envíe un mensaje, revise una solicitud de muestra, cambie etiquetas de creadores o cierre un trabajo sin acción.",
         recommendedReady: "Las políticas globales recomendadas están activas para esta tienda.",
         applyRecommended: "Aplicar recomendadas",
         empty: "No hay políticas de aprobación configuradas para esta tienda.",

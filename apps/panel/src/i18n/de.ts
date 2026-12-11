@@ -3008,7 +3008,7 @@ export default {
         noAffiliateShops: "Kein Affiliate-aktivierter Shop verfügbar.",
         currentPolicies: "Richtlinien für {{shop}}",
         recommendedHint:
-          "Empfohlene Basis: Freigabe für Nachrichten, Probenprüfungen und Zielkooperationen im ganzen Shop.",
+          "Empfohlen: Ein Teammitglied genehmigt, bevor die KI eine Nachricht sendet, eine Musteranfrage prüft, Creator-Tags ändert oder eine Aufgabe ohne Aktion abschließt.",
         recommendedReady: "Empfohlene globale Freigaberichtlinien sind für diesen Shop aktiv.",
         applyRecommended: "Empfehlung anwenden",
         empty: "Für diesen Shop sind keine Freigaberichtlinien konfiguriert.",

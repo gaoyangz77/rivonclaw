@@ -3541,7 +3541,7 @@ export default {
         noAffiliateShops: "No store has creator management enabled.",
         currentPolicies: "{{shop}} policies",
         recommendedHint:
-          "Recommended baseline: require approval for creator messages, sample reviews, and target collaborations across your account.",
+          "Recommended: a staff member approves before the AI sends a message, reviews a sample application, changes creator tags, or closes work with no action.",
         recommendedReady: "Recommended account-wide approval policies are enabled.",
         applyRecommended: "Apply recommended",
         empty: "No account-wide approval policies configured yet.",

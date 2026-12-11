@@ -3015,7 +3015,7 @@ export default {
         noAffiliateShops: "Aucune boutique affiliée activée n'est disponible.",
         currentPolicies: "Politiques de {{shop}}",
         recommendedHint:
-          "Base recommandée : approbation requise pour les messages, revues d'échantillons et collaborations ciblées dans toute la boutique.",
+          "Recommandé : un membre de l'équipe valide avant que l'IA envoie un message, examine une demande d'échantillon, modifie les tags d'un créateur ou clôture un travail sans action.",
         recommendedReady: "Les politiques globales recommandées sont activées pour cette boutique.",
         applyRecommended: "Appliquer la recommandation",
         empty: "Aucune politique d'approbation n'est configurée pour cette boutique.",
