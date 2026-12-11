@@ -31,6 +31,11 @@ export const SHOP_FIELDS_FRAGMENT = gql`
         pickupReminderEnabled
         deliveryFailureReminderEnabled
         aiAfterSaleDecisionsEnabled
+        afterSaleDecisionModes {
+          cancellation
+          returnOrReplacement
+          refundOnly
+        }
         messageAutoTranslation
         unpaidOrderReachoutEnabled
         unpaidOrderReachoutStages {

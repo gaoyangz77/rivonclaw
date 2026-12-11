@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
 
@@ -14,11 +14,23 @@ import type { ShopSettingRow } from "../../components/rules/rules-types.js";
 import { useSettingValidationSource } from "../../components/rules/useSettingGroup.js";
 import type { BulkShopOwnState } from "../../components/rules/useBulkShopOwn.js";
 import i18n from "../../i18n/index.js";
+import type { AfterSaleDecisionModesValue } from "./cs-setting-values.js";
 import { csAfterSaleRulesGroup, csAiAfterSaleDecisionsGroup } from "./setting-groups.js";
 
 const { Own } = GQL.ShopSettingSourceMode;
 const group = csAiAfterSaleDecisionsGroup;
 const RULES = "Approve returns within 7 days.";
+
+const { AiDecides, HumanApproval } = GQL.CsAfterSaleDecisionMode;
+const ALL_HUMAN: AfterSaleDecisionModesValue = { cancellation: HumanApproval, returnOrReplacement: HumanApproval, refundOnly: HumanApproval };
+const CANCELLATION_AI: AfterSaleDecisionModesValue = { ...ALL_HUMAN, cancellation: AiDecides };
+/** Click one option of the "Order cancellations" row. */
+const choose = (mode: "ai" | "human") =>
+  fireEvent.click(
+    within(screen.getByRole("radiogroup", { name: "Order cancellations" })).getByRole("radio", {
+      name: mode === "ai" ? /^AI decides by your rules/ : /^Hand off first/,
+    }),
+  );
 
 /** The shops and defaults of the store as the validation reads them. */
 function installStore(options: { accountRules: string | null; shopRules: Record<string, string | null> }) {
@@ -105,30 +117,31 @@ describe("the validation source behind the AI refunds and returns switch", () =>
   });
 });
 
-describe("the switch cannot be saved on where the rules are blank", () => {
+describe("a kind cannot be left to the AI where the rules are blank", () => {
   const blank = { isAnyBlank: () => true };
   const filled = { isAnyBlank: () => false };
 
-  it("gives the seller the reason, for on only", () => {
-    expect(group.validate?.(true, i18n.t, blank)).toBe(needsRules());
-    expect(group.validate?.(true, i18n.t, filled)).toBeNull();
-    expect(group.validate?.(false, i18n.t, blank)).toBeNull();
+  it("gives the seller the reason when any kind is AI_DECIDES, and only then", () => {
+    expect(group.validate?.(CANCELLATION_AI, i18n.t, blank)).toBe(needsRules());
+    expect(group.validate?.({ ...ALL_HUMAN, refundOnly: AiDecides }, i18n.t, blank)).toBe(needsRules());
+    expect(group.validate?.(CANCELLATION_AI, i18n.t, filled)).toBeNull();
+    expect(group.validate?.(ALL_HUMAN, i18n.t, blank)).toBeNull();
   });
 
   it("says it in the seller's words", () => {
     expect(needsRules()).toBe(
-      "Add your refund and return rules before turning this on. Without rules, the AI never approves or rejects a request on its own.",
+      "Add your refund and return rules below before choosing “AI decides by your rules.” Without rules, the AI never approves or rejects a request on its own.",
     );
   });
 
   describe("for the account setting", () => {
-    function open(accountRules: string, switchValue: boolean) {
+    function open(accountRules: string, value: AfterSaleDecisionModesValue) {
       installStore({ accountRules, shopRules: {} });
       const onSave = vi.fn().mockResolvedValue(true);
       render(
         <AccountSettingPanel
           descriptor={group}
-          account={{ revision: 1, updatedAt: "2026-12-06T00:00:00.000Z", value: switchValue }}
+          account={{ revision: 1, updatedAt: "2026-12-06T00:00:00.000Z", value }}
           rows={[]}
           tally={{ following: 0, exceptions: 0, pending: 0, failed: 0, failedByCode: [] }}
           busy={false}
@@ -138,37 +151,36 @@ describe("the switch cannot be saved on where the rules are blank", () => {
       );
       return { onSave, save: () => screen.getByRole("button", { name: "Save" }) as HTMLButtonElement };
     }
-    const toggle = () => screen.getByRole("checkbox", { name: "AI handles refunds and returns" });
 
     it("blocks on with blank rules, and says why beside Save", () => {
-      const { save, onSave } = open("", false);
-      fireEvent.click(toggle());
+      const { save, onSave } = open("", ALL_HUMAN);
+      choose("ai");
       expect(save().disabled).toBe(true);
       expect(screen.getByRole("alert").textContent).toBe(needsRules());
       fireEvent.click(save());
       expect(onSave).not.toHaveBeenCalled();
     });
 
-    it("allows off, whatever the rules", () => {
-      const { save, onSave } = open("", true);
-      fireEvent.click(toggle());
+    it("allows every kind on a person's approval, whatever the rules", () => {
+      const { save, onSave } = open("", CANCELLATION_AI);
+      choose("human");
       expect(save().disabled).toBe(false);
       expect(screen.queryByRole("alert")).toBeNull();
       fireEvent.click(save());
-      expect(onSave).toHaveBeenCalledWith(false);
+      expect(onSave).toHaveBeenCalledWith(ALL_HUMAN);
     });
 
     it("allows on once the rules exist", () => {
-      const { save, onSave } = open(RULES, false);
-      fireEvent.click(toggle());
+      const { save, onSave } = open(RULES, ALL_HUMAN);
+      choose("ai");
       expect(save().disabled).toBe(false);
       fireEvent.click(save());
-      expect(onSave).toHaveBeenCalledWith(true);
+      expect(onSave).toHaveBeenCalledWith(CANCELLATION_AI);
     });
   });
 
   describe("for one shop's own value", () => {
-    const row: ShopSettingRow<boolean> = {
+    const row: ShopSettingRow<AfterSaleDecisionModesValue> = {
       id: "a",
       label: "Shop a",
       labelSensitive: false,
@@ -179,7 +191,7 @@ describe("the switch cannot be saved on where the rules are blank", () => {
       appliedRevision: 1,
       failedAt: null,
       failureCode: null,
-      value: false,
+      value: ALL_HUMAN,
       platformText: "",
     };
 
@@ -190,7 +202,7 @@ describe("the switch cannot be saved on where the rules are blank", () => {
         <ShopSourceDialog
           descriptor={group}
           row={row}
-          accountValue
+          accountValue={ALL_HUMAN}
           validation={source()}
           busy={false}
           errorKey={null}
@@ -200,11 +212,10 @@ describe("the switch cannot be saved on where the rules are blank", () => {
       );
       return { onSave, save: () => screen.getByRole("button", { name: "Save" }) as HTMLButtonElement };
     }
-    const toggle = () => screen.getByRole("checkbox", { name: "AI handles refunds and returns" });
 
     it("reads that shop's effective rules, not the account's", () => {
       const { save, onSave } = open("");
-      fireEvent.click(toggle());
+      choose("ai");
       expect(save().disabled).toBe(true);
       expect(screen.getByRole("alert").textContent).toBe(needsRules());
       expect(onSave).not.toHaveBeenCalled();
@@ -212,23 +223,23 @@ describe("the switch cannot be saved on where the rules are blank", () => {
 
     it("allows on when the shop has rules", () => {
       const { save, onSave } = open(RULES);
-      fireEvent.click(toggle());
+      choose("ai");
       expect(save().disabled).toBe(false);
       fireEvent.click(save());
-      expect(onSave).toHaveBeenCalledWith(Own, "", { value: true, changed: true });
+      expect(onSave).toHaveBeenCalledWith(Own, "", { value: CANCELLATION_AI, changed: true });
     });
 
     it("allows off when the shop has none", () => {
       const { save } = open("");
-      fireEvent.click(toggle());
-      fireEvent.click(toggle());
+      choose("ai");
+      choose("human");
       expect(screen.queryByRole("alert")).toBeNull();
       expect(save().disabled).toBe(true); // unchanged: nothing to save
     });
   });
 
   describe("for several shops at once", () => {
-    const row = (id: string): ShopSettingRow<boolean> => ({
+    const row = (id: string): ShopSettingRow<AfterSaleDecisionModesValue> => ({
       id,
       label: `Shop ${id}`,
       labelSensitive: false,
@@ -239,10 +250,10 @@ describe("the switch cannot be saved on where the rules are blank", () => {
       appliedRevision: 1,
       failedAt: null,
       failureCode: null,
-      value: false,
+      value: ALL_HUMAN,
       platformText: "",
     });
-    const bulk = (): BulkShopOwnState<boolean> => ({
+    const bulk = (): BulkShopOwnState<AfterSaleDecisionModesValue> => ({
       running: false,
       progress: null,
       result: null,
@@ -259,7 +270,7 @@ describe("the switch cannot be saved on where the rules are blank", () => {
         <BulkShopDialog
           descriptor={group}
           rows={ids.map(row)}
-          accountValue
+          accountValue={ALL_HUMAN}
           bulk={state}
           validation={source()}
           busy={false}
@@ -269,11 +280,10 @@ describe("the switch cannot be saved on where the rules are blank", () => {
       );
       return { state, save: () => screen.getByRole("button", { name: `Save to ${ids.length} stores` }) as HTMLButtonElement };
     }
-    const toggle = () => screen.getByRole("checkbox", { name: "AI handles refunds and returns" });
 
     it("blocks on when any one of the shops has blank rules", () => {
       const { save, state } = open({ a: RULES, b: "" }, ["a", "b"]);
-      fireEvent.click(toggle());
+      choose("ai");
       expect(save().disabled).toBe(true);
       expect(screen.getByRole("alert").textContent).toBe(needsRules());
       fireEvent.click(save());
@@ -282,10 +292,10 @@ describe("the switch cannot be saved on where the rules are blank", () => {
 
     it("allows on when every shop has rules", () => {
       const { save, state } = open({ a: RULES, b: RULES }, ["a", "b"]);
-      fireEvent.click(toggle());
+      choose("ai");
       expect(save().disabled).toBe(false);
       fireEvent.click(save());
-      expect(state.save).toHaveBeenCalledWith(["a", "b"], true);
+      expect(state.save).toHaveBeenCalledWith(["a", "b"], CANCELLATION_AI);
     });
   });
 });

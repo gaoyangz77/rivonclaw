@@ -2,6 +2,7 @@ import { GQL } from "@rivonclaw/core";
 import type { SettingGroupDescriptor } from "../../components/rules/rules-types.js";
 import {
   registerSettingGroup,
+  registerSettingGroupBundle,
   type SettingGroupRegistration,
 } from "../../components/rules/setting-group-registration.js";
 import { blankness, describeSwitchAccountState } from "../../components/rules/rules-utils.js";
@@ -20,32 +21,39 @@ import { EscalationRouteEditor } from "./components/EscalationRouteEditor.js";
 import { LogisticsRemindersEditor } from "./components/LogisticsRemindersEditor.js";
 import { MessageAutoTranslationEditor } from "./components/MessageAutoTranslationEditor.js";
 import {
+  EMPTY_AFTER_SALE_DECISION_MODES,
   EMPTY_CS_AI_ENABLED,
   EMPTY_BAD_REVIEW_FOLLOW_UP,
   EMPTY_ESCALATION_ROUTE,
   EMPTY_LOGISTICS_REMINDERS,
+  afterSaleDecisionModesOf,
+  anyAfterSaleAiDecides,
   badReviewFollowUpFromDefault,
   badReviewFollowUpInput,
   csAiEnabledFromDefault,
   csAiEnabledInput,
   csAiEnabledShopInput,
+  describeAfterSaleDecisionModes,
   describeBadReviewFollowUp,
   describeCsAiEnabled,
   describeEscalationRoute,
   describeLogisticsReminders,
   describeMessageAutoTranslation,
   isEmptyEscalationRoute,
+  readShopAfterSaleDecisionModes,
   readShopBadReviewFollowUp,
   readShopCsAiEnabled,
   sameCsAiEnabled,
   readShopEscalationRoute,
   readShopLogisticsReminders,
+  sameAfterSaleDecisionModes,
   sameBadReviewFollowUp,
   sameEscalationRoute,
   sameLogisticsReminders,
   validateBadReviewFollowUp,
   validateEscalationRoute,
   readShopMessageAutoTranslation,
+  type AfterSaleDecisionModesValue,
   type BadReviewFollowUpValue,
   type CsAiEnabledValue,
   type EscalationRouteValue,
@@ -119,8 +127,8 @@ export const csBusinessPromptGroup: SettingGroupDescriptor<string> = {
 
 /**
  * 退款和退货规则 (ADR-146 amendment 2): the seller's rules for refund, return, replacement and
- * cancellation requests. The AI always reads them; whether it may decide on its own is the switch
- * below. A text group like the business prompt, without a platform note or a template builder.
+ * cancellation requests. The AI always reads them; whether it may decide on its own is the decision
+ * modes above them in the same list item. A text group like the business prompt, without a platform note or a template builder.
  */
 export const csAfterSaleRulesGroup: SettingGroupDescriptor<string> = {
   group: GQL.ShopSettingGroup.CsAfterSaleRules,
@@ -146,38 +154,44 @@ export const csAfterSaleRulesGroup: SettingGroupDescriptor<string> = {
 const OWN_OR_FOLLOW = [GQL.ShopSettingSourceMode.Inherit, GQL.ShopSettingSourceMode.Own] as const;
 
 /**
- * AI 处理退款和退货 (ADR-146): whether the AI may approve or reject a buyer's refund, return or
- * cancellation request. The shop's own value is `services.customerService.aiAfterSaleDecisionsEnabled`,
- * which the backend answers as on for a shop that never set it, so a shop with no stored source
- * shows the setting as its own, on.
+ * Who decides each kind of after-sale request (ADR-167): per kind, the AI decides by the rules or a
+ * person approves first. The shop's own value is `services.customerService.afterSaleDecisionModes`
+ * and the account default's is `modes`; the old boolean is not read or written here.
  */
-export const csAiAfterSaleDecisionsGroup: SettingGroupDescriptor<boolean> = {
+export const csAiAfterSaleDecisionsGroup: SettingGroupDescriptor<AfterSaleDecisionModesValue> = {
   group: GQL.ShopSettingGroup.CsAiAfterSaleDecisions,
   id: "csAiAfterSaleDecisions",
   modes: OWN_OR_FOLLOW,
-  emptyValue: true,
+  emptyValue: EMPTY_AFTER_SALE_DECISION_MODES,
   Editor: CsAiAfterSaleDecisionsEditor,
   readAccountSetting: (defaults) => {
     const current = defaults?.csAiAfterSaleDecisions;
     return current
-      ? { revision: current.revision, updatedAt: current.updatedAt, value: current.value }
+      ? {
+          revision: current.revision,
+          updatedAt: current.updatedAt,
+          value: afterSaleDecisionModesOf(current.modes),
+        }
       : null;
   },
-  readShopValue: (shop) => shop.services?.customerService?.aiAfterSaleDecisionsEnabled ?? true,
+  readShopValue: readShopAfterSaleDecisionModes,
   toDefaultInput: (value) => ({
     group: GQL.ShopSettingGroup.CsAiAfterSaleDecisions,
-    aiAfterSaleDecisionsEnabled: value,
+    afterSaleDecisionModes: afterSaleDecisionModesOf(value),
   }),
-  toShopServicesInput: (value) => ({ customerService: { aiAfterSaleDecisionsEnabled: value } }),
-  // Off is a setting like any other.
+  toShopServicesInput: (value) => ({
+    customerService: { afterSaleDecisionModes: afterSaleDecisionModesOf(value) },
+  }),
+  // Every mode is a setting like any other.
   isEmptyValue: () => false,
-  // The AI decides only within the rules, so it cannot be switched on where they are blank. Off is always allowed.
+  // The AI decides only within the rules, so no kind can be on AI_DECIDES where they are blank.
   validate: (value, t, context) =>
-    value && context.isAnyBlank(GQL.ShopSettingGroup.CsAfterSaleRules)
+    anyAfterSaleAiDecides(value) && context.isAnyBlank(GQL.ShopSettingGroup.CsAfterSaleRules)
       ? t("shopSettings.groups.csAiAfterSaleDecisions.needsRules")
       : null,
   validationReads: [blankness(csAfterSaleRulesGroup)],
-  describeValue: (value, t) => t(value ? "shopSettings.values.on" : "shopSettings.values.off"),
+  equal: sameAfterSaleDecisionModes,
+  describeValue: describeAfterSaleDecisionModes,
 };
 
 export const csLogisticsRemindersGroup: SettingGroupDescriptor<LogisticsRemindersValue> = {
@@ -307,7 +321,7 @@ export const csBadReviewFollowUpGroup: SettingGroupDescriptor<BadReviewFollowUpV
  * The Customer Service setting groups, in order. Adding a group is: its field in the defaults
  * document and model, a descriptor and an editor like the one above, its translations, and a
  * line here. The page shell, the list and the section do not change. The approved order is AI Customer
- * Service, business prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation, refund and return rules, AI handles refunds and returns; the per-shop entry (unpaid-order reminders)
+ * Service, business prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation, refund and return (the decision modes, then the rules, as one item); the per-shop entry (unpaid-order reminders)
  * comes last, under their own label.
  */
 export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[] = [
@@ -317,7 +331,6 @@ export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[
   registerSettingGroup(csEscalationRouteGroup),
   registerSettingGroup(csBadReviewFollowUpGroup),
   registerSettingGroup(csMessageAutoTranslationGroup),
-  registerSettingGroup(csAfterSaleRulesGroup),
-  registerSettingGroup(csAiAfterSaleDecisionsGroup),
+  registerSettingGroupBundle("csAfterSale", [csAiAfterSaleDecisionsGroup, csAfterSaleRulesGroup]),
   ...CUSTOMER_SERVICE_PER_SHOP_ENTRIES,
 ];

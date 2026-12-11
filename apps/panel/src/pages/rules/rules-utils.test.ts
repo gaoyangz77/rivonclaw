@@ -11,6 +11,7 @@ import {
   isPending,
   pageOf,
   settingErrorKey,
+  tallyBundleRows,
   tallyRows,
 } from "../../components/rules/rules-utils.js";
 import { csBusinessPromptGroup, csLogisticsRemindersGroup } from "./setting-groups.js";
@@ -220,5 +221,21 @@ describe("error messages", () => {
       "shopSettings.errors.generic",
     );
     expect(settingErrorKey(new Error("network down"))).toBe("shopSettings.errors.generic");
+  });
+});
+
+describe("tallyBundleRows", () => {
+  it("counts a shop as following only when it follows every group of the bundle", () => {
+    const first = [row("a", Inherit), row("b", Inherit), row("c", Own), row("d", Inherit)];
+    const second = [row("a", Inherit), row("b", Append), row("c", Inherit), row("d", Inherit)];
+    expect(tallyBundleRows([first, second])).toEqual({ following: 2, exceptions: 2 });
+  });
+
+  it("does not count a shop twice when it differs in both groups", () => {
+    expect(tallyBundleRows([[row("a", Own)], [row("a", Own)]])).toEqual({ following: 0, exceptions: 1 });
+  });
+
+  it("has no shops to count for an empty bundle", () => {
+    expect(tallyBundleRows([])).toEqual({ following: 0, exceptions: 0 });
   });
 });

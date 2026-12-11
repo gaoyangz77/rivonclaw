@@ -6882,7 +6882,10 @@ export type AgentAbortDisposition =
 export interface AgentCsSettingsInput {
   /** The seller's after-sale rules. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
   afterSaleRules?: InputMaybe<Scalars["String"]["input"]>;
-  /** Whether the AI may decide after-sale requests (approve or reject returns, refunds and cancellations). When selected by updateMask, requires true/false. Otherwise unchanged. */
+  /**
+   * Sets all three after-sale decision modes at once: true = AI_DECIDES, false = HUMAN_APPROVAL. When selected by updateMask, requires true/false. Otherwise unchanged.
+   * @deprecated Use afterSaleDecisionModes on CustomerServiceSettingsInput (ADR-167).
+   */
   aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Store instructions. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
   businessPrompt?: InputMaybe<Scalars["String"]["input"]>;
@@ -8824,6 +8827,33 @@ export const CreditChargeCategory = {
 } as const;
 
 export type CreditChargeCategory = (typeof CreditChargeCategory)[keyof typeof CreditChargeCategory];
+/** Who decides one kind of after-sale request in Customer Service (ADR-167). AI_DECIDES = the AI decides within the seller's rules; HUMAN_APPROVAL = the AI acts only after a person answered an escalation about it. */
+export const CsAfterSaleDecisionMode = {
+  AiDecides: "AI_DECIDES",
+  HumanApproval: "HUMAN_APPROVAL",
+} as const;
+
+export type CsAfterSaleDecisionMode =
+  (typeof CsAfterSaleDecisionMode)[keyof typeof CsAfterSaleDecisionMode];
+/** How the Customer Service AI handles each kind of after-sale request (ADR-167). */
+export interface CsAfterSaleDecisionModes {
+  /** Approve or reject an order cancellation. */
+  cancellation: CsAfterSaleDecisionMode;
+  /** Approve (in full or as a partial offer) or reject a refund-only request. */
+  refundOnly: CsAfterSaleDecisionMode;
+  /** Approve or reject a return-and-refund or replacement request, and confirm a received package. */
+  returnOrReplacement: CsAfterSaleDecisionMode;
+}
+
+export interface CsAfterSaleDecisionModesInput {
+  /** Approve or reject an order cancellation. */
+  cancellation: CsAfterSaleDecisionMode;
+  /** Approve (in full or as a partial offer) or reject a refund-only request. */
+  refundOnly: CsAfterSaleDecisionMode;
+  /** Approve or reject a return-and-refund or replacement request, and confirm a received package. */
+  returnOrReplacement: CsAfterSaleDecisionMode;
+}
+
 /** Ephemeral customer-service conversation signal pushed to desktop. The platform API remains the source of truth for messages and conversation state. */
 export interface CsConversationSignal {
   /** Whether desktop should let the local AI agent run for this conversation. False means skip automation. */
@@ -10439,9 +10469,14 @@ export interface CustomerServiceSessionsAcrossShopsResult {
 
 /** Customer service settings per shop (user-configurable) */
 export interface CustomerServiceSettings {
-  /** The seller's own after-sale rules (ADR-146): when the AI may approve or reject a refund, return, replacement or cancellation, and how to talk to the buyer about it. The AI always reads them; it may decide requests only while aiAfterSaleDecisionsEnabled is on and this text is not blank. */
+  /** How the AI handles each kind of after-sale request (ADR-167): decides within the seller's rules, or acts only after a person answered an escalation. A shop with no stored modes reads them from the legacy switch. Without after-sale rules AI_DECIDES acts as HUMAN_APPROVAL. */
+  afterSaleDecisionModes: CsAfterSaleDecisionModes;
+  /** The seller's own after-sale rules (ADR-146): when the AI may approve or reject a refund, return, replacement or cancellation, and how to talk to the buyer about it. The AI always reads them; it may decide a kind of request only while that kind's mode in afterSaleDecisionModes is AI_DECIDES and this text is not blank. */
   afterSaleRules?: Maybe<Scalars["String"]["output"]>;
-  /** Whether the AI may decide after-sale requests: approve or reject returns, refunds and cancellations. When off, the AI can still look a request up and tell the buyer where it stands. A new shop starts off and then takes its account setting; shops from before 2026-12-05 hold on. */
+  /**
+   * True while the AI decides at least one kind of after-sale request (see afterSaleDecisionModes). Read-only mirror of the modes for older Panels; a write through the input sets all three modes.
+   * @deprecated Use afterSaleDecisionModes (ADR-167).
+   */
   aiAfterSaleDecisionsEnabled: Scalars["Boolean"]["output"];
   businessPrompt?: Maybe<Scalars["String"]["output"]>;
   csDeviceId?: Maybe<Scalars["String"]["output"]>;
@@ -10482,9 +10517,11 @@ export interface CustomerServiceSettings {
 
 /** Full CS settings including the internal holdout representation (Panel/backend use) */
 export interface CustomerServiceSettingsInput {
+  /** How the AI handles each kind of after-sale request (ADR-167). Replaces all three modes; omit to keep them. Not accepted together with aiAfterSaleDecisionsEnabled. */
+  afterSaleDecisionModes?: InputMaybe<CsAfterSaleDecisionModesInput>;
   /** The seller's after-sale rules. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
   afterSaleRules?: InputMaybe<Scalars["String"]["input"]>;
-  /** Whether the AI may decide after-sale requests (approve or reject returns, refunds and cancellations). When selected by updateMask, requires true/false. Otherwise unchanged. */
+  /** Sets all three after-sale decision modes at once: true = AI_DECIDES, false = HUMAN_APPROVAL. When selected by updateMask, requires true/false. Otherwise unchanged. */
   aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Store instructions. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
   businessPrompt?: InputMaybe<Scalars["String"]["input"]>;
@@ -15916,6 +15953,7 @@ export interface MutationEcommerceApplyCsUnpaidOrderConfigVariantToBaseArgs {
 export interface MutationEcommerceApproveCancellationArgs {
   buyerUserId?: InputMaybe<Scalars["String"]["input"]>;
   cancelId: Scalars["String"]["input"];
+  escalationId?: InputMaybe<Scalars["String"]["input"]>;
   shopId: Scalars["String"]["input"];
 }
 
@@ -15925,6 +15963,7 @@ export interface MutationEcommerceApproveRefundArgs {
   buyerUserId?: InputMaybe<Scalars["String"]["input"]>;
   currency?: InputMaybe<Scalars["String"]["input"]>;
   decision?: InputMaybe<EcomApproveRefundDecision>;
+  escalationId?: InputMaybe<Scalars["String"]["input"]>;
   returnId: Scalars["String"]["input"];
   shopId: Scalars["String"]["input"];
 }
@@ -15932,6 +15971,7 @@ export interface MutationEcommerceApproveRefundArgs {
 export interface MutationEcommerceApproveReturnArgs {
   buyerUserId?: InputMaybe<Scalars["String"]["input"]>;
   decision: EcomApproveReturnDecision;
+  escalationId?: InputMaybe<Scalars["String"]["input"]>;
   returnId: Scalars["String"]["input"];
   shopId: Scalars["String"]["input"];
 }
@@ -20249,7 +20289,12 @@ export interface SetShopSettingDefaultInput {
   affiliateBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
   /** AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS */
   affiliateSampleReviewInstructions?: InputMaybe<Scalars["String"]["input"]>;
-  /** CS_AI_AFTER_SALE_DECISIONS */
+  /** CS_AI_AFTER_SALE_DECISIONS (ADR-167) */
+  afterSaleDecisionModes?: InputMaybe<CsAfterSaleDecisionModesInput>;
+  /**
+   * CS_AI_AFTER_SALE_DECISIONS, the legacy switch: sets all three modes. Do not send together with afterSaleDecisionModes.
+   * @deprecated Use afterSaleDecisionModes (ADR-167).
+   */
   aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** CS_BAD_REVIEW_FOLLOW_UP. Omitted nested fields take the shop defaults. */
   badReviewFollowUp?: InputMaybe<ReviewOptimizationSettingsInput>;
@@ -20425,11 +20470,17 @@ export interface ShopSettingAffiliateAiEnabledDefault {
   value: Scalars["Boolean"]["output"];
 }
 
-/** Account default of CS_AI_AFTER_SALE_DECISIONS: whether the AI may decide after-sale requests (approve or reject returns, refunds and cancellations). */
+/** Account default of CS_AI_AFTER_SALE_DECISIONS (ADR-167): how the AI handles each kind of after-sale request. Stored as the modes; an account that has not been migrated yet still holds the old boolean, which reads as all three modes on one value. */
 export interface ShopSettingAiAfterSaleDecisionsDefault {
+  /** How the AI handles each kind of after-sale request. */
+  modes: CsAfterSaleDecisionModes;
   /** Bumped by one on every change of the value. */
   revision: Scalars["Int"]["output"];
   updatedAt: Scalars["DateTimeISO"]["output"];
+  /**
+   * True while the AI decides at least one kind of after-sale request (see modes).
+   * @deprecated Use modes (ADR-167).
+   */
   value: Scalars["Boolean"]["output"];
 }
 

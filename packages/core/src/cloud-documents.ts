@@ -205,6 +205,7 @@ export const INIT_SHOPS_QUERY = `
           pickupReminderEnabled
           deliveryFailureReminderEnabled
           aiAfterSaleDecisionsEnabled
+          afterSaleDecisionModes { cancellation returnOrReplacement refundOnly }
           messageAutoTranslation
           unpaidOrderReachoutEnabled
           unpaidOrderReachoutStages { id enabled delayMinutes messageTemplate }
@@ -603,6 +604,7 @@ export const OAUTH_COMPLETE_SUBSCRIPTION = `
             pickupReminderEnabled
             deliveryFailureReminderEnabled
             aiAfterSaleDecisionsEnabled
+            afterSaleDecisionModes { cancellation returnOrReplacement refundOnly }
             messageAutoTranslation
             unpaidOrderReachoutEnabled
             unpaidOrderReachoutStages { id enabled delayMinutes messageTemplate }
@@ -699,6 +701,7 @@ export const SHOP_UPDATED_SUBSCRIPTION = `
           pickupReminderEnabled
           deliveryFailureReminderEnabled
           aiAfterSaleDecisionsEnabled
+          afterSaleDecisionModes { cancellation returnOrReplacement refundOnly }
           messageAutoTranslation
           unpaidOrderReachoutEnabled
           unpaidOrderReachoutStages { id enabled delayMinutes messageTemplate }

@@ -1,29 +1,47 @@
 import { useTranslation } from "react-i18next";
-import { TkFormStack, TkSwitch, TkText } from "../../../components/design-system/index.js";
+import { GQL } from "@rivonclaw/core";
+import { TkChoiceCards, TkFormStack, TkText } from "../../../components/design-system/index.js";
 import type { SettingEditorProps } from "../../../components/rules/rules-types.js";
+import {
+  AFTER_SALE_REQUEST_KINDS,
+  type AfterSaleDecisionModesValue,
+} from "../cs-setting-values.js";
+
+const MODES = [GQL.CsAfterSaleDecisionMode.AiDecides, GQL.CsAfterSaleDecisionMode.HumanApproval] as const;
 
 /**
- * The switch that lets the AI approve or reject refund, return and cancellation requests. Under it:
- * what the seller gains and risks with it on, then off (founder, 2026-12-05), then what the AI still
- * does when it is off.
+ * Who decides each kind of after-sale request (ADR-167): one two-option choice per kind. Under the
+ * choices, what the AI does with blank rules.
  */
-export function CsAiAfterSaleDecisionsEditor({ value, onChange, disabled }: SettingEditorProps<boolean>) {
+export function CsAiAfterSaleDecisionsEditor({
+  value,
+  onChange,
+  disabled,
+}: SettingEditorProps<AfterSaleDecisionModesValue>) {
   const { t } = useTranslation();
   const stem = "shopSettings.groups.csAiAfterSaleDecisions";
   return (
-    <TkFormStack gap="sm">
-      <TkSwitch label={t(`${stem}.editorLabel`)} checked={value} onChange={onChange} disabled={disabled} />
-      <TkText as="p" tone="muted">
-        {t(`${stem}.whenOn`)}
-      </TkText>
-      <TkText as="p" tone="muted">
-        {t(`${stem}.whenOff`)}
-      </TkText>
+    <TkFormStack>
+      {AFTER_SALE_REQUEST_KINDS.map((kind) => (
+        <TkFormStack key={kind} gap="sm">
+          <TkText as="p" strong>
+            {t(`${stem}.kinds.${kind}.label`)}
+          </TkText>
+          <TkChoiceCards<GQL.CsAfterSaleDecisionMode>
+            label={t(`${stem}.kinds.${kind}.label`)}
+            options={MODES.map((mode) => ({
+              value: mode,
+              title: t(`${stem}.modes.${mode}.title`),
+              description: t(`${stem}.modes.${mode}.description`),
+            }))}
+            value={value[kind]}
+            onChange={(mode) => onChange({ ...value, [kind]: mode })}
+            disabled={disabled}
+          />
+        </TkFormStack>
+      ))}
       <TkText as="p" tone="muted">
         {t(`${stem}.rulesNote`)}
-      </TkText>
-      <TkText as="p" tone="muted">
-        {t(`${stem}.editorNote`)}
       </TkText>
     </TkFormStack>
   );

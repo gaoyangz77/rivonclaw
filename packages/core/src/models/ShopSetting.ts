@@ -31,7 +31,7 @@ export type ShopSettingBadReviewFollowUpDefaultValue = Omit<GQL.ShopSettingBadRe
 /** An account default of the AI Customer Service switch (and whether turning it off also releases TikTok's chat assignment). */
 export type ShopSettingCsAiEnabledDefaultValue = Omit<GQL.ShopSettingCsAiEnabledDefault, "__typename">;
 
-/** An account default of the switch that lets the AI decide after-sale requests (approve or reject refunds, returns and cancellations). */
+/** An account default of the after-sale decision modes: who decides each kind of after-sale request (ADR-167). */
 export type ShopSettingAiAfterSaleDecisionsDefaultValue = Omit<
   GQL.ShopSettingAiAfterSaleDecisionsDefault,
   "__typename"

@@ -4,6 +4,14 @@ import { assembleCsPrompt } from "../prompts/cs-prompt.js";
 
 export type CustomerServiceDeviceAssignment = "unassigned" | "current_device" | "other_device";
 
+const CsAfterSaleDecisionModeProp = types.optional(
+  types.enumeration<GQL.CsAfterSaleDecisionMode>(
+    "CsAfterSaleDecisionMode",
+    Object.values(GQL.CsAfterSaleDecisionMode),
+  ),
+  GQL.CsAfterSaleDecisionMode.HumanApproval,
+);
+
 export const CustomerServiceConfigModel = types
   .model("CustomerServiceConfig", {
     enabled: types.optional(types.boolean, false),
@@ -13,6 +21,18 @@ export const CustomerServiceConfigModel = types
      * cancellations). On unless a shop says otherwise; the backend reports it on every shop.
      */
     aiAfterSaleDecisionsEnabled: types.optional(types.boolean, true),
+    /**
+     * Who decides each kind of after-sale request (ADR-167). The backend reports it on every shop;
+     * the default only fills a partial response and is the new-account default (a person approves).
+     */
+    afterSaleDecisionModes: types.optional(
+      types.model("CsAfterSaleDecisionModes", {
+        cancellation: CsAfterSaleDecisionModeProp,
+        returnOrReplacement: CsAfterSaleDecisionModeProp,
+        refundOnly: CsAfterSaleDecisionModeProp,
+      }),
+      {},
+    ),
     pickupReminderEnabled: types.optional(types.boolean, false),
     deliveryFailureReminderEnabled: types.optional(types.boolean, false),
     messageAutoTranslation: types.optional(

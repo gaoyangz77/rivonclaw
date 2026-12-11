@@ -308,3 +308,52 @@ export function badReviewFollowUpFromDefault(value: GQL.ReviewOptimizationSettin
     },
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// After-sale decision modes (ADR-167): who decides each kind of after-sale request
+
+/** The three kinds of after-sale request, in the order the editor lists them. */
+export const AFTER_SALE_REQUEST_KINDS = ["cancellation", "returnOrReplacement", "refundOnly"] as const;
+export type AfterSaleRequestKind = (typeof AFTER_SALE_REQUEST_KINDS)[number];
+
+/** One mode per kind of request, as plain data. */
+export type AfterSaleDecisionModesValue = Record<AfterSaleRequestKind, GQL.CsAfterSaleDecisionMode>;
+
+/** An account setting written for the first time starts as the new-account default: a person approves every kind. */
+export const EMPTY_AFTER_SALE_DECISION_MODES: AfterSaleDecisionModesValue = {
+  cancellation: GQL.CsAfterSaleDecisionMode.HumanApproval,
+  returnOrReplacement: GQL.CsAfterSaleDecisionMode.HumanApproval,
+  refundOnly: GQL.CsAfterSaleDecisionMode.HumanApproval,
+};
+
+/** Copy the three modes out of a GraphQL object or store node, dropping `__typename` and anything else. */
+export function afterSaleDecisionModesOf(modes: AfterSaleDecisionModesValue): AfterSaleDecisionModesValue {
+  return {
+    cancellation: modes.cancellation,
+    returnOrReplacement: modes.returnOrReplacement,
+    refundOnly: modes.refundOnly,
+  };
+}
+
+/** A shop's effective modes; the backend reports them on every shop. */
+export function readShopAfterSaleDecisionModes(shop: Shop): AfterSaleDecisionModesValue {
+  const modes = shop.services?.customerService?.afterSaleDecisionModes;
+  return modes ? afterSaleDecisionModesOf(modes) : EMPTY_AFTER_SALE_DECISION_MODES;
+}
+
+export function sameAfterSaleDecisionModes(a: AfterSaleDecisionModesValue, b: AfterSaleDecisionModesValue): boolean {
+  return AFTER_SALE_REQUEST_KINDS.every((kind) => a[kind] === b[kind]);
+}
+
+export function anyAfterSaleAiDecides(value: AfterSaleDecisionModesValue): boolean {
+  return AFTER_SALE_REQUEST_KINDS.some((kind) => value[kind] === GQL.CsAfterSaleDecisionMode.AiDecides);
+}
+
+export function describeAfterSaleDecisionModes(value: AfterSaleDecisionModesValue, t: TFunction): string {
+  return AFTER_SALE_REQUEST_KINDS.map((kind) =>
+    t("shopSettings.groups.csAiAfterSaleDecisions.describeKind", {
+      kind: t(`shopSettings.groups.csAiAfterSaleDecisions.kinds.${kind}.label`),
+      mode: t(`shopSettings.groups.csAiAfterSaleDecisions.modes.${value[kind]}.title`),
+    }),
+  ).join(" · ");
+}
