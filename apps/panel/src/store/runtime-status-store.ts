@@ -2,6 +2,7 @@ import { applySnapshot, applyPatch, types, type Instance, type IJsonPatch } from
 import { RuntimeStatusStoreModel, loadAppSettings } from "@rivonclaw/core/models";
 import { AppSettingsModel } from "./models/AppSettingsModel.js";
 import { getHost } from "../host/index.js";
+import { isOtherRelease } from "../host/web/panel-release.js";
 
 /**
  * Panel-specific RuntimeStatusStore that overrides `appSettings` with the
@@ -22,10 +23,22 @@ const PanelRuntimeStatusStoreModel = RuntimeStatusStoreModel.props({
      *  Pages that maintain local draft state should wait for this before
      *  seeding their form values — otherwise they lock in MST defaults. */
     snapshotReceived: false,
+    /** Id of the Panel build the backend serves now (web host); "" until one is known. */
+    servedPanelReleaseId: "",
   }))
   .actions((self) => ({
     markSnapshotReceived() {
       self.snapshotReceived = true;
+    },
+    /** The one writer of the served build: the release subscription and the stale-build check. */
+    setServedPanelReleaseId(releaseId: string) {
+      self.servedPanelReleaseId = releaseId;
+    },
+  }))
+  .views((self) => ({
+    /** A build other than this one is served: the open tab runs old (or, after a rollback, new) code. */
+    get panelReleaseOutdated(): boolean {
+      return isOtherRelease(self.servedPanelReleaseId);
     },
   }));
 
@@ -35,7 +48,10 @@ export type PanelRuntimeStatusStore = Omit<
 > & {
   readonly appSettings: Instance<typeof AppSettingsModel>;
   readonly snapshotReceived: boolean;
+  readonly servedPanelReleaseId: string;
+  readonly panelReleaseOutdated: boolean;
   markSnapshotReceived(): void;
+  setServedPanelReleaseId(releaseId: string): void;
 };
 
 /** Singleton runtime status store for the Panel process. */

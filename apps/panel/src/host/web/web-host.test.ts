@@ -30,6 +30,7 @@ function setup(fetchImpl: typeof fetch, overrides: Partial<WebHostOptions> = {})
   const host = createWebHost({
     store,
     applySettings,
+    onPanelRelease: vi.fn(),
     storage: { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => void storage.set(k, v) },
     navigate,
     currentPath: () => "/commerce/shops?x=1",

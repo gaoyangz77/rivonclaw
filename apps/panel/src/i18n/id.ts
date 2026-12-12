@@ -526,6 +526,10 @@ export default {
     installRestart: "Instal & Mulai Ulang",
     cancel: "Batalkan",
     retry: "Coba lagi",
+    panelReleaseLead: "Ada versi baru TK Copilot",
+    panelReleaseBody: ". Muat ulang halaman untuk menggunakannya. Simpan dulu isian yang belum tersimpan.",
+    panelReleaseReload: "Muat ulang halaman",
+    panelReleaseStale: "Halaman ini sudah usang. Muat ulang agar bisa dibuka seperti biasa.",
   },
   onboarding: {
     skipSetup: "Lewati penyiapan",

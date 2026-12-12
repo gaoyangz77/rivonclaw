@@ -38,6 +38,7 @@ async function installWebHost() {
       shopIds: () => [],
     },
     applySettings: (all) => runtimeStatusStore.applyLocalSettings(all),
+    onPanelRelease: () => {},
     signInTab: { open: () => {}, isHelperTab: () => false, finish: () => {}, onFinished: () => {} },
     storage: window.localStorage,
     navigate: vi.fn(),

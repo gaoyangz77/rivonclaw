@@ -1,0 +1,44 @@
+/* CSS ownership: Design System global banner (TkGlobalBanner; README 6.84). */
+
+.tk-v1-global-banner {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  background: var(--tk-v1-accent);
+  color: var(--tk-v1-on-accent);
+  font: 400 13px / 1.4 var(--tk-v1-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-global-banner-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.tk-v1-global-banner-message strong {
+  font-weight: 600;
+}
+
+.tk-v1-global-banner-action {
+  flex: 0 0 auto;
+  padding: var(--tk-v1-space-1) var(--tk-v1-space-3);
+  border: 0;
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-on-accent);
+  color: var(--tk-v1-accent);
+  font: 600 13px / 1.4 var(--tk-v1-font-sans);
+  cursor: pointer;
+}
+
+.tk-v1-global-banner-action:hover {
+  opacity: 0.9;
+}
+
+.tk-v1-global-banner-action:focus-visible {
+  outline: 2px solid var(--tk-v1-on-accent);
+  outline-offset: 2px;
+}

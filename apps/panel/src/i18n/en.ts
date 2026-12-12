@@ -538,6 +538,10 @@ export default {
     installRestart: "Install & restart",
     cancel: "Cancel",
     retry: "Retry",
+    panelReleaseLead: "A new version of TK Copilot is out",
+    panelReleaseBody: ". Reload the page to use it. Save any unsaved work first.",
+    panelReleaseReload: "Reload page",
+    panelReleaseStale: "This page is out of date. Reload it and it will load normally.",
   },
   onboarding: {
     skipSetup: "Skip setup",

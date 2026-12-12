@@ -1,4 +1,5 @@
 import { createClient, type Client } from "graphql-ws";
+import type { GQL } from "@rivonclaw/core";
 import {
   ADS_OAUTH_COMPLETE_SUBSCRIPTION,
   AFFILIATE_ACTION_PROPOSAL_CHANGED_SUBSCRIPTION,
@@ -15,6 +16,8 @@ import type { HostCapability, HostEventName } from "../host-adapter.js";
 import type { WebSession } from "./web-session.js";
 import type { GraphQLRequester } from "./web-graphql.js";
 import type { WebHostStore } from "./web-bootstrap.js";
+import { PANEL_RELEASE_AVAILABLE_SUBSCRIPTION, panelReleaseChannel } from "./panel-release.js";
+import type { PageLocation } from "./web-api-origin.js";
 
 const AFFILIATE_WORKBENCH_CHANGED_SUBSCRIPTION =
   "subscription AffiliateWorkbenchChanged { affiliateWorkbenchChanged { creatorRelationshipId shopIds } }";
@@ -36,6 +39,8 @@ interface SubscriptionSpec {
   variables?: (ctx: SubscriptionContext) => Record<string, unknown> | undefined;
   /** Only started when the host has this capability (the backend feature behind it may be off). */
   requires?: HostCapability;
+  /** Only started when this holds (the page's host decides, not the backend). */
+  enabled?: (ctx: SubscriptionContext) => boolean;
   /** Store writes and the event(s) this payload becomes. */
   handle: (payload: any, ctx: SubscriptionContext) => void | Promise<void>;
 }
@@ -44,6 +49,9 @@ interface SubscriptionContext {
   store: WebHostStore;
   request: GraphQLRequester;
   emit: Emit;
+  onPanelRelease: (releaseId: string) => void;
+  /** The release channel of the page, null on a host with none (localhost, staging, demo). */
+  channel: GQL.PanelReleaseChannel | null;
 }
 
 /**
@@ -118,6 +126,15 @@ export const SUBSCRIPTION_SPECS: SubscriptionSpec[] = [
     query: AGENT_CHAT_EVENTS_SUBSCRIPTION,
     handle: (event, { emit }) => emit("agent-chat-event", event),
   },
+  {
+    // Yields the channel's served build on every (re)connect, then each newly published one. Not
+    // a host event: it only tells the shell to show the new-release bar.
+    field: "panelReleaseAvailable",
+    enabled: ({ channel }) => channel !== null,
+    query: PANEL_RELEASE_AVAILABLE_SUBSCRIPTION,
+    variables: ({ channel }) => ({ channel }),
+    handle: (release, { onPanelRelease }) => onPanelRelease(release.releaseId),
+  },
 ];
 
 export interface WebSubscriptions {
@@ -132,10 +149,14 @@ export function createWebSubscriptions(options: {
   store: WebHostStore;
   request: GraphQLRequester;
   emit: Emit;
+  /** The build the backend serves on this page's channel, as it was just published or found current. */
+  onPanelRelease: (releaseId: string) => void;
   /** What this host can do; a subscription with `requires` outside it is not opened. */
   capabilities: ReadonlySet<HostCapability>;
   /** After a dropped connection comes back: state may have changed while it was down. */
   onReconnected: () => void;
+  /** The page the Panel runs on; its host decides the release channel. */
+  location?: Pick<PageLocation, "hostname">;
   createClientImpl?: typeof createClient;
 }): WebSubscriptions {
   const make = options.createClientImpl ?? createClient;
@@ -176,9 +197,12 @@ export function createWebSubscriptions(options: {
         store: options.store,
         request: options.request,
         emit: options.emit,
+        onPanelRelease: options.onPanelRelease,
+        channel: panelReleaseChannel(options.location),
       };
       for (const spec of SUBSCRIPTION_SPECS) {
         if (spec.requires && !options.capabilities.has(spec.requires)) continue;
+        if (spec.enabled && !spec.enabled(ctx)) continue;
         const variables = spec.variables?.(ctx);
         const dispose = ws.subscribe<Record<string, unknown>>(
           { query: spec.query, variables },

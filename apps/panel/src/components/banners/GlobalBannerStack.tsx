@@ -16,6 +16,7 @@ import {
   type CustomerServiceRoutingProblem,
 } from "./CustomerServiceBanners.js";
 import { LlmUnavailableBanner } from "./LlmUnavailableBanner.js";
+import { PanelReleaseBanner } from "./PanelReleaseBanner.js";
 import { UpdateBanner } from "./UpdateBanner.js";
 import { AccountSwitchBanner } from "./AccountSwitchBanner.js";
 import { DeprecatedDesktopBanner } from "../closeout/DeprecatedDesktopBanner.js";
@@ -102,6 +103,7 @@ export const GlobalBannerStack = observer(function GlobalBannerStack({
 
   return (
     <>
+      <PanelReleaseBanner />
       {hostSupports("desktopCloseout") && <DeprecatedDesktopBanner />}
       <AccountSwitchBanner />
       {hostSupports("desktopUpdates") && (

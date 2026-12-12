@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
@@ -73,6 +74,36 @@ function webPublicFiles(): Plugin {
   };
 }
 
+/**
+ * The id of a web build: `<root repo HEAD, 12 hex>.<UTC build time YYYYMMDDTHHMMSSZ>`. It names the
+ * artifact, not a channel: a preview build is promoted to production unchanged. The release script
+ * publishes the id it reads from `panel-release.json`, so the bundle and that file must share it.
+ */
+function newPanelReleaseId(): string {
+  const commit = execFileSync("git", ["rev-parse", "--short=12", "HEAD"], {
+    cwd: __dirname,
+    encoding: "utf8",
+  }).trim();
+  const builtAt = new Date().toISOString().replace(/\.\d+Z$/, "Z").replace(/[-:]/g, "");
+  const id = `${commit}.${builtAt}`;
+  if (!/^[0-9A-Za-z._-]{1,80}$/.test(id)) throw new Error(`Unusable Panel release id: ${id}`);
+  return id;
+}
+
+/** Writes `panel-release.json` (`{"releaseId": ...}`) next to the web build, for the release script. */
+function panelReleaseFile(releaseId: string): Plugin {
+  return {
+    name: "panel-release-file",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "panel-release.json",
+        source: `${JSON.stringify({ releaseId })}\n`,
+      });
+    },
+  };
+}
+
 function packageNameFromId(id: string): string | null {
   const normalized = id.replace(/\\/g, "/");
   const marker = "/node_modules/";
@@ -105,10 +136,20 @@ function vendorManualChunks(id: string): string | undefined {
 export default defineConfig(({ mode, command }) => {
   const web = mode === "web";
   const webDev = web && command === "serve";
+  const webBuild = web && command === "build";
+  // One id per build, shared by the bundle and `panel-release.json`. Dev server, tests and the
+  // Desktop build never publish a release, and the check is off on their hosts anyway.
+  const panelReleaseId = webBuild ? newPanelReleaseId() : "dev";
   return {
+  define: { __PANEL_RELEASE_ID__: JSON.stringify(panelReleaseId) },
   base: webDev ? WEB_DEV_BASE : "/",
   plugins: web
-    ? [react(), panelLocaleBundles(SUPPORTED_LANGUAGE_CODES), webPublicFiles()]
+    ? [
+        react(),
+        panelLocaleBundles(SUPPORTED_LANGUAGE_CODES),
+        webPublicFiles(),
+        ...(webBuild ? [panelReleaseFile(panelReleaseId)] : []),
+      ]
     : [react(), panelLocaleBundles(SUPPORTED_LANGUAGE_CODES)],
   publicDir: web ? false : "../desktop/build",
   server: web

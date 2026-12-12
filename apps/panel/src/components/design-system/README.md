@@ -2019,6 +2019,15 @@ whole window before the app shell exists: a muted line, or nothing, centred at `
 shown while the app decides what to render and while a page chunk loads. Inside a page, use
 `TkEmptyState busy`. Design Lab section 37.
 
+### 6.84 Global banner (`TkGlobalBanner`, `styles/global-banner.css`)
+
+`TkGlobalBanner` (`icon`, `title`, children, `actionLabel`, `onAction`) is the loudest strip of the
+shell: a solid accent bar (`--tk-v1-accent`, text `--tk-v1-on-accent`, 13px) across the whole window,
+above the sidebar and the page, with the icon, a bold lead plus message, and one button in the
+inverted colours. It has `role="status"` and no close button: it is for news every open window must
+act on (a new release is out) and stays until the person does. Put it first in
+`GlobalBannerStack`. `TkBanner` (6.72) is the quieter, tone-coloured strip for everything else.
+
 ### 6.10 Segmented meter
 
 `TkSegmentedMeter` shows one allowance spent in a few named parts (credits by category). The bar is

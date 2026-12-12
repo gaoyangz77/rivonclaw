@@ -86,6 +86,7 @@
 @import "./styles/tag-input.css";
 @import "./styles/emoji-picker.css";
 @import "./styles/banner.css";
+@import "./styles/global-banner.css";
 @import "./styles/app-shell.css";
 @import "./styles/table-rows.css";
 @import "./styles/row-list.css";

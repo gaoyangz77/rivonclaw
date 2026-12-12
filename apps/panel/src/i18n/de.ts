@@ -539,6 +539,10 @@ export default {
     installRestart: "Installieren und neu starten",
     cancel: "Abbrechen",
     retry: "Versuchen Sie es noch einmal",
+    panelReleaseLead: "Es gibt eine neue Version von TK Copilot",
+    panelReleaseBody: ". Laden Sie die Seite neu, um sie zu nutzen. Speichern Sie ungespeicherte Inhalte vorher.",
+    panelReleaseReload: "Seite neu laden",
+    panelReleaseStale: "Diese Seite ist veraltet. Laden Sie sie neu, dann funktioniert sie wieder.",
   },
   onboarding: {
     skipSetup: "Einrichtung überspringen",

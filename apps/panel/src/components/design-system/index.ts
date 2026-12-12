@@ -82,6 +82,7 @@ export * from "./CheckGroup.js";
 export * from "./TagInput.js";
 export * from "./EmojiPickerFrame.js";
 export * from "./Banner.js";
+export * from "./GlobalBanner.js";
 export * from "./TableRows.js";
 export * from "./ProductLine.js";
 export * from "./ImageSlot.js";

@@ -17,3 +17,6 @@ interface ImportMetaEnv {
 declare module "virtual:panel-locale/*" {
   export function buildTranslation(): object;
 }
+
+/** Id of this Panel build, `<commit>.<UTC build time>`; `vite.config.ts` defines it and the web build writes it to `panel-release.json`. */
+declare const __PANEL_RELEASE_ID__: string;

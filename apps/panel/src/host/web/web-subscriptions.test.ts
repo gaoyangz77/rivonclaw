@@ -3,7 +3,7 @@ import { HOST_SHARED_EVENTS, type HostCapability } from "../host-adapter.js";
 import { SUBSCRIPTION_SPECS, createWebSubscriptions } from "./web-subscriptions.js";
 import type { WebHostStore } from "./web-bootstrap.js";
 
-function setup(capabilities: HostCapability[] = ["backendChat"]) {
+function setup(capabilities: HostCapability[] = ["backendChat"], hostname = "localhost") {
   const sinks = new Map<string, { next(r: unknown): void }>();
   const clientOptions: { on?: { connected?: () => void }; connectionParams?: () => unknown }[] = [];
   const fakeClient = {
@@ -21,12 +21,15 @@ function setup(capabilities: HostCapability[] = ["backendChat"]) {
   const request = vi.fn();
   const emit = vi.fn();
   const onReconnected = vi.fn();
+  const onPanelRelease = vi.fn();
   const subscriptions = createWebSubscriptions({
     wsUrl: "ws://x/api/graphql",
     session: { getAccessToken: async () => "tok" } as never,
     store,
     request,
     emit,
+    onPanelRelease,
+    location: { hostname },
     capabilities: new Set(capabilities),
     onReconnected,
     createClientImpl: ((options: never) => {
@@ -38,14 +41,15 @@ function setup(capabilities: HostCapability[] = ["backendChat"]) {
     const spec = SUBSCRIPTION_SPECS.find((s) => s.field === field)!;
     sinks.get(spec.query)!.next({ data: { [field]: payload } });
   };
-  return { subscriptions, fakeClient, store, request, emit, onReconnected, push, clientOptions };
+  return { subscriptions, fakeClient, store, request, emit, onReconnected, onPanelRelease, push, clientOptions };
 }
 
 describe("backend subscriptions to host events", () => {
   it("opens one subscription per shared backend event, scoping CS conversations to the user's shops", () => {
     const { subscriptions, fakeClient } = setup();
     subscriptions.start();
-    expect(fakeClient.subscribe).toHaveBeenCalledTimes(SUBSCRIPTION_SPECS.length);
+    // localhost has no release channel, so the release subscription is the one not opened.
+    expect(fakeClient.subscribe).toHaveBeenCalledTimes(SUBSCRIPTION_SPECS.length - 1);
     const cs = fakeClient.subscribe.mock.calls.find((c) => c[0].query.includes("csConversationChanged"));
     expect(cs![0].variables).toEqual({ shopIds: ["shop-1", "shop-2"] });
   });
@@ -79,9 +83,30 @@ describe("backend subscriptions to host events", () => {
   it("does not open the chat subscription on a host without the backend chat", () => {
     const { subscriptions, fakeClient } = setup([]);
     subscriptions.start();
-    expect(fakeClient.subscribe).toHaveBeenCalledTimes(SUBSCRIPTION_SPECS.length - 1);
+    expect(fakeClient.subscribe).toHaveBeenCalledTimes(SUBSCRIPTION_SPECS.length - 2);
     expect(fakeClient.subscribe.mock.calls.some((c) => c[0].query.includes("agentChatEvents"))).toBe(false);
   });
+
+  it.each([
+    ["app.tkcopilot.com", "PRODUCTION"],
+    ["dev.tkcopilot.com", "STAGING"],
+  ])("follows the served Panel build of the channel of %s", (hostname, channel) => {
+    const { subscriptions, fakeClient, onPanelRelease, push } = setup([], hostname);
+    subscriptions.start();
+    const call = fakeClient.subscribe.mock.calls.find((c) => c[0].query.includes("panelReleaseAvailable"));
+    expect(call![0].variables).toEqual({ channel });
+    push("panelReleaseAvailable", { releaseId: "abc.20261212T000000Z" });
+    expect(onPanelRelease).toHaveBeenCalledWith("abc.20261212T000000Z");
+  });
+
+  it.each(["localhost", "demo.tkcopilot.com", "stg.tkcopilot.com", "app.localhost"])(
+    "does not follow the served build on %s",
+    (hostname) => {
+      const { subscriptions, fakeClient } = setup([], hostname);
+      subscriptions.start();
+      expect(fakeClient.subscribe.mock.calls.some((c) => c[0].query.includes("panelReleaseAvailable"))).toBe(false);
+    },
+  );
 
   it("hands a backend chat event to the page unchanged", () => {
     const { subscriptions, emit, push } = setup();

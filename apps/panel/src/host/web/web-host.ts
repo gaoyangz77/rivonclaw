@@ -2,7 +2,7 @@ import { CLOUD_REST_PREFIX } from "@rivonclaw/core/api-contract";
 import { observable, runInAction } from "mobx";
 import type { HostAdapter, HostCapability, HostEventName } from "../host-adapter.js";
 import { compiledAgentCapabilities, loadAgentCapabilities } from "./web-agent-features.js";
-import { apiUrl, apiWebSocketUrl } from "./web-api-origin.js";
+import { apiUrl, apiWebSocketUrl, type PageLocation } from "./web-api-origin.js";
 import { bootstrapEntities, type WebHostStore } from "./web-bootstrap.js";
 import {
   DELETION_MUTATION_MAP,
@@ -51,6 +51,10 @@ export interface WebHostOptions {
    * `agentChatEvents` is subscribed. Off by default, so a backend with chat disabled sees neither.
    */
   backendChat?: boolean;
+  /** The backend serves this build id on the page's channel (see `panelReleaseAvailable`). */
+  onPanelRelease: (releaseId: string) => void;
+  /** The page the Panel runs on (default `window.location`); its host decides the release channel. */
+  location?: Pick<PageLocation, "hostname">;
   /** The build has channels on the backend; the host has `backendChannels` per person, as for chat (`agentChannel*` GraphQL). */
   backendChannels?: boolean;
   /**
@@ -141,6 +145,8 @@ export function createWebHost(options: WebHostOptions): WebHost {
     store: options.store,
     request,
     emit,
+    onPanelRelease: options.onPanelRelease,
+    location: options.location,
     capabilities,
     onReconnected: () =>
       loadEntities().catch((error) => console.error("[web-host] reload after reconnect failed", error)),

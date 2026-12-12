@@ -523,6 +523,10 @@ export default {
     installRestart: "安装并重启",
     cancel: "取消",
     retry: "重试",
+    panelReleaseLead: "TK匠 有新版本",
+    panelReleaseBody: "，刷新页面后使用。还没保存的内容请先保存。",
+    panelReleaseReload: "刷新页面",
+    panelReleaseStale: "这个页面的版本过旧，刷新后就能正常加载。",
   },
   onboarding: {
     skipSetup: "跳过设置",

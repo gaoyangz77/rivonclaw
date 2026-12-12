@@ -13408,8 +13408,7 @@ export interface EcomTrackingEvent {
 export const EcomTrackingNotLiveReason = {
   LiveReadFailed: "LIVE_READ_FAILED",
   OrderHasOtherTrackingNumber: "ORDER_HAS_OTHER_TRACKING_NUMBER",
-  OverLiveCap: "OVER_LIVE_CAP",
-  RateLimited: "RATE_LIMITED",
+  TimeBudgetExhausted: "TIME_BUDGET_EXHAUSTED",
 } as const;
 
 export type EcomTrackingNotLiveReason =
@@ -13420,12 +13419,16 @@ export interface EcomTrackingNumberLookupResult {
   groups: Array<EcomTrackingStatusGroup>;
   /** Orders whose status was re-read live in this call */
   liveReadCount: Scalars["Int"]["output"];
-  /** Numbers with no package in the shops searched */
+  /** Numbers on no TikTok order of the shops searched */
   notFound: Array<Scalars["String"]["output"]>;
+  /** What notFound means, in words to pass on; set when notFound is not empty */
+  notFoundExplanation?: Maybe<Scalars["String"]["output"]>;
   /** One entry per matching order, in the order the numbers were given */
   packages: Array<EcomTrackedPackage>;
   /** Shops searched */
   searchedShopCount: Scalars["Int"]["output"];
+  /** Numbers found but not re-read live because the time budget ran out; call again with exactly these to read them live */
+  unreadTrackingNumbers: Array<Scalars["String"]["output"]>;
 }
 
 /** Status group from the latest carrier event's action code. DELIVERY_PROBLEM is a failed or delayed delivery attempt, AT_PICKUP_POINT a parcel waiting at a pickup location, UNRECOGNIZED a code outside the known ranges (read the event description). */
@@ -15561,6 +15564,8 @@ export interface Mutation {
   updateExpertMessage: ExpertMessage;
   updateProductKnowledge: ProductKnowledge;
   updateScheduledTask: ScheduledTaskInfo;
+  /** Change a task from the chat tool: a slimmer input than updateScheduledTask, plus pause and resume. The field changes apply first, then enabled. */
+  updateScheduledTaskFromChat: ScheduledTaskInfo;
   /** Update an existing shop. Refusals carry extensions.code: AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED (turning the Affiliate AI on before the account confirmed its protected-creator list). */
   updateShop?: Maybe<Shop>;
   /** Update an existing surface */
@@ -16667,6 +16672,7 @@ export interface MutationRevokeWhatsAppAccountBindingArgs {
 
 export interface MutationRunScheduledTaskNowArgs {
   id: Scalars["ID"]["input"];
+  replyTo?: InputMaybe<ScheduledTaskDeliveryInput>;
 }
 
 export interface MutationSendAffiliateCampaignInvitationArgs {
@@ -16893,6 +16899,11 @@ export interface MutationUpdateScheduledTaskArgs {
   input: UpdateScheduledTaskInput;
 }
 
+export interface MutationUpdateScheduledTaskFromChatArgs {
+  id: Scalars["ID"]["input"];
+  input: ScheduledTaskChatUpdateInput;
+}
+
 export interface MutationUpdateShopArgs {
   id: Scalars["ID"]["input"];
   input: UpdateShopInput;
@@ -17005,6 +17016,22 @@ export interface OAuthShopResponse {
   shopName: Scalars["String"]["output"];
 }
 
+/** The web Panel build currently served on a channel */
+export interface PanelRelease {
+  channel: PanelReleaseChannel;
+  /** When this build became the served one */
+  publishedAt: Scalars["DateTimeISO"]["output"];
+  /** Id of the served Panel build: the commit it was built from and when (<commit>.<UTC build time>) */
+  releaseId: Scalars["String"]["output"];
+}
+
+/** Where a web Panel build is served: production (app.) or the preview (dev.) */
+export const PanelReleaseChannel = {
+  Production: "PRODUCTION",
+  Staging: "STAGING",
+} as const;
+
+export type PanelReleaseChannel = (typeof PanelReleaseChannel)[keyof typeof PanelReleaseChannel];
 /** Password reset email verification challenge */
 export interface PasswordResetEmailCodeResponse {
   expiresAt: Scalars["DateTimeISO"]["output"];
@@ -17888,7 +17915,7 @@ export interface Query {
   ecommerceCheckListingPrerequisites: EcommercePassthroughResult;
   /** List the shop's ongoing coupons for a customer-service operator to pick from. Panel-only; each coupon carries a sendable flag and the reason when it is not sendable. */
   ecommerceCustomerServiceCoupons: CustomerServiceCouponList;
-  /** Find packages by carrier tracking number in the user's authorized shops through the warehouse, re-reading the latest tracking of a capped number of them live from TikTok. An explicitly requested shop that is unowned or not authorized fails the query. */
+  /** Find packages by carrier tracking number in the user's authorized shops through the warehouse, re-reading every match's latest tracking live from TikTok within a time budget. An explicitly requested shop that is unowned or not authorized fails the query. */
   ecommerceFindPackagesByTrackingNumber: EcomTrackingNumberLookupResult;
   /** Get aftersale eligibility for an order */
   ecommerceGetAftersaleEligibility: EcomAftersaleEligibility;
@@ -18038,6 +18065,8 @@ export interface Query {
   mediaAssetsByUri: Array<MediaAssetRef>;
   /** Check Microsoft Graph OAuth/webhook readiness and summarize seller Outlook subscription health. */
   microsoftGraphConnectorStatus: MicrosoftGraphConnectorStatus;
+  /** The web Panel build currently served on this channel */
+  panelRelease?: Maybe<PanelRelease>;
   pendingAffiliateEscalationNotifications: Array<AffiliateEscalationView>;
   pendingTikTokShopClaim?: Maybe<PendingTikTokShopClaimView>;
   /** Poll an authenticated user's remote persistent-result preparation job. */
@@ -19203,6 +19232,10 @@ export interface QueryMediaAssetsByUriArgs {
   uris: Array<Scalars["String"]["input"]>;
 }
 
+export interface QueryPanelReleaseArgs {
+  channel: PanelReleaseChannel;
+}
+
 export interface QueryPendingAffiliateEscalationNotificationsArgs {
   deviceId: Scalars["String"]["input"];
   limit?: InputMaybe<Scalars["Int"]["input"]>;
@@ -20104,7 +20137,7 @@ export const ScheduleKind = {
 
 export type ScheduleKind = (typeof ScheduleKind)[keyof typeof ScheduleKind];
 export interface ScheduledTaskChatCreateInput {
-  /** AT only: remove the task once its run succeeded. Fine to leave out. */
+  /** AT only: remove the task from the list once its run succeeded. Set true for a one-time reminder or one-off job, unless the person wants to keep the task. */
   deleteAfterRun?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Also send every run's result to this messaging recipient. Pass it only with the ids your instructions name for this conversation; otherwise the result stays in the task's chat in the app. */
   delivery?: InputMaybe<ScheduledTaskDeliveryInput>;
@@ -20115,6 +20148,25 @@ export interface ScheduledTaskChatCreateInput {
   /** When the task runs. kind AT: once, at atTime (for "at 3pm" or "tomorrow morning"). kind EVERY: repeatedly, everyValue + everyUnit. kind CRON: a five-field cron expression. Use timeZone from the Date section of your instructions unless the person names another zone. The shortest interval between runs and the number of tasks per person are limited by the backend and reported as errors. */
   schedule: ScheduledTaskScheduleInput;
   /** Seconds a run may take before it is stopped. Leave out unless the person asks; the default fits most tasks. */
+  timeoutSeconds?: InputMaybe<Scalars["Int"]["input"]>;
+}
+
+export interface ScheduledTaskChatUpdateInput {
+  /** AT only: remove the task from the list once its run succeeded. Leave out to keep the current setting. */
+  deleteAfterRun?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Send every run's result to this messaging recipient from now on, replacing the current one. Pass it only with the ids your instructions name for this conversation. Leave out to keep the current delivery. */
+  delivery?: InputMaybe<ScheduledTaskDeliveryInput>;
+  /** False pauses the task and stops its run in progress; true turns it back on. Leave out to keep it as it is. */
+  enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** A new instruction the AI receives on every run; write it so it stands alone, as for a new task. Leave out to keep the current one. */
+  message?: InputMaybe<Scalars["String"]["input"]>;
+  /** A new name, at most 80 characters. Leave out every field you are not changing. */
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  /** True: stop sending results to a messaging recipient (they stay in the task's chat in the app). Do not combine with delivery. */
+  removeDelivery?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** The new schedule; it replaces the whole schedule, so give every field of it. kind AT: once, at atTime. kind EVERY: repeatedly, everyValue + everyUnit. kind CRON: a five-field cron expression. Use timeZone from the Date section of your instructions unless the person names another zone. Leave out to keep the current schedule. */
+  schedule?: InputMaybe<ScheduledTaskScheduleInput>;
+  /** Seconds a run may take before it is stopped. Leave out unless the person asks. */
   timeoutSeconds?: InputMaybe<Scalars["Int"]["input"]>;
 }
 
@@ -21091,6 +21143,8 @@ export interface Subscription {
   expertRunEvents: ExpertRunEvent;
   /** Fires when an OAuth flow completes (e.g. TikTok shop authorization) */
   oauthComplete: OAuthCompletePayload;
+  /** The build served on this channel now, then each new one as it is released (rollbacks too) */
+  panelReleaseAvailable: PanelRelease;
   /** Signals that official preset skills changed; clients should re-run preset skill sync. */
   presetSkillsChanged: PresetSkillsChangedPayload;
   /** Fires when a shop is updated. Only receives updates for shops owned by the authenticated user. */
@@ -21139,6 +21193,10 @@ export interface SubscriptionDesktopCloseoutCommandsArgs {
 export interface SubscriptionExpertRunEventsArgs {
   afterSequence?: Scalars["Int"]["input"];
   runId: Scalars["ID"]["input"];
+}
+
+export interface SubscriptionPanelReleaseAvailableArgs {
+  channel: PanelReleaseChannel;
 }
 
 export interface SubscriptionUpdateAvailableArgs {
@@ -21925,8 +21983,10 @@ export const ToolId = {
   EcomValidateTtsTracking: "ECOM_VALIDATE_TTS_TRACKING",
   EcomWriteAffiliateCampaign: "ECOM_WRITE_AFFILIATE_CAMPAIGN",
   ScheduledTaskCreate: "SCHEDULED_TASK_CREATE",
+  ScheduledTaskDelete: "SCHEDULED_TASK_DELETE",
   ScheduledTaskList: "SCHEDULED_TASK_LIST",
   ScheduledTaskRunNow: "SCHEDULED_TASK_RUN_NOW",
+  ScheduledTaskUpdate: "SCHEDULED_TASK_UPDATE",
 } as const;
 
 export type ToolId = (typeof ToolId)[keyof typeof ToolId];

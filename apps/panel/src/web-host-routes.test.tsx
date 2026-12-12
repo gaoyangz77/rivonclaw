@@ -164,6 +164,7 @@ function installWebHost() {
     // So is the scheduled tasks page: the build with VITE_AGENT_SCHEDULED_TASKS=1.
     backendScheduledTasks: true,
     applySettings: () => {},
+    onPanelRelease: () => {},
     signInTab: { open: () => {}, isHelperTab: () => false, finish: () => {}, onFinished: () => {} },
     storage: window.localStorage,
     navigate: () => {},

@@ -505,6 +505,10 @@ export default {
     installRestart: "ติดตั้งและรีสตาร์ท",
     cancel: "ยกเลิก",
     retry: "ลองอีกครั้ง",
+    panelReleaseLead: "TK Copilot มีเวอร์ชันใหม่",
+    panelReleaseBody: " รีเฟรชหน้าเพื่อใช้งาน โปรดบันทึกสิ่งที่ยังไม่ได้บันทึกก่อน",
+    panelReleaseReload: "รีเฟรชหน้า",
+    panelReleaseStale: "หน้านี้เป็นเวอร์ชันเก่า รีเฟรชแล้วจะโหลดได้ตามปกติ",
   },
   onboarding: {
     skipSetup: "ข้ามการตั้งค่า",

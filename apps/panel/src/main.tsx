@@ -66,6 +66,7 @@ async function selectHost(): Promise<boolean> {
       backendChannels: import.meta.env.VITE_AGENT_CHANNELS === "1",
       backendScheduledTasks: import.meta.env.VITE_AGENT_SCHEDULED_TASKS === "1",
       applySettings: (all) => runtimeStatusStore.applyLocalSettings(all),
+      onPanelRelease: (releaseId) => runtimeStatusStore.setServedPanelReleaseId(releaseId),
       storage: window.localStorage,
       navigate: (url) => window.location.assign(url),
       currentPath: () => window.location.pathname + window.location.search,
