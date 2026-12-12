@@ -20302,25 +20302,10 @@ export interface SetShopSettingDefaultInput {
   affiliateBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
   /** AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS */
   affiliateSampleReviewInstructions?: InputMaybe<Scalars["String"]["input"]>;
-  /**
-   * CS_AI_AFTER_SALE_DECISIONS (ADR-167), retired: stored as the modes of the CS_AFTER_SALE default.
-   * @deprecated Use csAfterSale with group CS_AFTER_SALE.
-   */
-  afterSaleDecisionModes?: InputMaybe<CsAfterSaleDecisionModesInput>;
-  /**
-   * CS_AI_AFTER_SALE_DECISIONS, the legacy switch, retired: stored as the modes of the CS_AFTER_SALE default.
-   * @deprecated Use csAfterSale with group CS_AFTER_SALE.
-   */
-  aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** CS_BAD_REVIEW_FOLLOW_UP. Omitted nested fields take the shop defaults. */
   badReviewFollowUp?: InputMaybe<ReviewOptimizationSettingsInput>;
   /** CS_AFTER_SALE: the after-sale rules and the three decision modes, set together. */
   csAfterSale?: InputMaybe<CsAfterSaleSettingInput>;
-  /**
-   * CS_AFTER_SALE_RULES, retired: stored as the rules of the CS_AFTER_SALE default.
-   * @deprecated Use csAfterSale with group CS_AFTER_SALE.
-   */
-  csAfterSaleRules?: InputMaybe<Scalars["String"]["input"]>;
   /** CS_AI_ENABLED */
   csAiEnabled?: InputMaybe<ShopSettingCsAiEnabledInput>;
   /** CS_BUSINESS_PROMPT */
@@ -20361,7 +20346,7 @@ export interface Shop {
   region?: Maybe<ShopRegion>;
   revokedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   services: ShopServiceConfig;
-  /** One entry per setting group; OWN when the shop has no recorded source for it. CS_AI_AFTER_SALE_DECISIONS and CS_AFTER_SALE_RULES are retired and report the source of CS_AFTER_SALE. */
+  /** One entry per setting group; OWN when the shop has no recorded source for it. */
   settingSources: Array<ShopSettingSourceView>;
   shopName: Scalars["String"]["output"];
   /** IANA timezone used for shop-local platform analytics dates */
@@ -20491,20 +20476,6 @@ export interface ShopSettingAffiliateAiEnabledDefault {
   value: Scalars["Boolean"]["output"];
 }
 
-/** Account default of CS_AI_AFTER_SALE_DECISIONS (ADR-167), retired into CS_AFTER_SALE: a read-only mirror of csAfterSale (same revision and updatedAt). Stored as the modes; an account that has not been migrated yet still holds the old boolean, which reads as all three modes on one value. */
-export interface ShopSettingAiAfterSaleDecisionsDefault {
-  /** How the AI handles each kind of after-sale request. */
-  modes: CsAfterSaleDecisionModes;
-  /** Bumped by one on every change of the value. */
-  revision: Scalars["Int"]["output"];
-  updatedAt: Scalars["DateTimeISO"]["output"];
-  /**
-   * True while the AI decides at least one kind of after-sale request (see modes).
-   * @deprecated Use modes (ADR-167).
-   */
-  value: Scalars["Boolean"]["output"];
-}
-
 /** Why the account default could not be written into a shop. */
 export const ShopSettingApplyFailureCode = {
   ApplyFailed: "APPLY_FAILED",
@@ -20569,10 +20540,6 @@ export interface ShopSettingDefaults {
   affiliateSamplePerformanceFollowUp?: Maybe<ShopSettingSamplePerformanceFollowUpDefault>;
   affiliateSampleReviewInstructions?: Maybe<ShopSettingTextDefault>;
   csAfterSale?: Maybe<ShopSettingCsAfterSaleDefault>;
-  /** @deprecated Merged into csAfterSale: read csAfterSale.value.rules. */
-  csAfterSaleRules?: Maybe<ShopSettingTextDefault>;
-  /** @deprecated Merged into csAfterSale: read csAfterSale.value.modes. */
-  csAiAfterSaleDecisions?: Maybe<ShopSettingAiAfterSaleDecisionsDefault>;
   csAiEnabled?: Maybe<ShopSettingCsAiEnabledDefault>;
   csBadReviewFollowUp?: Maybe<ShopSettingBadReviewFollowUpDefault>;
   csBusinessPrompt?: Maybe<ShopSettingTextDefault>;
@@ -20608,8 +20575,6 @@ export const ShopSettingGroup = {
   AffiliateSamplePerformanceFollowUp: "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP",
   AffiliateSampleReviewInstructions: "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS",
   CsAfterSale: "CS_AFTER_SALE",
-  CsAfterSaleRules: "CS_AFTER_SALE_RULES",
-  CsAiAfterSaleDecisions: "CS_AI_AFTER_SALE_DECISIONS",
   CsAiEnabled: "CS_AI_ENABLED",
   CsBadReviewFollowUp: "CS_BAD_REVIEW_FOLLOW_UP",
   CsBusinessPrompt: "CS_BUSINESS_PROMPT",

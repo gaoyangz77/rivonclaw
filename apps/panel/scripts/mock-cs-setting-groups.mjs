@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // The Customer Service setting groups that hold a structured value rather than text
-// (ADR-139), in memory, for the review mock: AI after-sale decisions, logistics reminders,
+// (ADR-139), in memory, for the review mock: refunds and returns, logistics reminders,
 // message auto-translation, escalation route and bad-review follow-up. `mock-workbench-review.mjs` hands every
 // setting operation to `handleCsGroupOperation` first; it answers the ones that name one of
 // these groups and returns null for the rest. A group's value lives per shop next to its
@@ -32,17 +32,43 @@ const GROUPS = {
     forShop: (value) => ({ enabled: value.enabled, releaseChatAssignment: false }),
     toShopFields: (value) => ({ enabled: value.enabled }),
   },
-  // AI handles refunds and returns (ADR-146): a plain on/off, the shop's own
-  // `aiAfterSaleDecisionsEnabled`.
-  CS_AI_AFTER_SALE_DECISIONS: {
-    field: "csAiAfterSaleDecisions",
-    inputKey: "aiAfterSaleDecisionsEnabled",
-    typename: "ShopSettingAiAfterSaleDecisionsDefault",
-    valueTypename: null,
-    initial: (index) => index % 4 !== 1,
-    normalize: (input) => (typeof input === "boolean" ? input : null),
+  // Refunds and returns (ADR-167 amendment): the after-sale rules text plus how the AI handles
+  // each kind of request, the shop's own `afterSaleRules` and `afterSaleDecisionModes`.
+  CS_AFTER_SALE: {
+    field: "csAfterSale",
+    inputKey: "csAfterSale",
+    typename: "ShopSettingCsAfterSaleDefault",
+    valueTypename: "CsAfterSaleSetting",
+    initial: (index) => ({
+      rules: "",
+      modes: {
+        cancellation: index % 4 === 1 ? "AI_DECIDES" : "HUMAN_APPROVAL",
+        returnOrReplacement: "HUMAN_APPROVAL",
+        refundOnly: "HUMAN_APPROVAL",
+      },
+    }),
+    normalize: (input) => {
+      const modes = input?.modes;
+      const isMode = (mode) => mode === "AI_DECIDES" || mode === "HUMAN_APPROVAL";
+      return typeof input?.rules === "string" &&
+        isMode(modes?.cancellation) &&
+        isMode(modes?.returnOrReplacement) &&
+        isMode(modes?.refundOnly)
+        ? {
+            rules: input.rules,
+            modes: {
+              cancellation: modes.cancellation,
+              returnOrReplacement: modes.returnOrReplacement,
+              refundOnly: modes.refundOnly,
+            },
+          }
+        : null;
+    },
     isEmpty: () => false,
-    toShopFields: (value) => ({ aiAfterSaleDecisionsEnabled: value }),
+    toShopFields: (value) => ({
+      afterSaleRules: value.rules,
+      afterSaleDecisionModes: { __typename: "CsAfterSaleDecisionModes", ...value.modes },
+    }),
   },
   CS_LOGISTICS_REMINDERS: {
     field: "csLogisticsReminders",
@@ -147,8 +173,19 @@ const GROUPS = {
 const FROM_SHOP_INPUT = {
   CS_AI_ENABLED: (cs) =>
     typeof cs.enabled === "boolean" ? { enabled: cs.enabled, releaseChatAssignment: false } : undefined,
-  CS_AI_AFTER_SALE_DECISIONS: (cs) =>
-    typeof cs.aiAfterSaleDecisionsEnabled === "boolean" ? cs.aiAfterSaleDecisionsEnabled : undefined,
+  CS_AFTER_SALE: (cs, current) =>
+    typeof cs.afterSaleRules === "string" || cs.afterSaleDecisionModes
+      ? {
+          rules: cs.afterSaleRules ?? current.rules,
+          modes: cs.afterSaleDecisionModes
+            ? {
+                cancellation: cs.afterSaleDecisionModes.cancellation,
+                returnOrReplacement: cs.afterSaleDecisionModes.returnOrReplacement,
+                refundOnly: cs.afterSaleDecisionModes.refundOnly,
+              }
+            : current.modes,
+        }
+      : undefined,
   CS_LOGISTICS_REMINDERS: (cs, current) =>
     typeof cs.pickupReminderEnabled === "boolean" || typeof cs.deliveryFailureReminderEnabled === "boolean"
       ? {
