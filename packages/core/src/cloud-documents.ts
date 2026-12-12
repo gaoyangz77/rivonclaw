@@ -185,6 +185,7 @@ export const INIT_SHOPS_QUERY = `
       shopName
       alias
       authStatus
+      promotionPriceAccess
       region
       timezone
       timezoneSource
