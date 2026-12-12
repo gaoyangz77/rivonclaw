@@ -261,7 +261,7 @@ describe("AffiliateTeamLeadEditor", () => {
         onSave={vi.fn()}
       />,
     );
-    expect(screen.getByText(/No available team members have the Team Lead role/)).toBeTruthy();
+    expect(screen.getByText(/No available team members have the Creator Team Lead role/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open Members & permissions" }));
     expect(openPanelRoute).toHaveBeenCalledWith("/account/profile");
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);

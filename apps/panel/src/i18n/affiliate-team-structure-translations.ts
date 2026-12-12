@@ -27,13 +27,13 @@ const en = {
   teamStructureMemberIneligibleShort: "Role missing",
   teamStructureOpenMembers: "Open Members & permissions",
   teamLeadNoEligibleMembers:
-    "No available team members have the Team Lead role. Create one with that role in Members & permissions first.",
+    "No available team members have the Creator Team Lead role. Create one with that role in Members & permissions first.",
   teamLeadMemberHint:
-    "Only team members with the Team Lead role are listed. This can't be changed later.",
+    "Only team members with the Creator Team Lead role are listed. This can't be changed later.",
   regionAdminNoEligibleMembers:
-    "No available team members have the Region Admin role. Create one with that role in Members & permissions first.",
+    "No available team members have the Creator Region Admin role. Create one with that role in Members & permissions first.",
   regionAdminMemberHint:
-    "Only team members with the Region Admin role are listed. This can't be changed later.",
+    "Only team members with the Creator Region Admin role are listed. This can't be changed later.",
   teamStructureDisplayName: "Display name",
   teamStructureDisplayNameHint: "Shown in the team structure.",
   teamStructureReportsTo: "Reports to",
@@ -120,11 +120,11 @@ const zh: Copy = {
   teamStructureMemberIneligibleShort: "角色缺失",
   teamStructureOpenMembers: "前往成员与权限",
   teamLeadNoEligibleMembers:
-    "没有可选的成员拥有“组长”角色。请先到“成员与权限”创建一个该角色的成员。",
-  teamLeadMemberHint: "只列出拥有“组长”角色的成员，选定后不能更换。",
+    "没有可选的成员拥有“达人组长”角色。请先到“成员与权限”创建一个该角色的成员。",
+  teamLeadMemberHint: "只列出拥有“达人组长”角色的成员，选定后不能更换。",
   regionAdminNoEligibleMembers:
-    "没有可选的成员拥有“站点管理员”角色。请先到“成员与权限”创建一个该角色的成员。",
-  regionAdminMemberHint: "只列出拥有“站点管理员”角色的成员，选定后不能更换。",
+    "没有可选的成员拥有“达人站点管理员”角色。请先到“成员与权限”创建一个该角色的成员。",
+  regionAdminMemberHint: "只列出拥有“达人站点管理员”角色的成员，选定后不能更换。",
   teamStructureDisplayName: "显示名称",
   teamStructureDisplayNameHint: "显示在团队架构中。",
   teamStructureReportsTo: "上级组长",
@@ -204,13 +204,13 @@ const de: Copy = {
   teamStructureMemberIneligibleShort: "Rolle fehlt",
   teamStructureOpenMembers: "Mitglieder & Berechtigungen öffnen",
   teamLeadNoEligibleMembers:
-    "Kein freies Mitglied hat die Rolle Team Lead. Legen Sie zuerst unter Mitglieder & Berechtigungen ein Mitglied mit dieser Rolle an.",
+    "Kein freies Mitglied hat die Rolle Creator-Teamleiter. Legen Sie zuerst unter Mitglieder & Berechtigungen ein Mitglied mit dieser Rolle an.",
   teamLeadMemberHint:
-    "Es werden nur Mitglieder mit der Rolle Team Lead angezeigt. Das Mitglied kann später nicht geändert werden.",
+    "Es werden nur Mitglieder mit der Rolle Creator-Teamleiter angezeigt. Das Mitglied kann später nicht geändert werden.",
   regionAdminNoEligibleMembers:
-    "Kein freies Mitglied hat die Rolle Region Admin. Legen Sie zuerst unter Mitglieder & Berechtigungen ein Mitglied mit dieser Rolle an.",
+    "Kein freies Mitglied hat die Rolle Creator-Regionsadmin. Legen Sie zuerst unter Mitglieder & Berechtigungen ein Mitglied mit dieser Rolle an.",
   regionAdminMemberHint:
-    "Es werden nur Mitglieder mit der Rolle Region Admin angezeigt. Das Mitglied kann später nicht geändert werden.",
+    "Es werden nur Mitglieder mit der Rolle Creator-Regionsadmin angezeigt. Das Mitglied kann später nicht geändert werden.",
   teamStructureDisplayName: "Anzeigename",
   teamStructureDisplayNameHint: "Wird in der Teamstruktur angezeigt.",
   teamStructureReportsTo: "Berichtet an",
@@ -299,13 +299,13 @@ const es: Copy = {
   teamStructureMemberIneligibleShort: "Falta el rol",
   teamStructureOpenMembers: "Abrir Miembros y permisos",
   teamLeadNoEligibleMembers:
-    "Ningún miembro libre tiene el rol Team Lead. Crea primero un miembro con ese rol en Miembros y permisos.",
+    "Ningún miembro libre tiene el rol Líder de equipo de creadores. Crea primero un miembro con ese rol en Miembros y permisos.",
   teamLeadMemberHint:
-    "Solo se muestran los miembros con el rol Team Lead. El miembro no se puede cambiar después.",
+    "Solo se muestran los miembros con el rol Líder de equipo de creadores. El miembro no se puede cambiar después.",
   regionAdminNoEligibleMembers:
-    "Ningún miembro libre tiene el rol Region Admin. Crea primero un miembro con ese rol en Miembros y permisos.",
+    "Ningún miembro libre tiene el rol Administrador de región de creadores. Crea primero un miembro con ese rol en Miembros y permisos.",
   regionAdminMemberHint:
-    "Solo se muestran los miembros con el rol Region Admin. El miembro no se puede cambiar después.",
+    "Solo se muestran los miembros con el rol Administrador de región de creadores. El miembro no se puede cambiar después.",
   teamStructureDisplayName: "Nombre visible",
   teamStructureDisplayNameHint: "Se muestra en la estructura del equipo.",
   teamStructureReportsTo: "Depende de",
@@ -392,13 +392,13 @@ const fr: Copy = {
   teamStructureMemberIneligibleShort: "Rôle manquant",
   teamStructureOpenMembers: "Ouvrir Membres et autorisations",
   teamLeadNoEligibleMembers:
-    "Aucun membre disponible n’a le rôle Team Lead. Créez d’abord un membre avec ce rôle dans Membres et autorisations.",
+    "Aucun membre disponible n’a le rôle Chef d’équipe créateurs. Créez d’abord un membre avec ce rôle dans Membres et autorisations.",
   teamLeadMemberHint:
-    "Seuls les membres ayant le rôle Team Lead sont listés. Le membre ne pourra plus être changé ensuite.",
+    "Seuls les membres ayant le rôle Chef d’équipe créateurs sont listés. Le membre ne pourra plus être changé ensuite.",
   regionAdminNoEligibleMembers:
-    "Aucun membre disponible n’a le rôle Region Admin. Créez d’abord un membre avec ce rôle dans Membres et autorisations.",
+    "Aucun membre disponible n’a le rôle Administrateur de région créateurs. Créez d’abord un membre avec ce rôle dans Membres et autorisations.",
   regionAdminMemberHint:
-    "Seuls les membres ayant le rôle Region Admin sont listés. Le membre ne pourra plus être changé ensuite.",
+    "Seuls les membres ayant le rôle Administrateur de région créateurs sont listés. Le membre ne pourra plus être changé ensuite.",
   teamStructureDisplayName: "Nom affiché",
   teamStructureDisplayNameHint: "Affiché dans la structure de l'équipe.",
   teamStructureReportsTo: "Rattaché à",
@@ -486,13 +486,13 @@ const id: Copy = {
   teamStructureMemberIneligibleShort: "Peran hilang",
   teamStructureOpenMembers: "Buka Anggota & izin",
   teamLeadNoEligibleMembers:
-    "Tidak ada anggota bebas dengan peran Team Lead. Buat dulu anggota dengan peran itu di Anggota & izin.",
+    "Tidak ada anggota bebas dengan peran Ketua tim kreator. Buat dulu anggota dengan peran itu di Anggota & izin.",
   teamLeadMemberHint:
-    "Hanya anggota dengan peran Team Lead yang ditampilkan. Anggota tidak dapat diganti setelahnya.",
+    "Hanya anggota dengan peran Ketua tim kreator yang ditampilkan. Anggota tidak dapat diganti setelahnya.",
   regionAdminNoEligibleMembers:
-    "Tidak ada anggota bebas dengan peran Region Admin. Buat dulu anggota dengan peran itu di Anggota & izin.",
+    "Tidak ada anggota bebas dengan peran Admin wilayah kreator. Buat dulu anggota dengan peran itu di Anggota & izin.",
   regionAdminMemberHint:
-    "Hanya anggota dengan peran Region Admin yang ditampilkan. Anggota tidak dapat diganti setelahnya.",
+    "Hanya anggota dengan peran Admin wilayah kreator yang ditampilkan. Anggota tidak dapat diganti setelahnya.",
   teamStructureDisplayName: "Nama tampilan",
   teamStructureDisplayNameHint: "Ditampilkan di struktur tim.",
   teamStructureReportsTo: "Melapor ke",
@@ -579,13 +579,13 @@ const it: Copy = {
   teamStructureMemberIneligibleShort: "Ruolo mancante",
   teamStructureOpenMembers: "Apri Membri e autorizzazioni",
   teamLeadNoEligibleMembers:
-    "Nessun membro libero ha il ruolo Team Lead. Crea prima un membro con quel ruolo in Membri e autorizzazioni.",
+    "Nessun membro libero ha il ruolo Capo team creator. Crea prima un membro con quel ruolo in Membri e autorizzazioni.",
   teamLeadMemberHint:
-    "Sono elencati solo i membri con il ruolo Team Lead. Il membro non potrà essere cambiato in seguito.",
+    "Sono elencati solo i membri con il ruolo Capo team creator. Il membro non potrà essere cambiato in seguito.",
   regionAdminNoEligibleMembers:
-    "Nessun membro libero ha il ruolo Region Admin. Crea prima un membro con quel ruolo in Membri e autorizzazioni.",
+    "Nessun membro libero ha il ruolo Amministratore di area creator. Crea prima un membro con quel ruolo in Membri e autorizzazioni.",
   regionAdminMemberHint:
-    "Sono elencati solo i membri con il ruolo Region Admin. Il membro non potrà essere cambiato in seguito.",
+    "Sono elencati solo i membri con il ruolo Amministratore di area creator. Il membro non potrà essere cambiato in seguito.",
   teamStructureDisplayName: "Nome visualizzato",
   teamStructureDisplayNameHint: "Mostrato nella struttura del team.",
   teamStructureReportsTo: "Risponde a",
@@ -673,11 +673,11 @@ const th: Copy = {
   teamStructureMemberIneligibleShort: "ไม่มีบทบาท",
   teamStructureOpenMembers: "ไปที่สมาชิกและสิทธิ์",
   teamLeadNoEligibleMembers:
-    "ไม่มีสมาชิกที่ว่างซึ่งมีบทบาท Team Lead โปรดสร้างสมาชิกที่มีบทบาทนี้ในสมาชิกและสิทธิ์ก่อน",
-  teamLeadMemberHint: "แสดงเฉพาะสมาชิกที่มีบทบาท Team Lead และเปลี่ยนสมาชิกภายหลังไม่ได้",
+    "ไม่มีสมาชิกที่ว่างซึ่งมีบทบาทหัวหน้าทีมครีเอเตอร์ โปรดสร้างสมาชิกที่มีบทบาทนี้ในสมาชิกและสิทธิ์ก่อน",
+  teamLeadMemberHint: "แสดงเฉพาะสมาชิกที่มีบทบาทหัวหน้าทีมครีเอเตอร์ และเปลี่ยนสมาชิกภายหลังไม่ได้",
   regionAdminNoEligibleMembers:
-    "ไม่มีสมาชิกที่ว่างซึ่งมีบทบาท Region Admin โปรดสร้างสมาชิกที่มีบทบาทนี้ในสมาชิกและสิทธิ์ก่อน",
-  regionAdminMemberHint: "แสดงเฉพาะสมาชิกที่มีบทบาท Region Admin และเปลี่ยนสมาชิกภายหลังไม่ได้",
+    "ไม่มีสมาชิกที่ว่างซึ่งมีบทบาทผู้ดูแลภูมิภาคครีเอเตอร์ โปรดสร้างสมาชิกที่มีบทบาทนี้ในสมาชิกและสิทธิ์ก่อน",
+  regionAdminMemberHint: "แสดงเฉพาะสมาชิกที่มีบทบาทผู้ดูแลภูมิภาคครีเอเตอร์ และเปลี่ยนสมาชิกภายหลังไม่ได้",
   teamStructureDisplayName: "ชื่อที่แสดง",
   teamStructureDisplayNameHint: "แสดงในโครงสร้างทีม",
   teamStructureReportsTo: "รายงานต่อ",
