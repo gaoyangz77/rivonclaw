@@ -63,8 +63,7 @@ function productDefaults(): Record<string, unknown> {
     __typename: "ShopSettingDefaults",
     csAiEnabled: { ...unsaved, value: { enabled: true, releaseChatAssignment: false } },
     csBusinessPrompt: { ...unsaved, value: "" },
-    csAfterSaleRules: { ...unsaved, value: "" },
-    csAiAfterSaleDecisions: { ...unsaved, value: false, modes: HUMAN_MODES },
+    csAfterSale: { ...unsaved, value: { __typename: "CsAfterSaleSetting", rules: "", modes: HUMAN_MODES } },
     csLogisticsReminders: { ...unsaved, value: { pickupReminderEnabled: false, deliveryFailureReminderEnabled: false } },
     csEscalationRoute: { ...unsaved, value: { escalationChannelId: "", escalationRecipientId: "" } },
     csBadReviewFollowUp: {
@@ -115,11 +114,8 @@ beforeEach(async () => {
       ...(input.csAiEnabled && {
         csAiEnabled: { __typename: "x", ...STAMP, value: input.csAiEnabled },
       }),
-      ...(input.afterSaleDecisionModes && {
-        csAiAfterSaleDecisions: { __typename: "x", ...STAMP, value: true, modes: input.afterSaleDecisionModes },
-      }),
-      ...(typeof input.csAfterSaleRules === "string" && {
-        csAfterSaleRules: { __typename: "x", ...STAMP, value: input.csAfterSaleRules },
+      ...(input.csAfterSale && {
+        csAfterSale: { __typename: "x", ...STAMP, value: { __typename: "CsAfterSaleSetting", ...input.csAfterSale } },
       }),
       ...(input.messageAutoTranslation && {
         csMessageAutoTranslation: { __typename: "x", ...STAMP, value: input.messageAutoTranslation },
@@ -166,37 +162,44 @@ describe("the structured Customer Service groups on the rules page", () => {
     });
   });
 
-  it("saves the refund and return modes of the account setting per kind, never with the old switch", async () => {
+  it("saves the refund and return rules and modes as ONE account setting, with one Save button", async () => {
     defaults = {
       ...defaults,
-      csAfterSaleRules: { __typename: "x", ...STAMP, value: "Approve unused returns within 7 days." },
-      csAiAfterSaleDecisions: { __typename: "x", ...STAMP, value: true, modes: AI_MODES },
+      csAfterSale: {
+        __typename: "x",
+        ...STAMP,
+        value: { __typename: "CsAfterSaleSetting", rules: "Approve unused returns within 7 days.", modes: AI_MODES },
+      },
     };
     await openGroup("Refunds and returns");
-    await screen.findByText("How refunds and returns are decided · Account setting");
-    // The rules text of the same item sits below the modes.
-    await screen.findByText("Refund and return rules · Account setting");
+    await screen.findByText("Refunds and returns · Account setting");
+    // The modes and the rules text sit in the same card.
+    expect(screen.getAllByRole("button", { name: "Save" })).toHaveLength(1);
     const cancellation = screen.getByRole("radiogroup", { name: "Order cancellations" });
     expect(within(cancellation).getByRole("radio", { name: /^AI decides by your rules/ }).getAttribute("aria-checked")).toBe("true");
     fireEvent.click(within(cancellation).getByRole("radio", { name: /^Hand off first/ }));
-    fireEvent.click(screen.getAllByRole("button", { name: "Save" })[0]!);
+    fireEvent.change(screen.getByRole("textbox", { name: "Account refund and return rules" }), {
+      target: { value: "Approve unused returns within 14 days." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await screen.findByText("Account setting saved. Stores that follow it will update shortly.");
-    const [options] = mocks.mutate.mock.calls.find(([o]) => o.mutation === SET_SHOP_SETTING_DEFAULT_MUTATION)!;
-    expect(options.variables.input).toEqual({
-      group: "CS_AI_AFTER_SALE_DECISIONS",
-      afterSaleDecisionModes: {
-        cancellation: "HUMAN_APPROVAL",
-        returnOrReplacement: "AI_DECIDES",
-        refundOnly: "AI_DECIDES",
+    const writes = mocks.mutate.mock.calls.filter(([o]) => o.mutation === SET_SHOP_SETTING_DEFAULT_MUTATION);
+    expect(writes).toHaveLength(1);
+    expect(writes[0]![0].variables.input).toEqual({
+      group: "CS_AFTER_SALE",
+      csAfterSale: {
+        rules: "Approve unused returns within 14 days.",
+        modes: { cancellation: "HUMAN_APPROVAL", returnOrReplacement: "AI_DECIDES", refundOnly: "AI_DECIDES" },
       },
     });
+    expect(entityStore.shopSettingDefaults?.csAfterSale?.value.rules).toBe("Approve unused returns within 14 days.");
   });
 
-  it("shows the refund and return decisions and rules as one item, whose status counts a shop as an exception if either differs", async () => {
-    const source = (group: string, mode: string) => ({
+  it("counts a shop as an exception for refunds and returns when its own source of the group is OWN", async () => {
+    const source = (mode: string) => ({
       __typename: "ShopSettingSourceView",
-      group,
+      group: "CS_AFTER_SALE",
       mode,
       addition: "",
       appliedRevision: 1,
@@ -205,9 +208,9 @@ describe("the structured Customer Service groups on the rules page", () => {
       failureMessage: null,
     });
     const shopsDocs = [
-      { ...shopDoc("a", {}), settingSources: [source("CS_AI_AFTER_SALE_DECISIONS", "INHERIT"), source("CS_AFTER_SALE_RULES", "INHERIT")] },
-      { ...shopDoc("b", {}), settingSources: [source("CS_AI_AFTER_SALE_DECISIONS", "INHERIT"), source("CS_AFTER_SALE_RULES", "OWN")] },
-      { ...shopDoc("c", {}), settingSources: [source("CS_AI_AFTER_SALE_DECISIONS", "OWN"), source("CS_AFTER_SALE_RULES", "INHERIT")] },
+      { ...shopDoc("a", {}), settingSources: [source("INHERIT")] },
+      { ...shopDoc("b", {}), settingSources: [source("OWN")] },
+      { ...shopDoc("c", {}), settingSources: [source("OWN")] },
     ];
     const base = mocks.query.getMockImplementation()!;
     mocks.query.mockImplementation(async (options: { query: unknown }) =>
@@ -216,35 +219,18 @@ describe("the structured Customer Service groups on the rules page", () => {
     render(<CustomerServiceRulesPage />);
     const nav = await screen.findByRole("navigation", { name: "Settings" });
     const item = within(nav).getByText("Refunds and returns").closest("button")!;
-    expect(within(nav).queryByText("AI handles refunds and returns")).toBeNull();
+    expect(within(nav).queryByText("Refund and return rules")).toBeNull();
+    expect(within(nav).queryByText("How refunds and returns are decided")).toBeNull();
     await waitFor(() => expect(within(item).getByText("Account setting · Following: 1 · Exceptions: 2")).toBeTruthy());
-  });
-
-  it("saves the refund and return rules account setting from its text field", async () => {
-    await openGroup("Refunds and returns");
-    await screen.findByText("Refund and return rules · Account setting");
-    expect(screen.queryByRole("button", { name: i18n.t("shopSettings.groups.csBusinessPrompt.platformNote.title") })).toBeNull();
-    const field = screen.getByRole("textbox", { name: "Account refund and return rules" });
-    fireEvent.change(field, { target: { value: "Approve unused returns within 7 days." } });
-    // The rules card is the second of the item; each card saves on its own.
-    fireEvent.click(screen.getAllByRole("button", { name: "Save" })[1]!);
-
-    await screen.findByText("Account setting saved. Stores that follow it will update shortly.");
-    const [options] = mocks.mutate.mock.calls.find(([o]) => o.mutation === SET_SHOP_SETTING_DEFAULT_MUTATION)!;
-    expect(options.variables.input).toEqual({
-      group: "CS_AFTER_SALE_RULES",
-      csAfterSaleRules: "Approve unused returns within 7 days.",
-    });
-    expect(entityStore.shopSettingDefaults?.csAfterSaleRules?.value).toBe("Approve unused returns within 7 days.");
   });
 
   it("will not let a kind be decided by the AI while the account rules are blank", async () => {
     await openGroup("Refunds and returns");
-    await screen.findByText("How refunds and returns are decided · Account setting");
+    await screen.findByText("Refunds and returns · Account setting");
     const refundOnly = screen.getByRole("radiogroup", { name: "Refund only" });
     fireEvent.click(within(refundOnly).getByRole("radio", { name: /^AI decides by your rules/ }));
-    expect((screen.getAllByRole("button", { name: "Save" })[0] as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(i18n.t("shopSettings.groups.csAiAfterSaleDecisions.needsRules"))).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(i18n.t("shopSettings.groups.csAfterSale.needsRules"))).toBeTruthy();
   });
 
   it("shows the platform note above the account business prompt", async () => {

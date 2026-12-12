@@ -1,9 +1,7 @@
 import type { ComponentType } from "react";
-import { TkFormStack } from "../design-system/index.js";
 import type { SettingGroupDescriptor } from "./rules-types.js";
 import { AccountOnlyEntryListItem } from "./AccountOnlyEntryListItem.js";
 import { PerShopEntryListItem } from "./PerShopEntryListItem.js";
-import { SettingGroupBundleListItem } from "./SettingGroupBundleListItem.js";
 import { SettingGroupListItem } from "./SettingGroupListItem.js";
 import { SettingGroupSection } from "./SettingGroupSection.js";
 
@@ -38,33 +36,6 @@ export function registerSettingGroup<TValue>(
     },
     Section: function RegisteredSettingGroup() {
       return <SettingGroupSection descriptor={descriptor} />;
-    },
-  };
-}
-
-/**
- * Bind several descriptors to ONE list item: the row shows the bundle's title and the union of where
- * the shops stand (a shop follows only when it follows every group), and the section stacks each
- * group's own section in the order given, so every group keeps its account setting and exceptions.
- * `id` is the identity in the list; the title is `shopSettings.bundles.<id>.title`.
- */
-export function registerSettingGroupBundle(
-  id: string,
-  descriptors: readonly SettingGroupDescriptor<any>[],
-): SettingGroupRegistration {
-  return {
-    group: id,
-    ListItem: function RegisteredSettingGroupBundleListItem(props) {
-      return <SettingGroupBundleListItem id={id} descriptors={descriptors} {...props} />;
-    },
-    Section: function RegisteredSettingGroupBundle() {
-      return (
-        <TkFormStack>
-          {descriptors.map((descriptor) => (
-            <SettingGroupSection key={descriptor.group} descriptor={descriptor} />
-          ))}
-        </TkFormStack>
-      );
     },
   };
 }

@@ -73,11 +73,32 @@ export type WizardApplyScope = "account" | "shop";
 const BUSINESS_PROMPT_MAX_LENGTH = 10_000;
 const AFTER_SALE_RULES_MAX_LENGTH = 10_000;
 
+/** Who decides each kind of refund and return request (the three kinds of CS_AFTER_SALE). */
+type AfterSaleModes = {
+  cancellation: GQL.CsAfterSaleDecisionMode;
+  returnOrReplacement: GQL.CsAfterSaleDecisionMode;
+  refundOnly: GQL.CsAfterSaleDecisionMode;
+};
+
+const uniformAfterSaleModes = (mode: GQL.CsAfterSaleDecisionMode): AfterSaleModes => ({
+  cancellation: mode,
+  returnOrReplacement: mode,
+  refundOnly: mode,
+});
+
+const modesOf = (modes: AfterSaleModes): AfterSaleModes => ({
+  cancellation: modes.cancellation,
+  returnOrReplacement: modes.returnOrReplacement,
+  refundOnly: modes.refundOnly,
+});
+
+const isAiDecides = (mode: GQL.CsAfterSaleDecisionMode) => mode === GQL.CsAfterSaleDecisionMode.AiDecides;
+
 export interface QuickstartCustomerServiceUpdateInput {
   enabled?: boolean;
   businessPrompt?: string | null;
   afterSaleRules?: string | null;
-  aiAfterSaleDecisionsEnabled?: boolean;
+  afterSaleDecisionModes?: AfterSaleModes;
   pickupReminderEnabled?: boolean;
   deliveryFailureReminderEnabled?: boolean;
   messageAutoTranslation?: GQL.CustomerServiceMessageAutoTranslation;
@@ -108,7 +129,7 @@ export interface QuickstartShopHandle {
       executor?: string | null;
       businessPrompt?: string | null;
       afterSaleRules?: string | null;
-      aiAfterSaleDecisionsEnabled?: boolean | null;
+      afterSaleDecisionModes?: AfterSaleModes | null;
       pickupReminderEnabled?: boolean | null;
       deliveryFailureReminderEnabled?: boolean | null;
       messageAutoTranslation?: GQL.CustomerServiceMessageAutoTranslation | null;
@@ -158,8 +179,7 @@ interface StoreAccountSettingAdapter {
   shopSettingDefaults?: {
     csAiEnabled?: { revision?: number; value?: { enabled?: boolean } } | null;
     csBusinessPrompt?: { revision?: number; value?: string } | null;
-    csAfterSaleRules?: { revision?: number; value?: string } | null;
-    csAiAfterSaleDecisions?: { revision?: number; value?: boolean } | null;
+    csAfterSale?: { revision?: number; value?: { rules?: string; modes?: AfterSaleModes } } | null;
     csLogisticsReminders?: {
       revision?: number;
       value?: { pickupReminderEnabled?: boolean; deliveryFailureReminderEnabled?: boolean };
@@ -503,7 +523,12 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
   });
   const [businessPrompt, setBusinessPrompt] = useState("");
   const [afterSaleRules, setAfterSaleRules] = useState("");
-  const [aiAfterSaleDecisionsEnabled, setAiAfterSaleDecisionsEnabled] = useState(false);
+  // Kept whole so a mixed setting made on the rules page survives the wizard; only the switch replaces it.
+  const [afterSaleModes, setAfterSaleModes] = useState<AfterSaleModes>(
+    uniformAfterSaleModes(GQL.CsAfterSaleDecisionMode.HumanApproval),
+  );
+  // The switch reads "on" only when the AI decides every kind.
+  const aiAfterSaleDecisionsEnabled = Object.values(afterSaleModes).every(isAiDecides);
   const [escalationTriggers, setEscalationTriggers] = useState<CsEscalationTriggers>({
     ...DEFAULT_CS_ESCALATION_TRIGGERS,
   });
@@ -569,17 +594,14 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
     setEscalationTriggers(parseEscalationTriggersFromPrompt(initialPrompt));
     setTriggersDirty(false);
 
-    const existingAfterSale =
-      (defaults?.csAfterSaleRules?.value?.trim() || cs?.afterSaleRules?.trim()) ?? "";
-    setAfterSaleRules(existingAfterSale);
-
-    if (defaults?.csAiAfterSaleDecisions && (defaults.csAiAfterSaleDecisions.revision ?? 0) > 0) {
-      setAiAfterSaleDecisionsEnabled(Boolean(defaults.csAiAfterSaleDecisions.value));
-    } else if (typeof cs?.aiAfterSaleDecisionsEnabled === "boolean") {
-      setAiAfterSaleDecisionsEnabled(cs.aiAfterSaleDecisionsEnabled);
-    } else {
-      setAiAfterSaleDecisionsEnabled(false);
-    }
+    const savedAfterSale =
+      defaults?.csAfterSale && (defaults.csAfterSale.revision ?? 0) > 0 ? defaults.csAfterSale.value : undefined;
+    setAfterSaleRules((savedAfterSale?.rules?.trim() || cs?.afterSaleRules?.trim()) ?? "");
+    setAfterSaleModes(
+      modesOf(
+        savedAfterSale?.modes ?? cs?.afterSaleDecisionModes ?? uniformAfterSaleModes(GQL.CsAfterSaleDecisionMode.HumanApproval),
+      ),
+    );
 
     if (defaults?.csLogisticsReminders && (defaults.csLogisticsReminders.revision ?? 0) > 0) {
       setPickupReminderEnabled(Boolean(defaults.csLogisticsReminders.value?.pickupReminderEnabled));
@@ -869,7 +891,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
       return;
     }
     const trimmedAfterSale = afterSaleRules.trim();
-    if (aiAfterSaleDecisionsEnabled && !trimmedAfterSale) {
+    if (Object.values(afterSaleModes).some(isAiDecides) && !trimmedAfterSale) {
       setSaveError(t("onboardingCs.afterSaleRulesRequiredWhenAuto"));
       return;
     }
@@ -887,23 +909,13 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
             },
             shopServicesInput: { businessPrompt: trimmedPrompt },
           });
-          if (trimmedAfterSale) {
-            await saveSettingGroup({
-              group: GQL.ShopSettingGroup.CsAfterSaleRules,
-              defaultInput: {
-                group: GQL.ShopSettingGroup.CsAfterSaleRules,
-                csAfterSaleRules: trimmedAfterSale,
-              },
-              shopServicesInput: { afterSaleRules: trimmedAfterSale },
-            });
-          }
           await saveSettingGroup({
-            group: GQL.ShopSettingGroup.CsAiAfterSaleDecisions,
+            group: GQL.ShopSettingGroup.CsAfterSale,
             defaultInput: {
-              group: GQL.ShopSettingGroup.CsAiAfterSaleDecisions,
-              aiAfterSaleDecisionsEnabled,
+              group: GQL.ShopSettingGroup.CsAfterSale,
+              csAfterSale: { rules: trimmedAfterSale, modes: afterSaleModes },
             },
-            shopServicesInput: { aiAfterSaleDecisionsEnabled },
+            shopServicesInput: { afterSaleRules: trimmedAfterSale, afterSaleDecisionModes: afterSaleModes },
           });
         } catch (err) {
           if (hasUpgradeRequired(err)) throw err;
@@ -915,7 +927,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
               customerService: {
                 businessPrompt: trimmedPrompt,
                 ...(trimmedAfterSale ? { afterSaleRules: trimmedAfterSale } : {}),
-                aiAfterSaleDecisionsEnabled,
+                afterSaleDecisionModes: afterSaleModes,
               },
             },
           });
@@ -926,7 +938,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
             customerService: {
               businessPrompt: trimmedPrompt,
               ...(trimmedAfterSale ? { afterSaleRules: trimmedAfterSale } : {}),
-              aiAfterSaleDecisionsEnabled,
+              afterSaleDecisionModes: afterSaleModes,
             },
           },
         });
@@ -1454,7 +1466,11 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                       }
                       checked={aiAfterSaleDecisionsEnabled}
                       onChange={(checked) => {
-                        setAiAfterSaleDecisionsEnabled(checked);
+                        setAfterSaleModes(
+                          uniformAfterSaleModes(
+                            checked ? GQL.CsAfterSaleDecisionMode.AiDecides : GQL.CsAfterSaleDecisionMode.HumanApproval,
+                          ),
+                        );
                         setSaveError(null);
                       }}
                     />

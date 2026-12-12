@@ -34,9 +34,6 @@ const en = {
       listOff: "Account setting: Off",
       listOffWithExceptions: "Account setting: Off · Exceptions turned on: {{count}}",
     },
-    bundles: {
-      csAfterSale: { title: "Refunds and returns" },
-    },
     groups: {
       csAiEnabled: {
         title: "AI Customer Service",
@@ -83,18 +80,9 @@ const en = {
           },
         },
       },
-      csAfterSaleRules: {
-        title: "Refund and return rules",
-        cardTitle: "Refund and return rules · Account setting",
-        cardHint: "What the AI follows when a buyer asks for a refund, return, replacement, or cancellation. Changes here apply to every store that follows the account setting.",
-        editorLabel: "Account refund and return rules",
-        shopEditorLabel: "This store's refund and return rules",
-        editorHint: "Describe which cases the AI can approve, which it must hand off to a person, and how to talk to the buyer. The AI always follows these rules, and decides by them for every kind set to “AI decides by your rules” above.",
-        placeholder: "For example: Approve returns within 7 days of delivery if the item is unused. Hand off anything over $200. Reassure the buyer first, then explain the next step.",
-      },
-      csAiAfterSaleDecisions: {
-        title: "How refunds and returns are decided",
-        cardTitle: "How refunds and returns are decided · Account setting",
+      csAfterSale: {
+        title: "Refunds and returns",
+        cardTitle: "Refunds and returns · Account setting",
         cardHint: "For each kind of request, choose whether the AI decides by your rules or hands the request to a person first. Changes here apply to every store that follows the account setting.",
         kinds: {
           cancellation: { label: "Order cancellations" },
@@ -108,6 +96,12 @@ const en = {
         rulesNote: "With blank rules, every kind is handed off to a person first.",
         needsRules: "Add your refund and return rules below before choosing “AI decides by your rules.” Without rules, the AI never approves or rejects a request on its own.",
         describeKind: "{{kind}}: {{mode}}",
+        rules: {
+          editorLabel: "Account refund and return rules",
+          shopEditorLabel: "This store's refund and return rules",
+          editorHint: "Describe which cases the AI can approve, which it must hand off to a person, and how to talk to the buyer. The AI always follows these rules, and decides by them for every kind set to “AI decides by your rules” above.",
+          placeholder: "For example: Approve returns within 7 days of delivery if the item is unused. Hand off anything over $200. Reassure the buyer first, then explain the next step.",
+        },
       },
       csLogisticsReminders: {
         title: "Delivery reminders",
@@ -284,9 +278,6 @@ const zh: ShopSettingTranslations = {
       listOff: "账号设置：关",
       listOffWithExceptions: "账号设置：关 · {{count}} 个店铺例外开着",
     },
-    bundles: {
-      csAfterSale: { title: "退款和退货" },
-    },
     groups: {
       csAiEnabled: {
         title: "AI 客服",
@@ -333,18 +324,9 @@ const zh: ShopSettingTranslations = {
           },
         },
       },
-      csAfterSaleRules: {
-        title: "退款和退货规则",
-        cardTitle: "退款和退货规则 · 账号设置",
-        cardHint: "买家申请退款、退货、换货或取消订单时，AI 按这里的规则办。改这里，所有跟随的店铺一起变。",
-        editorLabel: "账号退款和退货规则",
-        shopEditorLabel: "这家店铺的退款和退货规则",
-        editorHint: "写清楚哪些情况可以同意，哪些必须转人工，以及怎么跟买家说。AI 一直按这些规则办；上面选了「AI 按规则直接处理」的类型，AI 会按它们自己同意或拒绝。",
-        placeholder: "例如：签收后 7 天内、商品没用过的退货可以同意；金额超过 200 元转人工；先安抚买家，再说明下一步。",
-      },
-      csAiAfterSaleDecisions: {
-        title: "退款和退货处理方式",
-        cardTitle: "退款和退货处理方式 · 账号设置",
+      csAfterSale: {
+        title: "退款和退货",
+        cardTitle: "退款和退货 · 账号设置",
         cardHint: "每一类申请分别选：AI 按规则直接处理，还是先转人工。改这里，所有跟随的店铺一起变。",
         kinds: {
           cancellation: { label: "取消订单" },
@@ -358,6 +340,12 @@ const zh: ShopSettingTranslations = {
         rulesNote: "规则为空时，每一类都会先转人工。",
         needsRules: "先写好下面的退款和退货规则，再选「AI 按规则直接处理」。没有规则时 AI 不会自己同意或拒绝。",
         describeKind: "{{kind}}：{{mode}}",
+        rules: {
+          editorLabel: "账号退款和退货规则",
+          shopEditorLabel: "这家店铺的退款和退货规则",
+          editorHint: "写清楚哪些情况可以同意，哪些必须转人工，以及怎么跟买家说。AI 一直按这些规则办；上面选了「AI 按规则直接处理」的类型，AI 会按它们自己同意或拒绝。",
+          placeholder: "例如：签收后 7 天内、商品没用过的退货可以同意；金额超过 200 元转人工；先安抚买家，再说明下一步。",
+        },
       },
       csLogisticsReminders: {
         title: "物流提醒",
@@ -531,9 +519,6 @@ const de: ShopSettingTranslations = {
       listOff: "Kontoeinstellung: aus",
       listOffWithExceptions: "Kontoeinstellung: aus · Ausnahmen, die an sind: {{count}}",
     },
-    bundles: {
-      csAfterSale: { title: "Erstattungen und Rücksendungen" },
-    },
     groups: {
       csAiEnabled: {
         title: "KI-Kundenservice",
@@ -580,18 +565,9 @@ const de: ShopSettingTranslations = {
           },
         },
       },
-      csAfterSaleRules: {
-        title: "Regeln für Erstattungen und Rücksendungen",
-        cardTitle: "Regeln für Erstattungen und Rücksendungen · Kontoeinstellung",
-        cardHint: "Wonach sich die KI richtet, wenn ein Käufer eine Erstattung, Rücksendung, einen Umtausch oder eine Stornierung wünscht. Ändern Sie sie hier, ändern sich alle folgenden Shops mit.",
-        editorLabel: "Erstattungs- und Rücksenderegeln des Kontos",
-        shopEditorLabel: "Erstattungs- und Rücksenderegeln dieses Shops",
-        editorHint: "Schreiben Sie, welche Fälle die KI genehmigen darf, welche sie an eine Person übergeben muss und wie sie mit dem Käufer spricht. Die KI richtet sich immer nach diesen Regeln und entscheidet danach bei jeder Art, die oben auf „KI entscheidet nach Ihren Regeln“ steht.",
-        placeholder: "Zum Beispiel: Rücksendungen innerhalb von 7 Tagen nach Zustellung genehmigen, wenn der Artikel unbenutzt ist; alles über 200 € an eine Person übergeben; den Käufer zuerst beruhigen, dann den nächsten Schritt erklären.",
-      },
-      csAiAfterSaleDecisions: {
-        title: "Wer Erstattungen und Rücksendungen entscheidet",
-        cardTitle: "Wer Erstattungen und Rücksendungen entscheidet · Kontoeinstellung",
+      csAfterSale: {
+        title: "Erstattungen und Rücksendungen",
+        cardTitle: "Erstattungen und Rücksendungen · Kontoeinstellung",
         cardHint: "Wählen Sie für jede Art von Anfrage, ob die KI nach Ihren Regeln entscheidet oder die Anfrage zuerst an eine Person übergibt. Änderungen hier gelten für alle Shops, die der Kontoeinstellung folgen.",
         kinds: {
           cancellation: { label: "Bestellung stornieren" },
@@ -605,6 +581,12 @@ const de: ShopSettingTranslations = {
         rulesNote: "Ohne Regeln wird jede Art zuerst an eine Person übergeben.",
         needsRules: "Tragen Sie unten Ihre Erstattungs- und Rücksenderegeln ein, bevor Sie „KI entscheidet nach Ihren Regeln“ wählen. Ohne Regeln genehmigt oder lehnt die KI nie selbst ab.",
         describeKind: "{{kind}}: {{mode}}",
+        rules: {
+          editorLabel: "Erstattungs- und Rücksenderegeln des Kontos",
+          shopEditorLabel: "Erstattungs- und Rücksenderegeln dieses Shops",
+          editorHint: "Schreiben Sie, welche Fälle die KI genehmigen darf, welche sie an eine Person übergeben muss und wie sie mit dem Käufer spricht. Die KI richtet sich immer nach diesen Regeln und entscheidet danach bei jeder Art, die oben auf „KI entscheidet nach Ihren Regeln“ steht.",
+          placeholder: "Zum Beispiel: Rücksendungen innerhalb von 7 Tagen nach Zustellung genehmigen, wenn der Artikel unbenutzt ist; alles über 200 € an eine Person übergeben; den Käufer zuerst beruhigen, dann den nächsten Schritt erklären.",
+        },
       },
       csLogisticsReminders: {
         title: "Logistikerinnerungen",
@@ -780,9 +762,6 @@ const es: ShopSettingTranslations = {
       listOff: "Configuración de la cuenta: desactivada",
       listOffWithExceptions: "Configuración de la cuenta: desactivada · Excepciones activadas: {{count}}",
     },
-    bundles: {
-      csAfterSale: { title: "Reembolsos y devoluciones" },
-    },
     groups: {
       csAiEnabled: {
         title: "IA de atención al cliente",
@@ -829,18 +808,9 @@ const es: ShopSettingTranslations = {
           },
         },
       },
-      csAfterSaleRules: {
-        title: "Reglas de reembolsos y devoluciones",
-        cardTitle: "Reglas de reembolsos y devoluciones · Configuración de la cuenta",
-        cardHint: "Lo que sigue la IA cuando un comprador pide un reembolso, una devolución, un cambio o una cancelación. Cámbialo aquí y cambian todas las tiendas que lo siguen.",
-        editorLabel: "Reglas de reembolsos y devoluciones de la cuenta",
-        shopEditorLabel: "Reglas de reembolsos y devoluciones de esta tienda",
-        editorHint: "Escribe qué casos puede aprobar la IA, cuáles debe pasar a una persona y cómo hablar con el comprador. La IA siempre sigue estas reglas y decide con ellas en cada tipo que arriba esté en «La IA decide según tus reglas».",
-        placeholder: "Por ejemplo: aprobar devoluciones dentro de 7 días desde la entrega si el artículo no se ha usado; pasar a una persona todo lo que supere 200 €; tranquilizar primero al comprador y luego explicar el siguiente paso.",
-      },
-      csAiAfterSaleDecisions: {
-        title: "Quién decide los reembolsos y devoluciones",
-        cardTitle: "Quién decide los reembolsos y devoluciones · Ajuste de la cuenta",
+      csAfterSale: {
+        title: "Reembolsos y devoluciones",
+        cardTitle: "Reembolsos y devoluciones · Ajuste de la cuenta",
         cardHint: "Para cada tipo de solicitud, elige si la IA decide según tus reglas o primero la pasa a una persona. Los cambios aquí se aplican a todas las tiendas que siguen el ajuste de la cuenta.",
         kinds: {
           cancellation: { label: "Cancelación de pedido" },
@@ -854,6 +824,12 @@ const es: ShopSettingTranslations = {
         rulesNote: "Con las reglas en blanco, todos los tipos pasan primero a una persona.",
         needsRules: "Escribe abajo tus reglas de reembolsos y devoluciones antes de elegir «La IA decide según tus reglas». Sin reglas, la IA nunca aprueba ni rechaza por sí sola.",
         describeKind: "{{kind}}: {{mode}}",
+        rules: {
+          editorLabel: "Reglas de reembolsos y devoluciones de la cuenta",
+          shopEditorLabel: "Reglas de reembolsos y devoluciones de esta tienda",
+          editorHint: "Escribe qué casos puede aprobar la IA, cuáles debe pasar a una persona y cómo hablar con el comprador. La IA siempre sigue estas reglas y decide con ellas en cada tipo que arriba esté en «La IA decide según tus reglas».",
+          placeholder: "Por ejemplo: aprobar devoluciones dentro de 7 días desde la entrega si el artículo no se ha usado; pasar a una persona todo lo que supere 200 €; tranquilizar primero al comprador y luego explicar el siguiente paso.",
+        },
       },
       csLogisticsReminders: {
         title: "Recordatorios de logística",
@@ -1028,9 +1004,6 @@ const fr: ShopSettingTranslations = {
       listOff: "Paramètre du compte : désactivé",
       listOffWithExceptions: "Paramètre du compte : désactivé · Exceptions activées : {{count}}",
     },
-    bundles: {
-      csAfterSale: { title: "Remboursements et retours" },
-    },
     groups: {
       csAiEnabled: {
         title: "IA du service client",
@@ -1077,18 +1050,9 @@ const fr: ShopSettingTranslations = {
           },
         },
       },
-      csAfterSaleRules: {
-        title: "Règles de remboursement et de retour",
-        cardTitle: "Règles de remboursement et de retour · Paramètre du compte",
-        cardHint: "Ce que l'IA suit quand un acheteur demande un remboursement, un retour, un échange ou une annulation. Modifiez-le ici et toutes les boutiques qui le suivent changent avec lui.",
-        editorLabel: "Règles de remboursement et de retour du compte",
-        shopEditorLabel: "Règles de remboursement et de retour de cette boutique",
-        editorHint: "Écrivez quels cas l'IA peut accepter, lesquels elle doit transmettre à une personne et comment parler à l'acheteur. L'IA suit toujours ces règles et décide selon elles pour chaque type réglé sur « L'IA décide selon vos règles » ci-dessus.",
-        placeholder: "Par exemple : accepter les retours dans les 7 jours suivant la livraison si l'article est inutilisé ; transmettre à une personne tout ce qui dépasse 200 € ; rassurer d'abord l'acheteur, puis expliquer la suite.",
-      },
-      csAiAfterSaleDecisions: {
-        title: "Qui décide des remboursements et retours",
-        cardTitle: "Qui décide des remboursements et retours · Réglage du compte",
+      csAfterSale: {
+        title: "Remboursements et retours",
+        cardTitle: "Remboursements et retours · Réglage du compte",
         cardHint: "Pour chaque type de demande, choisissez si l'IA décide selon vos règles ou transmet d'abord la demande à une personne. Les changements ici s'appliquent à toutes les boutiques qui suivent le réglage du compte.",
         kinds: {
           cancellation: { label: "Annulation de commande" },
@@ -1102,6 +1066,12 @@ const fr: ShopSettingTranslations = {
         rulesNote: "Sans règles, chaque type est d'abord transmis à une personne.",
         needsRules: "Écrivez vos règles de remboursement et de retour ci-dessous avant de choisir « L'IA décide selon vos règles ». Sans règles, l'IA n'accepte ni ne refuse jamais seule.",
         describeKind: "{{kind}} : {{mode}}",
+        rules: {
+          editorLabel: "Règles de remboursement et de retour du compte",
+          shopEditorLabel: "Règles de remboursement et de retour de cette boutique",
+          editorHint: "Écrivez quels cas l'IA peut accepter, lesquels elle doit transmettre à une personne et comment parler à l'acheteur. L'IA suit toujours ces règles et décide selon elles pour chaque type réglé sur « L'IA décide selon vos règles » ci-dessus.",
+          placeholder: "Par exemple : accepter les retours dans les 7 jours suivant la livraison si l'article est inutilisé ; transmettre à une personne tout ce qui dépasse 200 € ; rassurer d'abord l'acheteur, puis expliquer la suite.",
+        },
       },
       csLogisticsReminders: {
         title: "Rappels logistiques",
@@ -1278,9 +1248,6 @@ const id: ShopSettingTranslations = {
       listOff: "Pengaturan akun: nonaktif",
       listOffWithExceptions: "Pengaturan akun: nonaktif · Pengecualian yang aktif: {{count}}",
     },
-    bundles: {
-      csAfterSale: { title: "Refund dan retur" },
-    },
     groups: {
       csAiEnabled: {
         title: "AI layanan pelanggan",
@@ -1327,18 +1294,9 @@ const id: ShopSettingTranslations = {
           },
         },
       },
-      csAfterSaleRules: {
-        title: "Aturan refund dan retur",
-        cardTitle: "Aturan refund dan retur · Pengaturan akun",
-        cardHint: "Yang diikuti AI saat pembeli meminta refund, retur, penukaran, atau pembatalan. Ubah di sini, semua toko yang mengikuti ikut berubah.",
-        editorLabel: "Aturan refund dan retur akun",
-        shopEditorLabel: "Aturan refund dan retur toko ini",
-        editorHint: "Tulis kasus mana yang boleh disetujui AI, mana yang harus diserahkan ke orang, dan cara berbicara dengan pembeli. AI selalu mengikuti aturan ini dan memutuskan dengannya untuk setiap jenis yang di atas diatur \"AI memutuskan sesuai aturan Anda\".",
-        placeholder: "Contoh: setujui retur dalam 7 hari sejak barang diterima jika barang belum dipakai; serahkan ke orang jika nilainya di atas Rp3.000.000; tenangkan pembeli dulu, lalu jelaskan langkah berikutnya.",
-      },
-      csAiAfterSaleDecisions: {
-        title: "Siapa yang memutuskan refund dan retur",
-        cardTitle: "Siapa yang memutuskan refund dan retur · Pengaturan akun",
+      csAfterSale: {
+        title: "Refund dan retur",
+        cardTitle: "Refund dan retur · Pengaturan akun",
         cardHint: "Untuk tiap jenis permintaan, pilih apakah AI memutuskan sesuai aturan Anda atau menyerahkannya ke orang lebih dulu. Perubahan di sini berlaku untuk semua toko yang mengikuti pengaturan akun.",
         kinds: {
           cancellation: { label: "Pembatalan pesanan" },
@@ -1352,6 +1310,12 @@ const id: ShopSettingTranslations = {
         rulesNote: "Jika aturan kosong, setiap jenis diserahkan ke orang lebih dulu.",
         needsRules: "Tulis aturan refund dan retur di bawah sebelum memilih \"AI memutuskan sesuai aturan Anda\". Tanpa aturan, AI tidak pernah menyetujui atau menolak sendiri.",
         describeKind: "{{kind}}: {{mode}}",
+        rules: {
+          editorLabel: "Aturan refund dan retur akun",
+          shopEditorLabel: "Aturan refund dan retur toko ini",
+          editorHint: "Tulis kasus mana yang boleh disetujui AI, mana yang harus diserahkan ke orang, dan cara berbicara dengan pembeli. AI selalu mengikuti aturan ini dan memutuskan dengannya untuk setiap jenis yang di atas diatur \"AI memutuskan sesuai aturan Anda\".",
+          placeholder: "Contoh: setujui retur dalam 7 hari sejak barang diterima jika barang belum dipakai; serahkan ke orang jika nilainya di atas Rp3.000.000; tenangkan pembeli dulu, lalu jelaskan langkah berikutnya.",
+        },
       },
       csLogisticsReminders: {
         title: "Pengingat logistik",
@@ -1526,9 +1490,6 @@ const it: ShopSettingTranslations = {
       listOff: "Impostazione dell'account: disattivata",
       listOffWithExceptions: "Impostazione dell'account: disattivata · Eccezioni attive: {{count}}",
     },
-    bundles: {
-      csAfterSale: { title: "Rimborsi e resi" },
-    },
     groups: {
       csAiEnabled: {
         title: "IA del servizio clienti",
@@ -1575,18 +1536,9 @@ const it: ShopSettingTranslations = {
           },
         },
       },
-      csAfterSaleRules: {
-        title: "Regole per rimborsi e resi",
-        cardTitle: "Regole per rimborsi e resi · Impostazione dell'account",
-        cardHint: "Ciò che l'AI segue quando un acquirente chiede un rimborso, un reso, una sostituzione o un annullamento. Modificalo qui e cambiano tutti i negozi che lo seguono.",
-        editorLabel: "Regole per rimborsi e resi dell'account",
-        shopEditorLabel: "Regole per rimborsi e resi di questo negozio",
-        editorHint: "Scrivi quali casi l'AI può approvare, quali deve passare a una persona e come parlare all'acquirente. L'AI segue sempre queste regole e decide con esse per ogni tipo impostato su «L'AI decide secondo le tue regole» qui sopra.",
-        placeholder: "Ad esempio: approvare i resi entro 7 giorni dalla consegna se l'articolo non è usato; passare a una persona tutto ciò che supera 200 €; prima rassicurare l'acquirente, poi spiegare il passo successivo.",
-      },
-      csAiAfterSaleDecisions: {
-        title: "Chi decide su rimborsi e resi",
-        cardTitle: "Chi decide su rimborsi e resi · Impostazione dell'account",
+      csAfterSale: {
+        title: "Rimborsi e resi",
+        cardTitle: "Rimborsi e resi · Impostazione dell'account",
         cardHint: "Per ogni tipo di richiesta, scegli se l'AI decide secondo le tue regole o la passa prima a una persona. Le modifiche qui valgono per tutti i negozi che seguono l'impostazione dell'account.",
         kinds: {
           cancellation: { label: "Annullamento ordine" },
@@ -1600,6 +1552,12 @@ const it: ShopSettingTranslations = {
         rulesNote: "Con le regole vuote, ogni tipo passa prima a una persona.",
         needsRules: "Scrivi qui sotto le tue regole su rimborsi e resi prima di scegliere «L'AI decide secondo le tue regole». Senza regole, l'AI non approva né rifiuta mai da sola.",
         describeKind: "{{kind}}: {{mode}}",
+        rules: {
+          editorLabel: "Regole per rimborsi e resi dell'account",
+          shopEditorLabel: "Regole per rimborsi e resi di questo negozio",
+          editorHint: "Scrivi quali casi l'AI può approvare, quali deve passare a una persona e come parlare all'acquirente. L'AI segue sempre queste regole e decide con esse per ogni tipo impostato su «L'AI decide secondo le tue regole» qui sopra.",
+          placeholder: "Ad esempio: approvare i resi entro 7 giorni dalla consegna se l'articolo non è usato; passare a una persona tutto ciò che supera 200 €; prima rassicurare l'acquirente, poi spiegare il passo successivo.",
+        },
       },
       csLogisticsReminders: {
         title: "Promemoria logistici",
@@ -1775,9 +1733,6 @@ const th: ShopSettingTranslations = {
       listOff: "การตั้งค่าบัญชี: ปิด",
       listOffWithExceptions: "การตั้งค่าบัญชี: ปิด · ข้อยกเว้นที่เปิดอยู่: {{count}}",
     },
-    bundles: {
-      csAfterSale: { title: "การคืนเงินและการคืนสินค้า" },
-    },
     groups: {
       csAiEnabled: {
         title: "AI บริการลูกค้า",
@@ -1824,18 +1779,9 @@ const th: ShopSettingTranslations = {
           },
         },
       },
-      csAfterSaleRules: {
-        title: "กฎการคืนเงินและการคืนสินค้า",
-        cardTitle: "กฎการคืนเงินและการคืนสินค้า · การตั้งค่าบัญชี",
-        cardHint: "สิ่งที่เอไอทำตามเมื่อผู้ซื้อขอคืนเงิน คืนสินค้า เปลี่ยนสินค้า หรือยกเลิกคำสั่งซื้อ แก้ที่นี่ ร้านค้าที่ใช้ตามทุกร้านจะเปลี่ยนไปด้วย",
-        editorLabel: "กฎการคืนเงินและการคืนสินค้าของบัญชี",
-        shopEditorLabel: "กฎการคืนเงินและการคืนสินค้าของร้านนี้",
-        editorHint: "เขียนว่ากรณีไหนเอไออนุมัติได้ กรณีไหนต้องส่งต่อให้คน และควรพูดกับผู้ซื้ออย่างไร เอไอทำตามกฎนี้เสมอ และตัดสินตามกฎนี้สำหรับทุกประเภทที่ตั้งไว้ด้านบนเป็น “เอไอตัดสินตามกฎของคุณ”",
-        placeholder: "ตัวอย่าง: อนุมัติการคืนสินค้าภายใน 7 วันหลังได้รับของหากยังไม่ได้ใช้ ส่งต่อให้คนหากเกิน 7,000 บาท ปลอบผู้ซื้อก่อน แล้วอธิบายขั้นตอนต่อไป",
-      },
-      csAiAfterSaleDecisions: {
-        title: "ใครเป็นผู้ตัดสินการคืนเงินและการคืนสินค้า",
-        cardTitle: "ใครเป็นผู้ตัดสินการคืนเงินและการคืนสินค้า · การตั้งค่าบัญชี",
+      csAfterSale: {
+        title: "การคืนเงินและการคืนสินค้า",
+        cardTitle: "การคืนเงินและการคืนสินค้า · การตั้งค่าบัญชี",
         cardHint: "เลือกสำหรับคำขอแต่ละประเภทว่าให้เอไอตัดสินตามกฎของคุณ หรือส่งต่อให้คนก่อน การเปลี่ยนที่นี่มีผลกับทุกร้านที่ใช้ตามการตั้งค่าบัญชี",
         kinds: {
           cancellation: { label: "ยกเลิกคำสั่งซื้อ" },
@@ -1849,6 +1795,12 @@ const th: ShopSettingTranslations = {
         rulesNote: "ถ้ากฎว่างอยู่ ทุกประเภทจะส่งต่อให้คนก่อน",
         needsRules: "เขียนกฎการคืนเงินและการคืนสินค้าด้านล่างก่อนเลือก “เอไอตัดสินตามกฎของคุณ” ถ้าไม่มีกฎ เอไอจะไม่อนุมัติหรือปฏิเสธเอง",
         describeKind: "{{kind}}: {{mode}}",
+        rules: {
+          editorLabel: "กฎการคืนเงินและการคืนสินค้าของบัญชี",
+          shopEditorLabel: "กฎการคืนเงินและการคืนสินค้าของร้านนี้",
+          editorHint: "เขียนว่ากรณีไหนเอไออนุมัติได้ กรณีไหนต้องส่งต่อให้คน และควรพูดกับผู้ซื้ออย่างไร เอไอทำตามกฎนี้เสมอ และตัดสินตามกฎนี้สำหรับทุกประเภทที่ตั้งไว้ด้านบนเป็น “เอไอตัดสินตามกฎของคุณ”",
+          placeholder: "ตัวอย่าง: อนุมัติการคืนสินค้าภายใน 7 วันหลังได้รับของหากยังไม่ได้ใช้ ส่งต่อให้คนหากเกิน 7,000 บาท ปลอบผู้ซื้อก่อน แล้วอธิบายขั้นตอนต่อไป",
+        },
       },
       csLogisticsReminders: {
         title: "การเตือนด้านโลจิสติกส์",

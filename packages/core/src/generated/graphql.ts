@@ -8854,6 +8854,19 @@ export interface CsAfterSaleDecisionModesInput {
   returnOrReplacement: CsAfterSaleDecisionMode;
 }
 
+/** After-sale handling as one setting (ADR-167 amendment): the seller's after-sale rules and how the AI handles each kind of after-sale request. */
+export interface CsAfterSaleSetting {
+  modes: CsAfterSaleDecisionModes;
+  /** The seller's after-sale rules text (blank when none). */
+  rules: Scalars["String"]["output"];
+}
+
+export interface CsAfterSaleSettingInput {
+  modes: CsAfterSaleDecisionModesInput;
+  /** The seller's after-sale rules text (blank when none). */
+  rules: Scalars["String"]["input"];
+}
+
 /** Ephemeral customer-service conversation signal pushed to desktop. The platform API remains the source of truth for messages and conversation state. */
 export interface CsConversationSignal {
   /** Whether desktop should let the local AI agent run for this conversation. False means skip automation. */
@@ -15006,7 +15019,7 @@ export interface Mutation {
   assignAffiliateBusinessDeveloperToBackend: AffiliateBusinessDeveloper;
   assignAffiliateEmailAccount: EmailAccountBinding;
   assignAffiliateWhatsAppAccount: WhatsAppAccountBinding;
-  /** Give a recipient to a person of the account (the main account or an active member with chat access), or take the assignment away (userId null). Account owner only. Its messages then run as that person; unassigned, they run as an unassigned contact with the bot manager's tools. Assigning a WeChat recipient also makes the person the account's manager. A change of person starts a new, empty chat for the recipient and archives the old one. The recipient's status (approved, rejected) is untouched. */
+  /** Give a recipient to a person of the account (the main account or an active member with chat access), or take the assignment away (userId null). Account owner only. Its messages then run as that person; unassigned, they run as an unassigned contact with read-only tools (INTERNAL_READ, ADR-168). Assigning a WeChat recipient also makes the person the account's manager. A change of person starts a new, empty chat for the recipient and archives the old one. The recipient's status (approved, rejected) is untouched. */
   assignChannelPeer: AgentChannelPeer;
   /** Admin-only: set an account's Copilot plan (a level, or Enterprise with its numbers) for a period. */
   assignCopilotPlan: BillingSubscription;
@@ -20289,16 +20302,24 @@ export interface SetShopSettingDefaultInput {
   affiliateBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
   /** AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS */
   affiliateSampleReviewInstructions?: InputMaybe<Scalars["String"]["input"]>;
-  /** CS_AI_AFTER_SALE_DECISIONS (ADR-167) */
+  /**
+   * CS_AI_AFTER_SALE_DECISIONS (ADR-167), retired: stored as the modes of the CS_AFTER_SALE default.
+   * @deprecated Use csAfterSale with group CS_AFTER_SALE.
+   */
   afterSaleDecisionModes?: InputMaybe<CsAfterSaleDecisionModesInput>;
   /**
-   * CS_AI_AFTER_SALE_DECISIONS, the legacy switch: sets all three modes. Do not send together with afterSaleDecisionModes.
-   * @deprecated Use afterSaleDecisionModes (ADR-167).
+   * CS_AI_AFTER_SALE_DECISIONS, the legacy switch, retired: stored as the modes of the CS_AFTER_SALE default.
+   * @deprecated Use csAfterSale with group CS_AFTER_SALE.
    */
   aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** CS_BAD_REVIEW_FOLLOW_UP. Omitted nested fields take the shop defaults. */
   badReviewFollowUp?: InputMaybe<ReviewOptimizationSettingsInput>;
-  /** CS_AFTER_SALE_RULES */
+  /** CS_AFTER_SALE: the after-sale rules and the three decision modes, set together. */
+  csAfterSale?: InputMaybe<CsAfterSaleSettingInput>;
+  /**
+   * CS_AFTER_SALE_RULES, retired: stored as the rules of the CS_AFTER_SALE default.
+   * @deprecated Use csAfterSale with group CS_AFTER_SALE.
+   */
   csAfterSaleRules?: InputMaybe<Scalars["String"]["input"]>;
   /** CS_AI_ENABLED */
   csAiEnabled?: InputMaybe<ShopSettingCsAiEnabledInput>;
@@ -20340,7 +20361,7 @@ export interface Shop {
   region?: Maybe<ShopRegion>;
   revokedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   services: ShopServiceConfig;
-  /** One entry per setting group; OWN when the shop has no recorded source for it. */
+  /** One entry per setting group; OWN when the shop has no recorded source for it. CS_AI_AFTER_SALE_DECISIONS and CS_AFTER_SALE_RULES are retired and report the source of CS_AFTER_SALE. */
   settingSources: Array<ShopSettingSourceView>;
   shopName: Scalars["String"]["output"];
   /** IANA timezone used for shop-local platform analytics dates */
@@ -20470,7 +20491,7 @@ export interface ShopSettingAffiliateAiEnabledDefault {
   value: Scalars["Boolean"]["output"];
 }
 
-/** Account default of CS_AI_AFTER_SALE_DECISIONS (ADR-167): how the AI handles each kind of after-sale request. Stored as the modes; an account that has not been migrated yet still holds the old boolean, which reads as all three modes on one value. */
+/** Account default of CS_AI_AFTER_SALE_DECISIONS (ADR-167), retired into CS_AFTER_SALE: a read-only mirror of csAfterSale (same revision and updatedAt). Stored as the modes; an account that has not been migrated yet still holds the old boolean, which reads as all three modes on one value. */
 export interface ShopSettingAiAfterSaleDecisionsDefault {
   /** How the AI handles each kind of after-sale request. */
   modes: CsAfterSaleDecisionModes;
@@ -20497,6 +20518,14 @@ export interface ShopSettingBadReviewFollowUpDefault {
   revision: Scalars["Int"]["output"];
   updatedAt: Scalars["DateTimeISO"]["output"];
   value: ReviewOptimizationSettings;
+}
+
+/** Account default of CS_AFTER_SALE: the after-sale rules and the decision modes as one value. */
+export interface ShopSettingCsAfterSaleDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: CsAfterSaleSetting;
 }
 
 /** AI Customer Service on or off. releaseChatAssignment only matters when it is off: also stop TikTok assigning chats to the owner account. */
@@ -20539,7 +20568,10 @@ export interface ShopSettingDefaults {
   affiliateDecisionThresholds?: Maybe<ShopSettingDecisionThresholdsDefault>;
   affiliateSamplePerformanceFollowUp?: Maybe<ShopSettingSamplePerformanceFollowUpDefault>;
   affiliateSampleReviewInstructions?: Maybe<ShopSettingTextDefault>;
+  csAfterSale?: Maybe<ShopSettingCsAfterSaleDefault>;
+  /** @deprecated Merged into csAfterSale: read csAfterSale.value.rules. */
   csAfterSaleRules?: Maybe<ShopSettingTextDefault>;
+  /** @deprecated Merged into csAfterSale: read csAfterSale.value.modes. */
   csAiAfterSaleDecisions?: Maybe<ShopSettingAiAfterSaleDecisionsDefault>;
   csAiEnabled?: Maybe<ShopSettingCsAiEnabledDefault>;
   csBadReviewFollowUp?: Maybe<ShopSettingBadReviewFollowUpDefault>;
@@ -20575,6 +20607,7 @@ export const ShopSettingGroup = {
   AffiliateDecisionThresholds: "AFFILIATE_DECISION_THRESHOLDS",
   AffiliateSamplePerformanceFollowUp: "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP",
   AffiliateSampleReviewInstructions: "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS",
+  CsAfterSale: "CS_AFTER_SALE",
   CsAfterSaleRules: "CS_AFTER_SALE_RULES",
   CsAiAfterSaleDecisions: "CS_AI_AFTER_SALE_DECISIONS",
   CsAiEnabled: "CS_AI_ENABLED",

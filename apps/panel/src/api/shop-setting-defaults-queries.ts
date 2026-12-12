@@ -55,20 +55,17 @@ export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
         }
       }
     }
-    csAiAfterSaleDecisions {
+    csAfterSale {
       revision
       updatedAt
-      value
-      modes {
-        cancellation
-        returnOrReplacement
-        refundOnly
+      value {
+        rules
+        modes {
+          cancellation
+          returnOrReplacement
+          refundOnly
+        }
       }
-    }
-    csAfterSaleRules {
-      revision
-      updatedAt
-      value
     }
     csBusinessPrompt {
       revision

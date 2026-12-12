@@ -110,7 +110,7 @@ function createMockShop(overrides?: {
   csDeviceId?: string | null;
   businessPrompt?: string | null;
   afterSaleRules?: string | null;
-  aiAfterSaleDecisionsEnabled?: boolean | null;
+  afterSaleDecisionModes?: AfterSaleModes | null;
   pickupReminderEnabled?: boolean | null;
   deliveryFailureReminderEnabled?: boolean | null;
   messageAutoTranslation?: GQL.CustomerServiceMessageAutoTranslation | null;
@@ -123,7 +123,7 @@ function createMockShop(overrides?: {
     csDeviceId: overrides?.csDeviceId ?? null,
     businessPrompt: overrides?.businessPrompt ?? null,
     afterSaleRules: overrides?.afterSaleRules ?? null,
-    aiAfterSaleDecisionsEnabled: overrides?.aiAfterSaleDecisionsEnabled ?? null,
+    afterSaleDecisionModes: overrides?.afterSaleDecisionModes ?? null,
     pickupReminderEnabled: overrides?.pickupReminderEnabled ?? null,
     deliveryFailureReminderEnabled: overrides?.deliveryFailureReminderEnabled ?? null,
     messageAutoTranslation: overrides?.messageAutoTranslation ?? null,
@@ -161,8 +161,8 @@ function createMockShop(overrides?: {
       if (cs.enabled !== undefined) state.enabled = cs.enabled;
       if (cs.businessPrompt !== undefined) state.businessPrompt = cs.businessPrompt;
       if (cs.afterSaleRules !== undefined) state.afterSaleRules = cs.afterSaleRules;
-      if (cs.aiAfterSaleDecisionsEnabled !== undefined) {
-        state.aiAfterSaleDecisionsEnabled = cs.aiAfterSaleDecisionsEnabled;
+      if (cs.afterSaleDecisionModes !== undefined) {
+        state.afterSaleDecisionModes = cs.afterSaleDecisionModes;
       }
       if (cs.pickupReminderEnabled !== undefined) {
         state.pickupReminderEnabled = cs.pickupReminderEnabled;
@@ -210,6 +210,21 @@ function createMockShop(overrides?: {
     update,
   };
 }
+
+type AfterSaleModes = {
+  cancellation: GQL.CsAfterSaleDecisionMode;
+  returnOrReplacement: GQL.CsAfterSaleDecisionMode;
+  refundOnly: GQL.CsAfterSaleDecisionMode;
+};
+const { AiDecides, HumanApproval } = GQL.CsAfterSaleDecisionMode;
+const ALL_HUMAN: AfterSaleModes = {
+  cancellation: HumanApproval,
+  returnOrReplacement: HumanApproval,
+  refundOnly: HumanApproval,
+};
+const ALL_AI: AfterSaleModes = { cancellation: AiDecides, returnOrReplacement: AiDecides, refundOnly: AiDecides };
+/** Set by a seller on the rules page: the AI decides cancellations and refund-only, a person the rest. */
+const MIXED: AfterSaleModes = { cancellation: AiDecides, returnOrReplacement: HumanApproval, refundOnly: AiDecides };
 
 describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", () => {
   beforeEach(async () => {
@@ -314,7 +329,11 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
           customerService: {
             businessPrompt: expect.stringContaining("3C 数码"),
             afterSaleRules: expect.stringContaining("签收 7 天内"),
-            aiAfterSaleDecisionsEnabled: true,
+            afterSaleDecisionModes: {
+              cancellation: "AI_DECIDES",
+              returnOrReplacement: "AI_DECIDES",
+              refundOnly: "AI_DECIDES",
+            },
           },
         },
       });
@@ -385,7 +404,7 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     const shop1 = createMockShop({ id: "s1", shopName: "GlowLab US" });
     const shop2 = createMockShop({ id: "s2", shopName: "GlowLab UK" });
     mockEntityStore.shops = [shop1.shop, shop2.shop];
-    const setDefault = vi.fn(async () => {});
+    const setDefault = vi.fn(async (_input: { group: GQL.ShopSettingGroup }) => {});
     const followDefault = vi.fn(async () => {});
     const ensureRunner = vi.fn(async () => "assigned");
     mockEntityStore.setShopSettingDefault = setDefault;
@@ -407,10 +426,19 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
       group: GQL.ShopSettingGroup.CsBusinessPrompt,
       csBusinessPrompt: expect.any(String),
     });
-    expect(setDefault).toHaveBeenCalledWith({
-      group: GQL.ShopSettingGroup.CsAiAfterSaleDecisions,
-      aiAfterSaleDecisionsEnabled: false,
-    });
+    // Refund and return is ONE write: the rules and the modes together.
+    const afterSaleWrites = setDefault.mock.calls.filter(
+      ([input]) => input.group === GQL.ShopSettingGroup.CsAfterSale,
+    );
+    expect(afterSaleWrites).toEqual([
+      [{ group: GQL.ShopSettingGroup.CsAfterSale, csAfterSale: { rules: "", modes: ALL_HUMAN } }],
+    ]);
+    expect(setDefault).not.toHaveBeenCalledWith(
+      expect.objectContaining({ group: "CS_AFTER_SALE_RULES" }),
+    );
+    expect(setDefault).not.toHaveBeenCalledWith(
+      expect.objectContaining({ group: "CS_AI_AFTER_SALE_DECISIONS" }),
+    );
     expect(followDefault).toHaveBeenCalledWith(GQL.ShopSettingGroup.CsBusinessPrompt, ["s1", "s2"]);
     expect(shop1.update).not.toHaveBeenCalled();
 
@@ -438,6 +466,67 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     });
     expect(ensureRunner).toHaveBeenCalledWith("s1", "CUSTOMER_SERVICE");
     expect(ensureRunner).toHaveBeenCalledWith("s2", "CUSTOMER_SERVICE");
+  });
+
+  describe("refund and return (CS_AFTER_SALE) on step 1", () => {
+    async function saveStep1(defaults: Record<string, unknown>, toggleSwitch: boolean) {
+      installMockHost(["backendChannels"]);
+      const shop1 = createMockShop({ id: "s1" });
+      const shop2 = createMockShop({ id: "s2" });
+      mockEntityStore.shops = [shop1.shop, shop2.shop];
+      mockEntityStore.shopSettingDefaults = defaults;
+      const setDefault = vi.fn(async (_input: { group: GQL.ShopSettingGroup; csAfterSale?: unknown }) => {});
+      mockEntityStore.setShopSettingDefault = setDefault;
+      mockEntityStore.followShopSettingDefault = vi.fn(async () => {});
+      render(
+        <CustomerServiceQuickstartWizard isOpen onClose={vi.fn()} shop={shop1.shop} isDemo={false} />,
+      );
+      if (toggleSwitch) {
+        fireEvent.click(screen.getByRole("checkbox", { name: /AI 是否可直接同意 \/ 拒绝退款退货/ }));
+      }
+      fireEvent.click(screen.getByRole("button", { name: "保存规则并下一步" }));
+      await waitFor(() => {
+        expect(screen.getByTestId("cs-wizard-step-2")).toBeTruthy();
+      });
+      return setDefault.mock.calls
+        .map(([input]) => input)
+        .filter((input) => input.group === GQL.ShopSettingGroup.CsAfterSale);
+    }
+
+    const saved = (modes: AfterSaleModes) => ({
+      revision: 2,
+      value: { rules: "Approve unused returns within 7 days.", modes },
+    });
+
+    it("keeps a mixed setting untouched when the switch is not used, in the same single write as the rules", async () => {
+      const writes = await saveStep1({ csAfterSale: saved(MIXED) }, false);
+      expect(writes).toEqual([
+        {
+          group: GQL.ShopSettingGroup.CsAfterSale,
+          csAfterSale: { rules: "Approve unused returns within 7 days.", modes: MIXED },
+        },
+      ]);
+    });
+
+    it("writes the AI deciding every kind when the switch is turned on", async () => {
+      const writes = await saveStep1({ csAfterSale: saved(MIXED) }, true);
+      expect(writes).toEqual([
+        {
+          group: GQL.ShopSettingGroup.CsAfterSale,
+          csAfterSale: { rules: "Approve unused returns within 7 days.", modes: ALL_AI },
+        },
+      ]);
+    });
+
+    it("writes a person approving every kind when the switch is turned off", async () => {
+      const writes = await saveStep1({ csAfterSale: saved(ALL_AI) }, true);
+      expect(writes).toEqual([
+        {
+          group: GQL.ShopSettingGroup.CsAfterSale,
+          csAfterSale: { rules: "Approve unused returns within 7 days.", modes: ALL_HUMAN },
+        },
+      ]);
+    });
   });
 
   it("saves only to the selected shop when switched to '仅当前店铺'", async () => {

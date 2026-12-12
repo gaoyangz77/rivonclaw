@@ -116,23 +116,6 @@ export function tallyRows(
   };
 }
 
-/**
- * Where the shops stand for a bundle of groups shown as one list item: a shop follows only when it
- * follows the account setting of every group in the bundle, and is an exception when it has its own
- * value (or an addition) in any of them. `rowsByGroup` holds one row list per group, each over all
- * shops in the same order.
- */
-export function tallyBundleRows(
-  rowsByGroup: readonly (readonly ShopSettingRow<unknown>[])[],
-): Pick<SourceTally, "following" | "exceptions"> {
-  const shopCount = rowsByGroup[0]?.length ?? 0;
-  let exceptions = 0;
-  for (let index = 0; index < shopCount; index += 1) {
-    if (rowsByGroup.some((rows) => rows[index].mode !== Inherit)) exceptions += 1;
-  }
-  return { following: shopCount - exceptions, exceptions };
-}
-
 /** The shops that do not simply follow the account setting: OWN and APPEND. */
 export function exceptionRows<TValue>(rows: readonly ShopSettingRow<TValue>[]): ShopSettingRow<TValue>[] {
   return rows.filter((row) => row.mode === Own || row.mode === Append);

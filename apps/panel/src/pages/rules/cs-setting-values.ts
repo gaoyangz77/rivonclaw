@@ -351,9 +351,57 @@ export function anyAfterSaleAiDecides(value: AfterSaleDecisionModesValue): boole
 
 export function describeAfterSaleDecisionModes(value: AfterSaleDecisionModesValue, t: TFunction): string {
   return AFTER_SALE_REQUEST_KINDS.map((kind) =>
-    t("shopSettings.groups.csAiAfterSaleDecisions.describeKind", {
-      kind: t(`shopSettings.groups.csAiAfterSaleDecisions.kinds.${kind}.label`),
-      mode: t(`shopSettings.groups.csAiAfterSaleDecisions.modes.${value[kind]}.title`),
+    t("shopSettings.groups.csAfterSale.describeKind", {
+      kind: t(`shopSettings.groups.csAfterSale.kinds.${kind}.label`),
+      mode: t(`shopSettings.groups.csAfterSale.modes.${value[kind]}.title`),
     }),
   ).join(" · ");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Refund and return (CS_AFTER_SALE): the rules and the decision modes as one value
+
+/** The seller's refund and return rules and who decides each kind of request. */
+export interface CsAfterSaleValue {
+  rules: string;
+  modes: AfterSaleDecisionModesValue;
+}
+
+/** An account setting written for the first time: no rules, and a person approves every kind. */
+export const EMPTY_CS_AFTER_SALE: CsAfterSaleValue = {
+  rules: "",
+  modes: EMPTY_AFTER_SALE_DECISION_MODES,
+};
+
+/** Copy an account default (a GraphQL object or store node) into plain data. */
+export function csAfterSaleFromDefault(value: { rules: string; modes: AfterSaleDecisionModesValue }): CsAfterSaleValue {
+  return { rules: value.rules, modes: afterSaleDecisionModesOf(value.modes) };
+}
+
+/** The mutation input of one value, for the account default. */
+export function csAfterSaleInput(value: CsAfterSaleValue): GQL.CsAfterSaleSettingInput {
+  return { rules: value.rules, modes: afterSaleDecisionModesOf(value.modes) };
+}
+
+/** A shop's effective rules and modes; the backend reports both on every shop. */
+export function readShopCsAfterSale(shop: Shop): CsAfterSaleValue {
+  return {
+    rules: shop.services?.customerService?.afterSaleRules ?? "",
+    modes: readShopAfterSaleDecisionModes(shop),
+  };
+}
+
+export function sameCsAfterSale(a: CsAfterSaleValue, b: CsAfterSaleValue): boolean {
+  return a.rules === b.rules && sameAfterSaleDecisionModes(a.modes, b.modes);
+}
+
+/** The AI decides only within the rules, so no kind can be on AI_DECIDES while they are blank. */
+export function validateCsAfterSale(value: CsAfterSaleValue, t: TFunction): string | null {
+  return anyAfterSaleAiDecides(value.modes) && value.rules.trim() === ""
+    ? t("shopSettings.groups.csAfterSale.needsRules")
+    : null;
+}
+
+export function describeCsAfterSale(value: CsAfterSaleValue, t: TFunction): string {
+  return describeAfterSaleDecisionModes(value.modes, t);
 }
