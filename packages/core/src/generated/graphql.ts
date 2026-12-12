@@ -24,6 +24,37 @@ export interface Scalars {
   Upload: { input: any; output: any };
 }
 
+/** One field before and after a change, as text the person can read. */
+export interface AccountChatFieldChange {
+  after: Scalars["String"]["output"];
+  /** The value before; `none` when there was none. */
+  before: Scalars["String"]["output"];
+  field: Scalars["String"]["output"];
+}
+
+export interface AccountChatMember {
+  disabled: Scalars["Boolean"]["output"];
+  email: Scalars["String"]["output"];
+  id: Scalars["String"]["output"];
+  name?: Maybe<Scalars["String"]["output"]>;
+  roleId?: Maybe<Scalars["String"]["output"]>;
+  roleName?: Maybe<Scalars["String"]["output"]>;
+  /** What the member may open now: the role's scopes limited by the account's plan. */
+  scopes: Array<PermissionScope>;
+}
+
+export interface AccountChatRole {
+  id: Scalars["String"]["output"];
+  /** A built-in role: it cannot be edited or deleted. */
+  isSystem: Scalars["Boolean"]["output"];
+  /** How many members have this role. */
+  memberCount: Scalars["Int"]["output"];
+  name: Scalars["String"]["output"];
+  /** What a member with this role may open: sections of the product. */
+  scopes: Array<PermissionScope>;
+  systemKey?: Maybe<AccountSystemRoleKey>;
+}
+
 export interface AccountLlmBillingStatus {
   entitlement: BillingEntitlementStatus;
   planId?: Maybe<BillingPlanId>;
@@ -44,6 +75,22 @@ export interface AccountMember {
   scopes: Array<PermissionScope>;
 }
 
+/** LIST: the members. UPDATE: change a member's role, name, or whether the member can sign in. Never sets a password. */
+export const AccountMemberOperation = {
+  List: "LIST",
+  Update: "UPDATE",
+} as const;
+
+export type AccountMemberOperation =
+  (typeof AccountMemberOperation)[keyof typeof AccountMemberOperation];
+/** LIST: the roles. WRITE: create a role (no roleId) or change a custom role's name and permissions (roleId). DELETE: remove a custom role no member has. */
+export const AccountRoleOperation = {
+  Delete: "DELETE",
+  List: "LIST",
+  Write: "WRITE",
+} as const;
+
+export type AccountRoleOperation = (typeof AccountRoleOperation)[keyof typeof AccountRoleOperation];
 /** A named permission-scope bundle owned by one main account. */
 export interface AccountRoleType {
   id: Scalars["String"]["output"];
@@ -906,6 +953,16 @@ export const AffiliateAgentEligibilityReason = {
 
 export type AffiliateAgentEligibilityReason =
   (typeof AffiliateAgentEligibilityReason)[keyof typeof AffiliateAgentEligibilityReason];
+/** APPROVE: carry the AI's action out now (a message is sent, a sample is approved, a tag is set). REJECT: only for an action that is exactly one sample review: do the opposite, or let TikTok expire it. REQUEST_REVISION: ask the AI to redo it with a note. IGNORE: discard it and tell the AI not to propose for the same messages again. */
+export const AffiliateAiActionDecision = {
+  Approve: "APPROVE",
+  Ignore: "IGNORE",
+  Reject: "REJECT",
+  RequestRevision: "REQUEST_REVISION",
+} as const;
+
+export type AffiliateAiActionDecision =
+  (typeof AffiliateAiActionDecision)[keyof typeof AffiliateAiActionDecision];
 /** A business developer an allocation may name, as a picker option (ADR-112). */
 export interface AffiliateAllocationBusinessDeveloper {
   displayName: Scalars["String"]["output"];
@@ -1322,6 +1379,16 @@ export interface AffiliateBusinessDeveloper {
   weeklyCreatorLimit: Scalars["Int"]["output"];
 }
 
+/** ARCHIVE: retire the BD (refused while it still owns creators or channel accounts). DISABLE_LOGIN / ENABLE_LOGIN: switch the BD's login off or on. REMOVE_LOGIN: delete the login. */
+export const AffiliateBusinessDeveloperAccessOperation = {
+  Archive: "ARCHIVE",
+  DisableLogin: "DISABLE_LOGIN",
+  EnableLogin: "ENABLE_LOGIN",
+  RemoveLogin: "REMOVE_LOGIN",
+} as const;
+
+export type AffiliateBusinessDeveloperAccessOperation =
+  (typeof AffiliateBusinessDeveloperAccessOperation)[keyof typeof AffiliateBusinessDeveloperAccessOperation];
 export interface AffiliateBusinessDeveloperContactInput {
   /** WHATSAPP or EMAIL. PLATFORM_CHAT has no Business Developer contact identity. */
   channel: AffiliateMessageChannel;
@@ -1375,6 +1442,19 @@ export interface AffiliateBusinessDeveloperLogin {
   disabled: Scalars["Boolean"]["output"];
   email: Scalars["String"]["output"];
   userId: Scalars["ID"]["output"];
+}
+
+/** ASSIGNABLE_TO_CREATOR: the BDs one creator may be given to (needs creatorRelationshipId). FOR_CREATOR_FILTER: the BDs the creator list may be filtered by. */
+export const AffiliateBusinessDeveloperOptionsKind = {
+  AssignableToCreator: "ASSIGNABLE_TO_CREATOR",
+  ForCreatorFilter: "FOR_CREATOR_FILTER",
+} as const;
+
+export type AffiliateBusinessDeveloperOptionsKind =
+  (typeof AffiliateBusinessDeveloperOptionsKind)[keyof typeof AffiliateBusinessDeveloperOptionsKind];
+export interface AffiliateBusinessDeveloperOptionsPayload {
+  kind: AffiliateBusinessDeveloperOptionsKind;
+  options: Array<AffiliateChatBusinessDeveloperOption>;
 }
 
 export interface AffiliateBusinessDeveloperPage {
@@ -1439,6 +1519,24 @@ export const AffiliateBusinessDeveloperProvisioningSource = {
 
 export type AffiliateBusinessDeveloperProvisioningSource =
   (typeof AffiliateBusinessDeveloperProvisioningSource)[keyof typeof AffiliateBusinessDeveloperProvisioningSource];
+/** Which BDs a bulk change applies to. Give exactly one of: all, regions, shopId, a team lead, or a list. */
+export interface AffiliateBusinessDeveloperSelectorInput {
+  /** true: every active BD. */
+  all?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** These BDs by id. */
+  businessDeveloperIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  /** These BDs by name (ignoring case). An unknown name refuses the whole call before anything changes. */
+  businessDeveloperNames?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /** Every active BD whose regions include any of these (for example TH for Thailand). BDs with no regions are not matched; use shopId or a list for them. */
+  regions?: InputMaybe<Array<ShopRegion>>;
+  /** Every active BD that covers this shop: by region, by listing the shop, or with no restriction at all. */
+  shopId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** Every active BD under this team lead, at any depth. */
+  teamLeadId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** The team lead's name, when the person says a name. */
+  teamLeadName?: InputMaybe<Scalars["String"]["input"]>;
+}
+
 export interface AffiliateBusinessDeveloperSummary {
   creatorRelationshipCount: Scalars["Int"]["output"];
   developer: AffiliateBusinessDeveloper;
@@ -1465,6 +1563,8 @@ export interface AffiliateCampaign {
   /** Progress of a Creator-list Campaign's usernames (ADR-106); null for every other strategy. One aggregation per Campaign, so select it in detail views, not list rows. */
   creatorList?: Maybe<AffiliateCampaignCreatorListSummary>;
   dailyOutreachTarget: Scalars["Int"]["output"];
+  /** ADR-164: the Campaign's edit version, bumped by every configuration write and status change a person makes. A chat edit sends back the version it read and is refused if the Campaign changed since. 0 on a Campaign nobody has edited since the version was introduced. */
+  editVersion: Scalars["Int"]["output"];
   /** How long a Target Collaboration created by this Campaign stays open, in whole days. Resolved against the moment each collaboration is created, not against the Campaign start. */
   endDays: Scalars["Int"]["output"];
   /** ADR-137: whether this BD-created Creator-list Campaign skips Creators assigned to a different BD. Always false for any other Campaign. */
@@ -1586,6 +1686,13 @@ export interface AffiliateCampaignContentPerformanceRulesInput {
   averageShoppableLiveViewers?: InputMaybe<Scalars["String"]["input"]>;
   averageShoppableVideoViews?: InputMaybe<Scalars["String"]["input"]>;
   averageVideoViews?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface AffiliateCampaignCopy {
+  editVersion: Scalars["Int"]["output"];
+  id: Scalars["ID"]["output"];
+  name: Scalars["String"]["output"];
+  status: AffiliateCampaignStatus;
 }
 
 export interface AffiliateCampaignCreatorListEntry {
@@ -1903,6 +2010,14 @@ export const AffiliateCampaignExecutionRiskState = {
 
 export type AffiliateCampaignExecutionRiskState =
   (typeof AffiliateCampaignExecutionRiskState)[keyof typeof AffiliateCampaignExecutionRiskState];
+export interface AffiliateCampaignFieldChange {
+  /** JSON text of the value after the change. */
+  after: Scalars["String"]["output"];
+  /** JSON text of the value before the change. */
+  before: Scalars["String"]["output"];
+  field: Scalars["String"]["output"];
+}
+
 /** Whether a Campaign sends the templated message after inviting a Creator into the Target Collaboration. */
 export const AffiliateCampaignFirstTouchMode = {
   CollaborationOnly: "COLLABORATION_ONLY",
@@ -1978,6 +2093,27 @@ export interface AffiliateCampaignGuidanceInterpretation {
   /** Plain-language 'what we understood'; present when the guidance has alternatives or an ambiguity. */
   restatement?: Maybe<Scalars["String"]["output"]>;
   softDirections: Array<Scalars["String"]["output"]>;
+}
+
+/** Name a stored Campaign (its own guidance is read, unless searchPlanGuidance is given) or a shop plus the guidance text. */
+export interface AffiliateCampaignGuidancePreviewInput {
+  campaignId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** The language the explanation is written in: the person's own language. */
+  locale?: InputMaybe<AffiliateCampaignSearchPlanExplanationLocale>;
+  /** The creator requirements text to interpret. Omit it to use the stored Campaign's. */
+  searchPlanGuidance?: InputMaybe<Scalars["String"]["input"]>;
+  /** Required when no campaignId is given. */
+  shopId?: InputMaybe<Scalars["ID"]["input"]>;
+}
+
+/** How a Campaign's creator requirements will be applied. With rule binding on (ruleSet present), activating needs the rule set's id and, when it lists changes, its digest. */
+export interface AffiliateCampaignGuidancePreviewPayload {
+  /** Whether activating binds a rule set, so the id and digest above are needed. */
+  bindingRequired: Scalars["Boolean"]["output"];
+  /** The interpretation, when the shop does not bind rule sets. */
+  interpretation?: Maybe<AffiliateCampaignGuidanceInterpretation>;
+  /** The rule set, when the shop binds rule sets. Pass its id as guidanceRuleSetId, and its digest as acceptedGuidanceRuleSetDigest, when activating or editing the requirements of a running Campaign. */
+  ruleSet?: Maybe<AffiliateCampaignGuidanceRuleSet>;
 }
 
 /** The compiled form differs from what the seller wrote, and narrows who matches. The rule set is only active once the seller accepts it or rewrites the guidance. */
@@ -2108,6 +2244,32 @@ export const AffiliateCampaignGuidanceTreatment = {
 
 export type AffiliateCampaignGuidanceTreatment =
   (typeof AffiliateCampaignGuidanceTreatment)[keyof typeof AffiliateCampaignGuidanceTreatment];
+/** DUPLICATE: copy the Campaign into a new draft. DELETE_DRAFT: delete a draft that has never run, with its products and product snapshots; it cannot be undone. ACKNOWLEDGE_LOW_YIELD: dismiss the notice that the search keeps qualifying nobody and keep the settings as they are. */
+export const AffiliateCampaignManageOperation = {
+  AcknowledgeLowYield: "ACKNOWLEDGE_LOW_YIELD",
+  DeleteDraft: "DELETE_DRAFT",
+  Duplicate: "DUPLICATE",
+} as const;
+
+export type AffiliateCampaignManageOperation =
+  (typeof AffiliateCampaignManageOperation)[keyof typeof AffiliateCampaignManageOperation];
+/** What a Campaign management operation did. */
+export interface AffiliateCampaignManagePayload {
+  campaignId: Scalars["ID"]["output"];
+  campaignName: Scalars["String"]["output"];
+  /** DUPLICATE: the new draft. */
+  copy?: Maybe<AffiliateCampaignCopy>;
+  /** DELETE_DRAFT: whether the draft was deleted. */
+  deleted?: Maybe<Scalars["Boolean"]["output"]>;
+  /** Consequences of the operation. */
+  effects: Array<Scalars["String"]["output"]>;
+  operation: AffiliateCampaignManageOperation;
+  /** DELETE_DRAFT: product records deleted with the draft. */
+  productRecordsDeleted?: Maybe<Scalars["Int"]["output"]>;
+  /** DELETE_DRAFT: product snapshots deleted with the draft. */
+  productSnapshotsDeleted?: Maybe<Scalars["Int"]["output"]>;
+}
+
 export interface AffiliateCampaignMarketSpecificRules {
   categoryPros?: Maybe<Array<Scalars["String"]["output"]>>;
   creatorLevels?: Maybe<Array<Scalars["String"]["output"]>>;
@@ -2172,6 +2334,26 @@ export interface AffiliateCampaignPage {
   offset: Scalars["Int"]["output"];
   /** Number of Campaigns matching the filters, across all pages. */
   totalCount: Scalars["Int"]["output"];
+}
+
+/** What a Campaign edit changed, so the reply can say it without reading the Campaign again. */
+export interface AffiliateCampaignPatchPayload {
+  campaignId: Scalars["ID"]["output"];
+  /** The fields whose value changed. */
+  changes: Array<AffiliateCampaignFieldChange>;
+  configRevisionAfter: Scalars["Int"]["output"];
+  configRevisionBefore: Scalars["Int"]["output"];
+  /** Usernames the new creator list holds, when it was replaced. */
+  creatorListUsernameCount?: Maybe<Scalars["Int"]["output"]>;
+  /** Send this as expectedEditVersion on the next edit. */
+  editVersion: Scalars["Int"]["output"];
+  editVersionBefore: Scalars["Int"]["output"];
+  /** Consequences of the change beyond the fields themselves. */
+  effects: Array<Scalars["String"]["output"]>;
+  name: Scalars["String"]["output"];
+  status: AffiliateCampaignStatus;
+  /** Fields that were given but already had that value. */
+  unchangedFields: Array<Scalars["String"]["output"]>;
 }
 
 /** Account-level Campaign totals over everything the viewer manages. */
@@ -2240,6 +2422,45 @@ export interface AffiliateCampaignProductType {
   shopAdsCommissionRatePercent: Scalars["Float"]["output"];
 }
 
+/** The requested sections of one Campaign's progress. A section that was not asked for is absent. */
+export interface AffiliateCampaignProgress {
+  campaignId: Scalars["ID"]["output"];
+  creatorStates?: Maybe<AffiliateCampaignCreatorStatePage>;
+  dailyExecutions?: Maybe<Array<AffiliateCampaignDailyExecution>>;
+  quota?: Maybe<AffiliateCampaignQuotaStatus>;
+  readiness?: Maybe<AffiliateCampaignSelectionReadiness>;
+  screeningBreakdown?: Maybe<AffiliateCampaignScreeningBreakdown>;
+  summary?: Maybe<AffiliateCampaignSummary>;
+}
+
+export interface AffiliateCampaignProgressInput {
+  campaignId: Scalars["ID"]["input"];
+  /** CREATOR_STATES: nextCursor of the previous page. */
+  creatorStateCursor?: InputMaybe<Scalars["String"]["input"]>;
+  /** CREATOR_STATES: page size. Defaults to 20, at most 50. */
+  creatorStateLimit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** CREATOR_STATES: only creators whose screening decision has one of these reason codes. */
+  creatorStateReasonCodes?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /** CREATOR_STATES: only creators in one of these states. */
+  creatorStateStatuses?: InputMaybe<Array<AffiliateCampaignCreatorStateStatus>>;
+  /** DAILY_EXECUTIONS: how many recent days. Defaults to 7, at most 30. */
+  dailyExecutionLimit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** One or more sections. Ask only for the ones the question needs. */
+  sections: Array<AffiliateCampaignProgressSection>;
+}
+
+/** What to read about one Campaign. SUMMARY: funnel totals and today's execution. DAILY_EXECUTIONS: the recent days. CREATOR_STATES: the creators the Campaign found and where each stands. SCREENING_BREAKDOWN: today's rejections by reason. READINESS: whether the Campaign's creator selection can run now. QUOTA: the shop's weekly outreach quota and what holds the Campaign back. */
+export const AffiliateCampaignProgressSection = {
+  CreatorStates: "CREATOR_STATES",
+  DailyExecutions: "DAILY_EXECUTIONS",
+  Quota: "QUOTA",
+  Readiness: "READINESS",
+  ScreeningBreakdown: "SCREENING_BREAKDOWN",
+  Summary: "SUMMARY",
+} as const;
+
+export type AffiliateCampaignProgressSection =
+  (typeof AffiliateCampaignProgressSection)[keyof typeof AffiliateCampaignProgressSection];
 /** The shop's weekly creator outreach quota as it applies to one Campaign, plus an ordered diagnosis of what holds the Campaign back: problems and likely causes first, then context, then the checks that are fine. */
 export interface AffiliateCampaignQuotaStatus {
   campaignId: Scalars["ID"]["output"];
@@ -2570,6 +2791,29 @@ export const AffiliateCampaignSellerKind = {
 
 export type AffiliateCampaignSellerKind =
   (typeof AffiliateCampaignSellerKind)[keyof typeof AffiliateCampaignSellerKind];
+/** Facts for starting a new Campaign. A section that was not asked for is absent. */
+export interface AffiliateCampaignSetupFacts {
+  namingContext?: Maybe<AffiliateCampaignNamingContext>;
+  productPreview?: Maybe<AffiliateCampaignProductPreview>;
+}
+
+export interface AffiliateCampaignSetupFactsInput {
+  /** TikTok product id of the Campaign's first product. */
+  productId: Scalars["String"]["input"];
+  sections: Array<AffiliateCampaignSetupSection>;
+  shopId: Scalars["ID"]["input"];
+  /** NAMING_CONTEXT: IANA time zone of the person, which cuts the day the sequence counts in. Required for it. */
+  timeZone?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+/** NAMING_CONTEXT: the seller's default Campaign name template and today's sequence for the product. PRODUCT_PREVIEW: the product as the Campaign would freeze it. */
+export const AffiliateCampaignSetupSection = {
+  NamingContext: "NAMING_CONTEXT",
+  ProductPreview: "PRODUCT_PREVIEW",
+} as const;
+
+export type AffiliateCampaignSetupSection =
+  (typeof AffiliateCampaignSetupSection)[keyof typeof AffiliateCampaignSetupSection];
 export interface AffiliateCampaignShopDailyCapacity {
   activeCampaignDailyTargetSum: Scalars["Int"]["output"];
   circuitOpenUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
@@ -2673,6 +2917,29 @@ export const AffiliateCampaignStatus = {
 
 export type AffiliateCampaignStatus =
   (typeof AffiliateCampaignStatus)[keyof typeof AffiliateCampaignStatus];
+/** ACTIVATE: start a draft. PAUSE: stop an active Campaign. RESUME: restart a paused one. */
+export const AffiliateCampaignStatusAction = {
+  Activate: "ACTIVATE",
+  Pause: "PAUSE",
+  Resume: "RESUME",
+} as const;
+
+export type AffiliateCampaignStatusAction =
+  (typeof AffiliateCampaignStatusAction)[keyof typeof AffiliateCampaignStatusAction];
+/** What a status change did. */
+export interface AffiliateCampaignStatusChangePayload {
+  campaignId: Scalars["ID"]["output"];
+  dailyOutreachTarget: Scalars["Int"]["output"];
+  editVersion: Scalars["Int"]["output"];
+  /** Consequences of the change. */
+  effects: Array<Scalars["String"]["output"]>;
+  /** The rule set the Campaign is bound to now, when binding is on. */
+  guidanceRuleSetId?: Maybe<Scalars["ID"]["output"]>;
+  name: Scalars["String"]["output"];
+  statusAfter: AffiliateCampaignStatus;
+  statusBefore: AffiliateCampaignStatus;
+}
+
 export interface AffiliateCampaignSummary {
   activeDayCount: Scalars["Int"]["output"];
   campaignId: Scalars["ID"]["output"];
@@ -2735,6 +3002,125 @@ export const AffiliateChannelConversationStatus = {
 
 export type AffiliateChannelConversationStatus =
   (typeof AffiliateChannelConversationStatus)[keyof typeof AffiliateChannelConversationStatus];
+export interface AffiliateChatAiAction {
+  actionId: Scalars["ID"]["output"];
+  createdAt: Scalars["DateTimeISO"]["output"];
+  creatorName?: Maybe<Scalars["String"]["output"]>;
+  creatorRelationshipId?: Maybe<Scalars["ID"]["output"]>;
+  creatorUsername?: Maybe<Scalars["String"]["output"]>;
+  /** A failure message when the action did not run. */
+  errorMessage?: Maybe<Scalars["String"]["output"]>;
+  expiresAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** Why the AI asks a person, when it does. */
+  humanReviewQuestion?: Maybe<Scalars["String"]["output"]>;
+  /** The message the AI wants to send, as text. */
+  messageText?: Maybe<Scalars["String"]["output"]>;
+  /** For a sample review: what the AI wants to do. */
+  sampleDecision?: Maybe<AffiliateSampleReviewDecision>;
+  status: ActionProposalStatus;
+  /** One line per step when the action has several. */
+  stepSummaries: Array<Scalars["String"]["output"]>;
+  /** What the AI wants to do, in one line. */
+  summary: Scalars["String"]["output"];
+  type: ActionProposalType;
+  /** Whether the person may approve it. */
+  viewerCanApprove?: Maybe<Scalars["Boolean"]["output"]>;
+}
+
+/** One approval rule: when an AI action of this kind matches all the conditions, a person approves it first. */
+export interface AffiliateChatApprovalRule {
+  /** SEND_MESSAGE or REVIEW_SAMPLE_APPLICATION. */
+  action: ActionProposalType;
+  /** Only these campaigns. Empty: any. */
+  campaigns: Array<AffiliateChatCampaignRef>;
+  enabled: Scalars["Boolean"]["output"];
+  excludedSampleTiers: Array<CreatorSampleTier>;
+  /** Never creators with one of these tags. */
+  excludedTagNames: Array<Scalars["String"]["output"]>;
+  /** Only these TikTok product ids. Empty: any. */
+  productIds: Array<Scalars["String"]["output"]>;
+  reason?: Maybe<Scalars["String"]["output"]>;
+  ruleId: Scalars["ID"]["output"];
+  /** Sample reviews only: the AI's decisions that need approval. Empty: all. */
+  sampleReviewDecisions: Array<AffiliateSampleReviewDecision>;
+  /** Only creators at one of these sample tiers. Empty: any. */
+  sampleTiers: Array<CreatorSampleTier>;
+  /** Only creators with one of these tags. Empty: any. */
+  tagNames: Array<Scalars["String"]["output"]>;
+  updatedAt: Scalars["DateTimeISO"]["output"];
+}
+
+export interface AffiliateChatBusinessDeveloper {
+  /** Whether the BD accepts new creators. */
+  acceptingCreators: Scalars["Boolean"]["output"];
+  /** AI_ASSISTED: the AI works this BD's creators. HUMAN_ONLY: the AI stays out. */
+  agentAssistanceMode: AffiliateAgentAssistanceMode;
+  archivedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** How many creators this BD owns. */
+  creatorCount: Scalars["Int"]["output"];
+  creatorIntakeLimitsEnabled: Scalars["Boolean"]["output"];
+  displayName: Scalars["String"]["output"];
+  id: Scalars["ID"]["output"];
+  /** Whether the login is disabled; null when the BD has no login. */
+  loginDisabled?: Maybe<Scalars["Boolean"]["output"]>;
+  /** The BD's login email; null when the BD has no login. */
+  loginEmail?: Maybe<Scalars["String"]["output"]>;
+  monthlyCreatorLimit: Scalars["Int"]["output"];
+  profileStatus: AffiliateBusinessDeveloperProfileStatus;
+  /** The regions whose shops this BD covers (every shop there, including shops connected later). */
+  regions: Array<ShopRegion>;
+  /** The specific shops this BD covers. */
+  shopIds: Array<Scalars["ID"]["output"]>;
+  /** True when the BD has no regions and no shops: it covers every shop. */
+  unrestricted: Scalars["Boolean"]["output"];
+  weeklyCreatorLimit: Scalars["Int"]["output"];
+}
+
+export interface AffiliateChatBusinessDeveloperAccessResult {
+  /** The state after (DONE only). */
+  after?: Maybe<Scalars["String"]["output"]>;
+  /** The BD's state before: active or archived, and its login (enabled, disabled or none). */
+  before: Scalars["String"]["output"];
+  businessDeveloperId: Scalars["ID"]["output"];
+  displayName: Scalars["String"]["output"];
+  errorCode?: Maybe<Scalars["String"]["output"]>;
+  /** DONE, UNCHANGED (already so) or FAILED. */
+  outcome: Scalars["String"]["output"];
+  reason?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatBusinessDeveloperOption {
+  displayName: Scalars["String"]["output"];
+  id: Scalars["ID"]["output"];
+  /** ASSIGNABLE_TO_CREATOR: the creator's shops this BD does not cover. That BD will not see those shops' work; a warning, not a refusal. */
+  uncoveredShopIds?: Maybe<Array<Scalars["ID"]["output"]>>;
+}
+
+export interface AffiliateChatBusinessDeveloperPage {
+  items: Array<AffiliateChatBusinessDeveloper>;
+  limit: Scalars["Int"]["output"];
+  offset: Scalars["Int"]["output"];
+  totalCount: Scalars["Int"]["output"];
+}
+
+export interface AffiliateChatBusinessDeveloperResult {
+  businessDeveloperId: Scalars["ID"]["output"];
+  /** The fields that changed, before and after (DONE only). */
+  changes: Array<AffiliateChatFieldChange>;
+  displayName: Scalars["String"]["output"];
+  /** The error code of a failure, such as FORBIDDEN or BAD_USER_INPUT. */
+  errorCode?: Maybe<Scalars["String"]["output"]>;
+  /** DONE, UNCHANGED (already so) or FAILED. */
+  outcome: Scalars["String"]["output"];
+  reason?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatCampaignRef {
+  campaignId: Scalars["ID"]["output"];
+  name?: Maybe<Scalars["String"]["output"]>;
+  shopName?: Maybe<Scalars["String"]["output"]>;
+}
+
 export interface AffiliateChatCampaignTemplate {
   endDays: Scalars["Int"]["output"];
   id: Scalars["ID"]["output"];
@@ -2743,6 +3129,404 @@ export interface AffiliateChatCampaignTemplate {
   products: Array<AffiliateCampaignProductType>;
   sellerContactEmail?: Maybe<Scalars["String"]["output"]>;
   sellerContactWhatsapp?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatChannelContact {
+  accountBindingId: Scalars["ID"]["output"];
+  accountLabel?: Maybe<Scalars["String"]["output"]>;
+  alias?: Maybe<Scalars["String"]["output"]>;
+  channel: AffiliateMessageChannel;
+  contactId: Scalars["ID"]["output"];
+  creatorEmail?: Maybe<Scalars["String"]["output"]>;
+  creatorPhone?: Maybe<Scalars["String"]["output"]>;
+  creatorRelationshipId: Scalars["ID"]["output"];
+  lastInboundAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  lastOutboundAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  status: AffiliateCreatorChannelContactStatus;
+}
+
+export interface AffiliateChatContent {
+  format?: Maybe<Scalars["String"]["output"]>;
+  likeCount?: Maybe<Scalars["Float"]["output"]>;
+  paidOrderCount?: Maybe<Scalars["Float"]["output"]>;
+  postedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  sampleApplicationRecordId: Scalars["ID"]["output"];
+  shopId: Scalars["ID"]["output"];
+  tiktokUrl?: Maybe<Scalars["String"]["output"]>;
+  viewCount?: Maybe<Scalars["Float"]["output"]>;
+}
+
+export interface AffiliateChatContentPage {
+  hasMore: Scalars["Boolean"]["output"];
+  items: Array<AffiliateChatContent>;
+  nextCursor?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatCreatorOverview {
+  activePlatformCollaborationCount: Scalars["Int"]["output"];
+  activeSampleApplicationCount: Scalars["Int"]["output"];
+  averageVideoViews?: Maybe<Scalars["Float"]["output"]>;
+  bio?: Maybe<Scalars["String"]["output"]>;
+  businessDeveloperId?: Maybe<Scalars["ID"]["output"]>;
+  businessDeveloperName?: Maybe<Scalars["String"]["output"]>;
+  /** Whether the person may edit this creator's tags, notes and contacts. */
+  canEdit: Scalars["Boolean"]["output"];
+  contentCount: Scalars["Int"]["output"];
+  creatorId: Scalars["ID"]["output"];
+  followerCount?: Maybe<Scalars["Float"]["output"]>;
+  gmvAmount?: Maybe<Scalars["Float"]["output"]>;
+  gmvCurrency?: Maybe<Scalars["String"]["output"]>;
+  highestSampleTier?: Maybe<CreatorSampleTier>;
+  /** On the protected list: the AI never contacts this creator. */
+  isProtected: Scalars["Boolean"]["output"];
+  lastBusinessActivityAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  lastContactedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  market?: Maybe<Scalars["String"]["output"]>;
+  nickname?: Maybe<Scalars["String"]["output"]>;
+  pendingAiActionCount: Scalars["Int"]["output"];
+  platformCollaborationCount: Scalars["Int"]["output"];
+  protectionNote?: Maybe<Scalars["String"]["output"]>;
+  sampleApplicationCount: Scalars["Int"]["output"];
+  /** The seller's note on this creator. */
+  sellerNote?: Maybe<Scalars["String"]["output"]>;
+  /** The seller's own id for this creator. */
+  sellerProvidedUid?: Maybe<Scalars["String"]["output"]>;
+  systemTags: Array<AffiliateCreatorSystemTag>;
+  tagNames: Array<Scalars["String"]["output"]>;
+  unitsSold?: Maybe<Scalars["Float"]["output"]>;
+  username?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatCreatorPage {
+  hasMore: Scalars["Boolean"]["output"];
+  items: Array<AffiliateChatCreatorRow>;
+  limit: Scalars["Int"]["output"];
+  offset: Scalars["Int"]["output"];
+}
+
+/** One creator in a search result: who they are, who owns them, and where the work stands. */
+export interface AffiliateChatCreatorRow {
+  activeCollaborationCount: Scalars["Int"]["output"];
+  activeSampleApplicationCount: Scalars["Int"]["output"];
+  averageVideoViews?: Maybe<Scalars["Float"]["output"]>;
+  /** Owning business developer; absent for a public creator. */
+  businessDeveloperId?: Maybe<Scalars["ID"]["output"]>;
+  creatorId: Scalars["ID"]["output"];
+  /** The id every other creator tool takes (creatorRelationshipId). */
+  creatorRelationshipId: Scalars["ID"]["output"];
+  followerCount?: Maybe<Scalars["Float"]["output"]>;
+  /** GMV in the creator's last performance window (see gmvCurrency); a range's lower bound when TikTok gives a range. */
+  gmvAmount?: Maybe<Scalars["Float"]["output"]>;
+  gmvCurrency?: Maybe<Scalars["String"]["output"]>;
+  /** An AI action for this creator is waiting for review. */
+  hasPendingAiAction: Scalars["Boolean"]["output"];
+  highestSampleTier?: Maybe<CreatorSampleTier>;
+  lastContactedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  lastInteractionAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  market?: Maybe<Scalars["String"]["output"]>;
+  needsAttention: Scalars["Boolean"]["output"];
+  nickname?: Maybe<Scalars["String"]["output"]>;
+  /** The tier in the shop named in the search, when one was. */
+  shopSampleTier?: Maybe<CreatorSampleTier>;
+  systemTags: Array<AffiliateCreatorSystemTag>;
+  tagNames: Array<Scalars["String"]["output"]>;
+  username?: Maybe<Scalars["String"]["output"]>;
+}
+
+/** One seller-wide creator tag. */
+export interface AffiliateChatCreatorTag {
+  name: Scalars["String"]["output"];
+  /** A sensitive tag is hidden from the AI's own context. */
+  sensitive: Scalars["Boolean"]["output"];
+  tagId: Scalars["ID"]["output"];
+}
+
+/** One field of a record before and after a change, as text the person can read. */
+export interface AffiliateChatFieldChange {
+  /** The value after. */
+  after: Scalars["String"]["output"];
+  /** The value before; `none` when there was none. */
+  before: Scalars["String"]["output"];
+  field: Scalars["String"]["output"];
+}
+
+export interface AffiliateChatHandOff {
+  businessDeveloperName?: Maybe<Scalars["String"]["output"]>;
+  context?: Maybe<Scalars["String"]["output"]>;
+  createdAt: Scalars["DateTimeISO"]["output"];
+  creatorName?: Maybe<Scalars["String"]["output"]>;
+  creatorRelationshipId: Scalars["ID"]["output"];
+  creatorUsername?: Maybe<Scalars["String"]["output"]>;
+  decision?: Maybe<Scalars["String"]["output"]>;
+  escalationId: Scalars["ID"]["output"];
+  instructions?: Maybe<Scalars["String"]["output"]>;
+  question: Scalars["String"]["output"];
+  reason: Scalars["String"]["output"];
+  resolvedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  status: AffiliateEscalationStatus;
+}
+
+/** The account setting of one instruction text. */
+export interface AffiliateChatInstructionAccountSetting {
+  /** Counts up with every change; 0 while the account never set it (the text is then the product default). */
+  revision: Scalars["Int"]["output"];
+  text: Scalars["String"]["output"];
+  updatedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+}
+
+export interface AffiliateChatInstructionGroup {
+  accountSetting: AffiliateChatInstructionAccountSetting;
+  kind: AffiliateInstructionKind;
+  shops: Array<AffiliateChatInstructionShop>;
+}
+
+/** One shop's text of an instruction group and where it comes from. */
+export interface AffiliateChatInstructionShop {
+  /** APPEND: the shop's own addition. */
+  addition?: Maybe<Scalars["String"]["output"]>;
+  /** SAMPLE_REVIEW: whether the AI is on for this shop; rules are read only for shops with it on. */
+  affiliateAiOn?: Maybe<Scalars["Boolean"]["output"]>;
+  failureCode?: Maybe<ShopSettingApplyFailureCode>;
+  failureMessage?: Maybe<Scalars["String"]["output"]>;
+  /** OWN: its own text. INHERIT (follows the account setting): the account text. APPEND: the account text followed by the shop's addition. */
+  mode: ShopSettingSourceMode;
+  propagation: AffiliateInstructionPropagation;
+  /** SAMPLE_REVIEW: the state of the rules read from this text; null when nothing was read yet. */
+  rulesStatus?: Maybe<AffiliateSampleReviewRuleSetStatus>;
+  /** SAMPLE_REVIEW: false while the rules still come from older text (they keep deciding until the new reading finishes). */
+  rulesUpToDate?: Maybe<Scalars["Boolean"]["output"]>;
+  shopId: Scalars["ID"]["output"];
+  shopName: Scalars["String"]["output"];
+  /** The text the AI uses for this shop now. */
+  text: Scalars["String"]["output"];
+}
+
+export interface AffiliateChatInstructionShopResult {
+  /** On FAILED: SHOP_SETTING_SHOP_NOT_FOUND, SHOP_SETTING_APPEND_NOT_SUPPORTED, ... */
+  errorCode?: Maybe<Scalars["String"]["output"]>;
+  modeAfter?: Maybe<ShopSettingSourceMode>;
+  modeBefore?: Maybe<ShopSettingSourceMode>;
+  /** DONE, UNCHANGED or FAILED. */
+  outcome: Scalars["String"]["output"];
+  reason?: Maybe<Scalars["String"]["output"]>;
+  /** SAMPLE_REVIEW: false while the rules still come from older text. */
+  rulesUpToDate?: Maybe<Scalars["Boolean"]["output"]>;
+  shopId: Scalars["ID"]["output"];
+  shopName?: Maybe<Scalars["String"]["output"]>;
+  textAfter?: Maybe<Scalars["String"]["output"]>;
+  textBefore?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatInstructionsUpdate {
+  /** ACCOUNT_SETTING: the account setting after the change. */
+  accountAfter?: Maybe<AffiliateChatInstructionAccountSetting>;
+  /** ACCOUNT_SETTING: the account setting before the change. */
+  accountBefore?: Maybe<AffiliateChatInstructionAccountSetting>;
+  /** ACCOUNT_SETTING: following shops that refused the new text; the system retries them. */
+  failedShops?: Maybe<Scalars["Int"]["output"]>;
+  /** ACCOUNT_SETTING: how many connected shops follow the account setting. */
+  followingShops?: Maybe<Scalars["Int"]["output"]>;
+  kind: AffiliateInstructionKind;
+  /** ACCOUNT_SETTING: following shops the system is still writing the text into (in the background). */
+  pendingInBackground?: Maybe<Scalars["Int"]["output"]>;
+  /** ACCOUNT_SETTING: following shops that hold the new text now. */
+  receivedNow?: Maybe<Scalars["Int"]["output"]>;
+  /** SHOPS: one entry per shop. */
+  shops: Array<AffiliateChatInstructionShopResult>;
+  target: AffiliateInstructionTarget;
+}
+
+/** The seller-wide settings. Null in a limit means no limit; null in a window means the default applies. */
+export interface AffiliateChatOperationalSettings {
+  /** A business developer who approves a sample for a public creator with no progress becomes their owner. */
+  autoClaimOnSampleApproval: Scalars["Boolean"]["output"];
+  /** A business developer who rejects or ignores a sample of their own creator with no progress releases the creator to the public pool. */
+  autoReleaseOnSampleRejection: Scalars["Boolean"]["output"];
+  /** Days (0-30) in which a sample from a business developer's own campaign assigns the creator to them. 0: off. */
+  bdCampaignSampleAssignmentDays: Scalars["Int"]["output"];
+  /** Most creators a business developer's creator list may hold. Null: no limit. */
+  bdCreatorListMaxCreators?: Maybe<Scalars["Int"]["output"]>;
+  /** Most creators one business developer may reach per day, over all their campaigns. Null: unlimited. */
+  bdDailyOutreachLimit?: Maybe<Scalars["Int"]["output"]>;
+  /** Most creators one business developer may reach per day in one shop. Null: unlimited. */
+  bdShopDailyOutreachLimit?: Maybe<Scalars["Int"]["output"]>;
+  /** Default name of a new campaign. Empty: off. */
+  campaignNameTemplate: Scalars["String"]["output"];
+  /** False while the default events apply. */
+  creatorAssignmentTriggersCustomized: Scalars["Boolean"]["output"];
+  /** Most creators one business-developer creator-list campaign may reach per day. Null: unlimited. */
+  creatorListDailyOutreachLimit?: Maybe<Scalars["Int"]["output"]>;
+  /** The events that assign a new, unprotected, unowned creator to a random business developer. */
+  enabledCreatorAssignmentTriggers: Array<AffiliateCreatorAssignmentTrigger>;
+  /** Release a business developer's creator with no progress when a sample is still unreviewed this many hours (1-142) before TikTok's deadline. Null: off. */
+  releaseBeforeSampleExpiryHours?: Maybe<Scalars["Int"]["output"]>;
+  /** Only unreplied creator messages from the last this-many days (1-90) start new AI work. */
+  unrepliedMessageLookbackDays: Scalars["Int"]["output"];
+}
+
+export interface AffiliateChatOwnershipChange {
+  creatorRelationshipId: Scalars["ID"]["output"];
+  errorCode?: Maybe<Scalars["String"]["output"]>;
+  outcome: Scalars["String"]["output"];
+  ownerAfter?: Maybe<Scalars["ID"]["output"]>;
+  ownerBefore?: Maybe<Scalars["ID"]["output"]>;
+  reason?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatPlatformCollaboration {
+  collaborationId: Scalars["ID"]["output"];
+  commissionRate?: Maybe<Scalars["Float"]["output"]>;
+  endTime?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  productIds: Array<Scalars["String"]["output"]>;
+  shopId: Scalars["ID"]["output"];
+  /** Why the collaboration belongs to this creator. */
+  sources: Array<Scalars["String"]["output"]>;
+  startTime?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  status: AffiliateCollaborationStatus;
+  /** TARGET (invitation) or OPEN (public offer). */
+  type: Scalars["String"]["output"];
+}
+
+export interface AffiliateChatPlatformCollaborationPage {
+  hasMore: Scalars["Boolean"]["output"];
+  items: Array<AffiliateChatPlatformCollaboration>;
+  nextCursor?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatProtection {
+  businessDeveloperId?: Maybe<Scalars["ID"]["output"]>;
+  createdAt: Scalars["DateTimeISO"]["output"];
+  creatorId?: Maybe<Scalars["ID"]["output"]>;
+  note?: Maybe<Scalars["String"]["output"]>;
+  protectionId: Scalars["ID"]["output"];
+  /** How it got on the list. */
+  source: Scalars["String"]["output"];
+  username?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatSampleApplication {
+  /** TikTok's deadline for approving this application. */
+  approveExpirationAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  deliveredAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  firstObservedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  fulfillmentStatus?: Maybe<Scalars["String"]["output"]>;
+  platformApplicationId: Scalars["String"]["output"];
+  /** TikTok's status of the application. */
+  platformStatus?: Maybe<Scalars["String"]["output"]>;
+  productId?: Maybe<Scalars["String"]["output"]>;
+  productTitle?: Maybe<Scalars["String"]["output"]>;
+  publishedContentCount: Scalars["Int"]["output"];
+  /** APPROVE or REJECT when someone decided. */
+  reviewDecision?: Maybe<Scalars["String"]["output"]>;
+  /** The seller-side review state: OPEN, or already decided. */
+  reviewDisposition: Scalars["String"]["output"];
+  sampleApplicationRecordId: Scalars["ID"]["output"];
+  shippedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  shopId: Scalars["ID"]["output"];
+  skuName?: Maybe<Scalars["String"]["output"]>;
+  /** Where the sample work stands, such as waiting for review, approved, shipped or delivered. */
+  workStatus: Scalars["String"]["output"];
+}
+
+export interface AffiliateChatSampleApplicationPage {
+  hasMore: Scalars["Boolean"]["output"];
+  items: Array<AffiliateChatSampleApplication>;
+  nextCursor?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatSampleReviewRule {
+  /** The condition, as JSON. */
+  conditionJson: Scalars["String"]["output"];
+  /** What the rule decides when it matches. */
+  outcome: Scalars["String"]["output"];
+  /** The reason sent to TikTok on a rejection. */
+  rejectReason?: Maybe<Scalars["String"]["output"]>;
+  ruleId: Scalars["String"]["output"];
+}
+
+/** What the system understood from a shop's sample review text. */
+export interface AffiliateChatSampleReviewStandard {
+  /** Whether these rules decide sample applications by themselves. */
+  automaticExecution: Scalars["Boolean"]["output"];
+  rules: Array<AffiliateChatSampleReviewRule>;
+  shopId: Scalars["ID"]["output"];
+  /** Sentences kept as advice to the AI, not rules. */
+  softDirections: Array<Scalars["String"]["output"]>;
+  status?: Maybe<AffiliateSampleReviewRuleSetStatus>;
+  /** Conditions on numbers TikTok does not give; they never decide anything. */
+  unsupportedConstraints: Array<Scalars["String"]["output"]>;
+  /** False when the text changed after the rules were last read, so the rules may be old. */
+  upToDate: Scalars["Boolean"]["output"];
+}
+
+/** Per-target outcome of a bulk change: DONE, UNCHANGED (already so), or FAILED with the reason and its error code. */
+export interface AffiliateChatTargetResult {
+  /** The error code of a failure, such as FORBIDDEN or BAD_USER_INPUT. */
+  errorCode?: Maybe<Scalars["String"]["output"]>;
+  /** DONE, UNCHANGED or FAILED. */
+  outcome: Scalars["String"]["output"];
+  reason?: Maybe<Scalars["String"]["output"]>;
+  /** The creator relationship id or other target the outcome is about. */
+  target: Scalars["String"]["output"];
+}
+
+export interface AffiliateChatWorkbenchMessage {
+  businessDeveloperName?: Maybe<Scalars["String"]["output"]>;
+  channel: AffiliateMessageChannel;
+  conversationId: Scalars["ID"]["output"];
+  creatorName?: Maybe<Scalars["String"]["output"]>;
+  creatorRelationshipId: Scalars["ID"]["output"];
+  creatorUsername?: Maybe<Scalars["String"]["output"]>;
+  hasPendingAiAction: Scalars["Boolean"]["output"];
+  humanOnly: Scalars["Boolean"]["output"];
+  isProtected: Scalars["Boolean"]["output"];
+  /** When the creator's unanswered message arrived. */
+  lastPendingAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** The creator message this row is about; MARK_HANDLED needs it. */
+  lifecycleEventId?: Maybe<Scalars["ID"]["output"]>;
+  pendingAiActionId?: Maybe<Scalars["ID"]["output"]>;
+  sampleTier?: Maybe<CreatorSampleTier>;
+  shopName?: Maybe<Scalars["String"]["output"]>;
+  sourceLabel: Scalars["String"]["output"];
+  status: AffiliateChannelConversationStatus;
+  tagNames: Array<Scalars["String"]["output"]>;
+}
+
+export interface AffiliateChatWorkbenchSample {
+  appliedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** TikTok's deadline for approving. */
+  approveExpirationAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  businessDeveloperName?: Maybe<Scalars["String"]["output"]>;
+  creatorAverageVideoViews?: Maybe<Scalars["Float"]["output"]>;
+  creatorGmvAmount?: Maybe<Scalars["Float"]["output"]>;
+  creatorName?: Maybe<Scalars["String"]["output"]>;
+  creatorRelationshipId: Scalars["ID"]["output"];
+  creatorUnitsSold?: Maybe<Scalars["Float"]["output"]>;
+  creatorUsername?: Maybe<Scalars["String"]["output"]>;
+  hasPendingAiAction: Scalars["Boolean"]["output"];
+  /** Only people may handle this creator, never the AI. */
+  humanOnly: Scalars["Boolean"]["output"];
+  /** On the protected list: the AI never handles this creator. */
+  isProtected: Scalars["Boolean"]["output"];
+  /** The AI action waiting on this application; decide it with affiliate_decide_ai_action. */
+  pendingAiActionId?: Maybe<Scalars["ID"]["output"]>;
+  platformStatus?: Maybe<Scalars["String"]["output"]>;
+  productTitle?: Maybe<Scalars["String"]["output"]>;
+  /** Pass back to reopen a rejected application. */
+  projectionRevision: Scalars["Int"]["output"];
+  /** OPEN, or already decided. */
+  reviewDisposition: Scalars["String"]["output"];
+  /** Pass back to reopen a rejected application. */
+  reviewDispositionRevision: Scalars["Int"]["output"];
+  sampleApplicationRecordId: Scalars["ID"]["output"];
+  sampleTier?: Maybe<CreatorSampleTier>;
+  shopName?: Maybe<Scalars["String"]["output"]>;
+  skuName?: Maybe<Scalars["String"]["output"]>;
+  sourceCampaignName?: Maybe<Scalars["String"]["output"]>;
+  systemTags: Array<AffiliateCreatorSystemTag>;
+  tagNames: Array<Scalars["String"]["output"]>;
+  workStatus: Scalars["String"]["output"];
 }
 
 /** Platform-level affiliate collaboration, normalized across TikTok open and target collaborations. */
@@ -3071,6 +3855,15 @@ export interface AffiliateCreatorCollaborationSummary {
   updatedAt: Scalars["DateTimeISO"]["output"];
 }
 
+/** LIST reads the creator's WhatsApp and email contacts. ADD links a contact address of a creator to one of the seller's connected accounts. UPDATE renames a contact or switches it on or off. */
+export const AffiliateCreatorContactOperation = {
+  Add: "ADD",
+  List: "LIST",
+  Update: "UPDATE",
+} as const;
+
+export type AffiliateCreatorContactOperation =
+  (typeof AffiliateCreatorContactOperation)[keyof typeof AffiliateCreatorContactOperation];
 export interface AffiliateCreatorContactStateInput {
   /** CreatorRelationship is the business boundary for affiliate contact state. Do not pass raw channel or creator identity ids as the primary lookup. */
   creatorRelationshipId: Scalars["ID"]["input"];
@@ -3087,6 +3880,39 @@ export interface AffiliateCreatorContactStatePayload {
   preferredEmailAccount?: Maybe<EmailAccountBinding>;
   preferredWhatsAppAccount?: Maybe<WhatsAppAccountBinding>;
   whatsAppAccounts: Array<WhatsAppAccountBinding>;
+}
+
+export interface AffiliateCreatorContactsPayload {
+  /** UPDATE: the alias before. */
+  aliasBefore?: Maybe<Scalars["String"]["output"]>;
+  /** ADD and UPDATE: the contact after the change. */
+  contact?: Maybe<AffiliateChatChannelContact>;
+  items: Array<AffiliateChatChannelContact>;
+  operation: AffiliateCreatorContactOperation;
+  /** UPDATE: the status before. */
+  statusBefore?: Maybe<Scalars["String"]["output"]>;
+  totalCount?: Maybe<Scalars["Int"]["output"]>;
+}
+
+export interface AffiliateCreatorDetailInput {
+  creatorRelationshipId: Scalars["ID"]["input"];
+  /** nextCursor of the previous page. Use it only when one list section is asked. */
+  cursor?: InputMaybe<Scalars["String"]["input"]>;
+  /** Page size of the list sections. Default 10, at most 30. */
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** One or more sections. Ask only for the ones the question needs. */
+  sections: Array<AffiliateCreatorSection>;
+  /** SAMPLE_APPLICATIONS, CONTENTS, PLATFORM_COLLABORATIONS: only this shop. */
+  shopId?: InputMaybe<Scalars["ID"]["input"]>;
+}
+
+/** The requested sections of one creator. A section that was not asked for is absent. */
+export interface AffiliateCreatorDetailPayload {
+  contents?: Maybe<AffiliateChatContentPage>;
+  creatorRelationshipId: Scalars["ID"]["output"];
+  overview?: Maybe<AffiliateChatCreatorOverview>;
+  platformCollaborations?: Maybe<AffiliateChatPlatformCollaborationPage>;
+  sampleApplications?: Maybe<AffiliateChatSampleApplicationPage>;
 }
 
 /** Platform Creator identity and display profile. Dynamic performance is exposed separately by market. */
@@ -3179,6 +4005,32 @@ export interface AffiliateCreatorMessageHistoryPayload {
   limit: Scalars["Int"]["output"];
   nextOffset?: Maybe<Scalars["Int"]["output"]>;
   offset: Scalars["Int"]["output"];
+}
+
+export interface AffiliateCreatorNotesPayload {
+  /** The fields that changed. */
+  changedFields: Array<Scalars["String"]["output"]>;
+  creatorRelationshipId: Scalars["ID"]["output"];
+  sellerNoteAfter?: Maybe<Scalars["String"]["output"]>;
+  sellerNoteBefore?: Maybe<Scalars["String"]["output"]>;
+  sellerProvidedUidAfter?: Maybe<Scalars["String"]["output"]>;
+  sellerProvidedUidBefore?: Maybe<Scalars["String"]["output"]>;
+}
+
+/** CLAIM: a business developer takes a public creator for themselves. RELEASE: return an owned creator to the public pool. ASSIGN: give a creator to a business developer (or to a random one for a shop). */
+export const AffiliateCreatorOwnershipOperation = {
+  Assign: "ASSIGN",
+  Claim: "CLAIM",
+  Release: "RELEASE",
+} as const;
+
+export type AffiliateCreatorOwnershipOperation =
+  (typeof AffiliateCreatorOwnershipOperation)[keyof typeof AffiliateCreatorOwnershipOperation];
+export interface AffiliateCreatorOwnershipPayload {
+  effects: Array<Scalars["String"]["output"]>;
+  operation: AffiliateCreatorOwnershipOperation;
+  /** One outcome per creator, with the owner before and after. Failures do not undo the others. */
+  results: Array<AffiliateChatOwnershipChange>;
 }
 
 /** Latest typed Creator Performance projection for one market. */
@@ -3367,6 +4219,24 @@ export interface AffiliateCreatorProtectionBusinessDeveloperCount {
   count: Scalars["Int"]["output"];
 }
 
+export interface AffiliateCreatorProtectionEntryInput {
+  /** Business developer who owns the creator; leave out for none. */
+  businessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
+  note?: InputMaybe<Scalars["String"]["input"]>;
+  /** The creator's TikTok username. */
+  username: Scalars["String"]["input"];
+}
+
+/** LIST reads the protected list. PROTECT puts creators on it. UNPROTECT takes creators off it. IMPORT adds creators by TikTok username. */
+export const AffiliateCreatorProtectionOperation = {
+  Import: "IMPORT",
+  List: "LIST",
+  Protect: "PROTECT",
+  Unprotect: "UNPROTECT",
+} as const;
+
+export type AffiliateCreatorProtectionOperation =
+  (typeof AffiliateCreatorProtectionOperation)[keyof typeof AffiliateCreatorProtectionOperation];
 export interface AffiliateCreatorProtectionPage {
   businessDeveloperCounts: Array<AffiliateCreatorProtectionBusinessDeveloperCount>;
   items: Array<AffiliateCreatorProtection>;
@@ -3384,6 +4254,29 @@ export interface AffiliateCreatorProtectionPageInput {
   offset?: InputMaybe<Scalars["Int"]["input"]>;
   resolution?: InputMaybe<AffiliateCreatorProtectionResolution>;
   search?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface AffiliateCreatorProtectionPayload {
+  /** IMPORT: new protections. */
+  createdCount?: Maybe<Scalars["Int"]["output"]>;
+  effects: Array<Scalars["String"]["output"]>;
+  /** LIST: more pages follow. */
+  hasMore?: Maybe<Scalars["Boolean"]["output"]>;
+  /** LIST: the page. */
+  items: Array<AffiliateChatProtection>;
+  operation: AffiliateCreatorProtectionOperation;
+  /** IMPORT: entries that were refused, by position. */
+  rejected: Array<AffiliateChatTargetResult>;
+  /** IMPORT: entries matched to a known creator. */
+  resolvedCount?: Maybe<Scalars["Int"]["output"]>;
+  /** PROTECT and UNPROTECT: one outcome per creator. Failures do not undo the others. */
+  results: Array<AffiliateChatTargetResult>;
+  /** LIST: protections in all. */
+  totalCount?: Maybe<Scalars["Int"]["output"]>;
+  /** IMPORT: entries kept until the creator shows up. */
+  unresolvedCount?: Maybe<Scalars["Int"]["output"]>;
+  /** IMPORT: existing protections updated. */
+  updatedCount?: Maybe<Scalars["Int"]["output"]>;
 }
 
 export interface AffiliateCreatorProtectionRejectedRow {
@@ -3557,6 +4450,16 @@ export interface AffiliateCreatorSampleApplicationListPayload {
   username?: Maybe<Scalars["String"]["output"]>;
 }
 
+/** What to read about one creator. OVERVIEW: profile, performance, owner, tags, notes, protection, counts. SAMPLE_APPLICATIONS: their sample applications. CONTENTS: the videos and LIVEs posted for those samples. PLATFORM_COLLABORATIONS: the TikTok collaborations they belong to. */
+export const AffiliateCreatorSection = {
+  Contents: "CONTENTS",
+  Overview: "OVERVIEW",
+  PlatformCollaborations: "PLATFORM_COLLABORATIONS",
+  SampleApplications: "SAMPLE_APPLICATIONS",
+} as const;
+
+export type AffiliateCreatorSection =
+  (typeof AffiliateCreatorSection)[keyof typeof AffiliateCreatorSection];
 /** Warehouse snapshot of one Creator's affiliate performance at one shop, computed over the 90-day window ending at the shop's data-as-of date. Dates have day precision (UTC midnight). Content covers Sample-linked content only; the ship date exists only for shipments observed from 2026-07-22; shippedSampleCount includes buy-back samples. sourceCutoffAt is when these values last changed, not how fresh they are: freshness is AffiliateCreatorPerformanceProjectionState. */
 export interface AffiliateCreatorShopPerformanceSnapshot {
   contentCount90d: Scalars["Int"]["output"];
@@ -3591,6 +4494,36 @@ export interface AffiliateCreatorSystemTagDefinition {
   description: Scalars["String"]["output"];
   name: Scalars["String"]["output"];
   tag: AffiliateCreatorSystemTag;
+}
+
+/** CREATE_TAG adds a tag to the seller's list. RENAME_TAG renames one (or changes whether it is sensitive). DELETE_TAG removes it from the list, from every creator carrying it and from approval rules. ASSIGN puts a tag on creators. REMOVE takes it off creators. */
+export const AffiliateCreatorTagOperation = {
+  Assign: "ASSIGN",
+  CreateTag: "CREATE_TAG",
+  DeleteTag: "DELETE_TAG",
+  Remove: "REMOVE",
+  RenameTag: "RENAME_TAG",
+} as const;
+
+export type AffiliateCreatorTagOperation =
+  (typeof AffiliateCreatorTagOperation)[keyof typeof AffiliateCreatorTagOperation];
+export interface AffiliateCreatorTagsPayload {
+  /** DELETE_TAG: approval rules switched OFF because the tag was their only condition. */
+  approvalRulesDisabled?: Maybe<Scalars["Int"]["output"]>;
+  /** DELETE_TAG: approval rules the tag was removed from as a condition (disabled ones included). */
+  approvalRulesStripped?: Maybe<Scalars["Int"]["output"]>;
+  /** DELETE_TAG: creators the tag was taken off. */
+  creatorsDetached?: Maybe<Scalars["Int"]["output"]>;
+  effects: Array<Scalars["String"]["output"]>;
+  /** RENAME_TAG: the name before. */
+  nameBefore?: Maybe<Scalars["String"]["output"]>;
+  operation: AffiliateCreatorTagOperation;
+  /** ASSIGN and REMOVE: one outcome per creator. Failures do not undo the others; retry the failed ones. */
+  results: Array<AffiliateChatTargetResult>;
+  /** RENAME_TAG: sensitivity before. */
+  sensitiveBefore?: Maybe<Scalars["Boolean"]["output"]>;
+  /** The tag after CREATE_TAG or RENAME_TAG; the tag acted on for ASSIGN and REMOVE. */
+  tag?: Maybe<AffiliateChatCreatorTag>;
 }
 
 export interface AffiliateCreatorUpdateExportPage {
@@ -4249,6 +5182,32 @@ export interface AffiliateIgnoreUnknownSenderResult {
   unknownInboundContactId: Scalars["ID"]["output"];
 }
 
+/** REPLY_TO_CREATORS: how the AI replies to creators (tone, stock answers). SAMPLE_REVIEW: what the shop requires of a sample application; the sample review rules are read from this text. */
+export const AffiliateInstructionKind = {
+  ReplyToCreators: "REPLY_TO_CREATORS",
+  SampleReview: "SAMPLE_REVIEW",
+} as const;
+
+export type AffiliateInstructionKind =
+  (typeof AffiliateInstructionKind)[keyof typeof AffiliateInstructionKind];
+/** Whether a shop holds the current account setting: UP_TO_DATE, PENDING (the system is still writing it in), FAILED (the last write was refused; it retries), NOT_FOLLOWING (the shop has its own text). */
+export const AffiliateInstructionPropagation = {
+  Failed: "FAILED",
+  NotFollowing: "NOT_FOLLOWING",
+  Pending: "PENDING",
+  UpToDate: "UP_TO_DATE",
+} as const;
+
+export type AffiliateInstructionPropagation =
+  (typeof AffiliateInstructionPropagation)[keyof typeof AffiliateInstructionPropagation];
+/** ACCOUNT_SETTING: the text every shop that follows the account setting uses (instructionText). SHOPS: one or more shops (shopIds) choose where their text comes from (sourceMode). */
+export const AffiliateInstructionTarget = {
+  AccountSetting: "ACCOUNT_SETTING",
+  Shops: "SHOPS",
+} as const;
+
+export type AffiliateInstructionTarget =
+  (typeof AffiliateInstructionTarget)[keyof typeof AffiliateInstructionTarget];
 export interface AffiliateInviteDailyPoint {
   invitations: Scalars["Int"]["output"];
   inviteDs: Scalars["String"]["output"];
@@ -5684,6 +6643,48 @@ export interface AffiliateRevisionRequestedProposalContext {
   type: ActionProposalType;
 }
 
+/** SET_BUSINESS_SETTINGS changes the business developer team settings (send only the fields to change). SET_MESSAGE_LOOKBACK_DAYS changes how old an unreplied creator message may be to start new AI work. WRITE_APPROVAL_RULE creates a rule, or updates one when ruleId is given (fields left out keep their value). DELETE_APPROVAL_RULE removes one. SET_INSTRUCTIONS changes the reply-to-creators text or the sample review text: the account setting, or where chosen shops get their text from. */
+export const AffiliateRulesOperation = {
+  DeleteApprovalRule: "DELETE_APPROVAL_RULE",
+  SetBusinessSettings: "SET_BUSINESS_SETTINGS",
+  SetInstructions: "SET_INSTRUCTIONS",
+  SetMessageLookbackDays: "SET_MESSAGE_LOOKBACK_DAYS",
+  WriteApprovalRule: "WRITE_APPROVAL_RULE",
+} as const;
+
+export type AffiliateRulesOperation =
+  (typeof AffiliateRulesOperation)[keyof typeof AffiliateRulesOperation];
+export interface AffiliateRulesPayload {
+  approvalRules?: Maybe<Array<AffiliateChatApprovalRule>>;
+  instructions?: Maybe<Array<AffiliateChatInstructionGroup>>;
+  operationalSettings?: Maybe<AffiliateChatOperationalSettings>;
+  sampleReviewStandard?: Maybe<AffiliateChatSampleReviewStandard>;
+}
+
+/** OPERATIONAL_SETTINGS: the seller-wide settings of the business developer team and of AI message handling. APPROVAL_RULES: which AI actions need a person's approval first. SAMPLE_REVIEW_STANDARD: what the system understood from a shop's sample review text, as rules that run. INSTRUCTIONS: the two texts the AI follows, how to reply to creators and what a sample application must meet: the account setting and, per shop, where its text comes from. */
+export const AffiliateRulesSection = {
+  ApprovalRules: "APPROVAL_RULES",
+  Instructions: "INSTRUCTIONS",
+  OperationalSettings: "OPERATIONAL_SETTINGS",
+  SampleReviewStandard: "SAMPLE_REVIEW_STANDARD",
+} as const;
+
+export type AffiliateRulesSection =
+  (typeof AffiliateRulesSection)[keyof typeof AffiliateRulesSection];
+export interface AffiliateRulesUpdatePayload {
+  /** The settings fields that changed. */
+  changedFields: Array<Scalars["String"]["output"]>;
+  effects: Array<Scalars["String"]["output"]>;
+  instructions?: Maybe<AffiliateChatInstructionsUpdate>;
+  operation: AffiliateRulesOperation;
+  /** DONE, or UNCHANGED when nothing needed changing. */
+  outcome: Scalars["String"]["output"];
+  ruleAfter?: Maybe<AffiliateChatApprovalRule>;
+  ruleBefore?: Maybe<AffiliateChatApprovalRule>;
+  settingsAfter?: Maybe<AffiliateChatOperationalSettings>;
+  settingsBefore?: Maybe<AffiliateChatOperationalSettings>;
+}
+
 export interface AffiliateSampleActivityDecisionOriginDailyPoint {
   contents: Scalars["Int"]["output"];
   decidedBy: AffiliateSampleDecisionOrigin;
@@ -6287,6 +7288,18 @@ export const AffiliateTeamParentSubjectKind = {
 
 export type AffiliateTeamParentSubjectKind =
   (typeof AffiliateTeamParentSubjectKind)[keyof typeof AffiliateTeamParentSubjectKind];
+export interface AffiliateTeamPayload {
+  businessDevelopers?: Maybe<AffiliateChatBusinessDeveloperPage>;
+  teamStructure?: Maybe<AffiliateTeamStructure>;
+}
+
+/** BUSINESS_DEVELOPERS: the BDs with their settings and workload. TEAM_STRUCTURE: team leads, region admins, who reports to whom, and the members a profile can be bound to. */
+export const AffiliateTeamSection = {
+  BusinessDevelopers: "BUSINESS_DEVELOPERS",
+  TeamStructure: "TEAM_STRUCTURE",
+} as const;
+
+export type AffiliateTeamSection = (typeof AffiliateTeamSection)[keyof typeof AffiliateTeamSection];
 export interface AffiliateTeamStructure {
   businessDevelopers: Array<AffiliateTeamBusinessDeveloper>;
   eligibleRegionAdminMembers: Array<AffiliateTeamEligibleMember>;
@@ -6297,6 +7310,17 @@ export interface AffiliateTeamStructure {
   teamLeads: Array<AffiliateTeamLeadProfile>;
 }
 
+/** WRITE_TEAM_LEAD / WRITE_REGION_ADMIN: create (no id) or update (id) the profile. ARCHIVE_TEAM_LEAD / ARCHIVE_REGION_ADMIN: retire it. SET_PARENT: point a BD or a team lead at the team lead it reports to, or detach it. */
+export const AffiliateTeamStructureOperation = {
+  ArchiveRegionAdmin: "ARCHIVE_REGION_ADMIN",
+  ArchiveTeamLead: "ARCHIVE_TEAM_LEAD",
+  SetParent: "SET_PARENT",
+  WriteRegionAdmin: "WRITE_REGION_ADMIN",
+  WriteTeamLead: "WRITE_TEAM_LEAD",
+} as const;
+
+export type AffiliateTeamStructureOperation =
+  (typeof AffiliateTeamStructureOperation)[keyof typeof AffiliateTeamStructureOperation];
 export interface AffiliateTimelineAnchorInput {
   itemId?: InputMaybe<Scalars["ID"]["input"]>;
   messageRef?: InputMaybe<Scalars["String"]["input"]>;
@@ -6656,6 +7680,49 @@ export const AffiliateWorkbenchConversationStatusFilter = {
 
 export type AffiliateWorkbenchConversationStatusFilter =
   (typeof AffiliateWorkbenchConversationStatusFilter)[keyof typeof AffiliateWorkbenchConversationStatusFilter];
+/** MARK_HANDLED: a creator message needs no reply (a person handled it elsewhere). REOPEN_SAMPLE: put a sample application the seller rejected back in review. RETRY_FAILED_AI_RUN: run the AI again for a creator whose last AI run failed (supervisor). REQUEST_AI_DRAFT: ask the AI to draft the next step for a creator now. */
+export const AffiliateWorkbenchItemOperation = {
+  MarkHandled: "MARK_HANDLED",
+  ReopenSample: "REOPEN_SAMPLE",
+  RequestAiDraft: "REQUEST_AI_DRAFT",
+  RetryFailedAiRun: "RETRY_FAILED_AI_RUN",
+} as const;
+
+export type AffiliateWorkbenchItemOperation =
+  (typeof AffiliateWorkbenchItemOperation)[keyof typeof AffiliateWorkbenchItemOperation];
+export interface AffiliateWorkbenchItemPayload {
+  /** The AI was started on this creator and will work on it now. */
+  aiWorkStarted: Scalars["Boolean"]["output"];
+  creatorRelationshipId: Scalars["ID"]["output"];
+  effects: Array<Scalars["String"]["output"]>;
+  operation: AffiliateWorkbenchItemOperation;
+  /** DONE, or UNCHANGED when there was nothing to do. */
+  outcome: Scalars["String"]["output"];
+  /** REOPEN_SAMPLE: the review state after. */
+  reviewDispositionAfter?: Maybe<Scalars["String"]["output"]>;
+  /** REOPEN_SAMPLE: the review state before. */
+  reviewDispositionBefore?: Maybe<Scalars["String"]["output"]>;
+}
+
+/** One workbench tab. Only the list of the section asked for is filled. */
+export interface AffiliateWorkbenchPayload {
+  aiActions: Array<AffiliateChatAiAction>;
+  /** SAMPLES: of those, how many TikTok will expire soon. */
+  expiringSoonSampleCount?: Maybe<Scalars["Int"]["output"]>;
+  handOffs: Array<AffiliateChatHandOff>;
+  hasMore: Scalars["Boolean"]["output"];
+  messages: Array<AffiliateChatWorkbenchMessage>;
+  nextCursor?: Maybe<Scalars["String"]["output"]>;
+  /** SAMPLES: applications waiting for review in all. */
+  openSampleCount?: Maybe<Scalars["Int"]["output"]>;
+  samples: Array<AffiliateChatWorkbenchSample>;
+  section: AffiliateWorkbenchSection;
+  /** MESSAGES and HAND_OFFS: matching conversations or hand-offs in all. */
+  totalCount?: Maybe<Scalars["Int"]["output"]>;
+  /** MESSAGES: waiting more than 24 hours. */
+  waitingOver24hCount?: Maybe<Scalars["Int"]["output"]>;
+}
+
 export interface AffiliateWorkbenchPendingConversationPage {
   emailCount: Scalars["Int"]["output"];
   hasMore: Scalars["Boolean"]["output"];
@@ -6847,6 +7914,16 @@ export const AffiliateWorkbenchSampleStatusFilter = {
 
 export type AffiliateWorkbenchSampleStatusFilter =
   (typeof AffiliateWorkbenchSampleStatusFilter)[keyof typeof AffiliateWorkbenchSampleStatusFilter];
+/** The workbench tab to read. SAMPLES: sample applications waiting for review (待处理申样). MESSAGES: creator messages waiting for a reply (待处理消息). AI_ACTIONS: actions the AI proposed and waits on you to review (AI 操作待审核). HAND_OFFS: questions the AI handed to a person (AI 转人工). */
+export const AffiliateWorkbenchSection = {
+  AiActions: "AI_ACTIONS",
+  HandOffs: "HAND_OFFS",
+  Messages: "MESSAGES",
+  Samples: "SAMPLES",
+} as const;
+
+export type AffiliateWorkbenchSection =
+  (typeof AffiliateWorkbenchSection)[keyof typeof AffiliateWorkbenchSection];
 export interface AffiliateWorkspaceInput {
   campaignId?: InputMaybe<Scalars["ID"]["input"]>;
   candidateStatus?: InputMaybe<CreatorCandidateStatus>;
@@ -8037,6 +9114,15 @@ export interface CancelBillingSubscriptionInput {
 export interface CaptchaResponse {
   svg: Scalars["String"]["output"];
   token: Scalars["String"]["output"];
+}
+
+export interface ChangeAffiliateCampaignStatusInput {
+  /** ACTIVATE or RESUME with rule binding on: the digest of the rule set shown to the person, when it lists changes. */
+  acceptedGuidanceRuleSetDigest?: InputMaybe<Scalars["String"]["input"]>;
+  action: AffiliateCampaignStatusAction;
+  campaignId: Scalars["ID"]["input"];
+  /** ACTIVATE or RESUME with rule binding on: the ruleSet id the guidance preview returned. */
+  guidanceRuleSetId?: InputMaybe<Scalars["ID"]["input"]>;
 }
 
 /** State of a backend channel account's connection */
@@ -10646,6 +11732,32 @@ export interface DecideActionProposalInput {
   status: ActionProposalStatus;
 }
 
+export interface DecideAffiliateAiActionInput {
+  /** The AI action (actionId from affiliate_get_workbench AI_ACTIONS). */
+  actionId: Scalars["ID"]["input"];
+  decision: AffiliateAiActionDecision;
+  /** REQUEST_REVISION: what the AI should change (required). Optional for the others. */
+  note?: InputMaybe<Scalars["String"]["input"]>;
+  /** REJECT only: what to do with the sample instead of the AI's choice: APPROVE or REJECT. */
+  sampleDecision?: InputMaybe<AffiliateSampleReviewDecision>;
+  /** REJECT only: PLATFORM_ACTION tells TikTok; ALLOW_PLATFORM_EXPIRY leaves it to expire. Default PLATFORM_ACTION. */
+  sampleExecutionMode?: InputMaybe<AffiliateSampleReviewExecutionMode>;
+}
+
+export interface DecideAffiliateAiActionPayload {
+  actionId: Scalars["ID"]["output"];
+  decision: AffiliateAiActionDecision;
+  /** False when the action had already been decided or had changed, so nothing ran. */
+  decisionApplied: Scalars["Boolean"]["output"];
+  /** A message action: the channel it went out on. */
+  deliveredChannel?: Maybe<Scalars["String"]["output"]>;
+  effects: Array<Scalars["String"]["output"]>;
+  errorMessage?: Maybe<Scalars["String"]["output"]>;
+  /** EXECUTED when the action ran, EXECUTION_FAILED when it was approved but failed. */
+  statusAfter: ActionProposalStatus;
+  statusBefore: ActionProposalStatus;
+}
+
 export interface DeleteAffiliateCampaignDraftInput {
   campaignId: Scalars["ID"]["input"];
 }
@@ -11203,12 +12315,16 @@ export const EcomBiDatasetId = {
   AdsGmvCreativeDaily: "ADS_GMV_CREATIVE_DAILY",
   AdsGmvCreativeProductDaily: "ADS_GMV_CREATIVE_PRODUCT_DAILY",
   AdsGmvProductDaily: "ADS_GMV_PRODUCT_DAILY",
+  AffiliateMlModelEvaluation: "AFFILIATE_ML_MODEL_EVALUATION",
   AffiliateOrderExportLine: "AFFILIATE_ORDER_EXPORT_LINE",
   AffiliatePlatformPerformanceDaily: "AFFILIATE_PLATFORM_PERFORMANCE_DAILY",
   AffiliateSampleConversionDaily: "AFFILIATE_SAMPLE_CONVERSION_DAILY",
   AffiliateSampleFulfillmentDetail: "AFFILIATE_SAMPLE_FULFILLMENT_DETAIL",
   AffiliateSampleOrderDetail: "AFFILIATE_SAMPLE_ORDER_DETAIL",
+  AffiliateSamplePostApproval: "AFFILIATE_SAMPLE_POST_APPROVAL",
   AffiliateSampleReviewDetail: "AFFILIATE_SAMPLE_REVIEW_DETAIL",
+  AffiliateSampleShipmentActivity: "AFFILIATE_SAMPLE_SHIPMENT_ACTIVITY",
+  AffiliateTargetInvitationResponse: "AFFILIATE_TARGET_INVITATION_RESPONSE",
   CsDailySummary: "CS_DAILY_SUMMARY",
   CsUnpaidHoldoutDaily: "CS_UNPAID_HOLDOUT_DAILY",
   CsUnpaidReachoutDaily: "CS_UNPAID_REACHOUT_DAILY",
@@ -11268,7 +12384,11 @@ export const EcomBiDimension = {
   AffiliateCollaborationType: "AFFILIATE_COLLABORATION_TYPE",
   AffiliateCreatorGmvCurrency: "AFFILIATE_CREATOR_GMV_CURRENCY",
   AffiliateDecidedBy: "AFFILIATE_DECIDED_BY",
+  AffiliateMlEvaluationScope: "AFFILIATE_ML_EVALUATION_SCOPE",
+  AffiliateMlModelStage: "AFFILIATE_ML_MODEL_STAGE",
+  AffiliateMlModelVersion: "AFFILIATE_ML_MODEL_VERSION",
   AffiliateOrderAttributionKey: "AFFILIATE_ORDER_ATTRIBUTION_KEY",
+  AffiliateResponseTimeBasis: "AFFILIATE_RESPONSE_TIME_BASIS",
   AffiliateSampleReviewer: "AFFILIATE_SAMPLE_REVIEWER",
   AffiliateSampleReviewerKind: "AFFILIATE_SAMPLE_REVIEWER_KIND",
   AffiliateSampleSource: "AFFILIATE_SAMPLE_SOURCE",
@@ -11475,6 +12595,8 @@ export const EcomBiDimensionEntity = {
   Advertiser: "ADVERTISER",
   AffiliateCollaboration: "AFFILIATE_COLLABORATION",
   AffiliateDecisionOrigin: "AFFILIATE_DECISION_ORIGIN",
+  AffiliateInvitation: "AFFILIATE_INVITATION",
+  AffiliateModelEvaluation: "AFFILIATE_MODEL_EVALUATION",
   AffiliateOrder: "AFFILIATE_ORDER",
   Campaign: "CAMPAIGN",
   Creative: "CREATIVE",
@@ -11618,6 +12740,11 @@ export const EcomBiMetric = {
   AffiliateApplicationTimeExactRate: "AFFILIATE_APPLICATION_TIME_EXACT_RATE",
   AffiliateApplicationTimeProxy: "AFFILIATE_APPLICATION_TIME_PROXY",
   AffiliateApprovalRate: "AFFILIATE_APPROVAL_RATE",
+  AffiliateApprovedApplications: "AFFILIATE_APPROVED_APPLICATIONS",
+  AffiliateApprovedOrderRate: "AFFILIATE_APPROVED_ORDER_RATE",
+  AffiliateApprovedPostApplicationUnits: "AFFILIATE_APPROVED_POST_APPLICATION_UNITS",
+  AffiliateApprovedUnitsPerApplication: "AFFILIATE_APPROVED_UNITS_PER_APPLICATION",
+  AffiliateApprovedWithOrder: "AFFILIATE_APPROVED_WITH_ORDER",
   AffiliateCampaignMappedApplications: "AFFILIATE_CAMPAIGN_MAPPED_APPLICATIONS",
   AffiliateCampaignMappingEligible: "AFFILIATE_CAMPAIGN_MAPPING_ELIGIBLE",
   AffiliateCampaignMappingGmvCoverage: "AFFILIATE_CAMPAIGN_MAPPING_GMV_COVERAGE",
@@ -11626,6 +12753,7 @@ export const EcomBiMetric = {
   AffiliateCampaignMappingRowCoverage: "AFFILIATE_CAMPAIGN_MAPPING_ROW_COVERAGE",
   AffiliateCampaignReplyRate: "AFFILIATE_CAMPAIGN_REPLY_RATE",
   AffiliateCancelled: "AFFILIATE_CANCELLED",
+  AffiliateChannelUnits: "AFFILIATE_CHANNEL_UNITS",
   AffiliateCommissionAmount: "AFFILIATE_COMMISSION_AMOUNT",
   AffiliateCommissionDepositAmount: "AFFILIATE_COMMISSION_DEPOSIT_AMOUNT",
   AffiliateCommissionRefundAmount: "AFFILIATE_COMMISSION_REFUND_AMOUNT",
@@ -11678,7 +12806,46 @@ export const EcomBiMetric = {
   AffiliateFulfillmentObservedRate: "AFFILIATE_FULFILLMENT_OBSERVED_RATE",
   AffiliateGrossGmvNative: "AFFILIATE_GROSS_GMV_NATIVE",
   AffiliateGrossGmvUsd: "AFFILIATE_GROSS_GMV_USD",
+  AffiliateInviteCount: "AFFILIATE_INVITE_COUNT",
+  AffiliateInviteMature_3H: "AFFILIATE_INVITE_MATURE_3H",
+  AffiliateInviteMature_7D: "AFFILIATE_INVITE_MATURE_7D",
+  AffiliateInviteMature_12H: "AFFILIATE_INVITE_MATURE_12H",
+  AffiliateInviteMature_14D: "AFFILIATE_INVITE_MATURE_14D",
+  AffiliateInviteMature_24H: "AFFILIATE_INVITE_MATURE_24H",
+  AffiliateInviteMature_30D: "AFFILIATE_INVITE_MATURE_30D",
+  AffiliateInviteMature_72H: "AFFILIATE_INVITE_MATURE_72H",
+  AffiliateInviteResponded: "AFFILIATE_INVITE_RESPONDED",
+  AffiliateInviteResponsesExactTime: "AFFILIATE_INVITE_RESPONSES_EXACT_TIME",
+  AffiliateInviteResponsesProxyTime: "AFFILIATE_INVITE_RESPONSES_PROXY_TIME",
+  AffiliateInviteResponsesWithin_3H: "AFFILIATE_INVITE_RESPONSES_WITHIN_3H",
+  AffiliateInviteResponsesWithin_7D: "AFFILIATE_INVITE_RESPONSES_WITHIN_7D",
+  AffiliateInviteResponsesWithin_12H: "AFFILIATE_INVITE_RESPONSES_WITHIN_12H",
+  AffiliateInviteResponsesWithin_14D: "AFFILIATE_INVITE_RESPONSES_WITHIN_14D",
+  AffiliateInviteResponsesWithin_24H: "AFFILIATE_INVITE_RESPONSES_WITHIN_24H",
+  AffiliateInviteResponsesWithin_30D: "AFFILIATE_INVITE_RESPONSES_WITHIN_30D",
+  AffiliateInviteResponsesWithin_72H: "AFFILIATE_INVITE_RESPONSES_WITHIN_72H",
+  AffiliateInviteResponseRate_3H: "AFFILIATE_INVITE_RESPONSE_RATE_3H",
+  AffiliateInviteResponseRate_7D: "AFFILIATE_INVITE_RESPONSE_RATE_7D",
+  AffiliateInviteResponseRate_12H: "AFFILIATE_INVITE_RESPONSE_RATE_12H",
+  AffiliateInviteResponseRate_14D: "AFFILIATE_INVITE_RESPONSE_RATE_14D",
+  AffiliateInviteResponseRate_24H: "AFFILIATE_INVITE_RESPONSE_RATE_24H",
+  AffiliateInviteResponseRate_30D: "AFFILIATE_INVITE_RESPONSE_RATE_30D",
+  AffiliateInviteResponseRate_72H: "AFFILIATE_INVITE_RESPONSE_RATE_72H",
   AffiliateMatched: "AFFILIATE_MATCHED",
+  AffiliateMlCreatorCount: "AFFILIATE_ML_CREATOR_COUNT",
+  AffiliateMlEvaluations: "AFFILIATE_ML_EVALUATIONS",
+  AffiliateMlExpectedUnitsLiftRatio: "AFFILIATE_ML_EXPECTED_UNITS_LIFT_RATIO",
+  AffiliateMlHumanApprovalRate: "AFFILIATE_ML_HUMAN_APPROVAL_RATE",
+  AffiliateMlHumanApprovedActualAvgUnits: "AFFILIATE_ML_HUMAN_APPROVED_ACTUAL_AVG_UNITS",
+  AffiliateMlHumanApprovedActualUnits: "AFFILIATE_ML_HUMAN_APPROVED_ACTUAL_UNITS",
+  AffiliateMlHumanApprovedCount: "AFFILIATE_ML_HUMAN_APPROVED_COUNT",
+  AffiliateMlHumanApprovedObservedCount: "AFFILIATE_ML_HUMAN_APPROVED_OBSERVED_COUNT",
+  AffiliateMlHumanExpectedUnits: "AFFILIATE_ML_HUMAN_EXPECTED_UNITS",
+  AffiliateMlModelExpectedUnits: "AFFILIATE_ML_MODEL_EXPECTED_UNITS",
+  AffiliateMlModelRejectedHumanApproved: "AFFILIATE_ML_MODEL_REJECTED_HUMAN_APPROVED",
+  AffiliateMlModelSameBudgetCount: "AFFILIATE_ML_MODEL_SAME_BUDGET_COUNT",
+  AffiliateMlModelSelectedHumanRejected: "AFFILIATE_ML_MODEL_SELECTED_HUMAN_REJECTED",
+  AffiliateMlSampleCount: "AFFILIATE_ML_SAMPLE_COUNT",
   AffiliateNetGmvNative: "AFFILIATE_NET_GMV_NATIVE",
   AffiliateNetGmvUsd: "AFFILIATE_NET_GMV_USD",
   AffiliateOrders: "AFFILIATE_ORDERS",
@@ -11691,6 +12858,18 @@ export const EcomBiMetric = {
   AffiliateQualified: "AFFILIATE_QUALIFIED",
   AffiliateReplied: "AFFILIATE_REPLIED",
   AffiliateRequestedTarget: "AFFILIATE_REQUESTED_TARGET",
+  AffiliateSamplesShipped: "AFFILIATE_SAMPLES_SHIPPED",
+  AffiliateSamplesShippedAi: "AFFILIATE_SAMPLES_SHIPPED_AI",
+  AffiliateSamplesShippedNotAi: "AFFILIATE_SAMPLES_SHIPPED_NOT_AI",
+  AffiliateSampleActivityContents: "AFFILIATE_SAMPLE_ACTIVITY_CONTENTS",
+  AffiliateSampleActivityContentsAi: "AFFILIATE_SAMPLE_ACTIVITY_CONTENTS_AI",
+  AffiliateSampleActivityContentsNotAi: "AFFILIATE_SAMPLE_ACTIVITY_CONTENTS_NOT_AI",
+  AffiliateSampleActivityOrders: "AFFILIATE_SAMPLE_ACTIVITY_ORDERS",
+  AffiliateSampleActivityOrdersAi: "AFFILIATE_SAMPLE_ACTIVITY_ORDERS_AI",
+  AffiliateSampleActivityOrdersNotAi: "AFFILIATE_SAMPLE_ACTIVITY_ORDERS_NOT_AI",
+  AffiliateSampleActivityUnits: "AFFILIATE_SAMPLE_ACTIVITY_UNITS",
+  AffiliateSampleActivityUnitsAi: "AFFILIATE_SAMPLE_ACTIVITY_UNITS_AI",
+  AffiliateSampleActivityUnitsNotAi: "AFFILIATE_SAMPLE_ACTIVITY_UNITS_NOT_AI",
   AffiliateScanned: "AFFILIATE_SCANNED",
   AffiliateScheduled: "AFFILIATE_SCHEDULED",
   AffiliateSent: "AFFILIATE_SENT",
@@ -14319,6 +15498,80 @@ export interface GenerateAffiliateCampaignMessageTemplateInput {
   shopId: Scalars["ID"]["input"];
 }
 
+export interface GetAffiliateBusinessDeveloperOptionsInput {
+  /** ASSIGNABLE_TO_CREATOR: the creator (creatorRelationshipId). */
+  creatorRelationshipId?: InputMaybe<Scalars["ID"]["input"]>;
+  kind: AffiliateBusinessDeveloperOptionsKind;
+}
+
+export interface GetAffiliateOpenCollaborationSettingsInput {
+  /** The shop (id from ecom_list_shops). */
+  shopId: Scalars["ID"]["input"];
+}
+
+export interface GetAffiliateRulesInput {
+  /** APPROVAL_RULES: only rules that are on (true) or off (false). */
+  enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** INSTRUCTIONS: only these texts. Omit for both. */
+  instructionKinds?: InputMaybe<Array<AffiliateInstructionKind>>;
+  sections: Array<AffiliateRulesSection>;
+  /** SAMPLE_REVIEW_STANDARD: the shop (id from ecom_list_shops). */
+  shopId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** INSTRUCTIONS: only these shops (ids from ecom_list_shops). Omit for every connected shop. */
+  shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+}
+
+export interface GetAffiliateTeamInput {
+  /** BUSINESS_DEVELOPERS: only BDs who are (true) or are not (false) accepting new creators. */
+  acceptingCreators?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** BUSINESS_DEVELOPERS: only BDs with the AI on (AI_ASSISTED) or off (HUMAN_ONLY). */
+  agentAssistanceMode?: InputMaybe<AffiliateAgentAssistanceMode>;
+  /** BUSINESS_DEVELOPERS: include archived BDs. Default false. */
+  includeArchived?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** BUSINESS_DEVELOPERS: rows per page, default 25, at most 100. */
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** BUSINESS_DEVELOPERS: start at this row. Default 0. */
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
+  /** BUSINESS_DEVELOPERS: only BDs whose regions include this region. */
+  region?: InputMaybe<ShopRegion>;
+  /** BUSINESS_DEVELOPERS: part of the BD's name. */
+  search?: InputMaybe<Scalars["String"]["input"]>;
+  /** Which sections to read; at least one. */
+  sections: Array<AffiliateTeamSection>;
+}
+
+export interface GetAffiliateWorkbenchInput {
+  /** AI_ACTIONS: which actions. Default PENDING (waiting for review). */
+  aiActionStatus?: InputMaybe<ActionProposalStatus>;
+  /** AI_ACTIONS: only this kind of action. */
+  aiActionType?: InputMaybe<ActionProposalType>;
+  /** Only creators owned by this business developer. Not together with unassignedOnly. */
+  businessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** MESSAGES: only this channel. */
+  channel?: InputMaybe<AffiliateMessageChannel>;
+  /** AI_ACTIONS: only this creator (creatorRelationshipId). */
+  creatorRelationshipId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** A creator's name or username. */
+  creatorSearch?: InputMaybe<Scalars["String"]["input"]>;
+  /** nextCursor of the previous page (SAMPLES, MESSAGES, AI_ACTIONS). */
+  cursor?: InputMaybe<Scalars["String"]["input"]>;
+  /** HAND_OFFS: which hand-offs. Default OPEN. */
+  handOffStatus?: InputMaybe<AffiliateEscalationStatus>;
+  /** Page size. Default 10, at most 30. */
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** MESSAGES: which conversations. Default PENDING. */
+  messageStatus?: InputMaybe<AffiliateWorkbenchConversationStatusFilter>;
+  /** HAND_OFFS: skip this many. Default 0. */
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
+  /** SAMPLES: which applications. Default PENDING_REVIEW. */
+  sampleStatus?: InputMaybe<AffiliateWorkbenchSampleStatusFilter>;
+  section: AffiliateWorkbenchSection;
+  /** Only this shop (id from ecom_list_shops). */
+  shopId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** Only creators no business developer owns. */
+  unassignedOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
+}
+
 /** Google ID token and optional existing-account link proof. */
 export interface GoogleLoginInput {
   /** Whether Google may create a new TK Copilot account. */
@@ -14823,6 +16076,11 @@ export interface LinkProductsToKnowledgePayload {
   linked: Array<ProductKnowledgeBinding>;
 }
 
+export interface ListAffiliateCreatorTagsInput {
+  /** Case-insensitive part of the tag name. */
+  search?: InputMaybe<Scalars["String"]["input"]>;
+}
+
 export interface ListAffiliateEmailAccountsInput {
   shopId: Scalars["ID"]["input"];
   status?: InputMaybe<EmailAccountStatus>;
@@ -14862,6 +16120,150 @@ export interface LoginInput {
   phone?: InputMaybe<Scalars["String"]["input"]>;
 }
 
+export interface ManageAccountMembersInput {
+  /** UPDATE: true stops the member signing in and ends their sessions; false lets them sign in again. */
+  disabled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** UPDATE: the member's email, when the person says an email instead of an id. */
+  memberEmail?: InputMaybe<Scalars["String"]["input"]>;
+  /** UPDATE: the member's id. */
+  memberId?: InputMaybe<Scalars["String"]["input"]>;
+  /** UPDATE: the member's new name. */
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  operation: AccountMemberOperation;
+  /** UPDATE: the new role's id. */
+  roleId?: InputMaybe<Scalars["String"]["input"]>;
+  /** UPDATE: the new role's name, when the person says a name. */
+  roleName?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface ManageAccountMembersPayload {
+  changes: Array<AccountChatFieldChange>;
+  effects: Array<Scalars["String"]["output"]>;
+  /** UPDATE: the member after. */
+  member?: Maybe<AccountChatMember>;
+  /** LIST: every member. */
+  members?: Maybe<Array<AccountChatMember>>;
+  operation: AccountMemberOperation;
+  /** UPDATE: permissions the member gained. */
+  scopesGained: Array<PermissionScope>;
+  /** UPDATE: permissions the member lost. */
+  scopesLost: Array<PermissionScope>;
+}
+
+export interface ManageAccountRolesInput {
+  /** WRITE: the role's name. Required to create; leave out to keep it when changing. */
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  operation: AccountRoleOperation;
+  /** WRITE (to change) and DELETE: the role's id. */
+  roleId?: InputMaybe<Scalars["String"]["input"]>;
+  /** WRITE (to change) and DELETE: the role's name, when the person says a name instead of an id. */
+  roleName?: InputMaybe<Scalars["String"]["input"]>;
+  /** WRITE: the full list of permissions the role gives (replaces the old list). Required to create. */
+  scopes?: InputMaybe<Array<PermissionScope>>;
+}
+
+export interface ManageAccountRolesPayload {
+  changes: Array<AccountChatFieldChange>;
+  effects: Array<Scalars["String"]["output"]>;
+  operation: AccountRoleOperation;
+  /** WRITE: the role after. DELETE: the role that was removed. */
+  role?: Maybe<AccountChatRole>;
+  /** LIST: every role. */
+  roles?: Maybe<Array<AccountChatRole>>;
+  /** WRITE of an existing role: permissions the role's members gained. */
+  scopesGained: Array<PermissionScope>;
+  /** WRITE of an existing role: permissions the role's members lost. */
+  scopesLost: Array<PermissionScope>;
+}
+
+export interface ManageAffiliateBusinessDeveloperAccessInput {
+  /** The BDs by id, at most 100 with the names. */
+  businessDeveloperIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  /** The BDs by name (ignoring case). */
+  businessDeveloperNames?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  operation: AffiliateBusinessDeveloperAccessOperation;
+}
+
+export interface ManageAffiliateBusinessDeveloperAccessPayload {
+  effects: Array<Scalars["String"]["output"]>;
+  operation: AffiliateBusinessDeveloperAccessOperation;
+  /** One outcome per BD. A failure does not undo the others. */
+  results: Array<AffiliateChatBusinessDeveloperAccessResult>;
+}
+
+export interface ManageAffiliateCampaignInput {
+  campaignId: Scalars["ID"]["input"];
+  /** DUPLICATE: the copy's name. Defaults to the source name plus (Copy). */
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  operation: AffiliateCampaignManageOperation;
+}
+
+export interface ManageAffiliateCreatorContactsInput {
+  /** LIST (optional filter) and ADD: the connected WhatsApp or email account. */
+  accountBindingId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** LIST: only contacts of this business developer. */
+  businessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** LIST (optional filter) and ADD: WHATSAPP or EMAIL. */
+  channel?: InputMaybe<AffiliateMessageChannel>;
+  /** UPDATE: the contact (id from LIST). */
+  contactId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** ADD: the creator's phone number or email address. */
+  creatorAddress?: InputMaybe<Scalars["String"]["input"]>;
+  /** LIST (optional filter) and ADD: the creator. */
+  creatorRelationshipId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** ADD and UPDATE: the name shown for the contact. */
+  customAlias?: InputMaybe<Scalars["String"]["input"]>;
+  /** LIST: include contacts no longer in use. */
+  includeHistorical?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** LIST: page size. Default 20, at most 50. */
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** LIST: skip this many. Default 0. */
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
+  operation: AffiliateCreatorContactOperation;
+  /** UPDATE: the new status. */
+  status?: InputMaybe<AffiliateCreatorChannelContactStatus>;
+}
+
+export interface ManageAffiliateCreatorOwnershipInput {
+  /** ASSIGN: the business developer to give the creators to. */
+  businessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** The creators (creatorRelationshipId), at most 100. Each one is reported. */
+  creatorRelationshipIds: Array<Scalars["ID"]["input"]>;
+  operation: AffiliateCreatorOwnershipOperation;
+  /** ASSIGN, supervisors only: instead of naming a developer, pick a random one that covers this shop. */
+  randomForShopId?: InputMaybe<Scalars["ID"]["input"]>;
+}
+
+export interface ManageAffiliateCreatorProtectionInput {
+  /** PROTECT: the owning business developer. A business developer can name only themselves. */
+  businessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** PROTECT and UNPROTECT: the creators (creatorRelationshipId), at most 100. Each one is reported. */
+  creatorRelationshipIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  /** IMPORT: the creators to protect, at most 500. */
+  entries?: InputMaybe<Array<AffiliateCreatorProtectionEntryInput>>;
+  /** LIST: page size. Default 20, at most 50. */
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** PROTECT: a note kept with the protection. */
+  note?: InputMaybe<Scalars["String"]["input"]>;
+  /** LIST: skip this many. Default 0. */
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
+  operation: AffiliateCreatorProtectionOperation;
+  /** LIST: part of a username or note. */
+  search?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface ManageAffiliateCreatorTagsInput {
+  /** ASSIGN and REMOVE: the creators (creatorRelationshipId), at most 100. Each one is reported. */
+  creatorRelationshipIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  /** RENAME_TAG: the new name. Leave out to keep the name. */
+  newName?: InputMaybe<Scalars["String"]["input"]>;
+  operation: AffiliateCreatorTagOperation;
+  /** CREATE_TAG (default false) and RENAME_TAG (default: unchanged): whether the tag is sensitive. */
+  sensitive?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** The tag, by name. Required except for CREATE_TAG, where it is the new tag's name. */
+  tagName?: InputMaybe<Scalars["String"]["input"]>;
+}
+
 export interface ManageAffiliateOpenCollaborationInput {
   activateStatus?: InputMaybe<AffiliateOpenSampleRuleActivation>;
   autoAddProduct?: InputMaybe<AffiliateOpenAutoAddProductInput>;
@@ -14887,6 +16289,55 @@ export interface ManageAffiliateTargetCollaborationInput {
   sellerContactInfo?: InputMaybe<AffiliateSellerContactInfoInput>;
   shopId: Scalars["ID"]["input"];
   updateProducts?: InputMaybe<Array<AffiliateTargetCollaborationUpdateProductInput>>;
+}
+
+export interface ManageAffiliateTeamStructureInput {
+  /** WRITE_*: the profile's name. Required when creating. */
+  displayName?: InputMaybe<Scalars["String"]["input"]>;
+  /** WRITE_*: the profile to update; leave out to create. ARCHIVE_*: the profile to archive. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+  /** WRITE_* when creating: the member the profile is for (userId from affiliate_get_team TEAM_STRUCTURE, eligible members). Never changes later. */
+  memberUserId?: InputMaybe<Scalars["ID"]["input"]>;
+  operation: AffiliateTeamStructureOperation;
+  /** SET_PARENT: the team lead to report to; leave out or null to detach. */
+  parentLeadId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** WRITE_*: what the person may do within their reach. VIEW reads work; OPERATE acts on it (needs VIEW); ALLOCATE assigns and releases creators; CAMPAIGN manages campaigns (region admins only). Leave out to keep the stored set (a new profile gets the role default). */
+  permissions?: InputMaybe<Array<AffiliateStaffPermission>>;
+  /** WRITE_REGION_ADMIN: replace the regions they cover. */
+  regions?: InputMaybe<Array<ShopRegion>>;
+  /** WRITE_REGION_ADMIN: replace the shops they cover. With no regions either, they cover every shop. */
+  shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  /** SET_PARENT: the BD or team lead to move. */
+  subjectId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** SET_PARENT: whether subjectId is a BUSINESS_DEVELOPER or a TEAM_LEAD. */
+  subjectKind?: InputMaybe<AffiliateTeamParentSubjectKind>;
+}
+
+export interface ManageAffiliateTeamStructurePayload {
+  /** False when the profile was already as asked, so nothing changed. */
+  changed: Scalars["Boolean"]["output"];
+  /** What changed, before and after. */
+  changes: Array<AffiliateChatFieldChange>;
+  effects: Array<Scalars["String"]["output"]>;
+  operation: AffiliateTeamStructureOperation;
+  /** The region admin profile after WRITE_REGION_ADMIN or ARCHIVE_REGION_ADMIN. */
+  regionAdmin?: Maybe<AffiliateRegionAdminProfile>;
+  /** The team lead profile after WRITE_TEAM_LEAD or ARCHIVE_TEAM_LEAD. */
+  teamLead?: Maybe<AffiliateTeamLeadProfile>;
+}
+
+export interface ManageAffiliateWorkbenchItemInput {
+  /** The creator (creatorRelationshipId) the item belongs to. */
+  creatorRelationshipId: Scalars["ID"]["input"];
+  /** MARK_HANDLED: the message's lifecycleEventId from affiliate_get_workbench MESSAGES. */
+  lifecycleEventId?: InputMaybe<Scalars["ID"]["input"]>;
+  operation: AffiliateWorkbenchItemOperation;
+  /** REOPEN_SAMPLE: projectionRevision of the row you read. */
+  projectionRevision?: InputMaybe<Scalars["Int"]["input"]>;
+  /** REOPEN_SAMPLE: reviewDispositionRevision of the row you read. */
+  reviewDispositionRevision?: InputMaybe<Scalars["Int"]["input"]>;
+  /** REOPEN_SAMPLE: the application (sampleApplicationRecordId). */
+  sampleApplicationRecordId?: InputMaybe<Scalars["ID"]["input"]>;
 }
 
 export interface MarkAffiliateConversationHandledInput {
@@ -15128,6 +16579,8 @@ export interface Mutation {
   /** Cancel an active subscription at the end of its current billing period. */
   cancelBillingSubscriptionAtPeriodEnd: BillingSubscription;
   cancelExpertRun: ExpertRun;
+  /** Activate, pause, or resume a Campaign, reporting before and after (ADR-164). */
+  changeAffiliateCampaignStatus: AffiliateCampaignStatusChangePayload;
   /** Check a Feishu app's setup again: reads its permissions, message event, card callback, published version and who may use it from Feishu, stores the result on the account (feishuSetup) and returns the account. For the account's manager and the account owner; a WeChat account is refused. */
   checkFeishuChannelSetup: AgentChannelAccount;
   claimAffiliateCampaignSearchPlanGeneration: AffiliateCampaignSearchPlanGenerationContext;
@@ -15206,6 +16659,8 @@ export interface Mutation {
   csStartSessions: CsStartSessionsResult;
   /** Record a proposal decision. APPROVED executes the frozen intent; REJECTED applies sampleReviewOverride to exactly one pure Sample Application review (or the legacy opposite decision when omitted) and is unsupported for multi-action or mixed proposals; REVISION_REQUESTED requires a concrete note; IGNORED discards the proposal while acknowledging its boundary so the Agent will not re-propose for the same messages. */
   decideActionProposal: ActionProposal;
+  /** Approve, reject, revise or ignore an AI action (ADR-164). */
+  decideAffiliateAiAction: DecideAffiliateAiActionPayload;
   decideMcpOAuthAuthorization: McpOAuthAuthorizationDecision;
   /** Delete a member account */
   deleteAccountMember: Scalars["Boolean"]["output"];
@@ -15356,14 +16811,38 @@ export interface Mutation {
   loginAsAccountMember: AuthPayload;
   /** Log out (revoke the provided refresh token) */
   logout: Scalars["Boolean"]["output"];
+  /** List members or change a member's role and profile, never a password (ADR-164). */
+  manageAccountMembers: ManageAccountMembersPayload;
+  /** List, write or delete account roles (ADR-164). */
+  manageAccountRoles: ManageAccountRolesPayload;
+  /** Disable, enable or remove BD logins, or archive BDs (ADR-164). */
+  manageAffiliateBusinessDeveloperAccess: ManageAffiliateBusinessDeveloperAccessPayload;
+  /** Duplicate a Campaign, delete a draft, or dismiss the low-yield notice, reporting what happened (ADR-164). */
+  manageAffiliateCampaign: AffiliateCampaignManagePayload;
+  /** Read, add or update creator channel contacts (ADR-164). */
+  manageAffiliateCreatorContacts: AffiliateCreatorContactsPayload;
+  /** Claim, release or assign creators (ADR-164). */
+  manageAffiliateCreatorOwnership: AffiliateCreatorOwnershipPayload;
+  /** Read, add to, remove from or import the protected list (ADR-164). */
+  manageAffiliateCreatorProtection: AffiliateCreatorProtectionPayload;
+  /** Assign, remove, create, rename or delete creator tags (ADR-164). */
+  manageAffiliateCreatorTags: AffiliateCreatorTagsPayload;
   manageAffiliateOpenCollaboration: AffiliateShopOperationResultPayload;
   manageAffiliateTargetCollaboration: AffiliateShopOperationResultPayload;
+  /** Change team leads, region admins and who reports to whom (ADR-164). */
+  manageAffiliateTeamStructure: ManageAffiliateTeamStructurePayload;
+  /** Mark handled, reopen, retry or request a draft (ADR-164). */
+  manageAffiliateWorkbenchItem: AffiliateWorkbenchItemPayload;
   /** Mark one exact pending Affiliate Creator message as handled without sending a reply. */
   markAffiliateConversationHandled: Scalars["Boolean"]["output"];
+  /** Change some fields of a Campaign, conditioned on the edit version the caller read (ADR-164). The result reports each field before and after. */
+  patchAffiliateCampaign: AffiliateCampaignPatchPayload;
   /** Advance a Feishu scan registration. Safe to call every 2 seconds: the backend asks Feishu at most once per interval Feishu allows and answers WAITING in between. WAITING until the app is created; CONFIRMED with the connected account (domain Feishu or Lark follows the person's tenant); a refreshed code comes back as a new qrcodeUrl (WAITING); EXPIRED after the code expired three times or the registration is over; FAILED when the person declined or Feishu refused. Stop calling at CONFIRMED, EXPIRED or FAILED. The scanner is not made an approved peer: Feishu contacts are open unless the policy says otherwise. */
   pollFeishuChannelRegistration: AgentChannelLoginProgress;
   /** Advance a WeChat login by one status read (about 8 seconds at most); call it again until the state is CONFIRMED, EXPIRED or FAILED. Pass verifyCode when the state is NEEDS_VERIFY_CODE. The person who scans becomes the bot's first approved peer; scanning again with the same WeChat user updates the account they already have. */
   pollWechatChannelLogin: AgentChannelLoginProgress;
+  /** Preview how Campaign creator requirements will be applied: the rule set when rule binding is on, the interpretation otherwise (ADR-164). */
+  previewAffiliateCampaignGuidance: AffiliateCampaignGuidancePreviewPayload;
   /** Interpret Campaign search guidance exactly as generation will (ADR-097) and return the seller-facing checklist. A mutation because a cache miss spends Cloud LLM quota and writes the cache; the same text, shop and locale later hit that cache. */
   previewAffiliateCampaignGuidanceInterpretation: AffiliateCampaignGuidanceInterpretation;
   /** Parse Campaign search guidance into the seller's rule set and show how each requirement is enforced (ADR-147). A mutation because a miss spends Cloud LLM quota and stores an immutable rule set, which the same shop, text and shop capability then reuse. Failures carry extensions.code; RULES_REJECTED also carries extensions.rejections. */
@@ -15557,8 +17036,14 @@ export interface Mutation {
   unlinkProductKnowledgeBinding: Scalars["Boolean"]["output"];
   /** Update a member account */
   updateAccountMember: AccountMember;
+  /** Change settings of many business developers (ADR-164). */
+  updateAffiliateBusinessDevelopers: UpdateAffiliateBusinessDevelopersPayload;
   updateAffiliateCreatorChannelContact: AffiliateCreatorChannelContact;
+  /** Update a creator's seller id and note (ADR-164). */
+  updateAffiliateCreatorNotes: AffiliateCreatorNotesPayload;
   updateAffiliateCreatorRelationshipSellerMetadata: AffiliateCreatorRelationshipSellerMetadataPayload;
+  /** Change the affiliate rules (ADR-164). */
+  updateAffiliateRules: AffiliateRulesUpdatePayload;
   /** Patch a TikTok Target Collaboration without clearing unspecified Provider fields. */
   updateAffiliateTargetCollaboration: UpdateAffiliateTargetCollaborationPayload;
   updateExpertMessage: ExpertMessage;
@@ -15772,6 +17257,10 @@ export interface MutationCancelExpertRunArgs {
   runId: Scalars["ID"]["input"];
 }
 
+export interface MutationChangeAffiliateCampaignStatusArgs {
+  input: ChangeAffiliateCampaignStatusInput;
+}
+
 export interface MutationCheckFeishuChannelSetupArgs {
   channelAccountId: Scalars["ID"]["input"];
 }
@@ -15963,6 +17452,10 @@ export interface MutationCsStartSessionsArgs {
 
 export interface MutationDecideActionProposalArgs {
   input: DecideActionProposalInput;
+}
+
+export interface MutationDecideAffiliateAiActionArgs {
+  input: DecideAffiliateAiActionInput;
 }
 
 export interface MutationDecideMcpOAuthAuthorizationArgs {
@@ -16407,6 +17900,38 @@ export interface MutationLogoutArgs {
   refreshToken: Scalars["String"]["input"];
 }
 
+export interface MutationManageAccountMembersArgs {
+  input: ManageAccountMembersInput;
+}
+
+export interface MutationManageAccountRolesArgs {
+  input: ManageAccountRolesInput;
+}
+
+export interface MutationManageAffiliateBusinessDeveloperAccessArgs {
+  input: ManageAffiliateBusinessDeveloperAccessInput;
+}
+
+export interface MutationManageAffiliateCampaignArgs {
+  input: ManageAffiliateCampaignInput;
+}
+
+export interface MutationManageAffiliateCreatorContactsArgs {
+  input: ManageAffiliateCreatorContactsInput;
+}
+
+export interface MutationManageAffiliateCreatorOwnershipArgs {
+  input: ManageAffiliateCreatorOwnershipInput;
+}
+
+export interface MutationManageAffiliateCreatorProtectionArgs {
+  input: ManageAffiliateCreatorProtectionInput;
+}
+
+export interface MutationManageAffiliateCreatorTagsArgs {
+  input: ManageAffiliateCreatorTagsInput;
+}
+
 export interface MutationManageAffiliateOpenCollaborationArgs {
   input: ManageAffiliateOpenCollaborationInput;
 }
@@ -16415,8 +17940,20 @@ export interface MutationManageAffiliateTargetCollaborationArgs {
   input: ManageAffiliateTargetCollaborationInput;
 }
 
+export interface MutationManageAffiliateTeamStructureArgs {
+  input: ManageAffiliateTeamStructureInput;
+}
+
+export interface MutationManageAffiliateWorkbenchItemArgs {
+  input: ManageAffiliateWorkbenchItemInput;
+}
+
 export interface MutationMarkAffiliateConversationHandledArgs {
   input: MarkAffiliateConversationHandledInput;
+}
+
+export interface MutationPatchAffiliateCampaignArgs {
+  input: PatchAffiliateCampaignInput;
 }
 
 export interface MutationPollFeishuChannelRegistrationArgs {
@@ -16426,6 +17963,10 @@ export interface MutationPollFeishuChannelRegistrationArgs {
 export interface MutationPollWechatChannelLoginArgs {
   loginId: Scalars["ID"]["input"];
   verifyCode?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface MutationPreviewAffiliateCampaignGuidanceArgs {
+  input: AffiliateCampaignGuidancePreviewInput;
 }
 
 export interface MutationPreviewAffiliateCampaignGuidanceInterpretationArgs {
@@ -16873,12 +18414,24 @@ export interface MutationUpdateAccountMemberArgs {
   input: UpdateAccountMemberInput;
 }
 
+export interface MutationUpdateAffiliateBusinessDevelopersArgs {
+  input: UpdateAffiliateBusinessDevelopersInput;
+}
+
 export interface MutationUpdateAffiliateCreatorChannelContactArgs {
   input: UpdateAffiliateCreatorChannelContactInput;
 }
 
+export interface MutationUpdateAffiliateCreatorNotesArgs {
+  input: UpdateAffiliateCreatorNotesInput;
+}
+
 export interface MutationUpdateAffiliateCreatorRelationshipSellerMetadataArgs {
   input: UpdateAffiliateCreatorRelationshipSellerMetadataInput;
+}
+
+export interface MutationUpdateAffiliateRulesArgs {
+  input: UpdateAffiliateRulesInput;
 }
 
 export interface MutationUpdateAffiliateTargetCollaborationArgs {
@@ -17036,6 +18589,47 @@ export type PanelReleaseChannel = (typeof PanelReleaseChannel)[keyof typeof Pane
 export interface PasswordResetEmailCodeResponse {
   expiresAt: Scalars["DateTimeISO"]["output"];
   token: Scalars["String"]["output"];
+}
+
+/** Only the fields given change; an omitted or null field keeps its stored value, and an empty string clears a text. expectedEditVersion must be the editVersion the last read of the Campaign returned. */
+export interface PatchAffiliateCampaignInput {
+  /** Rule binding on: the digest of the rule set shown to the person, when it lists changes. */
+  acceptedGuidanceRuleSetDigest?: InputMaybe<Scalars["String"]["input"]>;
+  campaignId: Scalars["ID"]["input"];
+  /** The note on the Target Collaboration. An empty string clears it. */
+  collaborationInvitationText?: InputMaybe<Scalars["String"]["input"]>;
+  /** Creator-list Campaigns only: the whole list of TikTok usernames (it replaces the stored list). */
+  creatorUsernames?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  dailyOutreachTarget?: InputMaybe<Scalars["Int"]["input"]>;
+  /** Days a collaboration this Campaign creates stays open. */
+  endDays?: InputMaybe<Scalars["Int"]["input"]>;
+  excludeOtherBusinessDevelopersCreators?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** The editVersion from the last read of this Campaign. If someone changed the Campaign since, nothing is saved and the call fails with AFFILIATE_CAMPAIGN_EDIT_VERSION_CONFLICT. */
+  expectedEditVersion: Scalars["Int"]["input"];
+  firstTouchMode?: InputMaybe<AffiliateCampaignFirstTouchMode>;
+  /** Rule binding on, editing the requirements of a running or paused Campaign: the ruleSet id the preview returned. */
+  guidanceRuleSetId?: InputMaybe<Scalars["ID"]["input"]>;
+  isSampleApprovalExempt?: InputMaybe<Scalars["Boolean"]["input"]>;
+  messageProductName?: InputMaybe<Scalars["String"]["input"]>;
+  /** With messageTemplateText: AI_GENERATED when it came from affiliate_suggest_campaign_message unchanged. Otherwise USER_AUTHORED (the default). */
+  messageTemplateSource?: InputMaybe<AffiliateCampaignMessageTemplateSource>;
+  /** The first-touch message template text. */
+  messageTemplateText?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  outreachPacingMode?: InputMaybe<AffiliateCampaignOutreachPacingMode>;
+  /** The whole product list (it replaces the stored one); the first product is what discovery searches on. */
+  products?: InputMaybe<Array<WriteAffiliateCampaignProductInput>>;
+  reachProtectedCreators?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Read the product from TikTok again. */
+  refreshProductSnapshot?: InputMaybe<Scalars["Boolean"]["input"]>;
+  searchPlanExplanationLocale?: InputMaybe<AffiliateCampaignSearchPlanExplanationLocale>;
+  /** The creator requirements text, at most 500 characters. An empty string clears it. */
+  searchPlanGuidance?: InputMaybe<Scalars["String"]["input"]>;
+  selectionStrategy?: InputMaybe<AffiliateCampaignSelectionStrategy>;
+  sellerContactEmail?: InputMaybe<Scalars["String"]["input"]>;
+  /** An empty string clears it. */
+  sellerContactWhatsapp?: InputMaybe<Scalars["String"]["input"]>;
+  verticalCreatorsOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
 }
 
 /** Unified payment record across payment providers. */
@@ -17691,6 +19285,8 @@ export interface Query {
   affiliateApprovalPolicyContext: AffiliateApprovalPolicyContextPayload;
   /** The business developers a Creator may be assigned to: live, and their shop scope covers at least one of the Creator's shops (ADR-110). Supervisors; staff holding ALLOCATE see the developers their region admin or team lead facet may name for a Creator in its reach (ADR-113). Each option lists the Creator's shops the developer does not cover. */
   affiliateAssignableBusinessDevelopers: Array<AffiliateAssignableBusinessDeveloper>;
+  /** BD pickers for assigning creators (ADR-164). */
+  affiliateBusinessDeveloperOptions: AffiliateBusinessDeveloperOptionsPayload;
   /** List paginated user-level Affiliate business developers with workload and channel counts. */
   affiliateBusinessDeveloperPage: AffiliateBusinessDeveloperPage;
   /** List user-level Affiliate business developers. */
@@ -17705,6 +19301,8 @@ export interface Query {
   affiliateCampaignCreatorStates: AffiliateCampaignCreatorStatePage;
   /** Read recent daily execution records for one owned Campaign. */
   affiliateCampaignDailyExecutions: Array<AffiliateCampaignDailyExecution>;
+  /** One Campaign with its current configuration and edit version (ADR-164). */
+  affiliateCampaignDetail: AffiliateCampaign;
   /** One stored guidance rule set of the caller's account. Read-only: never calls the model. Null when the id is unknown or not the caller's. */
   affiliateCampaignGuidanceRuleSet?: Maybe<AffiliateCampaignGuidanceRuleSet>;
   /** The facts for rendering the seller's default Campaign name (ADR-120): the template, the acting Business Developer's names and today's sequence for the lead product. Authorized like a Campaign write, because a Business Developer cannot read the seller settings. */
@@ -17717,6 +19315,8 @@ export interface Query {
   affiliateCampaignProductPreview: AffiliateCampaignProductPreview;
   /** Read deduplicated Product summaries of the shops the caller may create Campaigns in (ADR-118), for the Campaign page. The work views use affiliateProductSummaries. */
   affiliateCampaignProductSummaries: Array<AffiliateRelationshipProductSummary>;
+  /** The requested sections of one Campaign's progress (ADR-164). */
+  affiliateCampaignProgress: AffiliateCampaignProgress;
   /** Read the shop's TikTok weekly creator outreach quota as it applies to one Campaign, with an ordered diagnosis of what holds the Campaign back. The quota is a snapshot at most five minutes old. */
   affiliateCampaignQuotaStatus: AffiliateCampaignQuotaStatus;
   /** Today's latest per-Creator rejection decisions, attributed by recorded evidence, not current Campaign mode. Not cumulative execution attempts. */
@@ -17728,6 +19328,8 @@ export interface Query {
   affiliateCampaignSearchPlans: AffiliateCampaignSearchPlanPage;
   /** Read whether the Campaign's explicitly selected evaluation strategy can run now. */
   affiliateCampaignSelectionReadiness: AffiliateCampaignSelectionReadiness;
+  /** Naming context and product preview for a new Campaign (ADR-164). */
+  affiliateCampaignSetupFacts: AffiliateCampaignSetupFacts;
   /** Read operational funnel totals and the latest execution for one Campaign. */
   affiliateCampaignSummary: AffiliateCampaignSummary;
   /** Read affiliate campaigns from Mongo state. */
@@ -17744,6 +19346,8 @@ export interface Query {
   affiliateCreatorCollaborationsForRelationship: AffiliateCreatorCollaborationListPayload;
   /** Read relationship-level creator contact state, including WhatsApp/email contacts and available seller accounts. */
   affiliateCreatorContactState: AffiliateCreatorContactStatePayload;
+  /** One creator, by section (ADR-164). */
+  affiliateCreatorDetail: AffiliateCreatorDetailPayload;
   /** Read merged relationship-level affiliate creator message history with channel labels. */
   affiliateCreatorMessageHistory: AffiliateCreatorMessageHistoryPayload;
   /** Per-shop data-as-of times of the Creator performance projection, for the signed-in seller's authorized shops. A shop with no row has not received a watermark yet. Omit shopIds for every authorized shop. */
@@ -17755,8 +19359,12 @@ export interface Query {
   affiliateCreatorRelationshipDetail: AffiliateCreatorRelationshipDetailPayload;
   affiliateCreatorRelationshipState: AffiliateCreatorRelationshipStatePayload;
   affiliateCreatorSampleApplicationsForRelationship: AffiliateCreatorSampleApplicationListPayload;
+  /** Search the seller's creators with the creators page's filters (ADR-164). */
+  affiliateCreatorSearch: AffiliateChatCreatorPage;
   /** Read the fixed catalog of Backend-defined Creator system tags. */
   affiliateCreatorSystemTagDefinitions: Array<AffiliateCreatorSystemTagDefinition>;
+  /** The seller's manual creator tags (ADR-164). */
+  affiliateCreatorTagList: Array<AffiliateChatCreatorTag>;
   /** Read a stable ID-ordered page of editable Creator CRM data for the current Creator-list filters. Supervisor only; includes all manual tags and protection notes for round-trip Excel upload. */
   affiliateCreatorUpdateExportPage: AffiliateCreatorUpdateExportPage;
   /** Read WhatsApp messages on demand from the bound provider for an affiliate creator relationship. */
@@ -17781,6 +19389,8 @@ export interface Query {
   affiliateMlInsightsBulk: AffiliateMlInsightsBulkPayload;
   /** Read shop-wide TikTok Open Collaboration auto-add settings from the Provider. */
   affiliateOpenCollaborationSettings: EcomOpenCollaborationSettings;
+  /** A shop's open-collaboration auto-add setting (ADR-164). */
+  affiliateOpenCollaborationSettingsForChat: EcomOpenCollaborationSettings;
   affiliateOpenCollaborations: AffiliateOpenCollaborationCommissionListPayload;
   /** Read shop-level Affiliate Collaboration and Sample Application projection readiness. */
   affiliateOperationalProjectionHealth: AffiliateOperationalProjectionHealthPayload;
@@ -17803,6 +19413,8 @@ export interface Query {
   affiliateRelationshipSampleApplications: AffiliateRelationshipSampleApplicationPage;
   /** Read a Provider-backed CreatorRelationship timeline ordered by business occurredAt. */
   affiliateRelationshipTimeline: AffiliateRelationshipTimelinePayload;
+  /** The affiliate rules page, by section (ADR-164). */
+  affiliateRules: AffiliateRulesPayload;
   affiliateSampleApplicationState: AffiliateSampleApplicationStatePayload;
   /** What the rule compiler understood from the shop's sample review instructions (the reply instructions while the shop has none yet): the rules that run, the conditions that cannot be checked, the sentences that are only advice to the AI, whether the result is current, and whether this account's rules run automatically. Same access as reading the shop's settings; a shop of another account is refused. */
   affiliateSampleReviewRuleSet: AffiliateSampleReviewRuleSetView;
@@ -17814,6 +19426,8 @@ export interface Query {
   affiliateShopsOpenCollaborations: AffiliateShopsCollaborationListPayload;
   /** List Target Collaborations across several shops (default: every authorized shop of the user), tagged with their shop, plus a per-shop coverage report. A shop that fails its Affiliate management entitlement check is reported in failedShops instead of failing the whole query; an explicitly requested shop that is unowned or not authorized fails the query before any read. */
   affiliateShopsTargetCollaborations: AffiliateShopsCollaborationListPayload;
+  /** The Affiliate team, by section (ADR-164). */
+  affiliateTeam: AffiliateTeamPayload;
   /** A team lead's own team for the workspace switcher: their profile, live descendant leads and live business developers. Team lead logins only. */
   affiliateTeamLeadSubtree: AffiliateTeamLeadSubtree;
   /** Team leads, region admins, live business developers with their parent lead, and the members an admin can bind a profile to. */
@@ -17826,6 +19440,8 @@ export interface Query {
   affiliateWhatsAppAccounts: Array<WhatsAppAccountBinding>;
   /** Read current backend-materialized affiliate work projections. Desktop and MCP callers use this for initial review/dispatch state; subscriptions keep it fresh. */
   affiliateWorkItems: Array<AffiliateWorkItem>;
+  /** One workbench tab (ADR-164). */
+  affiliateWorkbench: AffiliateWorkbenchPayload;
   /** Read Affiliate channel facts as one merged TikTok, WhatsApp, and Email page, filtered by current conversation state; defaults to pending. */
   affiliateWorkbenchPendingConversationPage: AffiliateWorkbenchPendingConversationPage;
   /** Read one stable page of seller-reviewable Affiliate Sample Applications across authorized shops. */
@@ -18237,6 +19853,10 @@ export interface QueryAffiliateAssignableBusinessDevelopersArgs {
   creatorRelationshipId: Scalars["ID"]["input"];
 }
 
+export interface QueryAffiliateBusinessDeveloperOptionsArgs {
+  input: GetAffiliateBusinessDeveloperOptionsInput;
+}
+
 export interface QueryAffiliateBusinessDeveloperPageArgs {
   input?: InputMaybe<AffiliateBusinessDeveloperPageInput>;
 }
@@ -18257,6 +19877,10 @@ export interface QueryAffiliateCampaignDailyExecutionsArgs {
   input: ReadAffiliateCampaignDailyExecutionsInput;
 }
 
+export interface QueryAffiliateCampaignDetailArgs {
+  campaignId: Scalars["String"]["input"];
+}
+
 export interface QueryAffiliateCampaignGuidanceRuleSetArgs {
   id: Scalars["ID"]["input"];
 }
@@ -18275,6 +19899,10 @@ export interface QueryAffiliateCampaignProductPreviewArgs {
 
 export interface QueryAffiliateCampaignProductSummariesArgs {
   input: AffiliateProductSummaryBatchInput;
+}
+
+export interface QueryAffiliateCampaignProgressArgs {
+  input: AffiliateCampaignProgressInput;
 }
 
 export interface QueryAffiliateCampaignQuotaStatusArgs {
@@ -18299,6 +19927,10 @@ export interface QueryAffiliateCampaignSearchPlansArgs {
 
 export interface QueryAffiliateCampaignSelectionReadinessArgs {
   campaignId: Scalars["ID"]["input"];
+}
+
+export interface QueryAffiliateCampaignSetupFactsArgs {
+  input: AffiliateCampaignSetupFactsInput;
 }
 
 export interface QueryAffiliateCampaignSummaryArgs {
@@ -18338,6 +19970,10 @@ export interface QueryAffiliateCreatorContactStateArgs {
   input: AffiliateCreatorContactStateInput;
 }
 
+export interface QueryAffiliateCreatorDetailArgs {
+  input: AffiliateCreatorDetailInput;
+}
+
 export interface QueryAffiliateCreatorMessageHistoryArgs {
   input: AffiliateCreatorMessageHistoryInput;
 }
@@ -18365,6 +20001,14 @@ export interface QueryAffiliateCreatorRelationshipStateArgs {
 export interface QueryAffiliateCreatorSampleApplicationsForRelationshipArgs {
   creatorRelationshipId: Scalars["ID"]["input"];
   includeFulfillments?: InputMaybe<Scalars["Boolean"]["input"]>;
+}
+
+export interface QueryAffiliateCreatorSearchArgs {
+  input: SearchAffiliateCreatorsInput;
+}
+
+export interface QueryAffiliateCreatorTagListArgs {
+  input?: InputMaybe<ListAffiliateCreatorTagsInput>;
 }
 
 export interface QueryAffiliateCreatorUpdateExportPageArgs {
@@ -18423,6 +20067,10 @@ export interface QueryAffiliateOpenCollaborationSettingsArgs {
   shopId: Scalars["ID"]["input"];
 }
 
+export interface QueryAffiliateOpenCollaborationSettingsForChatArgs {
+  input: GetAffiliateOpenCollaborationSettingsInput;
+}
+
 export interface QueryAffiliateOpenCollaborationsArgs {
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   productId?: InputMaybe<Scalars["String"]["input"]>;
@@ -18464,6 +20112,10 @@ export interface QueryAffiliateRelationshipSampleApplicationsArgs {
 
 export interface QueryAffiliateRelationshipTimelineArgs {
   input: AffiliateRelationshipTimelineInput;
+}
+
+export interface QueryAffiliateRulesArgs {
+  input: GetAffiliateRulesInput;
 }
 
 export interface QueryAffiliateSampleApplicationStateArgs {
@@ -18509,6 +20161,10 @@ export interface QueryAffiliateShopsTargetCollaborationsArgs {
   status?: InputMaybe<AffiliateCollaborationStatus>;
 }
 
+export interface QueryAffiliateTeamArgs {
+  input: GetAffiliateTeamInput;
+}
+
 export interface QueryAffiliateUnknownSenderIdentificationWorkArgs {
   input?: InputMaybe<ReadAffiliateUnknownSenderIdentificationWorkInput>;
 }
@@ -18519,6 +20175,10 @@ export interface QueryAffiliateWhatsAppAccountsArgs {
 
 export interface QueryAffiliateWorkItemsArgs {
   input?: InputMaybe<ReadAffiliateWorkItemsInput>;
+}
+
+export interface QueryAffiliateWorkbenchArgs {
+  input: GetAffiliateWorkbenchInput;
 }
 
 export interface QueryAffiliateWorkbenchPendingConversationPageArgs {
@@ -20300,6 +21960,29 @@ export const ScheduledTaskTrigger = {
 } as const;
 
 export type ScheduledTaskTrigger = (typeof ScheduledTaskTrigger)[keyof typeof ScheduledTaskTrigger];
+export interface SearchAffiliateCreatorsInput {
+  /** Only creators owned by this business developer. Not together with unassignedOnly. */
+  businessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** Page size. Default 20, at most 50. */
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** Only creators that need a person's attention now. */
+  needsAttentionOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Skip this many creators. Default 0. */
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
+  /** Only creators currently at one of these sample tiers in any shop. */
+  sampleTiers?: InputMaybe<Array<CreatorSampleTier>>;
+  /** A TikTok username or name, a creator id or a relationship id. Applied before paging. */
+  search?: InputMaybe<Scalars["String"]["input"]>;
+  /** Only creators with activity in this shop (id from ecom_list_shops). */
+  shopId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** How tagNames combine: ANY (default) or ALL. */
+  tagMatch?: InputMaybe<TagMatchMode>;
+  /** Only creators carrying these tags, by tag name (see affiliate_list_creator_tags). A name that is not a tag is refused. */
+  tagNames?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /** Only creators no business developer owns (the public pool). */
+  unassignedOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
+}
+
 export interface SellerSkuProductCandidate {
   existingProductKnowledgeId?: Maybe<Scalars["ID"]["output"]>;
   existingProductKnowledgeName?: Maybe<Scalars["String"]["output"]>;
@@ -21837,41 +23520,72 @@ export const ToolDataScope = {
 export type ToolDataScope = (typeof ToolDataScope)[keyof typeof ToolDataScope];
 /** Unique tool identifier */
 export const ToolId = {
+  AccountManageMembers: "ACCOUNT_MANAGE_MEMBERS",
+  AccountManageRoles: "ACCOUNT_MANAGE_ROLES",
   AffiliateCopyMessageAttachment: "AFFILIATE_COPY_MESSAGE_ATTACHMENT",
+  AffiliateDecideAiAction: "AFFILIATE_DECIDE_AI_ACTION",
   AffiliateDecideProposal: "AFFILIATE_DECIDE_PROPOSAL",
   AffiliateEscalate: "AFFILIATE_ESCALATE",
   AffiliateGetBdContact: "AFFILIATE_GET_BD_CONTACT",
+  AffiliateGetBusinessDeveloperOptions: "AFFILIATE_GET_BUSINESS_DEVELOPER_OPTIONS",
+  AffiliateGetCampaign: "AFFILIATE_GET_CAMPAIGN",
+  AffiliateGetCampaignProgress: "AFFILIATE_GET_CAMPAIGN_PROGRESS",
+  AffiliateGetCampaignSetupFacts: "AFFILIATE_GET_CAMPAIGN_SETUP_FACTS",
+  AffiliateGetCreator: "AFFILIATE_GET_CREATOR",
   AffiliateGetCreatorContactState: "AFFILIATE_GET_CREATOR_CONTACT_STATE",
   AffiliateGetCreatorProfile: "AFFILIATE_GET_CREATOR_PROFILE",
   AffiliateGetCreatorRelationship: "AFFILIATE_GET_CREATOR_RELATIONSHIP",
+  AffiliateGetOpenCollaborationSettings: "AFFILIATE_GET_OPEN_COLLABORATION_SETTINGS",
   AffiliateGetProduct: "AFFILIATE_GET_PRODUCT",
   AffiliateGetRelationshipTimeline: "AFFILIATE_GET_RELATIONSHIP_TIMELINE",
+  AffiliateGetRules: "AFFILIATE_GET_RULES",
   AffiliateGetSampleApplication: "AFFILIATE_GET_SAMPLE_APPLICATION",
+  AffiliateGetTeam: "AFFILIATE_GET_TEAM",
+  AffiliateGetWorkbench: "AFFILIATE_GET_WORKBENCH",
   AffiliateGetWorkItems: "AFFILIATE_GET_WORK_ITEMS",
   AffiliateIgnoreUnknownSender: "AFFILIATE_IGNORE_UNKNOWN_SENDER",
   AffiliateLinkUnknownSender: "AFFILIATE_LINK_UNKNOWN_SENDER",
+  AffiliateListCampaigns: "AFFILIATE_LIST_CAMPAIGNS",
   AffiliateListCreatorCollaborations: "AFFILIATE_LIST_CREATOR_COLLABORATIONS",
   AffiliateListCreatorSampleApplications: "AFFILIATE_LIST_CREATOR_SAMPLE_APPLICATIONS",
+  AffiliateListCreatorTags: "AFFILIATE_LIST_CREATOR_TAGS",
   AffiliateListEmailAccounts: "AFFILIATE_LIST_EMAIL_ACCOUNTS",
   AffiliateListOpenCollaborations: "AFFILIATE_LIST_OPEN_COLLABORATIONS",
   AffiliateListShops: "AFFILIATE_LIST_SHOPS",
   AffiliateListShopOpenCollaborations: "AFFILIATE_LIST_SHOP_OPEN_COLLABORATIONS",
   AffiliateListShopTargetCollaborations: "AFFILIATE_LIST_SHOP_TARGET_COLLABORATIONS",
   AffiliateListWhatsappAccounts: "AFFILIATE_LIST_WHATSAPP_ACCOUNTS",
+  AffiliateManageBusinessDeveloperAccess: "AFFILIATE_MANAGE_BUSINESS_DEVELOPER_ACCESS",
+  AffiliateManageCampaign: "AFFILIATE_MANAGE_CAMPAIGN",
+  AffiliateManageCreatorContacts: "AFFILIATE_MANAGE_CREATOR_CONTACTS",
+  AffiliateManageCreatorOwnership: "AFFILIATE_MANAGE_CREATOR_OWNERSHIP",
+  AffiliateManageCreatorProtection: "AFFILIATE_MANAGE_CREATOR_PROTECTION",
+  AffiliateManageCreatorTags: "AFFILIATE_MANAGE_CREATOR_TAGS",
   AffiliateManageOpenCollaboration: "AFFILIATE_MANAGE_OPEN_COLLABORATION",
   AffiliateManageTargetCollaboration: "AFFILIATE_MANAGE_TARGET_COLLABORATION",
+  AffiliateManageTeamStructure: "AFFILIATE_MANAGE_TEAM_STRUCTURE",
+  AffiliateManageWorkbenchItem: "AFFILIATE_MANAGE_WORKBENCH_ITEM",
   AffiliatePredictCreatorProductFit: "AFFILIATE_PREDICT_CREATOR_PRODUCT_FIT",
+  AffiliatePreviewCampaignGuidance: "AFFILIATE_PREVIEW_CAMPAIGN_GUIDANCE",
   AffiliateReadMessageAttachment: "AFFILIATE_READ_MESSAGE_ATTACHMENT",
   AffiliateReplyUnknownSender: "AFFILIATE_REPLY_UNKNOWN_SENDER",
   AffiliateResolve: "AFFILIATE_RESOLVE",
   AffiliateResolveWorkItem: "AFFILIATE_RESOLVE_WORK_ITEM",
   AffiliateReviewSampleApplication: "AFFILIATE_REVIEW_SAMPLE_APPLICATION",
+  AffiliateSearchCreators: "AFFILIATE_SEARCH_CREATORS",
   AffiliateSearchManualTags: "AFFILIATE_SEARCH_MANUAL_TAGS",
   AffiliateSearchProducts: "AFFILIATE_SEARCH_PRODUCTS",
+  AffiliateSendCampaignInvitation: "AFFILIATE_SEND_CAMPAIGN_INVITATION",
   AffiliateSendCreatorMessage: "AFFILIATE_SEND_CREATOR_MESSAGE",
+  AffiliateSetCampaignStatus: "AFFILIATE_SET_CAMPAIGN_STATUS",
   AffiliateSetCreatorEmail: "AFFILIATE_SET_CREATOR_EMAIL",
   AffiliateSetCreatorWhatsapp: "AFFILIATE_SET_CREATOR_WHATSAPP",
   AffiliateStageProductMedia: "AFFILIATE_STAGE_PRODUCT_MEDIA",
+  AffiliateSuggestCampaignMessage: "AFFILIATE_SUGGEST_CAMPAIGN_MESSAGE",
+  AffiliateUpdateBusinessDevelopers: "AFFILIATE_UPDATE_BUSINESS_DEVELOPERS",
+  AffiliateUpdateCampaign: "AFFILIATE_UPDATE_CAMPAIGN",
+  AffiliateUpdateCreatorNotes: "AFFILIATE_UPDATE_CREATOR_NOTES",
+  AffiliateUpdateRules: "AFFILIATE_UPDATE_RULES",
   AffiliateUploadDraftAttachment: "AFFILIATE_UPLOAD_DRAFT_ATTACHMENT",
   CsDismissConversationEscalations: "CS_DISMISS_CONVERSATION_ESCALATIONS",
   CsEscalate: "CS_ESCALATE",
@@ -22166,16 +23880,104 @@ export interface UpdateAccountMemberInput {
   roleId?: InputMaybe<Scalars["String"]["input"]>;
 }
 
+export interface UpdateAffiliateBusinessDevelopersInput {
+  /** Whether these BDs accept new creators. */
+  acceptingCreators?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** AI_ASSISTED turns the AI on for these BDs' creators; HUMAN_ONLY turns it off. */
+  agentAssistanceMode?: InputMaybe<AffiliateAgentAssistanceMode>;
+  /** Switch the BDs' weekly and monthly new-creator limits on or off. */
+  creatorIntakeLimitsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  monthlyCreatorLimit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** Replace the BDs' regions with exactly these (not added to the old ones). An empty list clears them. */
+  regions?: InputMaybe<Array<ShopRegion>>;
+  selector: AffiliateBusinessDeveloperSelectorInput;
+  /** Replace the BDs' specific shops with exactly these (not added to the old ones). An empty list clears them. With no regions either, the BD covers every shop. */
+  shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  weeklyCreatorLimit?: InputMaybe<Scalars["Int"]["input"]>;
+}
+
+export interface UpdateAffiliateBusinessDevelopersPayload {
+  effects: Array<Scalars["String"]["output"]>;
+  /** One outcome per BD. A failure does not undo the others; retry the failed ones. */
+  results: Array<AffiliateChatBusinessDeveloperResult>;
+  /** How many BDs the selector matched. */
+  selectedCount: Scalars["Int"]["output"];
+}
+
 export interface UpdateAffiliateCreatorChannelContactInput {
   customAlias?: InputMaybe<Scalars["String"]["input"]>;
   id: Scalars["ID"]["input"];
   status?: InputMaybe<AffiliateCreatorChannelContactStatus>;
 }
 
+export interface UpdateAffiliateCreatorNotesInput {
+  creatorRelationshipId: Scalars["ID"]["input"];
+  /** The seller's note on the creator. Leave out to keep it; an empty string clears it. */
+  sellerNote?: InputMaybe<Scalars["String"]["input"]>;
+  /** The seller's own id for the creator. Leave out to keep it; an empty string clears it. */
+  sellerProvidedUid?: InputMaybe<Scalars["String"]["input"]>;
+}
+
 export interface UpdateAffiliateCreatorRelationshipSellerMetadataInput {
   creatorRelationshipId: Scalars["ID"]["input"];
   sellerNote?: InputMaybe<Scalars["String"]["input"]>;
   sellerProvidedUid?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface UpdateAffiliateRulesInput {
+  /** WRITE_APPROVAL_RULE: SEND_MESSAGE or REVIEW_SAMPLE_APPLICATION. Required to create. */
+  action?: InputMaybe<ActionProposalType>;
+  /** SET_INSTRUCTIONS with sourceMode APPEND: the text added after the account setting. */
+  addition?: InputMaybe<Scalars["String"]["input"]>;
+  autoClaimOnSampleApproval?: InputMaybe<Scalars["Boolean"]["input"]>;
+  autoReleaseOnSampleRejection?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Days 0-30 (0 off); null restores the default of 7. */
+  bdCampaignSampleAssignmentDays?: InputMaybe<Scalars["Int"]["input"]>;
+  /** 1-5000; null removes the limit. */
+  bdCreatorListMaxCreators?: InputMaybe<Scalars["Int"]["input"]>;
+  /** 1-10000; null removes the limit. */
+  bdDailyOutreachLimit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** 1-10000; null removes the limit. */
+  bdShopDailyOutreachLimit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** Campaign ids. Empty: any campaign. */
+  campaignIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  /** A campaign name template of at most 200 characters; an empty string turns it off. */
+  campaignNameTemplate?: InputMaybe<Scalars["String"]["input"]>;
+  /** The events that assign a new creator to a random business developer; an empty list means never; null restores the defaults. */
+  creatorAssignmentTriggers?: InputMaybe<Array<AffiliateCreatorAssignmentTrigger>>;
+  /** 1-10000; null removes the limit. */
+  creatorListDailyOutreachLimit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** WRITE_APPROVAL_RULE: on or off. A new rule is on. */
+  enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  excludedSampleTiers?: InputMaybe<Array<CreatorSampleTier>>;
+  /** Tags by name that exempt a creator. */
+  excludedTagNames?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /** SET_INSTRUCTIONS: which text. */
+  instructionKind?: InputMaybe<AffiliateInstructionKind>;
+  /** SET_INSTRUCTIONS: the account setting, or shops. */
+  instructionTarget?: InputMaybe<AffiliateInstructionTarget>;
+  /** SET_INSTRUCTIONS: the new text. ACCOUNT_SETTING: the whole account text (an empty string clears it). SHOPS with sourceMode OWN: the shop's own text; leave out to keep the text it holds now. */
+  instructionText?: InputMaybe<Scalars["String"]["input"]>;
+  /** SET_MESSAGE_LOOKBACK_DAYS: days, 1-90. */
+  lookbackDays?: InputMaybe<Scalars["Int"]["input"]>;
+  operation: AffiliateRulesOperation;
+  /** TikTok product ids. Empty: any product. */
+  productIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /** A note on why the rule exists. */
+  reason?: InputMaybe<Scalars["String"]["input"]>;
+  /** Hours 1-142; null turns it off. */
+  releaseBeforeSampleExpiryHours?: InputMaybe<Scalars["Int"]["input"]>;
+  /** WRITE_APPROVAL_RULE (to update) and DELETE_APPROVAL_RULE: the rule (ruleId from affiliate_get_rules). */
+  ruleId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** Sample reviews only; empty: all. */
+  sampleReviewDecisions?: InputMaybe<Array<AffiliateSampleReviewDecision>>;
+  sampleTiers?: InputMaybe<Array<CreatorSampleTier>>;
+  /** SET_INSTRUCTIONS with SHOPS: 1-100 shops (ids from ecom_list_shops). */
+  shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  /** SET_INSTRUCTIONS with SHOPS: INHERIT follows the account setting; APPEND the account setting followed by addition; OWN the shop's own text. */
+  sourceMode?: InputMaybe<ShopSettingSourceMode>;
+  /** Tags by name (from affiliate_list_creator_tags). Empty: any creator. */
+  tagNames?: InputMaybe<Array<Scalars["String"]["input"]>>;
 }
 
 export interface UpdateAffiliateTargetCollaborationInput {
