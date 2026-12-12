@@ -1359,6 +1359,7 @@ export default {
     customerServiceUpgrade: "Subscribe to AI customer support: {{price}} per store.",
     usageUsedPercent: "{{percent}} used",
     usageRemainingPercent: "{{percent}} remaining",
+    usageMetricWithWindow: "{{metric}} ({{window}})",
     cloudQuotaExhaustedTitle: "TK Copilot AI quota reached",
     cloudQuotaExhaustedBody:
       "Your 5-hour or weekly cloud AI quota is used up. Upgrade your plan or add another AI key to keep workflows running.",
@@ -1499,7 +1500,7 @@ export default {
         SUCCEEDED: "Succeeded",
       },
       usageMetric: {
-        LLM_TOKEN: "AI token usage",
+        LLM_TOKEN: "AI usage",
         CS_CONVERSATION_STARTED: "Support conversations",
         ECOM_INVENTORY_ACTION: "Inventory actions",
         ECOM_AFFILIATE_ACTION: "Creator actions",

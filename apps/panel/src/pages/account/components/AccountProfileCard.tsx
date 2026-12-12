@@ -104,8 +104,12 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
     const remainingText = t("billing.usageRemainingPercent", {
       percent: usagePercentLabel(remaining),
     });
-    const metricLabel = billingEnumLabel(t, "usageMetric", usage.metric);
     const windowLabel = billingEnumLabel(t, "usageWindow", usage.window);
+    // One row per metric and window; the window is part of the name so two rows never read alike.
+    const metricLabel = t("billing.usageMetricWithWindow", {
+      metric: billingEnumLabel(t, "usageMetric", usage.metric),
+      window: windowLabel,
+    });
     facts.push({
       id: `usage:${usage.metric}:${usage.window}`,
       label: metricLabel,
@@ -113,7 +117,7 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
       value: (
         <>
           <TkSegmentedMeter
-            label={`${metricLabel} ${windowLabel}`}
+            label={metricLabel}
             total={100}
             valueText={remainingText}
             state={remaining < 20 ? "warning" : "normal"}

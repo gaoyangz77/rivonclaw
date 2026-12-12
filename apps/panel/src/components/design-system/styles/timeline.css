@@ -178,6 +178,10 @@
 }
 
 .tk-v1-lane-row-system > .tk-v1-lane-entry {
+  /* Opaque, above the spine: the spine passes behind a system event, never through its date or card. */
+  position: relative;
+  z-index: 1;
+  background: var(--tk-v1-bg-surface);
   grid-column: 1 / -1;
   width: min(72%, 680px);
   justify-self: center;

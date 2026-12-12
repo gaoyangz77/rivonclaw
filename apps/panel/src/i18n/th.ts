@@ -1280,6 +1280,7 @@ export default {
     customerServiceUpgrade: "สมัครสมาชิกฝ่ายบริการลูกค้า AI: {{price}} ต่อร้านค้า",
     usageUsedPercent: "{{percent}} ใช้แล้ว",
     usageRemainingPercent: "{{percent}} เหลืออยู่",
+    usageMetricWithWindow: "{{metric}} ({{window}})",
     cloudQuotaExhaustedTitle: "โทเค็น TK Copilot AI หมดแล้ว",
     cloudQuotaExhaustedBody:
       "โควต้า AI บนคลาวด์ราย 5 ชั่วโมงหรือรายสัปดาห์ของคุณหมดแล้ว เพื่อไม่ให้ธุรกิจสะดุด โปรดอัปเกรดแพ็กเกจหรือเพิ่มคีย์ AI อื่น",
@@ -1418,7 +1419,7 @@ export default {
         SUCCEEDED: "ประสบความสำเร็จ",
       },
       usageMetric: {
-        LLM_TOKEN: "การใช้งาน LLM",
+        LLM_TOKEN: "การใช้งาน AI",
         CS_CONVERSATION_STARTED: "การสนทนาการบริการลูกค้า",
         ECOM_INVENTORY_ACTION: "การดำเนินการสินค้าคงคลัง",
         ECOM_AFFILIATE_ACTION: "การกระทำของพันธมิตร",

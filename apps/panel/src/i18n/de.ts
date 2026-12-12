@@ -1368,6 +1368,7 @@ export default {
     customerServiceUpgrade: "Abonnieren Sie den AI-Kundendienst: {{price}} pro Shop.",
     usageUsedPercent: "{{percent}} verwendet",
     usageRemainingPercent: "{{percent}} übrig",
+    usageMetricWithWindow: "{{metric}} ({{window}})",
     cloudQuotaExhaustedTitle: "TK Copilot AI-Token aufgebraucht",
     cloudQuotaExhaustedBody:
       "Dein Fünf-Stunden- oder Wochenkontingent für Cloud-KI ist aufgebraucht. Um Unterbrechungen zu vermeiden, upgrade deinen Tarif oder füge einen weiteren KI-Schlüssel hinzu.",
@@ -1510,7 +1511,7 @@ export default {
         SUCCEEDED: "Erfolgreich",
       },
       usageMetric: {
-        LLM_TOKEN: "LLM-Nutzung",
+        LLM_TOKEN: "KI-Nutzung",
         CS_CONVERSATION_STARTED: "Kundendienstgespräche",
         ECOM_INVENTORY_ACTION: "Inventaraktionen",
         ECOM_AFFILIATE_ACTION: "Affiliate-Aktionen",

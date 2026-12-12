@@ -1334,6 +1334,7 @@ export default {
     customerServiceUpgrade: "Berlangganan Layanan Pelanggan AI: {{price}} per toko.",
     usageUsedPercent: "{{percent}} digunakan",
     usageRemainingPercent: "{{percent}} tersisa",
+    usageMetricWithWindow: "{{metric}} ({{window}})",
     cloudQuotaExhaustedTitle: "Token TK Copilot AI habis",
     cloudQuotaExhaustedBody:
       "Kuota AI cloud lima jam atau mingguan Anda sudah habis. Agar bisnis tidak terganggu, upgrade paket atau tambahkan kunci AI lain.",
@@ -1475,7 +1476,7 @@ export default {
         SUCCEEDED: "Berhasil",
       },
       usageMetric: {
-        LLM_TOKEN: "Penggunaan LLM",
+        LLM_TOKEN: "Penggunaan AI",
         CS_CONVERSATION_STARTED: "Percakapan layanan pelanggan",
         ECOM_INVENTORY_ACTION: "Tindakan inventaris",
         ECOM_AFFILIATE_ACTION: "Tindakan afiliasi",

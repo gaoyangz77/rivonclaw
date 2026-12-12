@@ -1356,6 +1356,7 @@ export default {
       "Suscríbase al servicio de atención al cliente de AI: {{price}} por tienda.",
     usageUsedPercent: "{{percent}} usado",
     usageRemainingPercent: "{{percent}} restante",
+    usageMetricWithWindow: "{{metric}} ({{window}})",
     cloudQuotaExhaustedTitle: "Tokens de TK Copilot AI agotados",
     cloudQuotaExhaustedBody:
       "Se agotó tu cuota de IA en la nube de cinco horas o semanal. Para no interrumpir tu negocio, mejora tu plan o añade otra clave de IA.",
@@ -1497,7 +1498,7 @@ export default {
         SUCCEEDED: "Tuvo éxito",
       },
       usageMetric: {
-        LLM_TOKEN: "Uso de LLM",
+        LLM_TOKEN: "Uso de IA",
         CS_CONVERSATION_STARTED: "Conversaciones de servicio al cliente.",
         ECOM_INVENTORY_ACTION: "Acciones de inventario",
         ECOM_AFFILIATE_ACTION: "Acciones de afiliados",

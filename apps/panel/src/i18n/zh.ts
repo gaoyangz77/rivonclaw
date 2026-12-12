@@ -1308,6 +1308,7 @@ export default {
     customerServiceUpgrade: "开通 AI 智能客服：每店铺 {{price}}。",
     usageUsedPercent: "已用 {{percent}}",
     usageRemainingPercent: "剩余 {{percent}}",
+    usageMetricWithWindow: "{{metric}}（{{window}}）",
     cloudQuotaExhaustedTitle: "TK匠 AI token 已耗尽",
     cloudQuotaExhaustedBody:
       "当前五小时或每周的云端 AI 额度已用完。为避免影响业务，请升级套餐或添加新的 AI 密钥。",
@@ -1445,7 +1446,7 @@ export default {
         SUCCEEDED: "已成功",
       },
       usageMetric: {
-        LLM_TOKEN: "LLM 用量",
+        LLM_TOKEN: "AI 用量",
         CS_CONVERSATION_STARTED: "客服会话",
         ECOM_INVENTORY_ACTION: "库存操作",
         ECOM_AFFILIATE_ACTION: "达人操作",
