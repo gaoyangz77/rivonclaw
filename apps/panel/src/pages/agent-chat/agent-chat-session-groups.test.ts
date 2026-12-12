@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { sessionMatchesQuery, sessionTimeGroup, sessionTimeLabel } from "./agent-chat-session-groups.js";
+import {
+  messageTimeLabel,
+  sessionMatchesQuery,
+  sessionTimeGroup,
+  sessionTimeLabel,
+} from "./agent-chat-session-groups.js";
 
 // A Wednesday afternoon in local time.
 const NOW = new Date(2026, 11, 9, 15, 30);
@@ -38,5 +43,15 @@ describe("sessionMatchesQuery", () => {
     expect(sessionMatchesQuery("ＧＭＶ 周报", "gmv")).toBe(true);
     expect(sessionMatchesQuery("Pricing ideas", "stock")).toBe(false);
     expect(sessionMatchesQuery("Anything", "")).toBe(true);
+  });
+});
+
+describe("messageTimeLabel", () => {
+  it("shows the clock today, yesterday with the clock, and a date with the clock before that", () => {
+    expect(messageTimeLabel(at(2026, 11, 9, 9), NOW, "en", "Yesterday")).toBe("09:00 AM");
+    expect(messageTimeLabel(at(2026, 11, 8, 9), NOW, "en", "Yesterday")).toBe("Yesterday 09:00 AM");
+    expect(messageTimeLabel(at(2026, 10, 2, 9), NOW, "en", "Yesterday")).toBe("11/2 09:00 AM");
+    expect(messageTimeLabel(at(2025, 10, 2, 9), NOW, "en", "Yesterday")).toBe("11/2/2025 09:00 AM");
+    expect(messageTimeLabel("nope", NOW, "en", "Yesterday")).toBe("");
   });
 });

@@ -31,3 +31,25 @@ describe("MarkdownMessage links", () => {
     expect(screen.getByRole("link", { name: "a" })).toBe(link);
   });
 });
+
+describe("MarkdownMessage emphasis next to Chinese punctuation", () => {
+  it("bolds text that starts or ends with Chinese punctuation beside a Han character", () => {
+    const { container } = render(
+      <MarkdownMessage text={"建立**“每项宣传—对应证据”**清单，**重点（必看）**说明"} />,
+    );
+    const bold = Array.from(container.querySelectorAll("strong")).map((el) => el.textContent);
+    expect(bold).toEqual(["“每项宣传—对应证据”", "重点（必看）"]);
+    expect(container.textContent).not.toContain("**");
+  });
+});
+
+describe("MarkdownMessage code blocks", () => {
+  it("renders a fenced block with a copy button that copies the code", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    const { container } = render(<MarkdownMessage text={"```\nconst a = 1;\n```"} />);
+    expect(container.querySelector("pre.tk-v1-code-block code")?.textContent).toContain("const a = 1;");
+    fireEvent.click(container.querySelector(".tk-v1-code-block-copy")!);
+    expect(writeText).toHaveBeenCalledWith("const a = 1;\n");
+  });
+});

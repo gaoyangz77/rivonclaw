@@ -263,6 +263,25 @@ describe("AgentChatPage", () => {
       chatDisplay(true, true);
       expect(screen.getByTestId("agent-chat-tool").textContent).toContain("query_orders");
     });
+
+    it("shows when the person wrote and when each reply began, once per reply", async () => {
+      const history = vi.fn(async () => ({
+        messages: [
+          message("r0:1", "r0", "USER", "What sold best?"),
+          message("r0:2", "r0", "ASSISTANT", "Let me check."),
+          message("r0:3", "r0", "TOOL", "", { toolName: "query_orders" }),
+          message("r0:4", "r0", "ASSISTANT", "Candles led the month."),
+        ],
+        hasMore: false,
+        nextBefore: null,
+        activeRun: null,
+      }));
+      const { container } = await mountPage({ history } as Partial<AgentChatApi>);
+      await screen.findByText("Candles led the month.");
+      const times = Array.from(container.querySelectorAll("time.tk-v1-chat-turn-time"));
+      expect(times.map((el) => el.getAttribute("dateTime"))).toEqual([NOW, NOW]);
+      expect(times.every((el) => el.textContent !== "")).toBe(true);
+    });
   });
 
   it("stops a reply from the Stop button", async () => {

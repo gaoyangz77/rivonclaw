@@ -50,3 +50,21 @@ export function sessionMatchesQuery(title: string, query: string): boolean {
   if (!needle) return true;
   return title.normalize("NFKC").toLocaleLowerCase().includes(needle);
 }
+
+/**
+ * The time shown above a message: the clock for today, "Yesterday" plus the clock, and a date plus
+ * the clock beyond that (with the year only when it is not this year).
+ */
+export function messageTimeLabel(iso: string, now: Date, locale: string, yesterday: string): string {
+  const then = new Date(iso);
+  if (Number.isNaN(then.getTime())) return "";
+  const clock = formatLocalizedTime(then, locale, { hour: "2-digit", minute: "2-digit" });
+  const days = calendarDaysAgo(iso, now);
+  if (days === 0) return clock;
+  if (days === 1) return `${yesterday} ${clock}`;
+  const date =
+    then.getFullYear() === now.getFullYear()
+      ? formatLocalizedDate(then, locale, { month: "numeric", day: "numeric" })
+      : formatLocalizedDate(then, locale, { year: "numeric", month: "numeric", day: "numeric" });
+  return `${date} ${clock}`;
+}

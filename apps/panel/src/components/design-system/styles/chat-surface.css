@@ -667,6 +667,19 @@
   align-items: flex-end;
 }
 
+/* When a message was sent: above the person's bubble, and above the first reply of each run. */
+.tk-v1-chat-turn-time {
+  margin-bottom: 6px;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-micro);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+
+.tk-v1-chat-assistant-body > .tk-v1-chat-turn-time {
+  margin-bottom: -8px;
+}
+
 .tk-v1-chat-user-chip {
   max-width: min(78%, 720px);
   min-width: 0;

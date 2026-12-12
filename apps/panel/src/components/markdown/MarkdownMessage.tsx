@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type MouseEven
 import { useTranslation } from "react-i18next";
 import { Check, Copy, Download } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import remarkCjkFriendly from "remark-cjk-friendly";
 import remarkGfm from "remark-gfm";
 import { TkButton, TkChatTableCard, TkCodeBlock } from "../design-system/index.js";
 import { MediaPreview } from "../media/MediaGallery.js";
@@ -118,7 +119,10 @@ function MarkdownCodeBlock({ children }: { children?: ReactNode }) {
 }
 
 /** Module-level constants to avoid re-creation on every render. */
-const mdRemarkPlugins = [remarkGfm];
+// remark-cjk-friendly: CommonMark decides whether `**` opens or closes emphasis by English word
+// boundaries, so `建立**“清单”**里` (bold that starts or ends with Chinese punctuation next to a Han
+// character) stayed literal asterisks. The plugin applies the CJK-aware rule.
+const mdRemarkPlugins = [remarkGfm, remarkCjkFriendly];
 const mdComponents = {
   // A picture in a message opens the shared viewer; inside a conversation's `MediaGallery` it can
   // switch to the conversation's other pictures.

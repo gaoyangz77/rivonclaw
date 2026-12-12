@@ -31,6 +31,7 @@ import type { IChatStore } from "../store/agent-chat-store.js";
 import { ChannelEmptyState } from "./ChannelBadge.js";
 import { FileCard } from "./FileCard.js";
 import { workspaceFileFromHref } from "../agent-chat-links.js";
+import { messageTimeLabel } from "../agent-chat-session-groups.js";
 
 type Message = IChatStore["messages"][number];
 
@@ -143,12 +144,14 @@ function resolveToolTitle(
 interface RowProps {
   message: Message;
   intraTurn: boolean;
+  /** The person's message, and the first reply of each run, carry the time it was sent. */
+  showTime: boolean;
   onPreview: (path: string, name: string) => void;
   onDownload: (path: string, name: string) => void;
 }
 
-const MessageRow = observer(function MessageRow({ message, intraTurn, onPreview, onDownload }: RowProps) {
-  const { t } = useTranslation();
+const MessageRow = observer(function MessageRow({ message, intraTurn, showTime, onPreview, onDownload }: RowProps) {
+  const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
 
@@ -164,6 +167,14 @@ const MessageRow = observer(function MessageRow({ message, intraTurn, onPreview,
   const displayText = useSmoothStreamText(text, isStreaming);
   const rowMotionClass = [live && "is-live", intraTurn && "tk-v1-chat-intra-turn"].filter(Boolean).join(" ");
   const files = message.files.map((file) => ({ path: file.path, name: file.name, sizeBytes: file.sizeBytes }));
+  const timeLabel = showTime
+    ? messageTimeLabel(message.createdAt, new Date(), i18n.language, t("agentChat.sessions.groups.yesterday"))
+    : "";
+  const time = timeLabel && (
+    <time className="tk-v1-chat-turn-time" dateTime={message.createdAt}>
+      {timeLabel}
+    </time>
+  );
   const fileCards = files.length > 0 && (
     <div className="agent-chat-files">
       {files.map((file) => (
@@ -175,6 +186,7 @@ const MessageRow = observer(function MessageRow({ message, intraTurn, onPreview,
   if (role === "USER") {
     return (
       <div className={`tk-v1-chat-turn tk-v1-chat-turn-user${rowMotionClass ? ` ${rowMotionClass}` : ""}`}>
+        {time}
         <div className="tk-v1-chat-user-chip">
           {text && <div className="tk-v1-chat-user-text">{text}</div>}
           {fileCards}
@@ -207,6 +219,7 @@ const MessageRow = observer(function MessageRow({ message, intraTurn, onPreview,
         <TkAgentMark size={20} state={status === "RUNNING" ? "streaming" : "idle"} />
       </span>
       <div className={`tk-v1-chat-assistant-body${status === "RUNNING" ? " tk-v1-chat-streaming" : ""}`}>
+        {time}
         {displayText && (
           <div className="tk-v1-chat-prose">
             <MarkdownMessage
@@ -247,7 +260,7 @@ const MessageRow = observer(function MessageRow({ message, intraTurn, onPreview,
 });
 
 type RenderBlock =
-  | { kind: "message"; message: Message; intraTurn: boolean }
+  | { kind: "message"; message: Message; intraTurn: boolean; showTime: boolean }
   | { kind: "tool-files"; message: Message; intraTurn: boolean }
   | { kind: "tool-trace"; key: string; runId: string; messages: Message[]; intraTurn: boolean };
 
@@ -255,6 +268,7 @@ function buildRenderBlocks(messages: readonly Message[], toolDisplay: ToolDispla
   const blocks: RenderBlock[] = [];
   let prevVisibleRole: Message["role"] | null = null;
   let prevVisibleRunId: string | null = null;
+  const timedRuns = new Set<string>();
 
   for (const message of messages) {
     if (message.role === "TOOL") {
@@ -289,7 +303,10 @@ function buildRenderBlocks(messages: readonly Message[], toolDisplay: ToolDispla
       message.role !== "USER" &&
       prevVisibleRole !== "USER" &&
       prevVisibleRunId === message.runId;
-    blocks.push({ kind: "message", message, intraTurn });
+    // One time per reply: the first assistant message of a run, however many tool steps precede it.
+    const showTime = message.role === "USER" || !timedRuns.has(message.runId);
+    if (message.role === "ASSISTANT") timedRuns.add(message.runId);
+    blocks.push({ kind: "message", message, intraTurn, showTime });
     prevVisibleRole = message.role;
     prevVisibleRunId = message.runId;
   }
@@ -599,6 +616,7 @@ export const MessageList = observer(function MessageList({
               key={block.message.id}
               message={block.message}
               intraTurn={block.intraTurn}
+              showTime={block.showTime}
               onPreview={onPreviewFile}
               onDownload={onDownload}
             />
