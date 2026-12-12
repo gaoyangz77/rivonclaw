@@ -26,6 +26,7 @@ import {
   TkTableFrame,
   TkText,
   TkTextArea,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
 import { CopyIcon, RefreshIcon } from "../../../components/icons.js";
@@ -430,9 +431,9 @@ export function AffiliateApprovalPolicyPanel() {
                 // The action and whether it needs approval hold for every rule of the action.
                 const actionCell = (
                   <>
-                    <div className="tk-v1-table-record-name" title={summary.label}>
+                    <TkHoverTip as="div" onlyWhenClipped className="tk-v1-table-record-name" label={summary.label}>
                       {summary.label}
-                    </div>
+                    </TkHoverTip>
                     <TkText as="div" tone="muted">
                       {summary.description}
                     </TkText>
@@ -468,9 +469,9 @@ export function AffiliateApprovalPolicyPanel() {
                     <tr key={policy.id}>
                       {index === 0 && <td rowSpan={rowSpan}>{actionCell}</td>}
                       <td>
-                        <div className="tk-v1-table-record-name" title={conditions.title}>
+                        <TkHoverTip as="div" onlyWhenClipped className="tk-v1-table-record-name" label={conditions.title}>
                           {conditions.title}
-                        </div>
+                        </TkHoverTip>
                         <TkText as="div" tone="muted">
                           {policy.reason || t(`${policiesKey}.noReason`)}
                         </TkText>

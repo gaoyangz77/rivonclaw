@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { applySnapshot } from "mobx-state-tree";
 import type { InventoryGood } from "@rivonclaw/core/models";
 import { runtimeStatusStore } from "../../../store/runtime-status-store.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 // Interpolation values are appended so a masked substitution is observable in
 // the rendered text; without them `t` would swallow the very value under test.
@@ -76,7 +77,7 @@ describe("InventoryGoodsTableSection privacy masking", () => {
 
     const name = screen.getByText("Merino wool base layer");
     expect(name.getAttribute("data-tk-private")).toBe("text");
-    expect(name.getAttribute("title")).toBe("Merino wool base layer");
+    expect(tooltipTextOf(name)).toBe("Merino wool base layer");
   });
 
   it("drops the <img> entirely while privacy mode is on", () => {
@@ -96,11 +97,11 @@ describe("InventoryGoodsTableSection privacy masking", () => {
     const sku = screen.getByText("SKU-1");
     expect(sku.getAttribute("data-tk-private")).toBe("text");
     expect(sku.className).toBe("tk-v1-product-line-meta-value");
-    expect(sku.getAttribute("title")).toBe("SKU-1");
+    expect(tooltipTextOf(sku)).toBe("SKU-1");
 
     act(() => setPrivacyMode(true));
 
-    expect(screen.getByText("SKU-1").getAttribute("title")).toBeNull();
+    expect(tooltipTextOf(screen.getByText("SKU-1"))).toBeNull();
   });
 
   it("substitutes the SKU in the delete confirmation, which cannot carry a marker", () => {
@@ -120,13 +121,13 @@ describe("InventoryGoodsTableSection privacy masking", () => {
 
   it("suppresses the goods-name tooltip while privacy mode is on", () => {
     render(<InventoryGoodsTableSection />);
-    expect(screen.getByText("Merino wool base layer").getAttribute("title")).toBe(
+    expect(tooltipTextOf(screen.getByText("Merino wool base layer"))).toBe(
       "Merino wool base layer",
     );
 
     act(() => setPrivacyMode(true));
 
-    expect(screen.getByText("Merino wool base layer").getAttribute("title")).toBeNull();
+    expect(tooltipTextOf(screen.getByText("Merino wool base layer"))).toBeNull();
   });
 });
 

@@ -24,6 +24,7 @@ import {
   TkTableFrame,
   TkText,
   usePrivacyMode,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import {
   filterBarLabels,
@@ -276,9 +277,9 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                       )}
                       {showColumn("barcodeGtin") && (
                         <td>
-                          <div className="tk-v1-table-truncate" title={good.barcode ?? undefined}>
+                          <TkHoverTip as="div" onlyWhenClipped className="tk-v1-table-truncate" label={good.barcode ?? undefined}>
                             {good.barcode || "\u2014"}
-                          </div>
+                          </TkHoverTip>
                           {good.gtin && (
                             <TkText
                               as="div"

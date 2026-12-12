@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import "./tk-v1.css";
+import { useTitleAsTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -13,7 +14,7 @@ export interface TkFactRowProps {
   value: ReactNode;
   /**
    * Makes the whole row a button that copies the value; the caller owns the clipboard call. Give
-   * `title` (and usually `aria-label`) saying what is copied.
+   * `title` (shown in the shared tooltip, usually with `aria-label`) saying what is copied.
    */
   onCopy?: () => void;
   /** The value was just copied: the icon turns into a check and the row into the success tone. */
@@ -47,8 +48,9 @@ export function TkFactRow({
   multiline = false,
   variant = "tile",
   className,
-  ...props
+  ...rest
 }: TkFactRowProps) {
+  const { props, tooltip } = useTitleAsTooltip(rest);
   const classes = cx(
     "tk-v1-fact-row",
     `tk-v1-fact-row-${variant}`,
@@ -76,14 +78,20 @@ export function TkFactRow({
   );
   if (onCopy) {
     return (
-      <button type="button" className={classes} data-copied={copied ? "true" : undefined} onClick={onCopy} {...props}>
-        {body}
-      </button>
+      <>
+        <button type="button" className={classes} data-copied={copied ? "true" : undefined} onClick={onCopy} {...props}>
+          {body}
+        </button>
+        {tooltip}
+      </>
     );
   }
   return (
-    <div className={classes} {...props}>
-      {body}
-    </div>
+    <>
+      <div className={classes} {...props}>
+        {body}
+      </div>
+      {tooltip}
+    </>
   );
 }

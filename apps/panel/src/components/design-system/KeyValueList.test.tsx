@@ -5,6 +5,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { applySnapshot } from "mobx-state-tree";
 import { runtimeStatusStore } from "../../store/runtime-status-store.js";
 import { TkKeyValueList } from "./KeyValueList.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(() => {
   cleanup();
@@ -29,7 +30,7 @@ describe("TkKeyValueList", () => {
     expect(pairs[0].querySelector("dd")?.textContent).toBe("Thailand");
   });
 
-  it("truncates a value on request and keeps the full text in its title", () => {
+  it("truncates a value on request and keeps the full text in its tooltip", () => {
     render(
       <TkKeyValueList
         overflow="truncate"
@@ -37,14 +38,14 @@ describe("TkKeyValueList", () => {
       />,
     );
     const value = screen.getByText("88 Sukhumvit Road, Khlong Toei, Bangkok 10110");
-    expect(value.getAttribute("title")).toBe("88 Sukhumvit Road, Khlong Toei, Bangkok 10110");
+    expect(tooltipTextOf(value, { clipped: true })).toBe("88 Sukhumvit Road, Khlong Toei, Bangkok 10110");
     expect(value.parentElement?.className).toContain("tk-v1-kv-value-truncate");
   });
 
   it("wraps by default and gives no tooltip", () => {
     render(<TkKeyValueList items={[{ label: "Note", value: "Ships on Fridays", span: "full" }]} />);
     const value = screen.getByText("Ships on Fridays");
-    expect(value.getAttribute("title")).toBeNull();
+    expect(tooltipTextOf(value)).toBeNull();
     expect(value.closest(".tk-v1-kv-pair")?.className).toContain("tk-v1-kv-pair-full");
   });
 
@@ -58,7 +59,7 @@ describe("TkKeyValueList", () => {
     );
     const value = screen.getByText("Windboss Benessere");
     expect(value.getAttribute("data-tk-private")).toBe("text");
-    expect(value.getAttribute("title")).toBeNull();
+    expect(tooltipTextOf(value)).toBeNull();
   });
 
   it("can stay in one column however wide its container is", () => {
@@ -77,7 +78,7 @@ describe("TkKeyValueList", () => {
     expect(document.querySelector(".tk-v1-kv")?.className).toContain("tk-v1-kv-compact");
   });
 
-  it("puts the full text of a truncated string value in the title of the whole value box", () => {
+  it("puts the full text of a truncated string value in the tooltip of the whole value box", () => {
     render(
       <TkKeyValueList
         overflow="truncate"
@@ -85,6 +86,6 @@ describe("TkKeyValueList", () => {
       />,
     );
     const text = document.querySelector(".tk-v1-kv-value-text")!;
-    expect(text.getAttribute("title")).toBe("Brightloom Home · Brightloom Glow Desk Bar");
+    expect(tooltipTextOf(text as HTMLElement, { clipped: true })).toBe("Brightloom Home · Brightloom Glow Desk Bar");
   });
 });

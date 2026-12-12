@@ -22,6 +22,7 @@ import { observer } from "mobx-react-lite";
 import { Modal } from "../modals/Modal.js";
 import { usePrivacyMode } from "./Privacy.js";
 import "./tk-v1.css";
+import { mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -117,28 +118,54 @@ function isWebAddress(src: string) {
   return src.startsWith("https://") || src.startsWith("http://");
 }
 
+/**
+ * A toolbar control: a button, or a link when it saves (`download`) or opens (`external`) an
+ * address. Its name shows in the shared tooltip under the toolbar.
+ */
 function ToolButton({
   label,
   onClick,
   disabled,
+  href,
+  download,
+  external,
+  className,
   children,
 }: {
   label: string;
-  onClick: () => void;
+  onClick?: () => void;
   disabled?: boolean;
+  href?: string;
+  download?: string;
+  external?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
+  const { anchorProps, tooltip } = useTkTooltip({ label, placement: "bottom" });
+  const shared = {
+    className: cx("tk-v1-media-viewer-tool", className),
+    "aria-label": label,
+    ...mergeTooltipAnchor(anchorProps, {}),
+  };
   return (
-    <button
-      type="button"
-      className="tk-v1-media-viewer-tool"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {children}
-    </button>
+    <>
+      {href !== undefined ? (
+        <a
+          {...shared}
+          href={href}
+          download={download}
+          target={external ? "_blank" : undefined}
+          rel={external ? "noopener noreferrer" : undefined}
+        >
+          {children}
+        </a>
+      ) : (
+        <button {...shared} type="button" disabled={disabled} onClick={onClick}>
+          {children}
+        </button>
+      )}
+      {tooltip}
+    </>
   );
 }
 
@@ -306,15 +333,13 @@ function ViewerBody({
             >
               <ZoomOut size={18} strokeWidth={1.75} aria-hidden="true" />
             </ToolButton>
-            <button
-              type="button"
-              className="tk-v1-media-viewer-tool tk-v1-media-viewer-scale"
-              aria-label={labels.resetZoom}
-              title={labels.resetZoom}
+            <ToolButton
+              className="tk-v1-media-viewer-scale"
+              label={labels.resetZoom}
               onClick={reset}
             >
               {Math.round(view.scale * 100)}%
-            </button>
+            </ToolButton>
             <ToolButton
               label={labels.zoomIn}
               onClick={() => zoomBy(BUTTON_STEP)}
@@ -332,27 +357,14 @@ function ViewerBody({
             <Download size={18} strokeWidth={1.75} aria-hidden="true" />
           </ToolButton>
         ) : canSaveLocally ? (
-          <a
-            className="tk-v1-media-viewer-tool"
-            href={item.src}
-            download={item.downloadName ?? ""}
-            aria-label={labels.download}
-            title={labels.download}
-          >
+          <ToolButton label={labels.download} href={item.src} download={item.downloadName ?? ""}>
             <Download size={18} strokeWidth={1.75} aria-hidden="true" />
-          </a>
+          </ToolButton>
         ) : null}
         {isWebAddress(item.src) && (
-          <a
-            className="tk-v1-media-viewer-tool"
-            href={item.src}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={labels.openOriginal}
-            title={labels.openOriginal}
-          >
+          <ToolButton label={labels.openOriginal} href={item.src} external>
             <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
-          </a>
+          </ToolButton>
         )}
         <ToolButton label={labels.close} onClick={onClose}>
           <X size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -536,7 +548,6 @@ export function TkMediaPreviewButton({
         className,
       )}
       aria-label={label}
-      title={label}
       onClick={onOpen}
       data-tk-media-gallery={galleryId}
       data-tk-media-item={itemId}

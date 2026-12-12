@@ -16,6 +16,7 @@ import {
   TkSegmented,
   TkSkeleton,
   type TkMenuItem,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import { ChannelBadge, type ChatChannel } from "./ChannelBadge.js";
 import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
@@ -171,13 +172,14 @@ export const SessionList = observer(function SessionList({
                 type="button"
                 className="tk-v1-chat-session-open"
                 aria-current={active ? "true" : undefined}
-                title={title}
                 onClick={() => {
                   void controller.openSession(session.id);
                   onOpened();
                 }}
               >
-                <span className="tk-v1-chat-session-title">{highlight(title, query)}</span>
+                <TkHoverTip className="tk-v1-chat-session-title" label={title} onlyWhenClipped>
+                  {highlight(title, query)}
+                </TkHoverTip>
                 {session.channel && <ChannelBadge channel={session.channel} />}
                 {running.has(session.id) && (
                   <span

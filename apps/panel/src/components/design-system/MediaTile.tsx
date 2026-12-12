@@ -2,6 +2,7 @@ import { resolveWebMediaSrc } from "../../lib/tk-media-url.js";
 import { Children, useId, useState, type ReactNode } from "react";
 import { ChevronRight, ExternalLink, Play, Radio, Video } from "lucide-react";
 import "./tk-v1.css";
+import { mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -121,13 +122,17 @@ function VideoTile({ props, rootClass }: { props: TkMediaVideoTileProps; rootCla
 
 function LiveTile({ props, rootClass }: { props: TkMediaLiveTileProps; rootClass: string }) {
   const noteId = useId();
+  // The note shows in the shared tooltip on hover; the tile itself is no tab stop, so screen readers
+  // get the note from `aria-describedby` instead.
+  const { anchorProps, tooltip } = useTkTooltip({ label: props.note });
   return (
+    <>
     <div
       className={cx(rootClass, "tk-v1-media-tile-plain", "tk-v1-media-tile-static")}
       role="group"
       aria-label={props.label}
+      {...mergeTooltipAnchor(anchorProps, {})}
       aria-describedby={props.note ? noteId : undefined}
-      title={props.note}
     >
       <span className="tk-v1-media-tile-text">
         <Radio className="tk-v1-media-tile-placeholder-icon" size={28} strokeWidth={1.5} aria-hidden="true" />
@@ -142,6 +147,8 @@ function LiveTile({ props, rootClass }: { props: TkMediaLiveTileProps; rootClass
         </span>
       ) : null}
     </div>
+    {tooltip}
+    </>
   );
 }
 

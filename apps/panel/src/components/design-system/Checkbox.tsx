@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type InputHTMLAttributes } from "react";
 import { TkPrivate } from "./Privacy.js";
 import "./tk-v1.css";
+import { mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -45,8 +46,11 @@ export function TkCheckbox({
   onChange,
   disabled = false,
   className,
+  title,
   ...props
 }: TkCheckboxProps) {
+  // A `title` (why a box is unavailable, say) shows in the shared tooltip over the whole row.
+  const { anchorProps, tooltip } = useTkTooltip({ label: title });
   const inputRef = useRef<HTMLInputElement>(null);
   const baseId = useId();
   const labelId = `${baseId}-label`;
@@ -67,6 +71,7 @@ export function TkCheckbox({
         className,
       )}
       data-tk-row-action-exempt
+      {...mergeTooltipAnchor(anchorProps, {})}
     >
       <input
         {...props}
@@ -94,6 +99,7 @@ export function TkCheckbox({
         ) : (
           <span className="tk-v1-checkbox-label">{labelText}</span>
         ))}
+      {tooltip}
     </label>
   );
 }

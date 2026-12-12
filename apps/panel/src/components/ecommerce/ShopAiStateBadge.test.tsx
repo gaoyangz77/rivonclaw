@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import { ShopAiStateBadge } from "./ShopAiStateBadge.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 const translations: Record<string, string> = {
   "ecommerce.shopAi.on": "AI on",
@@ -53,7 +54,7 @@ describe("ShopAiStateBadge", () => {
     render(<ShopAiStateBadge kind={kind} enabled={false} />);
 
     const badge = screen.getByRole("button", { name: "AI off" });
-    expect(badge.getAttribute("title")).toBe(title);
+    expect(tooltipTextOf(badge as HTMLElement)).toBe(title);
     fireEvent.click(badge);
     stop();
 

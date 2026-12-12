@@ -17,6 +17,7 @@ import {
   TkPrivate,
   TkTableFrame,
   TkText,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import { filterBarLabels } from "../../../lib/pattern-labels.js";
 import {
@@ -166,10 +167,10 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
 
   const renderCells = (row: Row) =>
     columns.map((key) => (
-      <td
+      <TkHoverTip as="td"
         key={key}
         className={affiliateDetailCellClass(key)}
-        title={
+        label={
           SENSITIVE_TEXT_FIELDS.has(key)
             ? undefined
             : key === "AFFILIATE_SAMPLE_REVIEWER"
@@ -189,7 +190,7 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
         ) : (
           cell(row, key)
         )}
-      </td>
+      </TkHoverTip>
     ));
 
   const activeFilterCount = Object.values(filters).filter((value) => value.trim() !== "").length;

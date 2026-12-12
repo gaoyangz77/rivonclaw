@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "./tk-v1.css";
+import { TkHoverTip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -30,7 +31,9 @@ function Summary({ meta, time, dateTime, title, titleBadges, preview }: InboxRow
         </time>
       </span>
       <span className="tk-v1-inbox-row-head">
-        <strong title={title}>{title}</strong>
+        <TkHoverTip as="strong" label={title} onlyWhenClipped>
+          {title}
+        </TkHoverTip>
         {titleBadges ? <span className="tk-v1-inbox-row-badges">{titleBadges}</span> : null}
       </span>
       <span className="tk-v1-inbox-row-preview">{preview}</span>

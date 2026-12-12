@@ -12,6 +12,7 @@ import {
   TkModalHeader,
   TkTableFrame,
   TkText,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import { hostSupports } from "../../../host/index.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
@@ -97,9 +98,9 @@ export const TaskRunsModal = observer(function TaskRunsModal() {
                     </td>
                     <td>
                       {run.detail ? (
-                        <span className="tk-v1-table-truncate" title={run.detail}>
+                        <TkHoverTip onlyWhenClipped className="tk-v1-table-truncate" label={run.detail}>
                           {run.detail}
-                        </span>
+                        </TkHoverTip>
                       ) : (
                         <TkText tone="muted">{t(`${PREFIX}.history.noDetail`)}</TkText>
                       )}

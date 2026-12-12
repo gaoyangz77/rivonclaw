@@ -15,6 +15,7 @@ import * as m from "motion/react-m";
 import { TK_SPRING_SNAPPY, TK_TRANSITION_FAST } from "./motion.js";
 import { TkKbd } from "./Primitives.js";
 import "./tk-v1.css";
+import { mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -74,16 +75,31 @@ export function TkCommandTrigger({
   className,
   type = "button",
   title,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
   ...props
 }: TkCommandTriggerProps) {
   const accessibleTitle = title ?? (shortcut ? `${label} (${shortcut})` : label);
+  const { anchorProps, tooltip } = useTkTooltip({
+    label: collapsed ? accessibleTitle : title,
+    placement: collapsed ? "right" : "top",
+  });
   return (
+    <>
     <button
       type={type}
       className={cx("tk-v1-cmd-trigger", collapsed && "tk-v1-cmd-trigger-collapsed", className)}
       aria-label={collapsed ? accessibleTitle : props["aria-label"]}
-      title={collapsed ? accessibleTitle : title}
       {...props}
+      {...mergeTooltipAnchor(anchorProps, {
+        "aria-describedby": props["aria-describedby"],
+        onPointerEnter,
+        onPointerLeave,
+        onFocus,
+        onBlur,
+      })}
     >
       <span className="tk-v1-cmd-trigger-icon" aria-hidden="true">
         {icon ?? <Search size={15} strokeWidth={1.75} />}
@@ -95,6 +111,8 @@ export function TkCommandTrigger({
         </>
       ) : null}
     </button>
+    {tooltip}
+    </>
   );
 }
 

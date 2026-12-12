@@ -41,6 +41,7 @@ import {
   TkText,
   type TkBadgeTone,
   usePrivacyMode,
+  TkHoverTip,
 } from "../../components/design-system/index.js";
 import { useToast } from "../../components/Toast.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
@@ -619,7 +620,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
     const alias = shopById.get(shopId)?.alias?.trim();
     return (
       <TkText tone="muted" size="supporting">
-        {alias ? <span title={`${aliasLabel}: ${alias}`}>{alias} · </span> : null}
+        {alias ? <TkHoverTip label={`${aliasLabel}: ${alias}`}>{alias} · </TkHoverTip> : null}
         <TkPrivate title={shopName}>{shopName}</TkPrivate>
       </TkText>
     );
@@ -866,12 +867,12 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                       onActivate={() => selectKnowledge(item.id)}
                     >
                       <td>
-                        <strong
+                        <TkHoverTip as="strong" onlyWhenClipped
                           className="tk-v1-table-truncate tk-v1-table-truncate-wide"
-                          title={item.name}
+                          label={item.name}
                         >
                           {item.name}
-                        </strong>
+                        </TkHoverTip>
                         <TkText tone="muted" size="supporting" className="tk-v1-table-truncate">
                           {item.merchantPid ? (
                             <>

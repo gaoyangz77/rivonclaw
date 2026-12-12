@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { TkPrivate } from "./Privacy.js";
 import "./tk-v1.css";
+import { TkHoverTip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -86,9 +87,13 @@ export function TkKeyValueList({
                     {item.value}
                   </TkPrivate>
                 ) : (
-                  <span className="tk-v1-kv-value-text" title={truncate ? title : undefined}>
+                  <TkHoverTip
+                    className="tk-v1-kv-value-text"
+                    label={truncate ? title : undefined}
+                    onlyWhenClipped
+                  >
                     {item.value}
-                  </span>
+                  </TkHoverTip>
                 )}
               </dd>
             </div>

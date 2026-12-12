@@ -10,6 +10,7 @@ import { CreatorRelationshipDetailModal, SampleApplicationSummaryCard } from "./
 import type { GQL } from "@rivonclaw/core";
 import type { AffiliateCreatorDetailTab } from "../../lib/affiliate-access.js";
 import { mockObjectUrls } from "../../../test/mock-object-urls.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 vi.mock("../../components/inputs/MessageEmojiPicker.js", () => ({
   default: ({ onSelect }: { onSelect: (emoji: string) => void }) => (
@@ -550,9 +551,9 @@ describe("Creator Detail scope integration", () => {
     expect(facts.textContent).toContain("平台合作3");
     expect(document.querySelectorAll(".affiliate-relationship-shop-state")).toHaveLength(1);
     // The collaboration progress is the first badge in the detail header's meta row.
-    const progress = document.querySelector(".tk-v1-modal-header-meta > .tk-v1-badge[title]");
+    const progress = document.querySelector(".tk-v1-modal-header-meta > .tk-v1-badge");
     expect(progress?.textContent).toContain("已收样");
-    expect(progress?.getAttribute("title")).toBe("当前店铺 · 合作进度");
+    expect(tooltipTextOf(progress as HTMLElement)).toBe("当前店铺 · 合作进度");
     openTab("达人资料");
     expect(
       screen.getByText(i18n.t("ecommerce.affiliateWorkspace.creatorScope.profileHint")),

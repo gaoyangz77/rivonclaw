@@ -12,6 +12,7 @@ import {
   TkMetric,
   TkPanel,
 } from "./Primitives.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(cleanup);
 
@@ -267,7 +268,7 @@ describe("TkIconLink and TkButton floating", () => {
     );
     const link = screen.getByRole("link", { name: "Open website" });
     expect(link.getAttribute("href")).toBe("https://example.com");
-    expect(link.getAttribute("title")).toBe("Open website");
+    expect(tooltipTextOf(link)).toBe("Open website");
     expect(link.getAttribute("rel")).toContain("noopener");
     expect(link.classList.contains("tk-v1-icon-button")).toBe(true);
     expect(link.classList.contains("tk-v1-button-ghost")).toBe(true);

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Download, Eye } from "lucide-react";
-import { classifyChatFile, TkButton } from "../../../components/design-system/index.js";
+import { classifyChatFile, TkButton, TkHoverTip } from "../../../components/design-system/index.js";
 import { formatBytes } from "../agent-chat-format.js";
 
 export interface FileCardProps {
@@ -21,9 +21,9 @@ export function FileCard({ path, name, sizeBytes, onPreview, onDownload }: FileC
       <span className={`tk-v1-chat-file-badge tone-${tone}`} aria-hidden="true">
         {ext}
       </span>
-      <span className="agent-chat-file-name tk-v1-chat-file-name" title={path}>
+      <TkHoverTip className="agent-chat-file-name tk-v1-chat-file-name" label={path}>
         {name}
-      </span>
+      </TkHoverTip>
       {size && <span className="tk-v1-chat-file-size">{size}</span>}
       <span className="agent-chat-file-actions">
         <TkButton

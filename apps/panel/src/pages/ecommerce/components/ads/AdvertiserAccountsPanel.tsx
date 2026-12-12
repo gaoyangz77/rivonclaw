@@ -19,6 +19,7 @@ import {
   TkTableMoreRow,
   TkText,
   type TkBadgeTone,
+  TkHoverTip,
 } from "../../../../components/design-system/index.js";
 import { AdsIcon } from "../../../../components/icons.js";
 import { formatLocalizedDateTime } from "../../../../lib/format-datetime.js";
@@ -320,12 +321,12 @@ export const AdvertiserAccountsPanel = memo(
                         visibleAdvertisers.map((advertiser) => (
                           <tr key={advertiser.id}>
                             <td>
-                              <div
+                              <TkHoverTip as="div" onlyWhenClipped
                                 className="tk-v1-table-record-name"
-                                title={advertiser.advertiserName || advertiser.advertiserId}
+                                label={advertiser.advertiserName || advertiser.advertiserId}
                               >
                                 {advertiser.advertiserName || advertiser.advertiserId}
-                              </div>
+                              </TkHoverTip>
                               <TkText as="div" tone="muted" size="supporting" className="ads-inline-meta">
                                 <span>{advertiser.advertiserId}</span>
                                 <TkText

@@ -5,6 +5,7 @@ import i18n from "../../../i18n/index.js";
 import { ToastProvider } from "../../../components/Toast.js";
 import { AFFILIATE_WORKBENCH_SAMPLE_PAGE_QUERY } from "../../../api/shops-queries.js";
 import { AffiliateWorkbenchEntityTabs } from "./AffiliateWorkbenchEntityTabs.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 vi.mock("../../../components/ecommerce/ProductFilter.js", () => ({
   ProductFilter: () => null,
@@ -248,7 +249,7 @@ describe("Affiliate workbench Sample status filter", () => {
     await screen.findByText("Creator");
     const badge = screen.getByText("服务商");
     expect(badge.textContent).toBe("服务商");
-    expect(badge.getAttribute("title")).toBe("由 VIPStreamers GS 管理");
+    expect(tooltipTextOf(badge as HTMLElement)).toBe("由 VIPStreamers GS 管理");
     const status = badge.nextElementSibling!;
     expect(status.textContent).toBe("审核中");
     expect(document.querySelector(".form-hint")).toBeNull();

@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { TkHoverTip } from "../design-system/index.js";
 import { OfficeOverlay } from "./OfficeOverlay.js";
 import type { OfficeShutter as OfficeShutterState } from "./useOfficeShutter.js";
 
@@ -81,13 +82,14 @@ export function OfficeShutter({
       {/* The door's lower edge: the only thing to grab while the door is
           down. Always mounted - it must survive the drag it starts - and only
           hidden while the door is up, when the office's own grip takes over. */}
-      <div
+      <TkHoverTip
+        as="div"
         data-tutorial-id="office-shutter-handle"
         className={`tk-v1-shell-handle${rolling && !shutter.dragging ? " is-hidden" : ""}`}
         role="button"
         tabIndex={0}
         aria-label={t("office.pullUp")}
-        title={t("office.pullUp")}
+        label={t("office.pullUp")}
         onPointerDown={startDrag}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") shutter.open();
@@ -102,12 +104,13 @@ export function OfficeShutter({
               so this pill is what marks where it went; pulling it down unfolds
               the door again. Deliberately a sibling of the door rather than a
               child: a child would be scaled away with it. */}
-          <div
+          <TkHoverTip
+            as="div"
             className="tk-v1-shell-grip"
             role="button"
             tabIndex={0}
             aria-label={t("office.pullDown")}
-            title={t("office.pullDown")}
+            label={t("office.pullDown")}
             onPointerDown={startDrag}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") shutter.close();

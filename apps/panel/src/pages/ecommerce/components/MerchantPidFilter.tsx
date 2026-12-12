@@ -14,6 +14,7 @@ import {
   TkPopover,
   TkPrivate,
   TkText,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import "./MerchantPidFilter.css";
 
@@ -87,12 +88,12 @@ export function MerchantPidFilter({
           <TkPanel variant="subtle" padding="none">
             <TkPanelBody>
               <TkCluster gap="sm" justify="between">
-                <span
+                <TkHoverTip onlyWhenClipped
                   className="tk-v1-table-truncate"
-                  title={`${value.name} · ${value.merchantPid}`}
+                  label={`${value.name} · ${value.merchantPid}`}
                 >
                   <TkPrivate>{value.name}</TkPrivate> · <TkPrivate>{value.merchantPid}</TkPrivate>
-                </span>
+                </TkHoverTip>
                 <TkButton size="sm" variant="ghost" onClick={() => onChange(null)}>
                   {t("ecommerce.affiliateWorkspace.workbench.clearProducts")}
                 </TkButton>

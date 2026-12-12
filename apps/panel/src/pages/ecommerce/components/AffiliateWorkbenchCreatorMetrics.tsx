@@ -1,6 +1,6 @@
 import type { GQL } from "@rivonclaw/core";
 import { useTranslation } from "react-i18next";
-import { TkInfoTip, TkText } from "../../../components/design-system/index.js";
+import { TkInfoTip, TkText, TkHoverTip } from "../../../components/design-system/index.js";
 import { formatShortDateTime } from "../../../lib/format-datetime.js";
 
 type Metrics = Pick<
@@ -84,9 +84,9 @@ export function AffiliateWorkbenchCreatorMetricCells({ row }: { row: Metrics }) 
     : undefined;
   return (
     <>
-      <td
+      <TkHoverTip as="td"
         className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink affiliate-workbench-metric-gmv"
-        title={source}
+        label={source}
       >
         {amount}
         {gmv ? (
@@ -94,16 +94,16 @@ export function AffiliateWorkbenchCreatorMetricCells({ row }: { row: Metrics }) 
             {t(`${KEY}${windowKey}`)}
           </TkText>
         ) : null}
-      </td>
-      <td className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink" title={source}>
+      </TkHoverTip>
+      <TkHoverTip as="td" className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink" label={source}>
         {postRate}
-      </td>
-      <td className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink" title={source}>
+      </TkHoverTip>
+      <TkHoverTip as="td" className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink" label={source}>
         {count(row.creatorAverageVideoViews)}
-      </td>
-      <td className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink" title={source}>
+      </TkHoverTip>
+      <TkHoverTip as="td" className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink" label={source}>
         {count(row.creatorUnitsSold)}
-      </td>
+      </TkHoverTip>
     </>
   );
 }

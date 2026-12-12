@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getHost, installHost } from "../host/index.js";
 import { EXTERNAL_LINKS } from "../lib/external-links.js";
 import { Layout } from "./Layout.js";
+import { tooltipTextOf } from "../../test/tooltip-text.js";
 
 const storeState = vi.hoisted(() => ({
   currentUser: null as unknown,
@@ -609,7 +610,7 @@ describe("Layout credit plans (ADR-136)", () => {
     expect(card.querySelector('[role="meter"]')).toBeTruthy();
     const label = card.getAttribute("aria-label")!;
     expect(label).toContain("copilotPlan.plans.COPILOT_L3");
-    expect(label).toBe(card.getAttribute("title"));
+    expect(label).toBe(tooltipTextOf(card));
   });
 
   it("shows no card without credit plans, without credits, or without the billing entry", () => {

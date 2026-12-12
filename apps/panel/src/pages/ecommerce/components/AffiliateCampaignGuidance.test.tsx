@@ -9,6 +9,7 @@ import {
   AffiliateCampaignGuidanceToggle,
   AffiliateCampaignGuidanceUsage,
 } from "./AffiliateCampaignGuidance.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 const checklist = [
   { requirement: "粉丝至少 5000", treatment: GQL.AffiliateCampaignGuidanceTreatment.Exact },
@@ -123,7 +124,7 @@ describe("Campaign guidance presentation", () => {
     );
     const toggle = screen.getByRole("button");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(toggle.getAttribute("title")).toBe("1 项按要求 · 1 项近似 · 1 项无法筛选");
+    expect(tooltipTextOf(toggle)).toBe("1 项按要求 · 1 项近似 · 1 项无法筛选");
     expect(toggle.textContent).toBe("查看执行清单✓1≈1✕1");
     fireEvent.click(toggle);
     expect(onToggle).toHaveBeenCalledTimes(1);

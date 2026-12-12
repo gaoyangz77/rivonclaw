@@ -20,6 +20,7 @@ import {
 import { CircleAlert, CircleCheck, Inbox, Info, TriangleAlert, X } from "lucide-react";
 import * as m from "motion/react-m";
 import { Select, type SelectOption } from "../inputs/Select.js";
+import { mergeTooltipAnchor, useTitleAsTooltip, useTkTooltip } from "./HoverTip.js";
 import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
 import { tkPageEnterClass } from "./Entry.js";
 import { TK_SPRING_LIVELY } from "./motion.js";
@@ -613,28 +614,31 @@ const TkButtonControl = forwardRef<HTMLButtonElement, TkButtonProps>(function Tk
     children,
     disabled,
     type = "button",
-    ...props
+    ...rest
   },
   ref,
 ) {
+  const { props, tooltip } = useTitleAsTooltip(rest, ref);
   return (
-    <button
-      ref={ref}
-      className={buttonClasses(variant, size, className, floating)}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      type={type}
-      {...props}
-    >
-      {leadingIcon}
-      <span>{children}</span>
-      {badges ? (
-        <span className="tk-v1-button-badges" aria-hidden="true">
-          {badges}
-        </span>
-      ) : null}
-      {loading ? <ButtonSpinner /> : null}
-    </button>
+    <>
+      <button
+        className={buttonClasses(variant, size, className, floating)}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        type={type}
+        {...props}
+      >
+        {leadingIcon}
+        <span>{children}</span>
+        {badges ? (
+          <span className="tk-v1-button-badges" aria-hidden="true">
+            {badges}
+          </span>
+        ) : null}
+        {loading ? <ButtonSpinner /> : null}
+      </button>
+      {tooltip}
+    </>
   );
 });
 
@@ -652,30 +656,33 @@ const TkButtonAnchor = forwardRef<HTMLAnchorElement, TkButtonAnchorProps>(functi
     target,
     rel,
     onClick,
-    ...props
+    ...rest
   },
   ref,
 ) {
+  const { props, tooltip } = useTitleAsTooltip(rest, ref);
   return (
-    <a
-      ref={ref}
-      className={buttonClasses(variant, size, className, floating)}
-      href={disabled ? undefined : href}
-      role={disabled ? "link" : undefined}
-      aria-disabled={disabled || undefined}
-      target={target}
-      rel={target === "_blank" ? mergeRel(rel) : rel}
-      onClick={disabled ? (event) => event.preventDefault() : onClick}
-      {...props}
-    >
-      {leadingIcon}
-      <span>{children}</span>
-      {badges ? (
-        <span className="tk-v1-button-badges" aria-hidden="true">
-          {badges}
-        </span>
-      ) : null}
-    </a>
+    <>
+      <a
+        className={buttonClasses(variant, size, className, floating)}
+        href={disabled ? undefined : href}
+        role={disabled ? "link" : undefined}
+        aria-disabled={disabled || undefined}
+        target={target}
+        rel={target === "_blank" ? mergeRel(rel) : rel}
+        onClick={disabled ? (event) => event.preventDefault() : onClick}
+        {...props}
+      >
+        {leadingIcon}
+        <span>{children}</span>
+        {badges ? (
+          <span className="tk-v1-button-badges" aria-hidden="true">
+            {badges}
+          </span>
+        ) : null}
+      </a>
+      {tooltip}
+    </>
   );
 });
 
@@ -715,30 +722,48 @@ export const TkIconButton = forwardRef<HTMLButtonElement, TkIconButtonProps>(fun
     disabled,
     title,
     type = "button",
+    onPointerEnter,
+    onPointerLeave,
+    onFocus,
+    onBlur,
     ...props
   },
   ref,
 ) {
+  // The icon's name shows in the shared tooltip, never the browser's `title` bubble (README 6.8).
+  const { anchorProps, tooltip } = useTkTooltip({ label: title ?? label });
   return (
-    <button
-      ref={ref}
-      className={cx(
-        "tk-v1-button",
-        `tk-v1-button-${variant}`,
-        `tk-v1-button-${size}`,
-        "tk-v1-icon-button",
-        className,
-      )}
-      aria-label={label}
-      aria-busy={loading || undefined}
-      disabled={disabled || loading}
-      title={title ?? label}
-      type={type}
-      {...props}
-    >
-      {children}
-      {loading ? <ButtonSpinner /> : null}
-    </button>
+    <>
+      <button
+        className={cx(
+          "tk-v1-button",
+          `tk-v1-button-${variant}`,
+          `tk-v1-button-${size}`,
+          "tk-v1-icon-button",
+          className,
+        )}
+        aria-label={label}
+        aria-busy={loading || undefined}
+        disabled={disabled || loading}
+        type={type}
+        {...props}
+        {...mergeTooltipAnchor(
+          anchorProps,
+          {
+            "aria-describedby": props["aria-describedby"],
+            onPointerEnter,
+            onPointerLeave,
+            onFocus,
+            onBlur,
+          },
+          ref,
+        )}
+      >
+        {children}
+        {loading ? <ButtonSpinner /> : null}
+      </button>
+      {tooltip}
+    </>
   );
 });
 
@@ -755,27 +780,54 @@ export interface TkIconLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorEle
  * look, named by `label`. `target="_blank"` always gets `rel="noopener noreferrer"`.
  */
 export const TkIconLink = forwardRef<HTMLAnchorElement, TkIconLinkProps>(function TkIconLink(
-  { label, variant = "secondary", size = "md", className, children, title, target, rel, ...props },
+  {
+    label,
+    variant = "secondary",
+    size = "md",
+    className,
+    children,
+    title,
+    target,
+    rel,
+    onPointerEnter,
+    onPointerLeave,
+    onFocus,
+    onBlur,
+    ...props
+  },
   ref,
 ) {
+  const { anchorProps, tooltip } = useTkTooltip({ label: title ?? label });
   return (
-    <a
-      ref={ref}
-      className={cx(
-        "tk-v1-button",
-        `tk-v1-button-${variant}`,
-        `tk-v1-button-${size}`,
-        "tk-v1-icon-button",
-        className,
-      )}
-      aria-label={label}
-      title={title ?? label}
-      target={target}
-      rel={target === "_blank" ? mergeRel(rel) : rel}
-      {...props}
-    >
-      {children}
-    </a>
+    <>
+      <a
+        className={cx(
+          "tk-v1-button",
+          `tk-v1-button-${variant}`,
+          `tk-v1-button-${size}`,
+          "tk-v1-icon-button",
+          className,
+        )}
+        aria-label={label}
+        target={target}
+        rel={target === "_blank" ? mergeRel(rel) : rel}
+        {...props}
+        {...mergeTooltipAnchor(
+          anchorProps,
+          {
+            "aria-describedby": props["aria-describedby"],
+            onPointerEnter,
+            onPointerLeave,
+            onFocus,
+            onBlur,
+          },
+          ref,
+        )}
+      >
+        {children}
+      </a>
+      {tooltip}
+    </>
   );
 });
 
@@ -919,6 +971,8 @@ export function TkBadge({
     size === "lg" && "tk-v1-badge-lg",
     onClick && "tk-v1-badge-action",
   );
+  // `title` shows in the shared tooltip, never the browser's bubble (README 6.8).
+  const { anchorProps, tooltip } = useTkTooltip({ label: title });
   const content = (
     <>
       {dot && <span className="tk-v1-badge-dot" aria-hidden="true" />}
@@ -929,16 +983,28 @@ export function TkBadge({
   );
   if (onClick) {
     return (
-      <button type="button" className={className} onClick={onClick} title={title} {...buttonProps}>
-        {content}
-      </button>
+      <>
+        <button
+          type="button"
+          className={className}
+          onClick={onClick}
+          {...buttonProps}
+          {...mergeTooltipAnchor(anchorProps, {})}
+        >
+          {content}
+        </button>
+        {tooltip}
+      </>
     );
   }
   // The interactive props are ignored here, but a title still explains what the badge says.
   return (
-    <span className={className} title={title}>
-      {content}
-    </span>
+    <>
+      <span className={className} {...mergeTooltipAnchor(anchorProps, {})}>
+        {content}
+      </span>
+      {tooltip}
+    </>
   );
 }
 

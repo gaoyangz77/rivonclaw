@@ -26,6 +26,9 @@ import {
 } from "./Primitives.js";
 import { TkSteps, type TkStepsProps } from "./Steps.js";
 import { useTkExitPresence } from "./MotionPrimitives.js";
+import { useTkTooltip, type TkTooltipPlacement } from "./HoverTip.js";
+
+export type { TkTooltipPlacement };
 
 /** How long a closing popover, menu or tooltip stays to play its exit; `overlays.css` matches it. */
 const OVERLAY_EXIT_MS = 100;
@@ -52,7 +55,6 @@ export type TkOverlayPlacement =
   | "right-end"
   | "left-start"
   | "left-end";
-export type TkTooltipPlacement = "top" | "right" | "bottom" | "left";
 
 export interface TkOverlayTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref: (node: HTMLButtonElement | null) => void;
@@ -123,44 +125,6 @@ function getOverlayPosition(
   };
 }
 
-function getTooltipPosition(
-  anchor: DOMRect,
-  tooltip: DOMRect,
-  placement: TkTooltipPlacement,
-): Pick<CSSProperties, "top" | "left"> {
-  const viewportPadding = 8;
-  const gap = 8;
-  const positions = {
-    top: {
-      top: anchor.top - tooltip.height - gap,
-      left: anchor.left + (anchor.width - tooltip.width) / 2,
-    },
-    right: {
-      top: anchor.top + (anchor.height - tooltip.height) / 2,
-      left: anchor.right + gap,
-    },
-    bottom: {
-      top: anchor.bottom + gap,
-      left: anchor.left + (anchor.width - tooltip.width) / 2,
-    },
-    left: {
-      top: anchor.top + (anchor.height - tooltip.height) / 2,
-      left: anchor.left - tooltip.width - gap,
-    },
-  } as const;
-  const preferred = positions[placement];
-  return {
-    top: Math.max(
-      viewportPadding,
-      Math.min(preferred.top, window.innerHeight - tooltip.height - viewportPadding),
-    ),
-    left: Math.max(
-      viewportPadding,
-      Math.min(preferred.left, window.innerWidth - tooltip.width - viewportPadding),
-    ),
-  };
-}
-
 export interface TkTooltipProps {
   label: string;
   trigger: (props: TkOverlayTriggerProps) => ReactNode;
@@ -177,100 +141,11 @@ export function TkTooltip({
   delay = 450,
   className,
 }: TkTooltipProps) {
-  const tooltipId = useId();
-  const anchorRef = useRef<HTMLButtonElement>(null);
-  const tooltipRef = useRef<HTMLDivElement>(null);
-  const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<CSSProperties>({
-    top: 0,
-    left: 0,
-    visibility: "hidden",
-  });
-
-  const close = useCallback(() => {
-    if (openTimerRef.current) clearTimeout(openTimerRef.current);
-    openTimerRef.current = null;
-    setOpen(false);
-  }, []);
-
-  const openAfterDelay = useCallback(() => {
-    if (openTimerRef.current) clearTimeout(openTimerRef.current);
-    openTimerRef.current = setTimeout(() => setOpen(true), delay);
-  }, [delay]);
-
-  const updatePosition = useCallback(() => {
-    if (!anchorRef.current || !tooltipRef.current) return;
-    setPosition({
-      ...getTooltipPosition(
-        anchorRef.current.getBoundingClientRect(),
-        tooltipRef.current.getBoundingClientRect(),
-        placement,
-      ),
-      visibility: "visible",
-    });
-  }, [placement]);
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    updatePosition();
-    const frame = requestAnimationFrame(updatePosition);
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
-    };
-  }, [open, updatePosition]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      close();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, close]);
-
-  useEffect(() => close, [close]);
-
-  const triggerNode = trigger({
-    ref: (node) => {
-      anchorRef.current = node;
-    },
-    type: "button",
-    "aria-describedby": open ? tooltipId : undefined,
-    onPointerEnter: openAfterDelay,
-    onPointerLeave: close,
-    onFocus: () => setOpen(true),
-    onBlur: close,
-  });
-  const presence = useTkExitPresence(open, OVERLAY_EXIT_MS);
-
+  const { anchorProps, tooltip } = useTkTooltip({ label, placement, delay, className });
   return (
     <>
-      {triggerNode}
-      {presence.present &&
-        createPortal(
-          <div
-            ref={tooltipRef}
-            id={tooltipId}
-            className={cx(
-              "tk-v1-tooltip",
-              isModalChild(anchorRef.current) && "tk-v1-overlay-modal-child",
-              className,
-            )}
-            data-state={presence.closing ? "closed" : "open"}
-            data-side={placement}
-            style={position}
-            role="tooltip"
-          >
-            {label}
-          </div>,
-          document.body,
-        )}
+      {trigger({ ...anchorProps, type: "button" })}
+      {tooltip}
     </>
   );
 }

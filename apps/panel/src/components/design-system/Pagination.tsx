@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Select } from "../inputs/Select.js";
 import { TkButton, TkIconButton } from "./Primitives.js";
 import "./tk-v1.css";
+import { TkHoverTip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -97,13 +98,14 @@ export function TkPagination({
       className={cx("tk-v1-pagination", compact && "tk-v1-pagination-compact", className)}
       {...props}
     >
-      <span
+      <TkHoverTip
         className="tk-v1-pagination-summary"
         aria-live="polite"
-        title={typeof summary === "string" ? summary : undefined}
+        label={typeof summary === "string" ? summary : undefined}
+        onlyWhenClipped
       >
         {summary}
-      </span>
+      </TkHoverTip>
       <div className="tk-v1-pagination-controls">
         {pageSize ? (
           <Select

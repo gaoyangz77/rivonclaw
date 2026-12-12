@@ -21,6 +21,7 @@ import { TkButton, TkTableFrame } from "./Primitives.js";
 import { TkCollapsible } from "./Collapsible.js";
 import { TkSignalTrace } from "./SignalTrace.js";
 import "./tk-v1.css";
+import { mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -566,24 +567,31 @@ export function TkChatContextPill({
   title?: string;
   onClick?: () => void;
 }) {
+  const { anchorProps, tooltip } = useTkTooltip({ label: title ?? label });
   if (!onClick) {
     return (
-      <span className="tk-v1-chat-context-pill" title={title ?? label}>
-        <Store size={13} aria-hidden="true" />
-        <span className="tk-v1-chat-context-pill-text">{label}</span>
-      </span>
+      <>
+        <span className="tk-v1-chat-context-pill" {...mergeTooltipAnchor(anchorProps, {})}>
+          <Store size={13} aria-hidden="true" />
+          <span className="tk-v1-chat-context-pill-text">{label}</span>
+        </span>
+        {tooltip}
+      </>
     );
   }
   return (
-    <button
-      type="button"
-      className="tk-v1-chat-context-pill is-interactive"
-      title={title ?? label}
-      onClick={onClick}
-    >
-      <Store size={13} aria-hidden="true" />
-      <span className="tk-v1-chat-context-pill-text">{label}</span>
-    </button>
+    <>
+      <button
+        type="button"
+        className="tk-v1-chat-context-pill is-interactive"
+        onClick={onClick}
+        {...mergeTooltipAnchor(anchorProps, {})}
+      >
+        <Store size={13} aria-hidden="true" />
+        <span className="tk-v1-chat-context-pill-text">{label}</span>
+      </button>
+      {tooltip}
+    </>
   );
 }
 

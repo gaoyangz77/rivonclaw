@@ -18,6 +18,7 @@ import {
   TkStatGrid,
   TkTableFrame,
   TkVisuallyHidden,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import { paginationLabels, paginationSummary } from "../../../lib/pattern-labels.js";
 import { PROTECTION_PREVIEW_PAGE_SIZE } from "../affiliate-creator-import-types.js";
@@ -191,9 +192,9 @@ export function AffiliateCreatorImportPreviewStep({
                               : "—")}
                         </td>
                         <td>
-                          <span className="tk-v1-table-truncate" title={plannedChanges}>
+                          <TkHoverTip onlyWhenClipped className="tk-v1-table-truncate" label={plannedChanges}>
                             {plannedChanges}
-                          </span>
+                          </TkHoverTip>
                         </td>
                         <td className="tk-v1-table-cell-shrink">
                           <TkBadge tone={PREVIEW_OUTCOME_TONE[disposition]}>{statusLabel}</TkBadge>

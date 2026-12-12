@@ -14,6 +14,7 @@ import {
   TkPrivate,
   TkTableFrame,
   TkText,
+  TkHoverTip,
 } from "../../../../components/design-system/index.js";
 import { shopDisplayLabel } from "../../../../lib/shop-display.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
@@ -189,12 +190,12 @@ const AfterSaleRow = observer(function AfterSaleRow({
         </span>
       </td>
       <td>
-        <span
+        <TkHoverTip onlyWhenClipped
           className="tk-v1-table-truncate"
-          title={afterSaleSellerActionLabel(t, request.sellerNextAction)}
+          label={afterSaleSellerActionLabel(t, request.sellerNextAction)}
         >
           {afterSaleSellerActionLabel(t, request.sellerNextAction)}
-        </span>
+        </TkHoverTip>
       </td>
       <td className="tk-v1-table-cell-end">
         <AfterSaleRowActions

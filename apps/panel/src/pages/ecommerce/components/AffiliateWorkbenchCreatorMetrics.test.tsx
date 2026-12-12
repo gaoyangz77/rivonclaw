@@ -7,6 +7,7 @@ import {
   AffiliateWorkbenchCreatorMetricCells,
   AffiliateWorkbenchCreatorMetricHeaders,
 } from "./AffiliateWorkbenchCreatorMetrics.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 type Row = Parameters<typeof AffiliateWorkbenchCreatorMetricCells>[0]["row"];
 
@@ -52,11 +53,11 @@ it("shows market metrics with GMV currency/window, preserving zeros", () => {
   expect(screen.getByText(/近30天/)).toBeTruthy();
   expect(screen.getByText("85%")).toBeTruthy();
   expect(screen.getAllByText("0")).toHaveLength(2);
-  // Where and when the numbers were read moves into each metric cell's title.
+  // Where and when the numbers were read moves into each metric cell's tooltip.
   const cells = [...document.querySelectorAll("tbody td")];
   expect(cells).toHaveLength(4);
   for (const cell of cells) {
-    expect(cell.getAttribute("title")).toMatch(/^MX · /);
+    expect(tooltipTextOf(cell as HTMLElement)).toMatch(/^MX · /);
     expect(cell.classList.contains("tk-v1-table-cell-numeric")).toBe(true);
   }
   const headers = [...document.querySelectorAll("thead th")];

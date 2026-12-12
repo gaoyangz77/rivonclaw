@@ -13,6 +13,7 @@ import { BackendScheduledTasksPageView } from "./BackendScheduledTasksPage.js";
 import { ScheduledTasksServices } from "./ScheduledTasksProvider.js";
 import { ScheduledTasksController } from "./controllers/ScheduledTasksController.js";
 import { createScheduledTasksStore } from "./store/scheduled-tasks-store.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 vi.mock("../../lib/open-chat-session.js", () => ({ requestChatSession: vi.fn() }));
 
@@ -139,7 +140,7 @@ describe("the task list", () => {
     // Next run is a relative time ("in 3 hr."), its exact time is the tooltip.
     const next = first.getAllByRole("cell")[4].querySelector("span") as HTMLElement;
     expect(next.textContent).toMatch(/hr|hour/i);
-    expect(next.getAttribute("title")).toBeTruthy();
+    expect(tooltipTextOf(next)).toBeTruthy();
 
     const second = within(rowOf("Weekly report"));
     expect(second.getByText("Failed")).toBeTruthy();

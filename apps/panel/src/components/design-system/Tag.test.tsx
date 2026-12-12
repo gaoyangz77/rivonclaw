@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TkBadge } from "./Primitives.js";
 import { TkTag } from "./Tag.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(cleanup);
 
@@ -23,7 +24,7 @@ describe("TkTag", () => {
     const tag = container.querySelector(".tk-v1-tag") as HTMLElement;
     expect(tag.classList.contains("tk-v1-tag-warning")).toBe(true);
     expect(tag.classList.contains("tk-v1-tag-dashed")).toBe(true);
-    expect(tag.getAttribute("title")).toBe("A, B");
+    expect(tooltipTextOf(tag)).toBe("A, B");
   });
 
   it("carries its own edit and remove buttons, named by the caller", () => {

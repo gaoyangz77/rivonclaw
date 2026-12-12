@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Shop } from "@rivonclaw/core/models";
 import { ShopTable } from "./ShopTable.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 const translations: Record<string, string> = {
   "chat.collapseMessage": "Collapse",
@@ -229,6 +230,6 @@ describe("ShopTable collection hierarchy", () => {
     fireEvent.click(screen.getByRole("button", { name: "Disconnect" }));
     expect(onOpenDrawer).toHaveBeenCalledTimes(3);
     expect(onRequestDelete).toHaveBeenCalledWith("solo");
-    expect(screen.getByText("Solo").getAttribute("title")).toBe("Solo");
+    expect(tooltipTextOf(screen.getByText("Solo"))).toBe("Solo");
   });
 });

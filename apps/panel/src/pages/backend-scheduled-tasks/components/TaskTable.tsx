@@ -10,6 +10,7 @@ import {
   TkSwitchControl,
   TkTableFrame,
   TkText,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import { hostSupports } from "../../../host/index.js";
 import {
@@ -75,7 +76,7 @@ const TaskRow = observer(function TaskRow({
       onActivate={() => onEdit(taskId)}
     >
       <td>
-        <strong className="tk-v1-table-truncate" title={name}>{name}</strong>
+        <TkHoverTip as="strong" onlyWhenClipped className="tk-v1-table-truncate" label={name}>{name}</TkHoverTip>
         {task.description && (
           <>
             <br />
@@ -129,9 +130,9 @@ const TaskRow = observer(function TaskRow({
       </td>
       <td className="tk-v1-table-cell-shrink">
         {task.nextRunAt ? (
-          <span title={formatLocalizedDateTime(task.nextRunAt, i18n.language)}>
+          <TkHoverTip label={formatLocalizedDateTime(task.nextRunAt, i18n.language)}>
             {formatLocalizedRelativeTime(new Date(task.nextRunAt).getTime(), now, i18n.language)}
-          </span>
+          </TkHoverTip>
         ) : (
           <TkText tone="muted">—</TkText>
         )}

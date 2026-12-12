@@ -3,6 +3,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { applySnapshot } from "mobx-state-tree";
 import { runtimeStatusStore } from "../../store/runtime-status-store.js";
 import { CompactProductField } from "./CompactProductField.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 vi.mock("../images/RemoteMediaImage.js", () => ({
   RemoteMediaImage: ({ sourceUrl, sensitive }: { sourceUrl: string; sensitive: boolean }) => (
@@ -28,8 +29,8 @@ it("prioritizes distinct seller SKUs, with a secondary full-name tooltip and pri
   expect(container.querySelector(".tk-v1-product-line-primary")?.textContent).toBe(
     "SKUSELLER-1+1",
   );
-  expect(screen.getByText("SELLER-1").getAttribute("title")).toBe("SELLER-1 · SELLER-2");
-  expect(screen.getByText(title).getAttribute("title")).toBe(title);
+  expect(tooltipTextOf(screen.getByText("SELLER-1"))).toBe("SELLER-1 · SELLER-2");
+  expect(tooltipTextOf(screen.getByText(title))).toBe(title);
   expect(container.querySelector("img")?.getAttribute("data-sensitive")).toBe("true");
 });
 
@@ -37,7 +38,7 @@ it("keeps product name and SKU tooltips masked in privacy mode", () => {
   render(<CompactProductField title="Private product" skus={["SECRET-SKU"]} skuLabel="SKU" />);
   act(() => applySnapshot(runtimeStatusStore.appSettings, { privacyMode: true }));
   for (const text of ["Private product", "SECRET-SKU"]) {
-    expect(screen.getByText(text).getAttribute("title")).toBeNull();
+    expect(tooltipTextOf(screen.getByText(text))).toBeNull();
     expect(screen.getByText(text).getAttribute("data-tk-private")).toBe("text");
   }
 });
@@ -62,7 +63,7 @@ it("falls back to name and product ID when seller SKUs are unavailable", () => {
     />,
   );
   expect(screen.getByText("Product without SKU")).toBeTruthy();
-  expect(screen.getByText("ID · product-1").getAttribute("title")).toBe("product-1");
+  expect(tooltipTextOf(screen.getByText("ID · product-1"), { clipped: true })).toBe("product-1");
   expect(screen.queryByText("SKU")).toBeNull();
 });
 

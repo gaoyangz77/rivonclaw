@@ -1,6 +1,7 @@
 import { createElement, type ElementType, type ReactNode } from "react";
 import { observer } from "mobx-react-lite";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
+import { useTkTooltip } from "./HoverTip.js";
 import "./tk-v1.css";
 
 /**
@@ -31,7 +32,8 @@ export interface TkPrivateProps {
    */
   sensitive?: boolean;
   /**
-   * Native tooltip text. Suppressed while this node is masked — a blurred name
+   * Tooltip text, shown with the shared portal tooltip (never the native
+   * `title` bubble). Suppressed while this node is masked — a blurred name
    * whose tooltip still spells it out is not masked at all.
    */
   title?: string;
@@ -56,13 +58,22 @@ export const TkPrivate = observer(function TkPrivate({
 }: TkPrivateProps) {
   const privacyMode = usePrivacyMode();
   const masked = sensitive && privacyMode;
-  return createElement(
+  const { anchorProps, tooltip } = useTkTooltip({ label: masked ? undefined : title });
+  const element = createElement(
     as,
     {
       className,
       "data-tk-private": sensitive ? "text" : undefined,
-      title: masked ? undefined : title,
+      ...(title ? anchorProps : {}),
     },
     children,
+  );
+  return tooltip ? (
+    <>
+      {element}
+      {tooltip}
+    </>
+  ) : (
+    element
   );
 });

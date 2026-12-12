@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Pencil, X } from "lucide-react";
 import "./tk-v1.css";
+import { TkHoverTip, mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -48,7 +49,7 @@ export function TkTag({
 }: TkTagProps) {
   const editable = Boolean(onEdit || onRemove);
   return (
-    <span
+    <TkHoverTip
       className={cx(
         "tk-v1-tag",
         `tk-v1-tag-${tone}`,
@@ -56,33 +57,49 @@ export function TkTag({
         editable && "tk-v1-tag-editable",
         className,
       )}
-      title={title}
+      label={title}
     >
       <span className="tk-v1-tag-text">{children}</span>
       {onEdit ? (
-        <button
-          type="button"
-          className="tk-v1-tag-action"
-          aria-label={editLabel}
-          title={editLabel}
-          disabled={disabled}
-          onClick={onEdit}
-        >
+        <TagAction label={editLabel} disabled={disabled} onClick={onEdit}>
           <Pencil size={11} aria-hidden="true" />
-        </button>
+        </TagAction>
       ) : null}
       {onRemove ? (
-        <button
-          type="button"
-          className="tk-v1-tag-action"
-          aria-label={removeLabel}
-          title={removeLabel}
-          disabled={disabled}
-          onClick={onRemove}
-        >
+        <TagAction label={removeLabel} disabled={disabled} onClick={onRemove}>
           <X size={12} aria-hidden="true" />
-        </button>
+        </TagAction>
       ) : null}
-    </span>
+    </TkHoverTip>
+  );
+}
+
+/** A tag's own edit or remove button; its name shows in the shared tooltip. */
+function TagAction({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string | undefined;
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  const { anchorProps, tooltip } = useTkTooltip({ label });
+  return (
+    <>
+      <button
+        type="button"
+        className="tk-v1-tag-action"
+        aria-label={label}
+        disabled={disabled}
+        onClick={onClick}
+        {...mergeTooltipAnchor(anchorProps, {})}
+      >
+        {children}
+      </button>
+      {tooltip}
+    </>
   );
 }

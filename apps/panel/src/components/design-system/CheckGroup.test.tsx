@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TkCheckGroup, TkCheckGroupItem } from "./CheckGroup.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(cleanup);
 
@@ -60,7 +61,7 @@ describe("TkCheckGroup", () => {
       screen.getByText("Old tool").closest(".tk-v1-check-group-item-unavailable"),
     ).not.toBeNull();
     expect(
-      screen.getByText("List shops").closest(".tk-v1-check-group-item")?.getAttribute("title"),
+      tooltipTextOf(screen.getByText("List shops").closest(".tk-v1-check-group-item") as HTMLElement),
     ).toBe("Lists the shops");
   });
 });

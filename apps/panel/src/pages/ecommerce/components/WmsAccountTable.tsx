@@ -24,6 +24,7 @@ import {
   TkTableDetailRow,
   TkTableFrame,
   TkText,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
@@ -162,9 +163,9 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                       </td>
                       <td>
                         <TkCluster gap="sm" align="center">
-                          <span className="tk-v1-table-record-name" title={account.label}>
+                          <TkHoverTip onlyWhenClipped className="tk-v1-table-record-name" label={account.label}>
                             {account.label}
-                          </span>
+                          </TkHoverTip>
                           {account.lastSyncError && (
                             <TkBadge tone="danger">{t("ecommerce.inventory.syncError")}</TkBadge>
                           )}
@@ -179,9 +180,9 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                         {currencyLabel(t, account.declaredValueCurrency)}
                       </td>
                       <td>
-                        <span className="tk-v1-table-truncate" title={account.endpoint}>
+                        <TkHoverTip onlyWhenClipped className="tk-v1-table-truncate" label={account.endpoint}>
                           {account.endpoint}
-                        </span>
+                        </TkHoverTip>
                       </td>
                       <td className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">
                         {accountWarehouses.length}
@@ -265,12 +266,12 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                                 {accountWarehouses.map((warehouse) => (
                                   <tr key={warehouse.id}>
                                     <td>
-                                      <div
+                                      <TkHoverTip as="div" onlyWhenClipped
                                         className="tk-v1-table-record-name"
-                                        title={warehouse.name}
+                                        label={warehouse.name}
                                       >
                                         {warehouse.name}
-                                      </div>
+                                      </TkHoverTip>
                                     </td>
                                     <td>
                                       <TkText tone="muted">{warehouseCode(warehouse)}</TkText>

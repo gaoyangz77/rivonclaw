@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 import "./tk-v1.css";
+import { useTitleAsTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -23,7 +24,8 @@ export interface TkImageSlotProps extends HTMLAttributes<HTMLDivElement> {
  * 6.73): an upload preview, the thumbnail of a catalog row. Children are the `img` and, for
  * `empty` and `failed`, the label. The product code decides the status from the picture's events.
  */
-export function TkImageSlot({ status, size = "fill", className, children, ...props }: TkImageSlotProps) {
+export function TkImageSlot({ status, size = "fill", className, children, ...rest }: TkImageSlotProps) {
+  const { props, tooltip } = useTitleAsTooltip<HTMLDivElement, typeof rest>(rest);
   return (
     <div
       {...props}
@@ -31,6 +33,7 @@ export function TkImageSlot({ status, size = "fill", className, children, ...pro
       data-status={status}
     >
       {children}
+      {tooltip}
     </div>
   );
 }

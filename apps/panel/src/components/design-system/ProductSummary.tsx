@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { TkModal } from "./Overlays.js";
 import { TkIconButton } from "./Primitives.js";
 import "./tk-v1.css";
+import { mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -85,17 +86,21 @@ export function TkProductSummaryCover({
     !children && "tk-v1-product-summary-cover-empty",
     className,
   );
+  const { anchorProps, tooltip } = useTkTooltip({ label: onEnlarge ? enlargeLabel : undefined });
   if (onEnlarge) {
     return (
-      <button
-        type="button"
-        className={cx(classes, "tk-v1-product-summary-cover-button")}
-        title={enlargeLabel}
-        aria-label={enlargeLabel}
-        onClick={onEnlarge}
-      >
-        {children}
-      </button>
+      <>
+        <button
+          type="button"
+          className={cx(classes, "tk-v1-product-summary-cover-button")}
+          aria-label={enlargeLabel}
+          onClick={onEnlarge}
+          {...mergeTooltipAnchor(anchorProps, {})}
+        >
+          {children}
+        </button>
+        {tooltip}
+      </>
     );
   }
   return (

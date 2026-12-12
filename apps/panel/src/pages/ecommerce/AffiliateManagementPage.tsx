@@ -138,6 +138,8 @@ import {
   TkTableFrame,
   TkTabs,
   usePrivacyMode,
+  TkHoverTip,
+  TkTooltip,
 } from "../../components/design-system/index.js";
 import { MASKED_NAME_PLACEHOLDER } from "../../lib/privacy-placeholder.js";
 import {
@@ -2211,7 +2213,7 @@ function AffiliateEscalationQueue({
                   <td>
                     <TkCellStack
                       className="affiliate-escalation-table-request"
-                      primary={<span title={item.question}>{item.question}</span>}
+                      primary={<TkHoverTip onlyWhenClipped label={item.question}>{item.question}</TkHoverTip>}
                       secondary={item.reason}
                       secondaryTitle={item.reason}
                       tertiary={
@@ -2226,9 +2228,9 @@ function AffiliateEscalationQueue({
                     />
                   </td>
                   <td className="tk-v1-table-cell-shrink">
-                    <time dateTime={item.createdAt} title={waitingLabel}>
+                    <TkHoverTip as="time" dateTime={item.createdAt} label={waitingLabel}>
                       {waitingLabel}
-                    </time>
+                    </TkHoverTip>
                   </td>
                   <td className="tk-v1-table-cell-shrink">
                     <TkCluster justify="between" nowrap>
@@ -4361,22 +4363,22 @@ function CreatorRelationshipCompactCard({
         <dl className="affiliate-creator-compact-facts">
           <div>
             <dt className={tkTextClass({ tone: "muted", size: "supporting" })}>{t("ecommerce.affiliateWorkspace.creatorLifecycle")}</dt>
-            <dd className={tkTextClass({ size: "supporting", numeric: true })} title={lifecycleLabel}>{lifecycleLabel}</dd>
+            <TkHoverTip as="dd" onlyWhenClipped className={tkTextClass({ size: "supporting", numeric: true })} label={lifecycleLabel}>{lifecycleLabel}</TkHoverTip>
           </div>
           <div>
             <dt className={tkTextClass({ tone: "muted", size: "supporting" })}>{t("ecommerce.affiliateWorkspace.creatorSampleStatus")}</dt>
-            <dd className={tkTextClass({ size: "supporting", numeric: true })} title={sampleStatusDescription ?? sampleStatusLabel}>
+            <TkHoverTip as="dd" onlyWhenClipped={!sampleStatusDescription} className={tkTextClass({ size: "supporting", numeric: true })} label={sampleStatusDescription ?? sampleStatusLabel}>
               <TkCluster>
                 {latestSample ? <AffiliateSampleOriginBadge sampleApplication={latestSample} /> : null}
                 {sampleStatusLabel}
               </TkCluster>
-            </dd>
+            </TkHoverTip>
           </div>
           <div>
             <dt className={tkTextClass({ tone: "muted", size: "supporting" })}>{t("ecommerce.affiliateWorkspace.creatorLastInteraction")}</dt>
-            <dd className={tkTextClass({ size: "supporting", numeric: true })} title={item.lastInteractionAt ? formatProposalTime(item.lastInteractionAt) : "—"}>
+            <TkHoverTip as="dd" onlyWhenClipped className={tkTextClass({ size: "supporting", numeric: true })} label={item.lastInteractionAt ? formatProposalTime(item.lastInteractionAt) : "—"}>
               {item.lastInteractionAt ? formatProposalTime(item.lastInteractionAt) : "—"}
-            </dd>
+            </TkHoverTip>
           </div>
         </dl>
       </section>
@@ -4400,9 +4402,9 @@ function CreatorRelationshipCompactCard({
             {businessDeveloperLabel}
           </TkButton>
         ) : (
-          <span className={`${tkTextClass({ size: "body" })} affiliate-creator-owner-value`} title={businessDeveloperLabel}>
+          <TkHoverTip onlyWhenClipped className={`${tkTextClass({ size: "body" })} affiliate-creator-owner-value`} label={businessDeveloperLabel}>
             {businessDeveloperLabel}
-          </span>
+          </TkHoverTip>
         )}
         {allocation && item.creatorRelation?.id ? (
           <AffiliateAllocationControl
@@ -10570,19 +10572,24 @@ function CreatorAvatarImage({
   if (!onOpen) return avatar;
 
   return (
-    <button
-      className="tk-v1-avatar-button affiliate-creator-avatar-button"
-      type="button"
-      title={openLabel}
-      aria-label={openLabel}
-      onClick={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        onOpen();
-      }}
-    >
-      {avatar}
-    </button>
+    <TkTooltip
+      label={openLabel}
+      trigger={(tipProps) => (
+        <button
+          {...tipProps}
+          className="tk-v1-avatar-button affiliate-creator-avatar-button"
+          type="button"
+          aria-label={openLabel}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onOpen();
+          }}
+        >
+          {avatar}
+        </button>
+      )}
+    />
   );
 }
 

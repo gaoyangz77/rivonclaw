@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { TkPrivate, TkProductLine, tkProductLineText } from "../design-system/index.js";
+import { TkPrivate, TkProductLine, tkProductLineText, TkHoverTip } from "../design-system/index.js";
 import { ShopIcon } from "../icons.js";
 import { RemoteMediaImage } from "../images/RemoteMediaImage.js";
 
@@ -63,10 +63,10 @@ export function ProductTableCell({
           {remainingSkuCount > 0 ? <span>+{remainingSkuCount}</span> : null}
         </small>
       ) : productId && productTitle ? (
-        <small className={tkProductLineText.meta} title={productId}>
+        <TkHoverTip as="small" onlyWhenClipped className={tkProductLineText.meta} label={productId}>
           {productIdLabel ? `${productIdLabel} · ` : null}
           {productId}
-        </small>
+        </TkHoverTip>
       ) : null}
     </TkProductLine>
   );

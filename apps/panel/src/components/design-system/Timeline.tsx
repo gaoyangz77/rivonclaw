@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { TkInset } from "./Inset.js";
 import "./tk-v1.css";
+import { useTitleAsTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -59,14 +60,16 @@ export function TkTimelineGap({
   as = "li",
   className,
   children,
-  ...props
+  ...rest
 }: HTMLAttributes<HTMLElement> & { as?: "li" | "div" }) {
   const Element = as;
+  const { props, tooltip } = useTitleAsTooltip(rest);
   return (
     <Element className={cx("tk-v1-timeline-gap", className)} {...props}>
       <span className="tk-v1-timeline-gap-line" aria-hidden="true" />
       <span className="tk-v1-timeline-gap-label">{children}</span>
       <span className="tk-v1-timeline-gap-line" aria-hidden="true" />
+      {tooltip}
     </Element>
   );
 }

@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { TkCheckbox } from "./Checkbox.js";
 import { TkCollapsible } from "./Collapsible.js";
 import "./tk-v1.css";
+import { TkHoverTip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -94,11 +95,12 @@ export function TkCheckGroupItem({
   unavailable = false,
 }: TkCheckGroupItemProps) {
   return (
-    <div
+    <TkHoverTip
+      as="div"
       className={cx("tk-v1-check-group-item", unavailable && "tk-v1-check-group-item-unavailable")}
-      title={title}
+      label={title}
     >
       <TkCheckbox label={label} checked={checked} onChange={onChange} />
-    </div>
+    </TkHoverTip>
   );
 }

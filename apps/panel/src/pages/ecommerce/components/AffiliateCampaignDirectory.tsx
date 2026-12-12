@@ -33,6 +33,7 @@ import {
   TkPrivate,
   TkTableFrame,
   TkText,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
@@ -384,12 +385,12 @@ export function AffiliateCampaignDirectory({
                       >
                         <td>
                           <div className="affiliate-quickstart-badge-row">
-                            <strong
+                            <TkHoverTip as="strong" onlyWhenClipped
                               className="tk-v1-table-record-name affiliate-campaign-table-name"
-                              title={campaign.name}
+                              label={campaign.name}
                             >
                               {campaign.name}
-                            </strong>
+                            </TkHoverTip>
                             {campaign.searchYield.needsAttention && (
                               <TkBadge
                                 tone="warning"

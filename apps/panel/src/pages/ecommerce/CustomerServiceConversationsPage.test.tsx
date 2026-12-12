@@ -6,6 +6,7 @@ import { CS_CONVERSATION_MESSAGES_QUERY } from "../../api/shops-queries.js";
 import { CustomerServiceWorkspaceModel } from "../../store/models/CustomerServiceWorkspaceModel.js";
 import { CustomerServiceConversationsPage } from "./CustomerServiceConversationsPage.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 const mocks = vi.hoisted(() => ({ store: {} as Record<string, unknown> }));
 vi.mock("../../store/EntityStoreProvider.js", () => ({ useEntityStore: () => mocks.store }));
@@ -162,7 +163,7 @@ describe("CS compact topbar and detail menu", () => {
     render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     await screen.findByText("regular-buyer");
     const rulesBtn = screen.getByRole("button", { name: "onboardingCs.editRulesBtn" });
-    expect(rulesBtn.getAttribute("title")).toBe("onboardingCs.liveStatusBar");
+    expect(tooltipTextOf(rulesBtn as HTMLElement)).toBe("onboardingCs.liveStatusBar");
     fireEvent.click(rulesBtn);
     expect(await screen.findByRole("dialog")).toBeTruthy();
   });

@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TkMediaGrid, TkMediaTile } from "./MediaTile.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(cleanup);
 
@@ -88,7 +89,7 @@ describe("TkMediaTile live", () => {
     );
     expect(screen.queryByRole("link")).toBeNull();
     const tile = screen.getByRole("group", { name: "LIVE Sep 16" });
-    expect(tile.getAttribute("title")).toBe("No replay link");
+    expect(tooltipTextOf(tile)).toBe("No replay link");
     const describedBy = tile.getAttribute("aria-describedby")!;
     expect(document.getElementById(describedBy)!.textContent).toBe("No replay link");
     expect(screen.getByText("LIVE")).toBeTruthy();

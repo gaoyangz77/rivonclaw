@@ -32,6 +32,7 @@ import {
   TkTabs,
   TkToolbar,
 } from "./Primitives.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(cleanup);
 
@@ -344,7 +345,7 @@ describe("design-system primitives", () => {
     const button = screen.getByRole("button", { name: "Refresh data" });
     expect(button.className).toContain("tk-v1-icon-button");
     expect((button as HTMLButtonElement).type).toBe("button");
-    expect(button.getAttribute("title")).toBe("Refresh data");
+    expect(tooltipTextOf(button)).toBe("Refresh data");
   });
 
   it("submits the shared composer from its action and command-enter", () => {
@@ -653,11 +654,11 @@ describe("design-system primitives", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("puts a title on the plain badge's span", () => {
+  it("puts a tooltip on the plain badge's span", () => {
     render(<TkBadge title="Last synced 2 minutes ago">Synced</TkBadge>);
     const badge = screen.getByText("Synced");
     expect(badge.tagName).toBe("SPAN");
-    expect(badge.getAttribute("title")).toBe("Last synced 2 minutes ago");
+    expect(tooltipTextOf(badge)).toBe("Last synced 2 minutes ago");
   });
 
   it("shows an error first and the hint under it, and describes the control by both", () => {

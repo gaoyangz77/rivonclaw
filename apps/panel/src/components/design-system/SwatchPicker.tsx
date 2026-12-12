@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 import "./tk-v1.css";
+import { mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -60,18 +61,47 @@ export function TkSwatchPicker<TValue extends string = string>({
       aria-disabled={disabled || undefined}
     >
       {options.map((option) => (
-        <button
+        <Swatch
           key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={option.value === value}
-          aria-label={option.label}
-          title={option.label}
+          label={option.label}
+          tone={option.tone}
+          checked={option.value === value}
           disabled={disabled}
-          className={cx("tk-v1-swatch", `tk-v1-swatch-${option.tone}`)}
-          onClick={() => onChange(option.value)}
+          onSelect={() => onChange(option.value)}
         />
       ))}
     </div>
+  );
+}
+
+/** One swatch: its name shows in the shared tooltip, never the browser's `title` bubble. */
+function Swatch({
+  label,
+  tone,
+  checked,
+  disabled,
+  onSelect,
+}: {
+  label: string;
+  tone: string;
+  checked: boolean;
+  disabled: boolean | undefined;
+  onSelect: () => void;
+}) {
+  const { anchorProps, tooltip } = useTkTooltip({ label });
+  return (
+    <>
+      <button
+        type="button"
+        role="radio"
+        aria-checked={checked}
+        aria-label={label}
+        disabled={disabled}
+        className={cx("tk-v1-swatch", `tk-v1-swatch-${tone}`)}
+        onClick={onSelect}
+        {...mergeTooltipAnchor(anchorProps, {})}
+      />
+      {tooltip}
+    </>
   );
 }

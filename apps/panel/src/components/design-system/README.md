@@ -418,7 +418,8 @@ metre long. `TkField` takes `width`: `xs` (96px) for a count of a few digits, `s
 (160px) for a number with a unit or a date, `md` (280px) for a name or a choice, `lg` (440px) for
 one line of text such as a title or an address, and `xl` (560px) for a long single line such as a name
 template, and `full` (the default) for a search bar or a control whose width a surrounding grid
-decides. `TkChoiceSelect` takes the same `width`. The width narrows the control only; the label and
+decides. `TkChoiceSelect` takes the same `width`. A number field (`TkField type="number"`) has no
+browser spin arrows: they are drawn by the operating system, and a seller types the number. The width narrows the control only; the label and
 the support text keep the row. A button placed straight into `TkFormStack` or `TkFormGroup` keeps
 its own width. In `.tk-v1-form-action-row` a field with a width keeps it and the action sits beside
 it; a field without one takes the row; the same holds in `TkToolbar`. An action beside a field sits on
@@ -685,6 +686,26 @@ caller that clears its record as it closes never shows an empty dialog. Under
 - `TkModalHeader` carries its own inset rather than bleeding through the modal's, so pair it with
   `TkModal padding="none"`; inside a padded modal the header would be inset twice. A modal that
   passes `title` to `TkModal` already has a header and does not need this primitive.
+
+**Tooltips: never the browser's `title` bubble.** Every hover tip in the Panel is the shared portal
+tooltip (`HoverTip.tsx`): it has the product's look, waits 450ms on hover, opens at once on keyboard
+focus, closes on Escape, and is tied to its anchor with `aria-describedby`. The native `title`
+attribute is not used on any element (the `native-title` check in
+`scripts/check-panel-architecture.mjs` rejects a literal one; `test/setup-dom.ts` fails a test that
+renders one). An `iframe`'s `title` is its accessible name, not a tip, and stays.
+
+- `TkTooltip` gives a button a tip (`trigger` receives the anchor props).
+- `TkHoverTip` is text with a tip (`as` picks the element; `onlyWhenClipped` opens it only when the
+  text is cut off, for a tip that repeats the visible text).
+- `useTkTooltip` returns `{ anchorProps, tooltip }` for a component that builds its own anchor;
+  `mergeTooltipAnchor` combines those props with the component's own handlers and forwarded ref.
+- `useTitleAsTooltip` is for a component that spreads HTML attributes onto one element: it takes the
+  caller's `title` out of them and shows it in the tooltip. `TkButton`, `TkIconButton`, `TkText`,
+  `TkBadge`, `TkTag`, `TkCopyChip`, `TkFactRow`, `TkRecordName`, `TkTableToggle`, `TkTimelineGap`,
+  `TkImageSlot`, `TkCheckbox` and `TkPrivate` all accept `title` this way, so a page keeps writing
+  `title=` on them. An icon-only button shows its `label` when it has no `title`.
+- A tip that only repeats a name the screen already shows is dropped, not moved: an expanded
+  navigation group, a thumbnail whose zoom badge says what a click does.
 
 ### 6.9 Feedback state
 
@@ -1252,9 +1273,9 @@ A posted video or LIVE as a 9:16 cover with a metric on it. `TkMediaTile` has th
   `href` (the platform gave no page address) the tile is the same picture but static: a `group`, not
   a link, no overlay.
 - `kind="live"`: a neutral surface with a `badge`, a `primary` and `secondary` line (date and time) and
-  an optional `metric`. It has no link and is not interactive. `note` says why (no replay link): it is
-  the tile's `title` and its `aria-describedby` description. It does not use `TkTooltip`, whose
-  trigger is a button; a tile that cannot be activated must not be a tab stop.
+  an optional `metric`. It has no link and is not interactive. `note` says why (no replay link): it shows
+  in the shared tooltip on hover (`useTkTooltip`, never the native `title`) and is the tile's
+  `aria-describedby` description. The tile is not a button and not a tab stop.
 - `kind="more"`: a button with `+count` and `moreLabel`; `onClick` is typically "show all".
 
 `label` is every tile's accessible name (kind and date). `size` is `strip` (fixed 112px, a row inside a

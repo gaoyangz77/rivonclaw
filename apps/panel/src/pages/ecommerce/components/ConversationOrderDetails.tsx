@@ -17,6 +17,7 @@ import {
   TkEventList,
   TkFactRow,
   TkText,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import {
   conversationOrderDetailKey,
@@ -234,9 +235,9 @@ const OrderLogisticsSectionBody = observer(function OrderLogisticsSectionBody({
                 : "-"
             }
           >
-            <span title={latestEvent.description ?? undefined}>
+            <TkHoverTip onlyWhenClipped label={latestEvent.description ?? undefined}>
               {latestEvent.description || "-"}
-            </span>
+            </TkHoverTip>
           </TkEventItem>
         </TkEventList>
       )}

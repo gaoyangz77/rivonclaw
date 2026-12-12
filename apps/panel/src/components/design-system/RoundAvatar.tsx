@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import "./tk-v1.css";
+import { mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -54,12 +55,26 @@ export function TkRoundAvatar({
     </span>
   );
   if (!onOpen) return avatar;
+  return <AvatarButton openLabel={openLabel} onOpen={onOpen} avatar={avatar} />;
+}
+
+function AvatarButton({
+  openLabel,
+  onOpen,
+  avatar,
+}: {
+  openLabel: string | undefined;
+  onOpen: () => void;
+  avatar: ReactNode;
+}) {
+  const { anchorProps, tooltip } = useTkTooltip({ label: openLabel });
   return (
+    <>
     <button
       type="button"
       className="tk-v1-avatar-button"
-      title={openLabel}
       aria-label={openLabel}
+      {...mergeTooltipAnchor(anchorProps, {})}
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -68,5 +83,7 @@ export function TkRoundAvatar({
     >
       {avatar}
     </button>
+    {tooltip}
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import "./tk-v1.css";
+import { TkHoverTip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -37,13 +38,13 @@ export function TkCellStack({
 }: TkCellStackProps) {
   return (
     <span className={cx("tk-v1-cell-stack", nowrap && "tk-v1-cell-stack-nowrap", className)}>
-      <span className="tk-v1-cell-stack-primary" title={primaryTitle}>
+      <TkHoverTip className="tk-v1-cell-stack-primary" label={primaryTitle} onlyWhenClipped>
         {primary}
-      </span>
+      </TkHoverTip>
       {secondary ? (
-        <span className="tk-v1-cell-stack-secondary" title={secondaryTitle}>
+        <TkHoverTip className="tk-v1-cell-stack-secondary" label={secondaryTitle} onlyWhenClipped>
           {secondary}
-        </span>
+        </TkHoverTip>
       ) : null}
       {tertiary ? <span className="tk-v1-cell-stack-secondary">{tertiary}</span> : null}
     </span>
@@ -113,10 +114,10 @@ export function TkPersonCell({
     </>
   );
   return onOpen ? (
+    // No tip on the row itself: the name inside shows its own when cut off, and two would stack.
     <button
       type="button"
       className={cx("tk-v1-person-cell", truncate && "tk-v1-person-cell-truncate", className)}
-      title={openLabel}
       aria-label={openLabel}
       disabled={disabled}
       onClick={onOpen}

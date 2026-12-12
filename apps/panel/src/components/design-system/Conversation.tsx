@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Check, Copy } from "lucide-react";
 import "./tk-v1.css";
+import { TkHoverTip, mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -81,14 +82,15 @@ export function TkCodeBlock({
     [],
   );
   const label = copied ? copiedLabel : copyLabel;
+  const { anchorProps, tooltip } = useTkTooltip({ label });
   return (
     <pre className={cx("tk-v1-code-block", className)} {...props}>
       {children}
       <button
         type="button"
         className={cx("tk-v1-code-block-copy", copied && "tk-v1-code-block-copy-done")}
-        title={label}
         aria-label={label}
+        {...mergeTooltipAnchor(anchorProps, {})}
         onClick={() => {
           void navigator.clipboard.writeText(copyText).then(() => {
             setCopied(true);
@@ -98,6 +100,7 @@ export function TkCodeBlock({
       >
         {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
       </button>
+      {tooltip}
     </pre>
   );
 }
@@ -172,9 +175,9 @@ export function TkFileRow({
     >
       {leading}
       {name !== undefined ? (
-        <span className="tk-v1-file-row-name" title={nameTitle}>
+        <TkHoverTip className="tk-v1-file-row-name" label={nameTitle}>
           {name}
-        </span>
+        </TkHoverTip>
       ) : null}
       {meta !== undefined && meta !== null ? (
         <span className="tk-v1-file-row-meta">{meta}</span>

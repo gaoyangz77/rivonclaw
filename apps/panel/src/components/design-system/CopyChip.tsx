@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import "./tk-v1.css";
+import { useTitleAsTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -21,16 +22,19 @@ export interface TkCopyChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 /**
  * A small pill that copies a value when pressed (README 6.64): a platform id, a record number, a
  * handle. The caller owns the clipboard call and the toast; the chip is the look and the icon. Give
- * it an `aria-label` naming what is copied and a `title` for the state ("Copied").
+ * it an `aria-label` naming what is copied and a `title` for the state ("Copied"), shown in the
+ * shared tooltip.
  */
 export function TkCopyChip({
   tone = "neutral",
   copied = false,
   className,
   children,
-  ...props
+  ...rest
 }: TkCopyChipProps) {
+  const { props, tooltip } = useTitleAsTooltip<HTMLButtonElement, typeof rest>(rest);
   return (
+    <>
     <button
       type="button"
       className={cx("tk-v1-copy-chip", `tk-v1-copy-chip-${tone}`, className)}
@@ -50,5 +54,7 @@ export function TkCopyChip({
         )
       ) : null}
     </button>
+    {tooltip}
+    </>
   );
 }

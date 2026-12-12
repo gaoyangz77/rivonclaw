@@ -690,6 +690,20 @@ button.tk-v1-badge-action:disabled {
   color: var(--tk-v1-fg-muted);
 }
 
+/* A number is typed, or stepped with the arrow keys. The browser's spin arrows are the operating
+   system's look, which no token reaches, so they are not drawn on any number field. */
+.tk-v1-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-input[type="number"]::-webkit-inner-spin-button,
+.tk-v1-input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .tk-v1-field-error .tk-v1-input-shell {
   border-color: var(--tk-v1-danger);
 }

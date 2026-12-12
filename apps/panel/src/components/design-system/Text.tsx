@@ -1,5 +1,6 @@
 import { createElement, type HTMLAttributes, type OlHTMLAttributes } from "react";
 import "./tk-v1.css";
+import { useTitleAsTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -152,9 +153,11 @@ export function TkText({
   selectAll,
   className,
   children,
-  ...props
+  ...rest
 }: TkTextProps) {
-  return createElement(
+  // A `title` (the full text behind a cut-off line) shows in the shared tooltip.
+  const { props, tooltip } = useTitleAsTooltip(rest);
+  const text = createElement(
     as,
     {
       className: cx(
@@ -177,6 +180,14 @@ export function TkText({
       ...props,
     },
     children,
+  );
+  return tooltip ? (
+    <>
+      {text}
+      {tooltip}
+    </>
+  ) : (
+    text
   );
 }
 

@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, TdHTMLAttributes } from "react";
 import "./tk-v1.css";
+import { useTitleAsTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -40,18 +41,22 @@ export function TkTableToggle({
   children,
   className,
   type = "button",
-  ...props
+  ...rest
 }: TkTableToggleProps) {
+  const { props, tooltip } = useTitleAsTooltip<HTMLButtonElement, typeof rest>(rest);
   return (
-    <button
-      {...props}
-      type={type}
-      className={cx("tk-v1-table-toggle", className)}
-      aria-expanded={expanded}
-    >
-      <TkTurnChevron expanded={expanded} />
-      {children}
-    </button>
+    <>
+      <button
+        {...props}
+        type={type}
+        className={cx("tk-v1-table-toggle", className)}
+        aria-expanded={expanded}
+      >
+        <TkTurnChevron expanded={expanded} />
+        {children}
+      </button>
+      {tooltip}
+    </>
   );
 }
 

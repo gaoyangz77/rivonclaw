@@ -10,6 +10,7 @@ import {
 } from "../../../api/shops-queries.js";
 import { AffiliateSampleOrderCopyButton } from "./AffiliateSampleOrderCopyButton.js";
 import { AffiliateWorkbenchEntityTabs } from "./AffiliateWorkbenchEntityTabs.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 vi.mock("../../../components/ecommerce/ProductFilter.js", () => ({ ProductFilter: () => null }));
 
@@ -132,7 +133,7 @@ describe("workbench Sample order number copy", () => {
       render(button(ORDER_ID));
       const copy = screen.getByRole("button", { name: copyLabel() });
       expect(copy.className).toContain("tk-v1-icon-button");
-      expect(copy.getAttribute("title")).toBe(copyLabel());
+      expect(tooltipTextOf(copy)).toBe(copyLabel());
       expect(copy.querySelector("svg")).toBeTruthy();
     },
   );

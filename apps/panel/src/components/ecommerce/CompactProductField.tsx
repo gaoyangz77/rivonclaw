@@ -1,4 +1,4 @@
-import { TkPrivate, TkProductLine, tkProductLineText, TkVisuallyHidden } from "../design-system/index.js";
+import { TkPrivate, TkProductLine, tkProductLineText, TkVisuallyHidden, TkHoverTip } from "../design-system/index.js";
 import { ShopIcon } from "../icons.js";
 import { RemoteMediaImage } from "../images/RemoteMediaImage.js";
 
@@ -58,10 +58,10 @@ export function CompactProductField({
         </TkPrivate>
       ) : null}
       {!sku && productId ? (
-        <span className={tkProductLineText.name} title={productId}>
+        <TkHoverTip onlyWhenClipped className={tkProductLineText.name} label={productId}>
           {productIdLabel ? `${productIdLabel} · ` : ""}
           {productId}
-        </span>
+        </TkHoverTip>
       ) : null}
       {!sku && !name && !productId ? (
         <span className={tkProductLineText.name}>{emptyTitle}</span>

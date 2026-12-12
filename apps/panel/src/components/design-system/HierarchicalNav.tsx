@@ -3,6 +3,7 @@ import {
   useId,
   useRef,
   useState,
+  type HTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -13,6 +14,7 @@ import { CheckIcon, ChevronRightIcon } from "../icons.js";
 import { TkCollapsible } from "./Collapsible.js";
 import { TkCountPill, type TkCountPillTone } from "./CountPill.js";
 import { TK_SPRING_LIVELY } from "./motion.js";
+import { mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 import { TkPopover } from "./Overlays.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
@@ -195,6 +197,51 @@ function initialExpandedIds(
 /** A click the page handles itself; anything else (new tab, new window, download) is the browser's. */
 function isPlainClick(event: MouseEvent): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+/**
+ * A navigation row: a link when it has an address (a plain click is handled here, anything else is
+ * the browser's), otherwise a button. `tip` shows in the shared tooltip beside it: the name of a
+ * collapsed rail entry, or a highlighted entry's hint.
+ */
+function NavTarget({
+  href,
+  tip,
+  onActivate,
+  children,
+  ...props
+}: Omit<HTMLAttributes<HTMLElement>, "title" | "onClick"> & {
+  href?: string;
+  tip?: string;
+  onActivate: () => void;
+  children: ReactNode;
+  [data: `data-${string}`]: string | boolean | undefined;
+}) {
+  const { anchorProps, tooltip } = useTkTooltip({ label: tip, placement: "right" });
+  const anchor = mergeTooltipAnchor(anchorProps, {});
+  return (
+    <>
+      {href ? (
+        <a
+          {...props}
+          {...anchor}
+          href={href}
+          onClick={(event) => {
+            if (!isPlainClick(event)) return;
+            event.preventDefault();
+            onActivate();
+          }}
+        >
+          {children}
+        </a>
+      ) : (
+        <button type="button" {...props} {...anchor} onClick={onActivate}>
+          {children}
+        </button>
+      )}
+      {tooltip}
+    </>
+  );
 }
 
 /**
@@ -481,7 +528,6 @@ export function TkHierarchicalNav({
                 "aria-current": isCurrent ? ("page" as const) : undefined,
                 "data-state": isCurrent ? ("active" as const) : ("inactive" as const),
                 "data-active": isCurrent ? "" : undefined,
-                title: collapsed ? leafName : undefined,
               };
               const leafContent = (
                 <>
@@ -503,23 +549,15 @@ export function TkHierarchicalNav({
               );
               return (
                 <li key={item.id} className="tk-v1-hierarchical-nav-item">
-                  {item.href ? (
-                    <a
-                      {...leafProps}
-                      href={item.href}
-                      onClick={(event) => {
-                        if (!isPlainClick(event)) return;
-                        event.preventDefault();
-                        selectLeaf(item.id);
-                      }}
-                    >
-                      {leafContent}
-                    </a>
-                  ) : (
-                    <button type="button" {...leafProps} onClick={() => selectLeaf(item.id)}>
-                      {leafContent}
-                    </button>
-                  )}
+                  {/* Collapsed, the rail shows only the icon: its name shows in the tooltip. */}
+                  <NavTarget
+                    {...leafProps}
+                    href={item.href}
+                    tip={collapsed ? leafName : undefined}
+                    onActivate={() => selectLeaf(item.id)}
+                  >
+                    {leafContent}
+                  </NavTarget>
                 </li>
               );
             }
@@ -547,7 +585,6 @@ export function TkHierarchicalNav({
                     aria-label={inlineName}
                     aria-expanded={isExpanded}
                     aria-controls={listId}
-                    title={!isExpanded && (currentChild || item.badge) ? parentName : undefined}
                     onClick={() => setInlineExpanded(item.id, !isExpanded)}
                     onKeyDown={(event) => handleInlineTriggerKeyDown(event, item.id)}
                   >
@@ -586,9 +623,6 @@ export function TkHierarchicalNav({
                         const childProps = {
                           "data-tk-nav-child": true,
                           "data-nux-highlight": hasNuxHighlight ? ("true" as const) : undefined,
-                          title: hasNuxHighlight
-                            ? (child.nuxHint?.tooltip ?? child.nuxHint?.label)
-                            : undefined,
                           className: cx(
                             "tk-v1-hierarchical-nav-trigger",
                             "tk-v1-hierarchical-nav-subitem",
@@ -627,23 +661,18 @@ export function TkHierarchicalNav({
                         );
                         return (
                           <li key={child.id} className="tk-v1-hierarchical-nav-item">
-                            {child.href ? (
-                              <a
-                                {...childProps}
-                                href={child.href}
-                                onClick={(event) => {
-                                  if (!isPlainClick(event)) return;
-                                  event.preventDefault();
-                                  onChange(child.id);
-                                }}
-                              >
-                                {childContent}
-                              </a>
-                            ) : (
-                              <button type="button" {...childProps} onClick={() => onChange(child.id)}>
-                                {childContent}
-                              </button>
-                            )}
+                            <NavTarget
+                              {...childProps}
+                              href={child.href}
+                              tip={
+                                hasNuxHighlight
+                                  ? (child.nuxHint?.tooltip ?? child.nuxHint?.label)
+                                  : undefined
+                              }
+                              onActivate={() => onChange(child.id)}
+                            >
+                              {childContent}
+                            </NavTarget>
                           </li>
                         );
                       })}
@@ -690,7 +719,6 @@ export function TkHierarchicalNav({
                       data-state={isOpen ? "open" : "closed"}
                       data-active={isActivePath ? "" : undefined}
                       aria-label={parentName}
-                      title={collapsed || currentChild || item.badge ? parentName : undefined}
                       onClick={() => handleParentClick(item.id)}
                       onFocus={() => handleParentFocus(item.id)}
                       onBlur={() => scheduleClose(item.id)}

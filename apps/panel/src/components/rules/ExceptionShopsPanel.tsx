@@ -19,6 +19,7 @@ import {
   TkSelectionBar,
   TkTableFrame,
   TkText,
+  TkHoverTip,
 } from "../design-system/index.js";
 import { filterBarLabels, paginationLabels, paginationSummary } from "../../lib/pattern-labels.js";
 import { AddExceptionDialog } from "./AddExceptionDialog.js";
@@ -250,9 +251,9 @@ export function ExceptionShopsPanel<TValue>({
                         </TkCluster>
                       </td>
                       <td>
-                        <span className="tk-v1-table-truncate tk-v1-table-truncate-wide" title={descriptor.describeValue(row.value, t)}>
+                        <TkHoverTip onlyWhenClipped className="tk-v1-table-truncate tk-v1-table-truncate-wide" label={descriptor.describeValue(row.value, t)}>
                           {descriptor.describeValue(row.value, t)}
-                        </span>
+                        </TkHoverTip>
                       </td>
                       <td className="tk-v1-table-cell-end">
                         <TkCluster justify="end">

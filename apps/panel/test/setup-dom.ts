@@ -36,6 +36,32 @@ for (const [code, bundle] of Object.entries(LANGUAGE_RESOURCES)) {
 afterEach(cleanup);
 
 /**
+ * No rendered element carries a native `title` attribute.
+ *
+ * The browser draws that bubble itself, so the Panel's tips are the design system's portal tooltip
+ * (README 6.8). `native-title` in `scripts/check-panel-architecture.mjs` catches a literal `title=`
+ * on a DOM tag; this catches the rest, a `title` that reaches the DOM through a component's
+ * `{...props}`. An iframe's `title` is its accessible name, not a tip, and is allowed.
+ *
+ * Registered after `cleanup`, so with Vitest's stacked hooks it runs first, while the tree of the
+ * test that just ended is still mounted.
+ */
+afterEach(() => {
+  if (typeof document === "undefined") return;
+  const offenders = [...document.querySelectorAll("[title]")].filter(
+    (element) => element.tagName !== "IFRAME" && !(element instanceof SVGElement),
+  );
+  if (offenders.length === 0) return;
+  const described = offenders
+    .slice(0, 5)
+    .map((element) => `<${element.tagName.toLowerCase()} class="${element.getAttribute("class") ?? ""}" title="${element.getAttribute("title")}">`)
+    .join(", ");
+  throw new Error(
+    `Rendered a native title attribute (the browser's own tooltip): ${described}. Use TkHoverTip, TkTooltip or useTkTooltip.`,
+  );
+});
+
+/**
  * Motion animations finish at once under test.
  *
  * The design-system motion primitives (shared tab indicators, presence transitions, the toast

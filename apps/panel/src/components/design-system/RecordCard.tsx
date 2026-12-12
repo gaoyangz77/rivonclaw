@@ -5,6 +5,7 @@ import {
   type ReactNode,
 } from "react";
 import "./tk-v1.css";
+import { useTitleAsTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -74,11 +75,16 @@ export interface TkRecordNameProps
  * The name of a record or person on a card, as one text button that opens it. Semibold, one line
  * with an ellipsis, accent on hover. A name that opens nothing is `disabled` (it keeps its look).
  */
-export function TkRecordName({ className, children, ...props }: TkRecordNameProps) {
+export function TkRecordName({ className, children, ...rest }: TkRecordNameProps) {
+  // A cut-off name gives its full text as `title`, shown in the shared tooltip.
+  const { props, tooltip } = useTitleAsTooltip<HTMLButtonElement, typeof rest>(rest);
   return (
-    <button type="button" className={cx("tk-v1-record-name", className)} {...props}>
-      {children}
-    </button>
+    <>
+      <button type="button" className={cx("tk-v1-record-name", className)} {...props}>
+        {children}
+      </button>
+      {tooltip}
+    </>
   );
 }
 

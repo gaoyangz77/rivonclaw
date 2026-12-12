@@ -23,6 +23,7 @@ import {
   TkTableSummaryRow,
   TkTableToggle,
   usePrivacyMode,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
 import { getAuthStatusBadgeTone } from "../ecommerce-utils.js";
@@ -291,9 +292,9 @@ export const ShopTable = observer(function ShopTable({
                               .map((region) => formatShopRegionLabel(region, t))
                               .join(", ");
                             return (
-                              <span className="tk-v1-table-truncate" title={regions}>
+                              <TkHoverTip onlyWhenClipped className="tk-v1-table-truncate" label={regions}>
                                 {regions}
-                              </span>
+                              </TkHoverTip>
                             );
                           })()}
                         </td>

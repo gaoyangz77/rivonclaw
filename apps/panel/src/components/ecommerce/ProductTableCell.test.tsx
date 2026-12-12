@@ -4,6 +4,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { applySnapshot } from "mobx-state-tree";
 import { runtimeStatusStore } from "../../store/runtime-status-store.js";
 import { ProductTableCell } from "./ProductTableCell.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(() => {
   cleanup();
@@ -21,15 +22,15 @@ describe("ProductTableCell", () => {
       />,
     );
     expect(document.querySelector(".tk-v1-product-line-media")).not.toBeNull();
-    expect(screen.getByText("A long product name").getAttribute("title")).toBe("A long product name");
-    expect(screen.getByText("SELLER-A").getAttribute("title")).toBe("SELLER-A · SELLER-B");
+    expect(tooltipTextOf(screen.getByText("A long product name"))).toBe("A long product name");
+    expect(tooltipTextOf(screen.getByText("SELLER-A"))).toBe("SELLER-A · SELLER-B");
     expect(screen.getByText("+1")).not.toBeNull();
   });
 
   it("keeps seller-authored text and tooltips private", () => {
     render(<ProductTableCell title="Secret product" skus={["SECRET-SKU"]} skuLabel="SKU" />);
     act(() => applySnapshot(runtimeStatusStore.appSettings, { privacyMode: true }));
-    expect(screen.getByText("Secret product").getAttribute("title")).toBeNull();
-    expect(screen.getByText("SECRET-SKU").getAttribute("title")).toBeNull();
+    expect(tooltipTextOf(screen.getByText("Secret product"))).toBeNull();
+    expect(tooltipTextOf(screen.getByText("SECRET-SKU"))).toBeNull();
   });
 });

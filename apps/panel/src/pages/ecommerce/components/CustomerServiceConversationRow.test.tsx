@@ -8,6 +8,7 @@ import {
   CustomerServiceConversationRow,
   CustomerServiceOrderDraftRow,
 } from "./CustomerServiceConversationRow.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -173,7 +174,7 @@ describe("CustomerServiceConversationRow", () => {
 
     // The name renders in full and keeps a tooltip for the day it does truncate.
     expect(name?.textContent).toBe(item.buyerNickname);
-    expect(name?.getAttribute("title")).toBe(item.buyerNickname);
+    expect(tooltipTextOf(name as HTMLElement, { clipped: true })).toBe(item.buyerNickname);
     expect(getComputedStyle(name as HTMLElement).textOverflow).toBe("ellipsis");
     expect(getComputedStyle(time as HTMLElement).flexShrink).toBe("0");
 

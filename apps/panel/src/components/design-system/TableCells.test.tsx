@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TkInteractiveTableRow, TkTableFrame } from "./Primitives.js";
 import { TkCellStack, TkPersonCell } from "./TableCells.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(cleanup);
 
@@ -93,15 +94,15 @@ describe("TkPersonCell avatar slot and disabled", () => {
 });
 
 describe("TkPersonCell truncate", () => {
-  it("keeps name and detail to one line and gives each its full text as the title", () => {
+  it("keeps name and detail to one line and gives each its full text as the tooltip", () => {
     const { container } = render(<TkPersonCell truncate name="A very long creator name" detail="@handle" />);
     expect(container.querySelector(".tk-v1-person-cell-truncate")).not.toBeNull();
-    expect(screen.getByText("A very long creator name").getAttribute("title")).toBe("A very long creator name");
-    expect(screen.getByText("@handle").getAttribute("title")).toBe("@handle");
+    expect(tooltipTextOf(screen.getByText("A very long creator name"), { clipped: true })).toBe("A very long creator name");
+    expect(tooltipTextOf(screen.getByText("@handle"), { clipped: true })).toBe("@handle");
   });
 
-  it("sets no title when it does not truncate", () => {
+  it("sets no tooltip when it does not truncate", () => {
     render(<TkPersonCell name="Bo" detail="@bo" />);
-    expect(screen.getByText("Bo").getAttribute("title")).toBeNull();
+    expect(tooltipTextOf(screen.getByText("Bo"))).toBeNull();
   });
 });

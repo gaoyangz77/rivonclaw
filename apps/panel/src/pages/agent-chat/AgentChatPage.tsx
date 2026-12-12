@@ -15,6 +15,8 @@ import {
   TkChatCanvas,
   TkIconButton,
   TkPageFrame,
+  TkHoverTip,
+  TkTooltip,
 } from "../../components/design-system/index.js";
 import { WorkspaceTabActivity } from "../../components/WorkspaceTabActivity.js";
 import { useStoreDiagnosticPrompts } from "../../components/onboarding/ModuleNuxBanner.js";
@@ -265,9 +267,9 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
                   <PanelLeftClose size={16} aria-hidden="true" />
                 )}
               </TkIconButton>
-              <h2 className="tk-v1-chat-stage-title" title={title}>
+              <TkHoverTip as="h2" onlyWhenClipped className="tk-v1-chat-stage-title" label={title}>
                 {title}
-              </h2>
+              </TkHoverTip>
               {channel && <ChannelBadge channel={channel} />}
               {hasActiveRun && scrolledUp ? (
                 <span className="tk-v1-chat-live-pill" role="status" aria-live="polite">
@@ -353,17 +355,22 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
               !hasActiveRun ? (
                 <div className="tk-v1-chat-quick-strip" data-testid="store-diagnostic-strip">
                   {storeDiagnosis.prompts.map((item) => (
-                    <button
+                    <TkTooltip
                       key={item.id}
-                      type="button"
-                      className="tk-v1-chat-quick-pill"
-                      data-testid={`store-diag-card-${item.id}`}
-                      title={item.prompt}
-                      onClick={() => handleSelectStorePrompt(item.prompt, item.id)}
-                    >
-                      <ArrowUpRight size={12} aria-hidden="true" />
-                      <span>{item.label}</span>
-                    </button>
+                      label={item.prompt}
+                      trigger={(tipProps) => (
+                        <button
+                          {...tipProps}
+                          type="button"
+                          className="tk-v1-chat-quick-pill"
+                          data-testid={`store-diag-card-${item.id}`}
+                          onClick={() => handleSelectStorePrompt(item.prompt, item.id)}
+                        >
+                          <ArrowUpRight size={12} aria-hidden="true" />
+                          <span>{item.label}</span>
+                        </button>
+                      )}
+                    />
                   ))}
                 </div>
               ) : null}

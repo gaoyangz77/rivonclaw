@@ -7,6 +7,7 @@ import { GQL } from "@rivonclaw/core";
 import i18n from "../../../i18n/index.js";
 import { AFFILIATE_RELATIONSHIP_CONTENTS_QUERY } from "../../../api/shops-queries.js";
 import { AffiliateSampleContentSection } from "./AffiliateSampleContentSection.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 function post(id: number, patch: Record<string, unknown> = {}) {
   return {
@@ -156,7 +157,7 @@ describe("AffiliateSampleContentSection", () => {
     expect(screen.queryByRole("link")).toBeNull();
     const live = screen.getByRole("group", { name: /^直播，/ });
     expect(live.textContent).toContain("直播");
-    expect(live.getAttribute("title")).toBe("TikTok 不提供直播回放链接");
+    expect(tooltipTextOf(live as HTMLElement)).toBe("TikTok 不提供直播回放链接");
   });
 
   it("keeps a video TikTok gave no address for as a tile that is not a link", () => {

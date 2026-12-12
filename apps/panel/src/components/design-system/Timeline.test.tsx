@@ -11,6 +11,7 @@ import {
   TkTimelineGap,
   TkTimelineItem,
 } from "./Timeline.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(cleanup);
 
@@ -42,7 +43,7 @@ describe("TkTimeline", () => {
         <TkTimelineDot className="mine" />
       </div>,
     );
-    expect(container.querySelector("div.tk-v1-timeline-gap")?.getAttribute("title")).toBe("detail");
+    expect(tooltipTextOf(container.querySelector<HTMLElement>("div.tk-v1-timeline-gap")!)).toBe("detail");
     expect(container.querySelector(".tk-v1-timeline-dot.mine")?.getAttribute("aria-hidden")).toBe("true");
   });
 });

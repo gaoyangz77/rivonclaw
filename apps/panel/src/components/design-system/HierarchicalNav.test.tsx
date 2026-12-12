@@ -7,6 +7,7 @@ import {
   type TkHierarchicalNavAction,
   type TkHierarchicalNavItem,
 } from "./HierarchicalNav.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 const ITEMS: readonly TkHierarchicalNavItem[] = [
   { id: "chat", label: "对话" },
@@ -144,7 +145,6 @@ describe("TkHierarchicalNav", () => {
 
     // The row names the group and the page open inside it, though a collapsed rail shows icons only.
     const group = screen.getByRole("button", { name: "达人联盟 · 工作台" });
-    expect(group.getAttribute("title")).toBe("达人联盟 · 工作台");
     expect(screen.getByRole("button", { name: "工作台" }).getAttribute("aria-current")).toBe(
       "page",
     );
@@ -182,14 +182,12 @@ describe("TkHierarchicalNav", () => {
     );
     const row = screen.getByRole("button", { name: "达人联盟 · 工作台" });
     expect(row.textContent).toBe("达人联盟 · 工作台");
-    expect(row.getAttribute("title")).toBe("达人联盟 · 工作台");
     // The group is the path to the page, not the page: `aria-current` stays with the destination.
     expect(row.getAttribute("aria-current")).toBeNull();
 
     rerender(<TkHierarchicalNav items={ITEMS} value="chat" onChange={() => {}} label="主导航" />);
     const plain = screen.getByRole("button", { name: "达人联盟" });
     expect(plain.textContent).toBe("达人联盟");
-    expect(plain.getAttribute("title")).toBeNull();
   });
 });
 
@@ -494,8 +492,7 @@ describe("TkHierarchicalNav current-location row", () => {
     const row = screen.getByRole("button", { name: "达人联盟 · 工作台" });
     expect(row.querySelector(".tk-v1-hierarchical-nav-name")?.textContent).toBe("达人联盟");
     expect(row.querySelector(".tk-v1-hierarchical-nav-location")?.textContent).toBe(" · 工作台");
-    // The full text is in the accessible name and the title whatever the CSS truncates.
-    expect(row.getAttribute("title")).toBe("达人联盟 · 工作台");
+    // The full text is in the accessible name (found above) whatever the CSS truncates.
   });
   describe("count badges", () => {
     const COUNTED: readonly TkHierarchicalNavItem[] = [
@@ -551,11 +548,11 @@ describe("TkHierarchicalNav current-location row", () => {
       expect(screen.getByRole("button", { name: "绩效" }).querySelector(".tk-v1-count-pill")).toBeNull();
     });
 
-    it("keeps the count in the title of a collapsed rail entry", () => {
+    it("keeps the count in the tooltip of a collapsed rail entry", () => {
       render(
         <TkHierarchicalNav items={COUNTED} value="chat" onChange={() => {}} label="主导航" collapsed />,
       );
-      expect(screen.getByRole("button", { name: "店铺, 需要关注的店铺：120" }).getAttribute("title")).toBe(
+      expect(tooltipTextOf(screen.getByRole("button", { name: "店铺, 需要关注的店铺：120" }))).toBe(
         "店铺, 需要关注的店铺：120",
       );
     });
@@ -788,7 +785,7 @@ describe("TkHierarchicalNav inline disclosure", () => {
     );
     const rulesLink = screen.getByRole("link", { name: "客服规则" });
     expect(rulesLink.getAttribute("data-nux-highlight")).toBe("true");
-    expect(rulesLink.getAttribute("title")).toBe("点进去看详细说明");
+    expect(tooltipTextOf(rulesLink)).toBe("点进去看详细说明");
     expect(rulesLink.querySelector(".tk-v1-hierarchical-nav-nux-pill")?.textContent).toBe("更多配置");
 
     // Highlight clears when the item is the current page

@@ -10,6 +10,7 @@ import {
   TkProse,
   TkStatusDot,
 } from "./Conversation.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(() => {
   cleanup();
@@ -89,7 +90,7 @@ describe("TkFileRow", () => {
       />,
     );
     expect(container.querySelector(".tk-v1-file-row-card")).not.toBeNull();
-    expect(container.querySelector(".tk-v1-file-row-name")?.getAttribute("title")).toBe(
+    expect(tooltipTextOf(container.querySelector(".tk-v1-file-row-name") as HTMLElement)).toBe(
       "out/report.csv",
     );
     expect(container.querySelector(".tk-v1-file-row-meta")?.textContent).toBe("3 KB");

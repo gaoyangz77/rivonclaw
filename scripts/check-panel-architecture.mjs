@@ -325,6 +325,39 @@ function nativeControls(content) {
   return found;
 }
 
+/**
+ * Intrinsic elements that carry a native `title` attribute: the browser draws that bubble itself,
+ * so the tip is the shared portal tooltip instead (TkHoverTip, TkTooltip, useTkTooltip, the
+ * `title` prop of TkPrivate). An iframe's `title` is its accessible name, not a tip, and stays.
+ */
+function nativeTitles(content) {
+  const found = [];
+  const start = /<([a-z][a-z0-9]*)\b/g;
+  let match;
+  while ((match = start.exec(content)) !== null) {
+    const name = match[1];
+    if (name === "iframe") continue;
+    let depth = 0;
+    let end = match.index + match[0].length;
+    for (; end < content.length; end += 1) {
+      const ch = content[end];
+      if (ch === "{") depth += 1;
+      else if (ch === "}") depth -= 1;
+      else if (ch === ">" && depth === 0) break;
+    }
+    // Only the tag's own attributes: drop the contents of {...} expressions first.
+    let attrs = "";
+    let level = 0;
+    for (const ch of content.slice(match.index, end)) {
+      if (ch === "{") level += 1;
+      if (level === 0) attrs += ch;
+      if (ch === "}") level -= 1;
+    }
+    if (/\stitle=/.test(attrs)) found.push(`<${name} title> (line ${content.slice(0, match.index).split("\n").length})`);
+  }
+  return found;
+}
+
 function pseudoTableClasses(content) {
   const violations = [];
   const openingTags = content.matchAll(
@@ -565,6 +598,15 @@ for (const filePath of files) {
       if (controls.length > 0) {
         violations.push(
           `FAIL [native-control] ${relPath} renders browser-drawn control(s): ${controls.join(", ")}. Use the design-system part (TkChoiceSelect, TkTextArea, TkCheckbox, TkDisclosure, TkProgress, ...); a file input behind a styled button carries \`hidden\`.`,
+        );
+      }
+    }
+
+    if (!relPath.includes(".test.") && relPath !== "components/modals/AuthModal.tsx") {
+      const titles = nativeTitles(content);
+      if (titles.length > 0) {
+        violations.push(
+          `FAIL [native-title] ${relPath} puts a native title on ${titles.join(", ")}. The browser draws that bubble; use TkHoverTip (text), TkTooltip (a button) or the title prop of TkPrivate.`,
         );
       }
     }

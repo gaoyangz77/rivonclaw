@@ -17,6 +17,7 @@ import {
   TkTableMoreRow,
   TkTableToggle,
   TkText,
+  TkHoverTip,
 } from "../../../../components/design-system/index.js";
 import { ShopIcon } from "../../../../components/icons.js";
 import { formatShopRegionLabel } from "../../../../lib/ecommerce-labels.js";
@@ -200,9 +201,9 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                         </TkTableToggle>
                       </td>
                       <td className="tk-v1-table-cell-shrink">
-                        <span className="tk-v1-table-truncate" title={regions}>
+                        <TkHoverTip onlyWhenClipped className="tk-v1-table-truncate" label={regions}>
                           {regions || "-"}
-                        </span>
+                        </TkHoverTip>
                       </td>
                       <td className="tk-v1-table-cell-shrink">
                         <TkBadge tone={readinessBadgeTone(group.status)}>
@@ -216,9 +217,9 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                         </TkText>
                       </td>
                       <td>
-                        <span className="tk-v1-table-truncate" title={advertiserLabel}>
+                        <TkHoverTip onlyWhenClipped className="tk-v1-table-truncate" label={advertiserLabel}>
                           {advertiserLabel}
-                        </span>
+                        </TkHoverTip>
                       </td>
                       <td>
                         {group.currentGmvMaxCount > 0
@@ -266,12 +267,12 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                                     return (
                                       <div key={access.id}>
                                         <TkCluster>
-                                          <span
+                                          <TkHoverTip onlyWhenClipped
                                             className="tk-v1-table-record-name"
-                                            title={advertiser?.advertiserName || access.advertiserId}
+                                            label={advertiser?.advertiserName || access.advertiserId}
                                           >
                                             {advertiser?.advertiserName || access.advertiserId}
-                                          </span>
+                                          </TkHoverTip>
                                           {isCurrentGmvMax ? (
                                             <TkBadge tone="success">
                                               {t("adsManagement.currentGmvMaxAccount")}
@@ -292,16 +293,16 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                             <td>
                               {currentGmvMaxAccount ? (
                                 <>
-                                  <div
+                                  <TkHoverTip as="div" onlyWhenClipped
                                     className="tk-v1-table-record-name"
-                                    title={
+                                    label={
                                       currentGmvMaxAccount.advertiser?.advertiserName ||
                                       currentGmvMaxAccount.access.advertiserId
                                     }
                                   >
                                     {currentGmvMaxAccount.advertiser?.advertiserName ||
                                       currentGmvMaxAccount.access.advertiserId}
-                                  </div>
+                                  </TkHoverTip>
                                   <TkText as="div" tone="muted" size="supporting">
                                     {currentGmvMaxAccount.access.advertiserId}
                                   </TkText>

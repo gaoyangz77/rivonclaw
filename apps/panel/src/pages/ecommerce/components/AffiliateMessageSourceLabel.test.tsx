@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../../i18n/index.js";
 import { runtimeStatusStore } from "../../../store/runtime-status-store.js";
 import { AffiliateMessageSourceLabel } from "./AffiliateMessageSourceLabel.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 const fixture = vi.hoisted(() => ({ store: {} as { shops: unknown } }));
 vi.mock("../../../store/EntityStoreProvider.js", () => ({ useEntityStore: () => fixture.store }));
@@ -82,7 +83,7 @@ describe("creator message shop identity", () => {
     applySnapshot(runtimeStatusStore.appSettings, { privacyMode: true });
     render(<AffiliateMessageSourceLabel message={message} />);
     expect(screen.getByText("MXTK-02").closest("[data-tk-private]")).toBeNull();
-    expect(screen.getByText("MXTK-02").getAttribute("title")).toBe("MXTK-02");
+    expect(tooltipTextOf(screen.getByText("MXTK-02") as HTMLElement)).toBe("MXTK-02");
     expect(screen.queryByText("Windboss MX")).toBeNull();
   });
   it("protects the fallback shop name and its tooltip in privacy mode", () => {
@@ -90,7 +91,7 @@ describe("creator message shop identity", () => {
     fixture.store = Store.create({ shops: [] });
     render(<AffiliateMessageSourceLabel message={message} />);
     expect(screen.getByText("Windboss MX").getAttribute("data-tk-private")).toBe("text");
-    expect(screen.getByText("Windboss MX").getAttribute("title")).toBeNull();
+    expect(tooltipTextOf(screen.getByText("Windboss MX") as HTMLElement)).toBeNull();
   });
   it.each([GQL.AffiliateMessageChannel.Whatsapp, GQL.AffiliateMessageChannel.Email])(
     "preserves direct-contact account names for %s",

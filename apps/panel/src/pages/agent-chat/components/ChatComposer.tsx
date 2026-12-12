@@ -9,8 +9,8 @@ import {
   TkComposer,
   TkIconButton,
   TkMenu,
-  TkTooltip,
   type TkChatSlashItem,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import { recordChatOnboardingInteraction } from "../../../lib/onboarding-state.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
@@ -250,9 +250,9 @@ export const ChatComposer = observer(function ChatComposer() {
               ) : (
                 <Paperclip size={13} aria-hidden="true" />
               )}
-              <span className="tk-v1-chat-attachment-name" title={attachment.name}>
+              <TkHoverTip onlyWhenClipped className="tk-v1-chat-attachment-name" label={attachment.name}>
                 {attachment.name}
-              </span>
+              </TkHoverTip>
               <span className="tk-v1-chat-attachment-meta">
                 {attachment.status === "UPLOADING"
                   ? t("agentChat.attach.uploading")
@@ -343,22 +343,15 @@ export const ChatComposer = observer(function ChatComposer() {
             />
             {/* Dropping or pasting files is said once, on the attach button; dragging over the page
                 shows its own drop zone. */}
-            <TkTooltip
-              label={t("agentChat.attach.hint")}
-              trigger={(tipProps) => (
-                <TkIconButton
-                  {...tipProps}
-                  label={t("agentChat.attach.label")}
-                  // The design-system tooltip replaces the browser's title tooltip.
-                  title=""
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => fileInput.current?.click()}
-                >
-                  <Paperclip size={16} aria-hidden="true" />
-                </TkIconButton>
-              )}
-            />
+            <TkIconButton
+              label={t("agentChat.attach.label")}
+              title={t("agentChat.attach.hint")}
+              variant="ghost"
+              size="sm"
+              onClick={() => fileInput.current?.click()}
+            >
+              <Paperclip size={16} aria-hidden="true" />
+            </TkIconButton>
             <button
               type="button"
               className={`tk-v1-chat-slash-trigger${slashOpen ? " is-active" : ""}`}

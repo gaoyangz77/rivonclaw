@@ -10,6 +10,7 @@ import {
   AFFILIATE_WORKBENCH_SAMPLE_PAGE_QUERY,
 } from "../../../api/shops-queries.js";
 import { AffiliateWorkbenchEntityTabs } from "./AffiliateWorkbenchEntityTabs.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 vi.mock("../../../components/ecommerce/ProductFilter.js", () => ({
   ProductFilter: () => null,
@@ -285,6 +286,6 @@ describe.each(["SAMPLES", "MESSAGES"] as const)("%s creator tag column", (tab) =
     expect(manualChips.map((chip) => chip.textContent)).toEqual(["高潜", "美妆", "北美", "+2"]);
     const overflowChip = overflow.querySelector(".tk-v1-tag-dashed")!;
     expect(overflowChip.textContent).toBe("+2");
-    expect(overflowChip.getAttribute("title")).toBe(MANUAL_TAGS.map((tag) => tag.name).join(", "));
+    expect(tooltipTextOf(overflowChip as HTMLElement)).toBe(MANUAL_TAGS.map((tag) => tag.name).join(", "));
   });
 });

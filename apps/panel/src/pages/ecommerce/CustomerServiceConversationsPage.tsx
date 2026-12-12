@@ -893,7 +893,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
               poster={rich.cover}
               src={rich.url}
               style={mediaElementStyle}
-              title={t("ecommerce.customerServiceWorkspace.videoMessage")}
               width={rich.width}
             />
           </TkMediaFrame>

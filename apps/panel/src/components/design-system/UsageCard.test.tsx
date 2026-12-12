@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TkUsageCard, type TkUsageCardProps } from "./UsageCard.js";
+import { tooltipTextOf } from "../../../test/tooltip-text.js";
 
 afterEach(cleanup);
 
@@ -56,7 +57,7 @@ describe("TkUsageCard", () => {
   it("compact keeps the meter alone and names the link by the same numbers", () => {
     const { container } = render(<TkUsageCard {...props} compact />);
     const link = screen.getByRole("link", { name: props.compactLabel });
-    expect(link.getAttribute("title")).toBe(props.compactLabel);
+    expect(tooltipTextOf(link)).toBe(props.compactLabel);
     expect(container.querySelector(".tk-v1-usage-card-head")).toBeNull();
     expect(container.querySelector(".tk-v1-usage-card-detail")).toBeNull();
     expect(container.querySelector('[role="meter"]')).toBeTruthy();

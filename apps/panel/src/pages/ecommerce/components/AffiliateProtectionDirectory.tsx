@@ -25,6 +25,7 @@ import {
   TkTag,
   TkText,
   TkVisuallyHidden,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 import {
   AFFILIATE_BUSINESS_DEVELOPERS_QUERY,
@@ -304,12 +305,12 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                           )}
                         </td>
                         <td>
-                          <span
+                          <TkHoverTip onlyWhenClipped
                             className="tk-v1-table-truncate tk-v1-table-truncate-wide"
-                            title={protection.note || undefined}
+                            label={protection.note || undefined}
                           >
                             {protection.note || "—"}
-                          </span>
+                          </TkHoverTip>
                         </td>
                         <td className="tk-v1-table-cell-shrink">
                           {formatLocalizedDate(protection.updatedAt, i18n.language)}

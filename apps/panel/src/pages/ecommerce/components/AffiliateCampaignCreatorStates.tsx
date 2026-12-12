@@ -27,6 +27,7 @@ import {
   TkPersonCell,
   TkPopover,
   type TkBadgeProps,
+  TkHoverTip,
 } from "../../../components/design-system/index.js";
 
 const DISPOSITION_TONE: Record<string, NonNullable<TkBadgeProps["tone"]>> = {
@@ -127,8 +128,8 @@ export function CampaignCreatorStateRow({
           />
         </td>
       ) : (
-        <td
-          title={[
+        <TkHoverTip as="td"
+          label={[
             t("ecommerce.affiliateCampaign.preApprovalModel", {
               model: state.preApprovalModelVersion ?? "—",
             }),
@@ -154,7 +155,7 @@ export function CampaignCreatorStateRow({
                 : undefined
             }
           />
-        </td>
+        </TkHoverTip>
       )}
     </tr>
   );

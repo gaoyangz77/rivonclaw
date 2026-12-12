@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OpenInBrowserButton } from "./OpenInBrowserButton.js";
+import { tooltipTextOf } from "../../test/tooltip-text.js";
 
 const fetchJsonMock = vi.hoisted(() => vi.fn());
 
@@ -24,7 +25,7 @@ describe("OpenInBrowserButton", () => {
     render(<OpenInBrowserButton />);
 
     const button = screen.getByRole("button", { name: "common.openInBrowser" });
-    expect(button.getAttribute("title")).toBe("common.openInBrowser");
+    expect(tooltipTextOf(button)).toBe("common.openInBrowser");
     fireEvent.click(button);
 
     expect(fetchJsonMock).toHaveBeenCalledWith("/app/open-in-browser", {

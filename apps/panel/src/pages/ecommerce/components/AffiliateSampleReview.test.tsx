@@ -12,6 +12,7 @@ import {
   AffiliateSampleShopIdentity,
   affiliateSampleStatusLabel,
 } from "./AffiliateSampleReview.js";
+import { tooltipTextOf } from "../../../../test/tooltip-text.js";
 
 const { mockStore } = vi.hoisted(() => ({
   mockStore: { shops: [] as Array<{ id: string; alias?: string; shopName?: string }> },
@@ -53,7 +54,7 @@ describe("sample application shop identity", () => {
     render(<AffiliateSampleShopIdentity shopId="shop-1" />);
     expect(screen.getByText("意大利01").getAttribute("data-tk-private")).toBeNull();
     expect(screen.getByText("Windboss Italia").getAttribute("data-tk-private")).toBe("text");
-    expect(screen.getByText("Windboss Italia").getAttribute("title")).toBeNull();
+    expect(tooltipTextOf(screen.getByText("Windboss Italia") as HTMLElement)).toBeNull();
   });
 
   it("still identifies a shop when its alias is absent or its record has not loaded", () => {
@@ -150,11 +151,11 @@ describe("partner-managed sample application", () => {
       <AffiliateSampleOriginBadge sampleApplication={{ partnerName: "VIPStreamers GS" }} />,
     );
     const badge = screen.getByText("服务商");
-    expect(badge.closest("[title]")?.getAttribute("title")).toBe("由 VIPStreamers GS 管理");
+    expect(tooltipTextOf(badge as HTMLElement)).toBe("由 VIPStreamers GS 管理");
     view.unmount();
     await i18n.changeLanguage("en");
     render(<AffiliateSampleOriginBadge sampleApplication={{ partnerName: " VIPStreamers GS " }} />);
-    expect(screen.getByText("Partner").closest("[title]")?.getAttribute("title")).toBe(
+    expect(tooltipTextOf(screen.getByText("Partner") as HTMLElement)).toBe(
       "Managed by VIPStreamers GS",
     );
   });
@@ -189,13 +190,13 @@ describe("target collaboration source", () => {
       <AffiliateSampleOriginBadge sampleApplication={{ sourceCollaboration: campaignSource }} />,
     );
     const badge = screen.getByText("定邀计划");
-    expect(badge.closest("[title]")?.getAttribute("title")).toBe("定邀计划「Black Friday」");
+    expect(tooltipTextOf(badge as HTMLElement)).toBe("定邀计划「Black Friday」");
   });
 
   it("marks the seller's own target invitation and names the collaboration", () => {
     const source = { ...campaignSource, campaignId: null, campaignName: null };
     render(<AffiliateSampleOriginBadge sampleApplication={{ sourceCollaboration: source }} />);
-    expect(screen.getByText("定向合作").closest("[title]")?.getAttribute("title")).toBe(
+    expect(tooltipTextOf(screen.getByText("定向合作") as HTMLElement)).toBe(
       "定向合作「Nov invite」",
     );
   });
@@ -237,7 +238,7 @@ describe("refundable sample application", () => {
       />,
     );
     const badge = screen.getByText("买返样品");
-    expect(badge.closest("[title]")?.getAttribute("title")).toContain("买返样品");
+    expect(tooltipTextOf(badge as HTMLElement)).toContain("买返样品");
   });
 
   it("shows the partner when a partner-managed record is also marked refundable", () => {

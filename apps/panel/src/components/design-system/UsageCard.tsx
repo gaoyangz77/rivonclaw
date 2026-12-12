@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import { TkSegmentedMeter, type TkMeterState } from "./Meter.js";
 import "./tk-v1.css";
+import { mergeTooltipAnchor, useTkTooltip } from "./HoverTip.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -59,7 +60,13 @@ export function TkUsageCard({
   compactLabel,
   className,
 }: TkUsageCardProps) {
+  // The collapsed sidebar shows only the meter; its summary shows in the shared tooltip.
+  const { anchorProps, tooltip } = useTkTooltip({
+    label: compact ? compactLabel : undefined,
+    placement: "right",
+  });
   return (
+    <>
     <a
       href={href}
       className={cx(
@@ -69,7 +76,7 @@ export function TkUsageCard({
         className,
       )}
       aria-label={compact ? compactLabel : undefined}
-      title={compact ? compactLabel : undefined}
+      {...mergeTooltipAnchor(anchorProps, {})}
       onClick={(event) => {
         if (!onSelect || !isPlainClick(event)) return;
         event.preventDefault();
@@ -92,5 +99,7 @@ export function TkUsageCard({
       />
       {!compact && <span className="tk-v1-usage-card-detail">{detail}</span>}
     </a>
+    {tooltip}
+    </>
   );
 }

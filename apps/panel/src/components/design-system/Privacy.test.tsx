@@ -1,13 +1,26 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { applySnapshot } from "mobx-state-tree";
 import { runtimeStatusStore } from "../../store/runtime-status-store.js";
 import { TkPrivate } from "./Privacy.js";
 
 function setPrivacyMode(enabled: boolean) {
   applySnapshot(runtimeStatusStore.appSettings, { privacyMode: enabled });
+}
+
+/** The tip a node shows when focused (focus opens it at once, hover after a delay); null if none. */
+function tipOf(text: string): string | null {
+  const node = screen.getByText(text, { selector: "[data-tk-private], span, strong" });
+  act(() => {
+    fireEvent.focus(node);
+  });
+  const tip = screen.queryByRole("tooltip")?.textContent ?? null;
+  act(() => {
+    fireEvent.blur(node);
+  });
+  return tip;
 }
 
 afterEach(() => {
@@ -34,23 +47,25 @@ describe("TkPrivate", () => {
   it("keeps the tooltip while privacy mode is off", () => {
     render(<TkPrivate title="Windboss Benessere">Windboss Benessere</TkPrivate>);
 
-    expect(screen.getByText("Windboss Benessere").getAttribute("title")).toBe("Windboss Benessere");
+    const node = screen.getByText("Windboss Benessere");
+    expect(node.getAttribute("title")).toBeNull();
+    expect(tipOf("Windboss Benessere")).toBe("Windboss Benessere");
   });
 
   it("suppresses the tooltip while privacy mode is on so hover cannot leak the name", () => {
     setPrivacyMode(true);
     render(<TkPrivate title="Windboss Benessere">Windboss Benessere</TkPrivate>);
 
-    expect(screen.getByText("Windboss Benessere").getAttribute("title")).toBeNull();
+    expect(tipOf("Windboss Benessere")).toBeNull();
   });
 
   it("re-renders when privacy mode flips", () => {
     render(<TkPrivate title="Windboss Benessere">Windboss Benessere</TkPrivate>);
-    expect(screen.getByText("Windboss Benessere").getAttribute("title")).toBe("Windboss Benessere");
+    expect(tipOf("Windboss Benessere")).toBe("Windboss Benessere");
 
     act(() => setPrivacyMode(true));
 
-    expect(screen.getByText("Windboss Benessere").getAttribute("title")).toBeNull();
+    expect(tipOf("Windboss Benessere")).toBeNull();
   });
 
   it("passes non-sensitive children through unmarked", () => {
@@ -62,7 +77,7 @@ describe("TkPrivate", () => {
 
     const passthrough = screen.getByText("Ireland");
     expect(passthrough.hasAttribute("data-tk-private")).toBe(false);
-    expect(passthrough.getAttribute("title")).toBe("Ireland");
+    expect(tipOf("Ireland")).toBe("Ireland");
     expect(passthrough.classList.contains("shop-label")).toBe(true);
   });
 
@@ -76,7 +91,7 @@ describe("TkPrivate", () => {
 
     const passthrough = screen.getByText("Ireland");
     expect(passthrough.hasAttribute("data-tk-private")).toBe(false);
-    expect(passthrough.getAttribute("title")).toBe("Ireland");
+    expect(tipOf("Ireland")).toBe("Ireland");
   });
 
   it("switches between marked and passthrough on the same call-site shape", () => {
