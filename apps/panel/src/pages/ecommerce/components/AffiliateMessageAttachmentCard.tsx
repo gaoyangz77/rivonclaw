@@ -16,6 +16,22 @@ const RASTER_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"
 const PLAYABLE_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 
 /** Signed attachment routes are read only after user interaction, never via raw Provider URLs. */
+/** i18n key of an attachment's type label (image, sticker, video or file). */
+export function affiliateAttachmentTypeLabelKey(
+  part: Pick<GQL.AffiliateHistoryPart, "mimeType" | "providerType">,
+): string {
+  const mimeType = part.mimeType?.toLowerCase() ?? "";
+  const kind =
+    part.providerType === "EMOTICONS"
+      ? "emoticon"
+      : mimeType.startsWith("image/") || part.providerType === "IMAGE"
+        ? "image"
+        : mimeType.startsWith("video/")
+          ? "video"
+          : "attachment";
+  return `ecommerce.affiliateWorkspace.messageCards.${kind}`;
+}
+
 export function AffiliateMessageAttachmentCard({
   part,
   creatorRelationshipId,
@@ -46,9 +62,7 @@ export function AffiliateMessageAttachmentCard({
   const isVideo = mimeType.startsWith("video/");
   const isMedia = isImage || isVideo;
   const prefix = "ecommerce.affiliateWorkspace.messageCards.";
-  const typeLabel = t(
-    `${prefix}${part.providerType === "EMOTICONS" ? "emoticon" : isImage ? "image" : isVideo ? "video" : "attachment"}`,
-  );
+  const typeLabel = t(affiliateAttachmentTypeLabelKey(part));
   async function open() {
     const attachmentRef = part.attachmentRef;
     const fileName = part.fileName ?? "attachment";

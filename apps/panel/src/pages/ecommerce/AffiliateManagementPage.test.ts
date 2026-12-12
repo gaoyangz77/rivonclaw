@@ -39,6 +39,8 @@ import {
   proposalSampleDecisionOverrideTarget,
   proposalSampleReviewRows,
   proposalSkuStockItems,
+  affiliateHistoryPartLabel,
+  relationshipTimelineDetail,
   relationshipTimelineEventDetailLines,
   relationshipTimelineLane,
   replaceAffiliateProposalPageBuffer,
@@ -2590,6 +2592,71 @@ describe("Creator timeline event details in the seller's language", () => {
       for (const status of Object.values(GQL.TikTokSampleApplicationPlatformStatus)) {
         const key = `ecommerce.affiliateWorkspace.timelineDetails.samplePlatformStatuses.${status}`;
         expect(i18n.t(key)).not.toBe(key);
+      }
+    }
+    await i18n.changeLanguage("en");
+  });
+});
+
+describe("Creator timeline messages without text", () => {
+  const messageItem = (
+    parts: Array<Partial<GQL.AffiliateHistoryPart>>,
+    textPreview: string | null = null,
+  ): GQL.AffiliateRelationshipTimelineItem =>
+    ({
+      id: "timeline-message-1",
+      kind: GQL.AffiliateRelationshipTimelineItemKind.Message,
+      occurredAt: "2026-11-07T00:00:00.000Z",
+      relatedIds: {},
+      summary: "CREATOR FREE_SAMPLE_CARD",
+      message: {
+        channel: GQL.AffiliateMessageChannel.PlatformChat,
+        direction: GQL.AffiliateCreatorMessageDirection.Creator,
+        messageType: "FREE_SAMPLE_CARD",
+        textPreview,
+        shopName: "VitaCore Official US",
+        parts: parts.map((part) => ({ inline: false, agentReadable: false, ...part })),
+      },
+    }) as GQL.AffiliateRelationshipTimelineItem;
+
+  it("names image and card messages in Chinese instead of the backend's type summary", async () => {
+    await i18n.changeLanguage("zh");
+    const t = i18n.t.bind(i18n);
+    expect(
+      relationshipTimelineDetail(
+        messageItem([{ kind: GQL.AffiliateHistoryPartKind.Attachment, mimeType: "image/jpeg", providerType: "IMAGE" }]),
+        t,
+      ),
+    ).toBe("图片\nVitaCore Official US");
+    expect(
+      relationshipTimelineDetail(messageItem([{ kind: GQL.AffiliateHistoryPartKind.FreeSampleCard }]), t),
+    ).toBe("样品申请卡片\nVitaCore Official US");
+    expect(
+      relationshipTimelineDetail(messageItem([{ kind: GQL.AffiliateHistoryPartKind.ProductCard }]), t),
+    ).toBe("商品卡片\nVitaCore Official US");
+    expect(relationshipTimelineDetail(messageItem([]), t)).toBe("VitaCore Official US");
+    await i18n.changeLanguage("en");
+  });
+
+  it("keeps the message text and does not add part labels when the message has text", () => {
+    const t = i18n.t.bind(i18n);
+    expect(
+      relationshipTimelineDetail(
+        messageItem([{ kind: GQL.AffiliateHistoryPartKind.Text, text: "Hi" }, { kind: GQL.AffiliateHistoryPartKind.Attachment, mimeType: "image/jpeg" }], "Hi"),
+        t,
+      ),
+    ).toBe("Hi\nVitaCore Official US");
+  });
+
+  it("labels every part kind in every language", async () => {
+    for (const language of ["en", "zh", "de", "es", "fr", "id", "it", "th"]) {
+      await i18n.changeLanguage(language);
+      const t = i18n.t.bind(i18n);
+      for (const kind of Object.values(GQL.AffiliateHistoryPartKind)) {
+        if (kind === GQL.AffiliateHistoryPartKind.Text) continue;
+        const label = affiliateHistoryPartLabel({ kind }, t);
+        expect(label).toBeTruthy();
+        expect(label).not.toContain("ecommerce.");
       }
     }
     await i18n.changeLanguage("en");

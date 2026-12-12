@@ -5,7 +5,10 @@ import { LoadedListBackToTop } from "../../components/navigation/LoadedListBackT
 import { CompactProductField } from "../../components/ecommerce/CompactProductField.js";
 import { affiliateMessageAccountOptions } from "./components/affiliate-message-accounts.js";
 import { AffiliateCampaignInvitationComposer } from "./components/AffiliateCampaignInvitationComposer.js";
-import { AffiliateMessageAttachmentCard } from "./components/AffiliateMessageAttachmentCard.js";
+import {
+  AffiliateMessageAttachmentCard,
+  affiliateAttachmentTypeLabelKey,
+} from "./components/AffiliateMessageAttachmentCard.js";
 import { AffiliateSampleShipment } from "./components/AffiliateSampleShipment.js";
 import { AffiliateSampleContentSection } from "./components/AffiliateSampleContentSection.js";
 import { AffiliateCreatorContentsPanel } from "./components/AffiliateCreatorContentsPanel.js";
@@ -6513,14 +6516,46 @@ export function relationshipTimelineEventDetailLines(
   }
 }
 
-function relationshipTimelineDetail(
+/** What a non-text message part is, in the seller's language (image, sample request card, ...). */
+export function affiliateHistoryPartLabel(
+  part: Pick<GQL.AffiliateHistoryPart, "kind" | "mimeType" | "providerType">,
+  t: ReturnType<typeof useTranslation>["t"],
+): string | null {
+  const prefix = "ecommerce.affiliateWorkspace.conversation.";
+  switch (part.kind) {
+    case GQL.AffiliateHistoryPartKind.Text:
+      return null;
+    case GQL.AffiliateHistoryPartKind.Attachment:
+      return t(affiliateAttachmentTypeLabelKey(part));
+    case GQL.AffiliateHistoryPartKind.FreeSampleCard:
+      return t(`${prefix}sampleApplicationCardLabel`);
+    case GQL.AffiliateHistoryPartKind.ProductCard:
+      return t(`${prefix}productCardLabel`);
+    case GQL.AffiliateHistoryPartKind.TargetCollaborationCard:
+      return t(`${prefix}targetCollaborationCardLabel`);
+    default:
+      return part.providerType === "IMAGE" || part.providerType === "EMOTICONS"
+        ? t(affiliateAttachmentTypeLabelKey(part))
+        : t(`${prefix}platformCardLabel`);
+  }
+}
+
+export function relationshipTimelineDetail(
   item: GQL.AffiliateRelationshipTimelineItem,
   t: ReturnType<typeof useTranslation>["t"],
 ): string {
   const lines: string[] = [];
   if (item.message?.subject) lines.push(item.message.subject);
-  if (item.message?.textPreview && !parsePlatformCardPayload(item.message.textPreview)) {
-    lines.push(item.message.textPreview);
+  const messageText =
+    item.message?.textPreview && !parsePlatformCardPayload(item.message.textPreview)
+      ? item.message.textPreview
+      : null;
+  if (messageText) lines.push(messageText);
+  if (item.message && !messageText) {
+    for (const part of item.message.parts ?? []) {
+      const label = affiliateHistoryPartLabel(part, t);
+      if (label) lines.push(label);
+    }
   }
   const event = item.businessEvent ?? item.actionEvent;
   const localizedEventLines = event ? relationshipTimelineEventDetailLines(event, t) : null;
@@ -6540,7 +6575,9 @@ function relationshipTimelineDetail(
       }),
     );
   }
-  if (!lines.length && item.summary && !event) lines.push(item.summary);
+  // A message's summary is the backend's English fallback (direction + message type); messages
+  // are described by their parts above instead.
+  if (!lines.length && item.summary && !event && !item.message) lines.push(item.summary);
   const facts = [
     item.relatedIds.productId
       ? t("ecommerce.affiliateWorkspace.productIdShort", {
