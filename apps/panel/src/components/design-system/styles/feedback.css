@@ -156,27 +156,6 @@
   margin: var(--tk-v1-space-2) 0 0;
 }
 
-.tk-v1-alert .error-details {
-  margin-top: var(--tk-v1-space-2);
-}
-
-.tk-v1-alert .error-details summary {
-  cursor: pointer;
-  font-size: var(--tk-v1-type-supporting);
-  opacity: 0.85;
-}
-
-.tk-v1-alert .error-details code {
-  display: block;
-  margin-top: var(--tk-v1-space-1);
-  padding: var(--tk-v1-space-2);
-  border-radius: var(--tk-v1-radius-2);
-  background: color-mix(in srgb, var(--tk-v1-fg-default) 6%, transparent);
-  font-size: var(--tk-v1-type-supporting);
-  word-break: break-all;
-  user-select: text;
-}
-
 .tk-v1-alert-actions {
   display: flex;
   align-items: center;

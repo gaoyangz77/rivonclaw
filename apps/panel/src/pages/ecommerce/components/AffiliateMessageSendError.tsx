@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkButton, TkText } from "../../../components/design-system/index.js";
+import { TkAlert, TkButton, TkCodeBlock, TkDisclosure, TkText } from "../../../components/design-system/index.js";
 
 export function AffiliateMessageSendError({
   message,
@@ -25,10 +25,11 @@ export function AffiliateMessageSendError({
         <>
           <div>{t(`${key}.${restriction}Reason`)}</div>
           <div>{t(`${key}.${restriction}Action`)}</div>
-          <details className="error-details">
-            <summary>{t(`${key}.details`)}</summary>
-            <code>{message}</code>
-          </details>
+          <TkDisclosure label={t(`${key}.details`)}>
+            <TkCodeBlock copyText={message} copyLabel={t("common.copy")} copiedLabel={t("common.copied")}>
+              <code>{message}</code>
+            </TkCodeBlock>
+          </TkDisclosure>
         </>
       ) : (
         <TkText as="div" preserveBreaks>

@@ -13152,7 +13152,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                       />
                       <input
                         ref={composerFileInputRef}
-                        className="affiliate-message-file-input"
+                        hidden
                         type="file"
                         multiple
                         disabled={translation.locked || sendingMessage || sendingInvitation || uploadingAttachments || attachmentDrafts.items.length >= 10}

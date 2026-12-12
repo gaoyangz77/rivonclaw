@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import type { MessageAttachmentDraft } from "../../hooks/useMessageAttachmentDrafts.js";
 import { TkButton, TkCluster, TkFileRow } from "../design-system/index.js";
 import { MediaGallery, MediaPreview } from "../media/MediaGallery.js";
-import "./MessageAttachmentPreviews.css";
 
 export function MessageAttachmentPreviews<T>({
   items,

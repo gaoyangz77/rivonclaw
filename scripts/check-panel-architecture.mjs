@@ -279,6 +279,52 @@ function countTablesOutsideFrames(content) {
   return outsideCount;
 }
 
+/**
+ * The opening JSX tags of `name` in a file, read up to the `>` that closes each one: braces are
+ * counted, so an arrow function inside an attribute does not end the tag early.
+ */
+function jsxOpeningTags(content, name) {
+  const tags = [];
+  const start = new RegExp(`<${name}\\b`, "g");
+  let match;
+  while ((match = start.exec(content)) !== null) {
+    let depth = 0;
+    let end = match.index + match[0].length;
+    for (; end < content.length; end += 1) {
+      const ch = content[end];
+      if (ch === "{") depth += 1;
+      else if (ch === "}") depth -= 1;
+      else if (ch === ">" && depth === 0) break;
+    }
+    tags.push(content.slice(match.index, end + 1));
+  }
+  return tags;
+}
+
+/**
+ * Controls the browser draws itself ("Choose Files", a grey select, a disclosure triangle). Outside
+ * the design system every control is a design-system part; a file input is only the hidden half of a
+ * styled button, so it carries `hidden` or the visually-hidden class (ADR-169).
+ */
+const NATIVE_CONTROL_ELEMENTS = ["select", "textarea", "details", "progress", "meter"];
+const NATIVE_INPUT_TYPES = new Set([
+  "checkbox", "radio", "range", "date", "time", "datetime-local", "month", "week", "color", "number",
+]);
+function nativeControls(content) {
+  const found = [];
+  for (const name of NATIVE_CONTROL_ELEMENTS) {
+    if (jsxOpeningTags(content, name).length > 0) found.push(`<${name}>`);
+  }
+  for (const tag of jsxOpeningTags(content, "input")) {
+    const type = tag.match(/\btype="([a-z-]+)"/)?.[1];
+    if (type && NATIVE_INPUT_TYPES.has(type)) found.push(`<input type="${type}">`);
+    if (type === "file" && !/\shidden(?=[\s/>])/.test(tag) && !tag.includes("tkVisuallyHiddenClass")) {
+      found.push('<input type="file"> without hidden');
+    }
+  }
+  return found;
+}
+
 function pseudoTableClasses(content) {
   const violations = [];
   const openingTags = content.matchAll(
@@ -506,6 +552,21 @@ for (const filePath of files) {
       violations.push(
         `FAIL [overlay-boundary] ${relPath} imports the low-level Modal. Use TkModal.`,
       );
+    }
+
+    // AuthModal is the frozen Desktop closeout sign-in (ADR-169): its agreement checkbox is styled by
+    // AuthModal.css and the file goes when the Desktop closeout gate does.
+    if (
+      !relPath.startsWith("components/design-system/") &&
+      !relPath.includes(".test.") &&
+      relPath !== "components/modals/AuthModal.tsx"
+    ) {
+      const controls = nativeControls(content);
+      if (controls.length > 0) {
+        violations.push(
+          `FAIL [native-control] ${relPath} renders browser-drawn control(s): ${controls.join(", ")}. Use the design-system part (TkSelect, TkTextArea, TkCheckbox, TkDisclosure, TkProgress, ...); a file input behind a styled button carries \`hidden\`.`,
+        );
+      }
     }
 
     if (/\b(?:toggle-switch|toggle-track|toggle-thumb|extras-toggle)\b/.test(content)) {

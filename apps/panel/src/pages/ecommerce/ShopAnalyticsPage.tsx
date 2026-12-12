@@ -39,6 +39,7 @@ import {
   TK_CHART_COLOR,
   TkChartKey,
   TkChartTooltip,
+  TkDisclosure,
   tkChartSeriesColor,
   type TkBadgeTone,
   type TkKeyValueItem,
@@ -296,10 +297,9 @@ function ShopDiagnosisCard({ shop }: { shop: GQL.SpsAnalyticsShopView }) {
               })}
             </TkText>
             <TkKeyValueList items={findings} labelWidth="sm" />
-            <details className="sps-method-details">
-              <summary>{t("shopAnalytics.shop.method")}</summary>
+            <TkDisclosure label={t("shopAnalytics.shop.method")}>
               <TkKeyValueList className="sps-method-kv" items={method} labelWidth="md" columns="single" />
-            </details>
+            </TkDisclosure>
           </>
         )}
       </TkPanelBody>

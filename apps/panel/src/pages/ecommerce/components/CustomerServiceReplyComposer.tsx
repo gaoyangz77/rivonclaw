@@ -367,7 +367,7 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
       />
       <input
         ref={fileInput}
-        className="message-attachment-file-input"
+        hidden
         type="file"
         accept={REPLY_FILE_ACCEPT}
         multiple

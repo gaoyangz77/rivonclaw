@@ -20,7 +20,7 @@ describe("Affiliate message send errors", () => {
     expect(alert.textContent).toContain("与 BD 子账号权限无关");
     expect(alert.textContent).toContain("TikTok 未说明具体是哪项条件不满足");
     expect(alert.textContent).toContain("如果原生后台可以发送");
-    const details = alert.querySelector("details")!;
+    const details = alert.querySelector(".tk-v1-disclosure")!;
     expect(details.querySelector("code")?.textContent).toBe(providerError);
     expect(details.textContent).toContain("原始错误与请求编号");
     // The entire actionable explanation is outside the optional raw-error disclosure.
@@ -48,7 +48,7 @@ describe("Affiliate message send errors", () => {
     expect(alert.textContent).toContain("达人尚未回复过本店铺（16032001）");
     expect(alert.textContent).toContain("TikTok 店铺后台");
     expect(alert.textContent).toContain("换一个尚未联系过该达人的店铺");
-    const details = alert.querySelector("details")!;
+    const details = alert.querySelector(".tk-v1-disclosure")!;
     expect(details.querySelector("code")?.textContent).toBe(unconnected);
     expect(details.textContent).not.toContain("TikTok 店铺后台");
   });

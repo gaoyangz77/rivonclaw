@@ -32,10 +32,6 @@
   gap: var(--tk-v1-space-3);
 }
 
-.affiliate-message-file-input {
-  display: none;
-}
-
 .affiliate-relationship-protection-control {
   display: grid;
   gap: var(--tk-v1-space-2);

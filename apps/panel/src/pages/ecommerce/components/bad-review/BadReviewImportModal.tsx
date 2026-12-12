@@ -118,7 +118,7 @@ export const BadReviewImportModal = observer(function BadReviewImportModal({
       <TkModalBody scroll className="bad-review-import">
         <input
           ref={fileInput}
-          className="bad-review-file-input"
+          hidden
           type="file"
           accept=".xlsx,.xls"
           aria-label={t(`${PREFIX}.chooseFile`)}

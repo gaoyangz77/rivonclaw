@@ -220,7 +220,7 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
                 ) : null}
                 <input
                   ref={fileInput}
-                  className="message-attachment-file-input"
+                  hidden
                   type="file"
                   accept={AFTER_SALE_REJECT_IMAGE_TYPES.join(",")}
                   multiple

@@ -1,4 +1,0 @@
-/* The visually hidden file input of a message composer; the previews themselves are `TkFileRow`s. */
-.message-attachment-file-input {
-  display: none;
-}

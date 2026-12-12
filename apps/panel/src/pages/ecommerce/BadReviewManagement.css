@@ -38,10 +38,6 @@
   gap: var(--tk-v1-space-4);
 }
 
-.bad-review-file-input {
-  display: none;
-}
-
 .bad-review-import-row {
   display: flex;
   align-items: center;
