@@ -64,17 +64,19 @@ export const AffiliateStaffGate = observer(function AffiliateStaffGate({
   if (!capabilities) {
     return error ? (
       <div className="affiliate-staff-gate">
-        <TkAlert
-          tone="danger"
-          title={t("ecommerce.affiliateStaff.loadFailed")}
-          actions={
-            <TkButton size="sm" variant="secondary" onClick={() => void refetch()}>
-              {t("ecommerce.affiliateStaff.retry")}
-            </TkButton>
-          }
-        >
-          {error.message}
-        </TkAlert>
+        <div className="affiliate-staff-gate-alert">
+          <TkAlert
+            tone="danger"
+            title={t("ecommerce.affiliateStaff.loadFailed")}
+            actions={
+              <TkButton size="sm" variant="secondary" onClick={() => void refetch()}>
+                {t("ecommerce.affiliateStaff.retry")}
+              </TkButton>
+            }
+          >
+            {error.message}
+          </TkAlert>
+        </div>
       </div>
     ) : (
       <TkLoadingState label={t("ecommerce.affiliateStaff.loadingAccess")} />

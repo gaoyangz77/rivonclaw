@@ -74,6 +74,58 @@ export function TkChartSwatch({ color, dashed = false }: { color: string; dashed
   );
 }
 
+/**
+ * A series' key in a chart's legend: the swatch and the series name (README 6.30). The name is cut
+ * with an ellipsis when it is long; give its full text as `title` on the element you pass.
+ */
+export function TkChartKey({
+  color,
+  dashed = false,
+  children,
+}: {
+  color: string;
+  dashed?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <span className="tk-v1-chart-key">
+      <TkChartSwatch color={color} dashed={dashed} />
+      {children}
+    </span>
+  );
+}
+
+export interface TkChartTooltipRow {
+  key: string;
+  /** The series name; cut with an ellipsis when long. */
+  label: ReactNode;
+  value: ReactNode;
+}
+
+/**
+ * The card a chart shows while the pointer is on a point (README 6.30): the point's title, then one
+ * line per series with its value. Pass it as the chart library's tooltip content.
+ */
+export function TkChartTooltip({
+  title,
+  rows,
+}: {
+  title?: ReactNode;
+  rows: readonly TkChartTooltipRow[];
+}) {
+  return (
+    <div className="tk-v1-chart-tooltip">
+      {title != null ? <strong className="tk-v1-chart-tooltip-title">{title}</strong> : null}
+      {rows.map((row) => (
+        <div className="tk-v1-chart-tooltip-row" key={row.key}>
+          <span className="tk-v1-chart-tooltip-label">{row.label}</span>
+          <b className="tk-v1-chart-tooltip-value">{row.value}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Shares of a whole as one bar, each segment in its series colour. */
 export function TkChartShareBar({
   segments,

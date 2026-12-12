@@ -12,6 +12,13 @@
   font-weight: 600;
 }
 
+.tk-v1-round-avatar-xs {
+  width: 22px;
+  height: 22px;
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1;
+}
+
 .tk-v1-round-avatar-sm {
   width: 34px;
   height: 34px;
@@ -20,6 +27,16 @@
 .tk-v1-round-avatar-md {
   width: 42px;
   height: 42px;
+}
+
+.tk-v1-round-avatar-solid {
+  background: var(--tk-v1-accent);
+  color: var(--tk-v1-on-accent);
+}
+
+.tk-v1-round-avatar-muted {
+  background: color-mix(in srgb, var(--tk-v1-fg-default) 4.5%, transparent);
+  color: var(--tk-v1-fg-muted);
 }
 
 .tk-v1-round-avatar img {

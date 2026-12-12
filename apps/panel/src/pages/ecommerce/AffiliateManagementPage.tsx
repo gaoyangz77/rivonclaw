@@ -86,6 +86,13 @@ import {
   TkIconButton,
   TkInset,
   TkInteractiveTableRow,
+  TkLaneLegend,
+  TkLaneRow,
+  TkLaneTimeline,
+  TkRowList,
+  TkRowListHeader,
+  TkRowListRow,
+  TkSideDrawer,
   TkCopyChip,
   TkKeyValueList,
   TkMetric,
@@ -157,6 +164,7 @@ import {
   TkDecisionReason,
   TkDecisionRow,
   TkDisclosure,
+  TkDisclosureTrigger,
   TkFigureBadge,
   TkIconTile,
   TkSelectableList,
@@ -4052,17 +4060,17 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
             </TkPanelBody>
           ) : (
             <>
-              <div
+              <TkRowList
                 className="affiliate-creator-compact-list"
                 aria-label={t("ecommerce.affiliateWorkspace.creatorsTitle")}
               >
-                <div className="affiliate-creator-compact-list-header" aria-hidden="true">
+                <TkRowListHeader className="affiliate-creator-compact-list-header" aria-hidden="true">
                   <span>{t("ecommerce.affiliateWorkspace.workbench.colCreator")}</span>
                   <span>{t("ecommerce.affiliateWorkspace.creatorCooperationShops")}</span>
                   <span>{t("ecommerce.affiliateWorkspace.creatorDetail.profileFacts")}</span>
                   <span>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</span>
                   <span>{t("ecommerce.affiliateTeam.businessDeveloper")}</span>
-                </div>
+                </TkRowListHeader>
                 <div className="affiliate-creator-compact-list-caption">
                   <CreatorPerformanceCaption scopeShopId={selectedShopId} />
                 </div>
@@ -4089,7 +4097,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
                     }
                   />
                 ))}
-              </div>
+              </TkRowList>
               <TkPanelFooter>
                 <TkPagination
                   {...paginationLabels(t)}
@@ -4203,7 +4211,8 @@ function CreatorRelationshipCompactCard({
     : t("ecommerce.affiliateTeam.aiTeam");
 
   return (
-    <article
+    <TkRowListRow
+      interactive
       className="affiliate-creator-compact-card"
       data-tutorial-id="affiliate-creators-results"
       onClick={(event) => {
@@ -4248,7 +4257,7 @@ function CreatorRelationshipCompactCard({
 
       <section className="affiliate-creator-compact-relationship">
         <div className="affiliate-creator-compact-detail-row affiliate-creator-compact-progress-row">
-          <span className="affiliate-creator-compact-label">
+          <span className={tkTextClass({ tone: "muted", size: "supporting", truncate: true })}>
             {t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")}
           </span>
           <div className="affiliate-creator-compact-values">
@@ -4257,10 +4266,10 @@ function CreatorRelationshipCompactCard({
                 {creatorSampleTierLabel(t, sampleTier)}
               </TkTag>
             ) : (
-              <span className="affiliate-creator-compact-empty">—</span>
+              <span className={tkTextClass({ tone: "muted" })}>—</span>
             )}
           </div>
-          <span className="affiliate-creator-compact-label affiliate-creator-compact-label-secondary">
+          <span className={`${tkTextClass({ tone: "muted", size: "supporting", truncate: true })} affiliate-creator-compact-label-secondary`}>
             {t("ecommerce.affiliateWorkspace.creatorCooperationShops")}
           </span>
           <div className="affiliate-creator-compact-values affiliate-creator-shop-list">
@@ -4273,13 +4282,13 @@ function CreatorRelationshipCompactCard({
                 </TkTag>
               ))
             ) : (
-              <span className="affiliate-creator-compact-empty">—</span>
+              <span className={tkTextClass({ tone: "muted" })}>—</span>
             )}
           </div>
         </div>
         {systemTags.length > 0 || manualTags.length > 0 ? (
           <div className="affiliate-creator-compact-detail-row">
-            <span className="affiliate-creator-compact-label">
+            <span className={tkTextClass({ tone: "muted", size: "supporting", truncate: true })}>
               {t("ecommerce.affiliateWorkspace.systemTagFilterLabel")}
             </span>
             <div className="affiliate-creator-compact-values">
@@ -4300,10 +4309,10 @@ function CreatorRelationshipCompactCard({
                   ) : null}
                 </>
               ) : (
-                <span className="affiliate-creator-compact-empty">—</span>
+                <span className={tkTextClass({ tone: "muted" })}>—</span>
               )}
             </div>
-            <span className="affiliate-creator-compact-label affiliate-creator-compact-label-secondary">
+            <span className={`${tkTextClass({ tone: "muted", size: "supporting", truncate: true })} affiliate-creator-compact-label-secondary`}>
               {t("ecommerce.affiliateWorkspace.manualTagFilterLabel")}
             </span>
             <div className="affiliate-creator-compact-values">
@@ -4321,7 +4330,7 @@ function CreatorRelationshipCompactCard({
                   ) : null}
                 </>
               ) : (
-                <span className="affiliate-creator-compact-empty">—</span>
+                <span className={tkTextClass({ tone: "muted" })}>—</span>
               )}
             </div>
           </div>
@@ -4330,32 +4339,32 @@ function CreatorRelationshipCompactCard({
 
       <dl className="affiliate-creator-compact-metrics">
         <div>
-          <dt>{t("ecommerce.affiliateWorkspace.creatorDetail.followers")}</dt>
-          <dd>{followerCount || "—"}</dd>
+          <dt className={tkTextClass({ tone: "muted", size: "supporting" })}>{t("ecommerce.affiliateWorkspace.creatorDetail.followers")}</dt>
+          <dd className={tkTextClass({ size: "lead", strong: true, numeric: true })}>{followerCount || "—"}</dd>
         </div>
         <div>
-          <dt>{t("ecommerce.affiliateWorkspace.agentWorkDetail.activeSampleApplications")}</dt>
-          <dd>{formatCount(item.activeSampleApplicationCount)}</dd>
+          <dt className={tkTextClass({ tone: "muted", size: "supporting" })}>{t("ecommerce.affiliateWorkspace.agentWorkDetail.activeSampleApplications")}</dt>
+          <dd className={tkTextClass({ size: "lead", strong: true, numeric: true })}>{formatCount(item.activeSampleApplicationCount)}</dd>
         </div>
         <div>
-          <dt>{t("ecommerce.affiliateWorkspace.relationshipPanelPlatformCollaborations")}</dt>
-          <dd>{formatCount(item.activeCollaborationCount)}</dd>
+          <dt className={tkTextClass({ tone: "muted", size: "supporting" })}>{t("ecommerce.affiliateWorkspace.relationshipPanelPlatformCollaborations")}</dt>
+          <dd className={tkTextClass({ size: "lead", strong: true, numeric: true })}>{formatCount(item.activeCollaborationCount)}</dd>
         </div>
         <div>
-          <dt>{t("ecommerce.affiliateWorkspace.sampleApplication.contentCount")}</dt>
-          <dd>{observedContentCount == null ? "—" : formatCount(observedContentCount)}</dd>
+          <dt className={tkTextClass({ tone: "muted", size: "supporting" })}>{t("ecommerce.affiliateWorkspace.sampleApplication.contentCount")}</dt>
+          <dd className={tkTextClass({ size: "lead", strong: true, numeric: true })}>{observedContentCount == null ? "—" : formatCount(observedContentCount)}</dd>
         </div>
       </dl>
 
       <section className="affiliate-creator-compact-status">
         <dl className="affiliate-creator-compact-facts">
           <div>
-            <dt>{t("ecommerce.affiliateWorkspace.creatorLifecycle")}</dt>
-            <dd title={lifecycleLabel}>{lifecycleLabel}</dd>
+            <dt className={tkTextClass({ tone: "muted", size: "supporting" })}>{t("ecommerce.affiliateWorkspace.creatorLifecycle")}</dt>
+            <dd className={tkTextClass({ size: "supporting", numeric: true })} title={lifecycleLabel}>{lifecycleLabel}</dd>
           </div>
           <div>
-            <dt>{t("ecommerce.affiliateWorkspace.creatorSampleStatus")}</dt>
-            <dd title={sampleStatusDescription ?? sampleStatusLabel}>
+            <dt className={tkTextClass({ tone: "muted", size: "supporting" })}>{t("ecommerce.affiliateWorkspace.creatorSampleStatus")}</dt>
+            <dd className={tkTextClass({ size: "supporting", numeric: true })} title={sampleStatusDescription ?? sampleStatusLabel}>
               <TkCluster>
                 {latestSample ? <AffiliateSampleOriginBadge sampleApplication={latestSample} /> : null}
                 {sampleStatusLabel}
@@ -4363,8 +4372,8 @@ function CreatorRelationshipCompactCard({
             </dd>
           </div>
           <div>
-            <dt>{t("ecommerce.affiliateWorkspace.creatorLastInteraction")}</dt>
-            <dd title={item.lastInteractionAt ? formatProposalTime(item.lastInteractionAt) : "—"}>
+            <dt className={tkTextClass({ tone: "muted", size: "supporting" })}>{t("ecommerce.affiliateWorkspace.creatorLastInteraction")}</dt>
+            <dd className={tkTextClass({ size: "supporting", numeric: true })} title={item.lastInteractionAt ? formatProposalTime(item.lastInteractionAt) : "—"}>
               {item.lastInteractionAt ? formatProposalTime(item.lastInteractionAt) : "—"}
             </dd>
           </div>
@@ -4372,11 +4381,12 @@ function CreatorRelationshipCompactCard({
       </section>
 
       <section className="affiliate-creator-compact-owner">
-        <span className="affiliate-creator-compact-owner-label">
+        <span className={`${tkTextClass({ tone: "muted", size: "supporting" })} affiliate-creator-compact-owner-label`}>
           {t("ecommerce.affiliateTeam.businessDeveloper")}
         </span>
         {businessDeveloper && onOpenBusinessDeveloper ? (
-          <button
+          <TkButton
+            variant="link"
             className="affiliate-creator-owner-link"
             type="button"
             title={businessDeveloperLabel}
@@ -4387,9 +4397,9 @@ function CreatorRelationshipCompactCard({
             onKeyDown={(event) => event.stopPropagation()}
           >
             {businessDeveloperLabel}
-          </button>
+          </TkButton>
         ) : (
-          <span className="affiliate-creator-owner-value" title={businessDeveloperLabel}>
+          <span className={`${tkTextClass({ size: "body" })} affiliate-creator-owner-value`} title={businessDeveloperLabel}>
             {businessDeveloperLabel}
           </span>
         )}
@@ -4403,7 +4413,7 @@ function CreatorRelationshipCompactCard({
       </section>
 
       <CreatorPerformanceCompactRow source={item.creatorRelation} scopeShopId={scopeShopId} />
-    </article>
+    </TkRowListRow>
   );
 }
 
@@ -4561,7 +4571,7 @@ export function AffiliateCollaborationCard({
           <div className={`${tkTextRole.label} affiliate-card-section-label`}>
             {t("ecommerce.affiliateWorkspace.historyTitle")}
           </div>
-          <div className={`${tkTextRole.title} affiliate-card-section-title`}>
+          <div className={`${tkTextClass({ size: "body", strong: true, lines: 2 })} affiliate-card-section-title`}>
             {productForId(productIds[0])?.title ? (
               <TkPrivate>{productForId(productIds[0])?.title}</TkPrivate>
             ) : collaboration.name ? (
@@ -4862,8 +4872,8 @@ function AffiliateCollaborationDetailModal({
                       </div>
                     ) : (
                       <div className="affiliate-platform-collaboration-empty-row">
-                        <span aria-hidden="true">—</span>
-                        <p>{t("ecommerce.affiliateWorkspace.productContextMissing")}</p>
+                        <TkText as="span" tone="muted" aria-hidden="true">—</TkText>
+                        <TkText as="p" tone="muted" size="supporting">{t("ecommerce.affiliateWorkspace.productContextMissing")}</TkText>
                       </div>
                     )}
                   </TkPanelBody>
@@ -4909,14 +4919,14 @@ function AffiliateCollaborationDetailModal({
                       </div>
                     ) : (
                       <div className="affiliate-platform-collaboration-empty-row">
-                        <span aria-hidden="true">—</span>
-                        <p>
+                        <TkText as="span" tone="muted" aria-hidden="true">—</TkText>
+                        <TkText as="p" tone="muted" size="supporting">
                           {collaboration.type === GQL.AffiliateCollaborationType.Open
                             ? t(
                                 "ecommerce.affiliateWorkspace.collaborationOperations.noExpandedOpenCreators",
                               )
                             : t("ecommerce.affiliateWorkspace.collaborationOperations.noCreators")}
-                        </p>
+                        </TkText>
                       </div>
                     )}
                   </TkPanelBody>
@@ -4946,12 +4956,12 @@ function AffiliateCollaborationDetailModal({
                       </div>
                     ) : (
                       <div className="affiliate-platform-collaboration-empty-row">
-                        <span aria-hidden="true">—</span>
-                        <p>
+                        <TkText as="span" tone="muted" aria-hidden="true">—</TkText>
+                        <TkText as="p" tone="muted" size="supporting">
                           {t(
                             "ecommerce.affiliateWorkspace.collaborationOperations.noSampleApplications",
                           )}
-                        </p>
+                        </TkText>
                       </div>
                     )}
                   </TkPanelBody>
@@ -4962,25 +4972,14 @@ function AffiliateCollaborationDetailModal({
           ) : null}
         </TkModalBody>
         {canManage && collaboration && detail && editing ? (
-          <aside
-            className="affiliate-platform-editor-drawer affiliate-platform-collaboration-edit-drawer is-open"
+          <TkSideDrawer
             aria-label={t(
               "ecommerce.affiliateWorkspace.collaborationOperations.editConfiguration",
             )}
+            title={t("ecommerce.affiliateWorkspace.collaborationOperations.editConfiguration")}
+            closeLabel={t("common.close")}
+            onClose={() => setEditing(false)}
           >
-            <div className="affiliate-platform-editor-drawer-head">
-              <strong>
-                {t("ecommerce.affiliateWorkspace.collaborationOperations.editConfiguration")}
-              </strong>
-              <button
-                type="button"
-                aria-label={t("common.close")}
-                onClick={() => setEditing(false)}
-              >
-                ×
-              </button>
-            </div>
-            <div className="affiliate-platform-editor-drawer-body">
               {collaboration.type === GQL.AffiliateCollaborationType.Open ? (
                 <AffiliateOpenCollaborationEditor
                   collaboration={collaboration}
@@ -4998,8 +4997,7 @@ function AffiliateCollaborationDetailModal({
                   }}
                 />
               )}
-            </div>
-          </aside>
+          </TkSideDrawer>
         ) : null}
         {canManage && collaboration && detail ? (
           <TkModalFooter
@@ -6584,7 +6582,7 @@ function RelationshipTimelineKind({ entry }: { entry: RelationshipTimelineEntryM
 function RelationshipTimelineEntry({ entry }: { entry: RelationshipTimelineEntryModel }) {
   if (entry.type === "time-passed") {
     return (
-      <TkTimelineGap as="div" className="affiliate-timeline-time-passed" title={entry.detail}>
+      <TkTimelineGap as="div" title={entry.detail}>
         {entry.title}
       </TkTimelineGap>
     );
@@ -6597,14 +6595,16 @@ function RelationshipTimelineEntry({ entry }: { entry: RelationshipTimelineEntry
         }
       : null;
   return (
-    <div className={`affiliate-timeline-row affiliate-timeline-row-${entry.lane}`} key={entry.id}>
-      <TkTimelineDot className="affiliate-timeline-dot" />
-      <div className="affiliate-timeline-entry">
-        <div className={`${tkTextRole.caption} affiliate-timeline-meta`}>
+    <TkLaneRow
+      lane={entry.lane}
+      key={entry.id}
+      meta={
+        <>
           <RelationshipTimelineKind entry={entry} />
           <span>{formatProposalTime(entry.time)}</span>
-        </div>
-        <TkInset tone="surface" padding="sm" className="affiliate-timeline-event-card">
+        </>
+      }
+    >
           <div className={`${tkTextRole.title} affiliate-work-item-title`}>{entry.title}</div>
           {entry.detail ? <WorkItemPreview>{entry.detail}</WorkItemPreview> : null}
           {samplePayload ? (
@@ -6616,9 +6616,7 @@ function RelationshipTimelineEntry({ entry }: { entry: RelationshipTimelineEntry
               <AffiliateCreatorMessageRawPayloadCard payload={entry.cardPayload} />
             </TkChatRefStack>
           ) : null}
-        </TkInset>
-      </div>
-    </div>
+    </TkLaneRow>
   );
 }
 
@@ -7140,12 +7138,12 @@ export function AffiliateMessageTargetCollaborationCard({ part, creatorRelations
         {part.targetCollaborationId ? <PlatformIdCopy value={part.targetCollaborationId} /> : null}
       </TkChatRefCard>}
       {part.targetCollaborationRefreshToken ? <div className="affiliate-platform-collaboration-empty-row">
-        <p>{t("ecommerce.affiliateWorkspace.messageTargetCard.missing")}</p>
+        <TkText as="p" tone="muted" size="supporting">{t("ecommerce.affiliateWorkspace.messageTargetCard.missing")}</TkText>
         {readOnly ? null : <TkButton variant="secondary" type="button" disabled={refreshing} onClick={() => void loadDetails()}>
           {refreshing ? t("common.loading") : t("ecommerce.affiliateWorkspace.messageTargetCard.load")}
         </TkButton>}
       </div> : null}
-      {refreshError ? <div role="alert" className="affiliate-message-send-error">{t("ecommerce.affiliateWorkspace.messageTargetCard.failed")} {refreshError}</div> : null}
+      {refreshError ? <TkText as="div" role="alert" preserveBreaks>{t("ecommerce.affiliateWorkspace.messageTargetCard.failed")} {refreshError}</TkText> : null}
       {detailOpen && collaboration ? <AffiliateCollaborationDetailModal collaborationId={collaboration.id}
         shopLabel={() => shopLabel} canManage={false} onClose={() => setDetailOpen(false)} onChanged={() => {}} /> : null}
     </div>
@@ -7679,6 +7677,7 @@ export const AgentWorkBundleTable = observer(function AgentWorkBundleTable({
 
   return (
     <TkTableFrame
+      compact
       variant="embedded"
       className="affiliate-agent-work-table-shell"
       data-tutorial-id="affiliate-attention-queue"
@@ -7785,6 +7784,7 @@ export const AgentWorkBundleTable = observer(function AgentWorkBundleTable({
                 <td className="affiliate-agent-work-table-creator">
                   <TkPersonCell
                     className="affiliate-agent-work-table-creator-button"
+                    truncate
                     name={creatorUsername ? `@${creatorUsername}` : creatorName}
                     detail={creatorSecondaryName ?? undefined}
                     openLabel={`${t("ecommerce.affiliateWorkspace.openCreatorDetail")}: ${creatorName}`}
@@ -9922,7 +9922,7 @@ export function SampleApplicationSummaryCard({
           <TkPrivate
             as="strong"
             sensitive={Boolean(productSummary?.title)}
-            className={`${tkTextClass({ size: "supporting", strong: true })} affiliate-collaboration-sample-card-title`}
+            className={`${tkTextClass({ size: "supporting", strong: true, lines: 2 })} affiliate-collaboration-sample-card-title`}
           >
             {productSummary?.title ||
               sampleApplication.platformApplicationId ||
@@ -9959,6 +9959,7 @@ export function SampleApplicationSummaryCard({
         />
       ) : null}
       <TkKeyValueList
+        className="affiliate-sample-facts"
         labelWidth="sm"
         items={[
           {
@@ -10134,27 +10135,27 @@ function RelationshipAgendaCard({
           tone={relationshipStatusTone(relationshipProcessingStatusFromAgendaOwner(agenda.owner))}
         />
         {hasEntityDisclosure ? (
-          <button
-            className="affiliate-relationship-agenda-disclosure"
-            type="button"
-            aria-expanded={detailsOpen}
-            onClick={() => setDetailsOpen((open) => !open)}
-          >
-            {detailsOpen
-              ? t("ecommerce.affiliateWorkspace.sampleApplication.hideDetails")
-              : t("ecommerce.affiliateWorkspace.sampleApplication.showDetails")}
-            <span aria-hidden="true">⌄</span>
-          </button>
+          <TkDisclosureTrigger
+            expanded={detailsOpen}
+            onToggle={() => setDetailsOpen((open) => !open)}
+            label={
+              detailsOpen
+                ? t("ecommerce.affiliateWorkspace.sampleApplication.hideDetails")
+                : t("ecommerce.affiliateWorkspace.sampleApplication.showDetails")
+            }
+          />
         ) : null}
       </div>
       {detailsOpen && hasEntityDisclosure ? (
         <div className="affiliate-relationship-agenda-entity">
           {sampleState.loading && !hydratedSample ? (
-            <div className="affiliate-relationship-agenda-entity-state">{t("common.loading")}</div>
+            <TkInset tone="surface" dashed className="affiliate-relationship-agenda-entity-state">
+              <TkText tone="muted" size="supporting">{t("common.loading")}</TkText>
+            </TkInset>
           ) : null}
           {sampleState.error && !hydratedSample ? (
-            <div className="affiliate-relationship-agenda-entity-state is-error" role="alert">
-              <span>{sampleState.error.message}</span>
+            <TkInset tone="danger" dashed className="affiliate-relationship-agenda-entity-state is-error" role="alert">
+              <TkText tone="danger" size="supporting">{sampleState.error.message}</TkText>
               <TkButton
                 variant="secondary"
                 size="sm"
@@ -10163,12 +10164,14 @@ function RelationshipAgendaCard({
               >
                 {t("common.retry", { defaultValue: "Retry" })}
               </TkButton>
-            </div>
+            </TkInset>
           ) : null}
           {!sampleState.loading && !sampleState.error && !hydratedSample ? (
-            <div className="affiliate-relationship-agenda-entity-state">
-              {t("ecommerce.affiliateWorkspace.sampleApplication.none")}
-            </div>
+            <TkInset tone="surface" dashed className="affiliate-relationship-agenda-entity-state">
+              <TkText tone="muted" size="supporting">
+                {t("ecommerce.affiliateWorkspace.sampleApplication.none")}
+              </TkText>
+            </TkInset>
           ) : null}
           {hydratedSample ? (
             <SampleApplicationSummaryCard
@@ -10586,10 +10589,9 @@ function CreatorContactPanel({
         </TkButton>
       ) : (
         <>
-          <label className="affiliate-creator-contact-field">
-            <span>{t("auth.email")}</span>
-            <div>
-              <input
+          <div className="affiliate-creator-contact-field">
+              <TkField
+                label={t("auth.email")}
                 type="email"
                 value={email}
                 placeholder="creator@example.com"
@@ -10604,12 +10606,10 @@ function CreatorContactPanel({
               >
                 {t("common.save")}
               </TkButton>
-            </div>
-          </label>
-          <label className="affiliate-creator-contact-field">
-            <span>WhatsApp</span>
-            <div>
-              <input
+          </div>
+          <div className="affiliate-creator-contact-field">
+              <TkField
+                label="WhatsApp"
                 value={whatsApp}
                 placeholder="+1 555 000 0000"
                 onChange={(event) => setWhatsApp(event.target.value)}
@@ -10623,17 +10623,16 @@ function CreatorContactPanel({
               >
                 {t("common.save")}
               </TkButton>
-            </div>
-          </label>
-          <div className="affiliate-creator-contact-health">
-            <span className={contactState?.hasUsableEmailContact ? "is-ready" : ""}>
+          </div>
+          <TkCluster>
+            <TkBadge tone={contactState?.hasUsableEmailContact ? "success" : "neutral"}>
               {t("auth.email")} ·{" "}
               {contactState?.hasUsableEmailContact ? t("common.yes") : t("common.no")}
-            </span>
-            <span className={contactState?.hasUsableWhatsAppContact ? "is-ready" : ""}>
+            </TkBadge>
+            <TkBadge tone={contactState?.hasUsableWhatsAppContact ? "success" : "neutral"}>
               WhatsApp · {contactState?.hasUsableWhatsAppContact ? t("common.yes") : t("common.no")}
-            </span>
-          </div>
+            </TkBadge>
+          </TkCluster>
         </>
       )}
     </TkInset>
@@ -12656,25 +12655,12 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                 ) : null}
                 {historicalProposals.length > 0 ? (
                   <section className="affiliate-relationship-work-overview-section affiliate-relationship-proposal-history-section">
-                    <button
-                      className="affiliate-relationship-proposal-history-toggle"
-                      type="button"
-                      aria-expanded={proposalHistoryOpen}
-                      onClick={() => setProposalHistoryOpen((open) => !open)}
+                    <TkDisclosure
+                      label={t("ecommerce.affiliateWorkspace.relationshipProposalHistory")}
+                      count={historicalProposals.length}
+                      open={proposalHistoryOpen}
+                      onOpenChange={setProposalHistoryOpen}
                     >
-                      <span>
-                        <strong>
-                          {t("ecommerce.affiliateWorkspace.relationshipProposalHistory")}
-                        </strong>
-                        <small>{historicalProposals.length}</small>
-                      </span>
-                      <span
-                        className="affiliate-relationship-proposal-history-chevron"
-                        aria-hidden="true"
-                      >
-                        ⌄
-                      </span>
-                    </button>
                     {proposalHistoryOpen ? (
                       <div className="affiliate-relationship-work-overview-proposal-list">
                         {historicalProposals.map((proposal) =>
@@ -12708,6 +12694,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                         )}
                       </div>
                     ) : null}
+                    </TkDisclosure>
                   </section>
                 ) : null}
                 {proposalPage?.hasMore ? (
@@ -12960,12 +12947,12 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                     </MediaGallery>
                   )}
                 </TkChatThread>
-                {canPerformDailyOperations ? <div className="affiliate-message-composer">
+                {canPerformDailyOperations ? <TkInset tone="accent" padding="sm" className="affiliate-message-composer">
                   <MessageTranslationPreview controller={translation} />
                   <div className="affiliate-message-composer-head">
                     <div>
-                      <strong>{t("ecommerce.affiliateWorkspace.messageComposerTitle")}</strong>
-                      <span>{t("ecommerce.affiliateWorkspace.messageComposerPartsHint")}</span>
+                      <TkText as="strong" size="supporting" strong>{t("ecommerce.affiliateWorkspace.messageComposerTitle")}</TkText>
+                      <TkText tone="muted" size="supporting" truncate>{t("ecommerce.affiliateWorkspace.messageComposerPartsHint")}</TkText>
                     </div>
                   </div>
                   <div className="affiliate-message-composer-route">
@@ -13004,7 +12991,8 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                       placeholder={composerContactsLoading ? t("common.loading") : t("ecommerce.affiliateWorkspace.campaignReply.account")}
                       searchPlaceholder={t("ecommerce.affiliateWorkspace.campaignReply.searchAccounts")}
                       ariaLabel={t("ecommerce.affiliateWorkspace.campaignReply.account")} />}
-                    {effectiveComposerChannel === GQL.AffiliateMessageChannel.Email ? <input className="form-input affiliate-message-composer-subject"
+                    {effectiveComposerChannel === GQL.AffiliateMessageChannel.Email ? <TkField className="affiliate-message-composer-subject"
+                      label={t("ecommerce.affiliateWorkspace.messageComposerEmailSubject")} hideLabel
                       value={composerSubject} disabled={translation.locked || sendingMessage}
                       onChange={event => setComposerSubject(event.target.value)}
                       placeholder={t("ecommerce.affiliateWorkspace.messageComposerEmailSubject")} /> : null}
@@ -13095,11 +13083,11 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                           ? t("common.loading")
                           : t("ecommerce.affiliateWorkspace.messageComposerAddFiles")}
                       </TkButton>
-                      <span>
+                      <TkText tone="muted" size="supporting" truncate>
                         {t("ecommerce.affiliateWorkspace.messageComposerAttachmentCount", {
                           count: attachmentDrafts.items.length,
                         })}
-                      </span>
+                      </TkText>
                     </div>
                     <div className="affiliate-message-composer-footer-actions">
                       {pendingReplyToLifecycleEventId && hasPendingProposal ? (
@@ -13142,22 +13130,16 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                       </TkButton>
                     </div>
                   </div>
-                </div> : null}
+                </TkInset> : null}
               </div>
             ) : null}
             {activeTab === "activity" ? (
-              <div className="affiliate-collaboration-timeline">
-                <div className="affiliate-timeline-legend" aria-hidden="true">
-                  <span className="is-creator">
-                    {t("ecommerce.affiliateWorkspace.historyActors.CREATOR_ACTION")}
-                  </span>
-                  <span className="is-system">
-                    {t("ecommerce.affiliateWorkspace.historyActors.SYSTEM_RECORD")}
-                  </span>
-                  <span className="is-operator">
-                    {t("ecommerce.affiliateWorkspace.historyActors.STAFF_ACTION")}
-                  </span>
-                </div>
+              <TkLaneTimeline>
+                <TkLaneLegend
+                  creator={t("ecommerce.affiliateWorkspace.historyActors.CREATOR_ACTION")}
+                  system={t("ecommerce.affiliateWorkspace.historyActors.SYSTEM_RECORD")}
+                  operator={t("ecommerce.affiliateWorkspace.historyActors.STAFF_ACTION")}
+                />
                 {relationshipTimelineError ? (
                   <AffiliateQueryErrorState
                     error={relationshipTimelineError}
@@ -13189,7 +13171,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                   </TkText>
                 )}
                 <div ref={activityBottomRef} aria-hidden="true" />
-              </div>
+              </TkLaneTimeline>
             ) : null}
           </div>
         </TkModalPanes>

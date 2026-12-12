@@ -6,7 +6,7 @@ import { GQL } from "@rivonclaw/core";
 import { AFFILIATE_BUSINESS_DEVELOPERS_QUERY } from "../../api/shops-queries.js";
 import { isAffiliateStaffOnly } from "../../lib/permission-scope.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import { TkIconButton } from "../design-system/index.js";
+import { TkBanner, TkButton, TkIconButton } from "../design-system/index.js";
 import { CloseIcon } from "../icons.js";
 
 interface AffiliateBdDeviceBannerProps {
@@ -57,32 +57,36 @@ export const AffiliateBdDeviceBanner = observer(function AffiliateBdDeviceBanner
   if (missingDeviceNames.length === 0) return null;
 
   return (
-    <div className="warning-banner customer-service-routing-banner" role="alert">
-      <span className="customer-service-routing-banner-title">
-        {t("ecommerce.affiliateTeam.deviceBannerTitle")}
-      </span>
+    <TkBanner
+      tone="warning"
+      role="alert"
+      className="customer-service-routing-banner"
+      title={t("ecommerce.affiliateTeam.deviceBannerTitle")}
+      actions={
+        <>
+          <TkButton
+            size="sm"
+            variant="secondary"
+            onClick={() => onNavigate("/commerce/affiliate/team")}
+          >
+            {t("ecommerce.affiliateTeam.deviceBannerAction")}
+          </TkButton>
+          <TkIconButton
+            label={t("common.close")}
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              if (userId) setDismissedUserIds((previous) => new Set(previous).add(userId));
+            }}
+          >
+            <CloseIcon />
+          </TkIconButton>
+        </>
+      }
+    >
       <span>
         {t("ecommerce.affiliateTeam.deviceBannerBody", { names: missingDeviceNames.join(", ") })}
       </span>
-      <span className="quota-banner-actions">
-        <button
-          type="button"
-          className="quota-banner-action"
-          onClick={() => onNavigate("/commerce/affiliate/team")}
-        >
-          {t("ecommerce.affiliateTeam.deviceBannerAction")}
-        </button>
-        <TkIconButton
-          label={t("common.close")}
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            if (userId) setDismissedUserIds((previous) => new Set(previous).add(userId));
-          }}
-        >
-          <CloseIcon />
-        </TkIconButton>
-      </span>
-    </div>
+    </TkBanner>
   );
 });

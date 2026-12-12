@@ -24,7 +24,7 @@ describe("HelpLink", () => {
     render(<HelpLink />);
 
     const link = screen.getByRole("link", { name: "common.openWebsite" });
-    expect(link.getAttribute("data-tooltip")).toBe("common.openWebsite");
+    expect(link.getAttribute("title")).toBe("common.openWebsite");
     fireEvent.click(link);
 
     expect(fetchJsonMock).toHaveBeenCalledWith("/auth/web/open", {

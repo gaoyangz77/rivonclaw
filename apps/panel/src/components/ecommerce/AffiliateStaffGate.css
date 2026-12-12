@@ -8,6 +8,6 @@
   padding: var(--tk-v1-space-6) var(--tk-v1-space-4);
 }
 
-.affiliate-staff-gate > .tk-v1-alert {
+.affiliate-staff-gate-alert {
   width: min(100%, 560px);
 }

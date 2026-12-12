@@ -1,0 +1,43 @@
+/* CSS ownership: Design System row list (TkRowList, TkRowListHeader, TkRowListRow; README 6.74). */
+
+.tk-v1-row-list {
+  min-width: 0;
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-row-list-header {
+  min-width: 0;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+}
+
+.tk-v1-row-list-header > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-row-list-row {
+  min-width: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--tk-v1-border-default);
+  background: var(--tk-v1-bg-surface);
+  outline: none;
+}
+
+.tk-v1-row-list-row-interactive {
+  cursor: pointer;
+  transition: background-color var(--tk-v1-fast);
+}
+
+.tk-v1-row-list-row-interactive:hover {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-row-list-row-interactive:focus-visible {
+  outline: 2px solid var(--tk-v1-accent);
+  outline-offset: -2px;
+}

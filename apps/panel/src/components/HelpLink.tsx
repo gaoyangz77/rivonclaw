@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { API, clientPath } from "@rivonclaw/core/api-contract";
 import { fetchJson } from "../api/client.js";
 import { EXTERNAL_LINKS } from "../lib/external-links.js";
+import { TkIconLink } from "./design-system/index.js";
 import { HomeIcon } from "./icons.js";
 import { hostSupports } from "../host/index.js";
 
@@ -27,11 +28,10 @@ export function HelpLink() {
   const help = getHelpLink();
 
   return (
-    <a
-      className="sidebar-action-trigger sidebar-action-tooltip help-link-trigger"
+    <TkIconLink
+      variant="ghost"
       href={help.href}
-      data-tooltip={t("common.openWebsite")}
-      aria-label={t("common.openWebsite")}
+      label={t("common.openWebsite")}
       target={help.external ? "_blank" : undefined}
       rel={help.external ? "noreferrer" : undefined}
       onClick={(event) => {
@@ -41,6 +41,6 @@ export function HelpLink() {
       }}
     >
       <HomeIcon size={18} />
-    </a>
+    </TkIconLink>
   );
 }

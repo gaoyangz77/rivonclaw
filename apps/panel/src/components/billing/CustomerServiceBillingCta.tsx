@@ -5,7 +5,13 @@ import { GQL } from "@rivonclaw/core";
 import type { BillingEntitlementStatus, BillingPlanDefinition } from "@rivonclaw/core/models";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { BillingIcon, CloseIcon } from "../icons.js";
-import { TkButton, TkConfirmDialog as ConfirmDialog } from "../design-system/index.js";
+import {
+  TkAccessCard,
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkConfirmDialog as ConfirmDialog,
+} from "../design-system/index.js";
 import { ShopServiceCheckoutModal } from "./ShopServiceCheckoutModal.js";
 import { AccountServiceMembershipStatus } from "./AccountServiceMembershipStatus.js";
 import {
@@ -20,7 +26,6 @@ import {
 } from "./billing-labels.js";
 import panelI18n from "../../i18n/index.js";
 import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
-import { TkAlert } from "../design-system/index.js";
 import { shopSelectSearchTerms } from "../../lib/shop-display.js";
 
 interface CustomerServiceBillingCtaProps {
@@ -148,118 +153,113 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
   if (allowed) {
     return (
       <>
-        <div className="cs-billing-access-card cs-billing-access-active">
-          <div className="cs-billing-access-head">
-            <span>{t("billing.customerService")}</span>
-            <div className="cs-billing-status-badges">
-              <span className="badge badge-active">{t("billing.active")}</span>
+        <TkAccessCard
+          title={t("billing.customerService")}
+          status={
+            <>
+              <TkBadge tone="success">{t("billing.active")}</TkBadge>
               {isEndingAtPeriodEnd && (
-                <span className="badge badge-warning">{t("billing.cancelAtPeriodEnd")}</span>
+                <TkBadge tone="warning">{t("billing.cancelAtPeriodEnd")}</TkBadge>
               )}
-            </div>
-          </div>
-          <div className="cs-billing-access-meta">
-            <div className="cs-billing-metric">
-              <span>{t("billing.source")}</span>
-              <strong>{entitlementSourceLabel(t, entitlement)}</strong>
-            </div>
-            {subscription && (
+            </>
+          }
+          facts={[
+            { label: t("billing.source"), value: entitlementSourceLabel(t, entitlement) },
+            ...(subscription
+              ? [
+                  {
+                    label: t("billing.renewalMode"),
+                    value: billingEnumLabel(t, "renewalMode", subscription.renewalMode),
+                  },
+                  {
+                    label: t("billing.startsAt"),
+                    value: formatDateTime(subscription.currentPeriodStart),
+                  },
+                ]
+              : []),
+            { label: t("billing.validUntil"), value: formatDateTime(entitlement?.validUntil) },
+          ]}
+          actions={
+            canExtendPrepaid ||
+            showRenewalReminder ||
+            canResumeSubscription ||
+            canCancelSubscription ? (
               <>
-                <div className="cs-billing-metric">
-                  <span>{t("billing.renewalMode")}</span>
-                  <strong>{billingEnumLabel(t, "renewalMode", subscription.renewalMode)}</strong>
-                </div>
-                <div className="cs-billing-metric">
-                  <span>{t("billing.startsAt")}</span>
-                  <strong>{formatDateTime(subscription.currentPeriodStart)}</strong>
-                </div>
+                {canResumeSubscription && (
+                  <TkButton
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      setPrepaidCheckout(true);
+                      setCheckoutModalOpen(true);
+                    }}
+                    disabled={!plan}
+                  >
+                    {t("billing.renewSubscription")}
+                  </TkButton>
+                )}
+                {canExtendPrepaid && (
+                  <TkButton
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      setPrepaidCheckout(true);
+                      setCheckoutModalOpen(true);
+                    }}
+                    disabled={!plan}
+                  >
+                    {t("billing.extendPrepaid")}
+                  </TkButton>
+                )}
+                {showRenewalReminder && !canResumeSubscription && !canExtendPrepaid && (
+                  <TkButton
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      setPrepaidCheckout(true);
+                      setCheckoutModalOpen(true);
+                    }}
+                    disabled={!plan}
+                  >
+                    {t("billing.renewSubscription")}
+                  </TkButton>
+                )}
+                {canManagePaymentMethod && (
+                  <TkButton
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    leadingIcon={<BillingIcon size={15} />}
+                    onClick={() => managePaymentMethod().catch(() => {})}
+                    disabled={portalPending}
+                  >
+                    {portalPending ? t("common.loading") : t("billing.changePaymentMethod")}
+                  </TkButton>
+                )}
+                {canCancelSubscription && (
+                  <TkButton
+                    type="button"
+                    variant="danger"
+                    size="sm"
+                    leadingIcon={<CloseIcon size={15} />}
+                    onClick={() => setCancelConfirmOpen(true)}
+                  >
+                    {t("billing.cancelSubscription")}
+                  </TkButton>
+                )}
               </>
-            )}
-            <div className="cs-billing-metric">
-              <span>{t("billing.validUntil")}</span>
-              <strong>{formatDateTime(entitlement?.validUntil)}</strong>
-            </div>
-          </div>
+            ) : undefined
+          }
+        >
           {showRenewalReminder && (
-            <div className="billing-renewal-warning">
+            <TkAlert tone="warning">
               {t("billing.renewalReminder", {
                 date: formatDateTime(subscription?.currentPeriodEnd),
               })}
-            </div>
-          )}
-          {(canExtendPrepaid ||
-            showRenewalReminder ||
-            canResumeSubscription ||
-            canCancelSubscription) && (
-            <div className="cs-billing-payment-actions cs-billing-access-actions">
-              {canResumeSubscription && (
-                <TkButton
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    setPrepaidCheckout(true);
-                    setCheckoutModalOpen(true);
-                  }}
-                  disabled={!plan}
-                >
-                  {t("billing.renewSubscription")}
-                </TkButton>
-              )}
-              {canExtendPrepaid && (
-                <TkButton
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    setPrepaidCheckout(true);
-                    setCheckoutModalOpen(true);
-                  }}
-                  disabled={!plan}
-                >
-                  {t("billing.extendPrepaid")}
-                </TkButton>
-              )}
-              {showRenewalReminder && !canResumeSubscription && !canExtendPrepaid && (
-                <TkButton
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    setPrepaidCheckout(true);
-                    setCheckoutModalOpen(true);
-                  }}
-                  disabled={!plan}
-                >
-                  {t("billing.renewSubscription")}
-                </TkButton>
-              )}
-              {canManagePaymentMethod && (
-                <TkButton
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="cs-billing-action-btn cs-billing-action-card"
-                  leadingIcon={<BillingIcon size={15} />}
-                  onClick={() => managePaymentMethod().catch(() => {})}
-                  disabled={portalPending}
-                >
-                  {portalPending ? t("common.loading") : t("billing.changePaymentMethod")}
-                </TkButton>
-              )}
-              {canCancelSubscription && (
-                <TkButton
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="cs-billing-action-btn cs-billing-action-cancel"
-                  leadingIcon={<CloseIcon size={15} />}
-                  onClick={() => setCancelConfirmOpen(true)}
-                >
-                  {t("billing.cancelSubscription")}
-                </TkButton>
-              )}
-            </div>
+            </TkAlert>
           )}
           {portalError && (
             <TkAlert tone="danger">
@@ -284,7 +284,7 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
                 : undefined
             }
           />
-        </div>
+        </TkAccessCard>
         <ConfirmDialog
           isOpen={cancelConfirmOpen}
           title={t("billing.cancelSubscriptionTitle")}
@@ -322,20 +322,14 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
   if (variant === "inline") {
     return (
       <>
-        <div className="cs-billing-inline">
-          <div className="cs-billing-inline-head">
-            <span>
-              {plan ? billingPlanDisplayName(t, plan) : t("billing.customerServiceUnlimited")}
-            </span>
-            <span className="badge badge-warning">{entitlementStatusLabel(t, entitlement)}</span>
-          </div>
-          <p className="cs-billing-access-copy">
-            {t("billing.customerServiceUpgrade", {
-              price: planPriceLine(plan, monthLabel),
-            })}
-          </p>
-          {!plan && <TkAlert tone="danger">{t("billing.planDefinitionsUnavailable")}</TkAlert>}
-          <div className="cs-billing-payment-actions cs-billing-payment-actions-inline">
+        <TkAccessCard
+          variant="inline"
+          title={plan ? billingPlanDisplayName(t, plan) : t("billing.customerServiceUnlimited")}
+          status={<TkBadge tone="warning">{entitlementStatusLabel(t, entitlement)}</TkBadge>}
+          note={t("billing.customerServiceUpgrade", {
+            price: planPriceLine(plan, monthLabel),
+          })}
+          actions={
             <TkButton
               variant="primary"
               size="sm"
@@ -347,8 +341,10 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
             >
               {t("billing.subscribeCustomerService")}
             </TkButton>
-          </div>
-        </div>
+          }
+        >
+          {!plan && <TkAlert tone="danger">{t("billing.planDefinitionsUnavailable")}</TkAlert>}
+        </TkAccessCard>
         {checkoutModal}
       </>
     );
@@ -356,20 +352,13 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
 
   return (
     <>
-      <div className="cs-billing-access-card">
-        <div className="cs-billing-access-head">
-          <span>
-            {plan ? billingPlanDisplayName(t, plan) : t("billing.customerServiceUnlimited")}
-          </span>
-          <span className="badge badge-warning">{entitlementStatusLabel(t, entitlement)}</span>
-        </div>
-        <p className="cs-billing-access-copy">
-          {t("billing.customerServiceUpgrade", {
-            price: planPriceLine(plan, monthLabel),
-          })}
-        </p>
-        {!plan && <TkAlert tone="danger">{t("billing.planDefinitionsUnavailable")}</TkAlert>}
-        <div className="cs-billing-payment-actions">
+      <TkAccessCard
+        title={plan ? billingPlanDisplayName(t, plan) : t("billing.customerServiceUnlimited")}
+        status={<TkBadge tone="warning">{entitlementStatusLabel(t, entitlement)}</TkBadge>}
+        note={t("billing.customerServiceUpgrade", {
+          price: planPriceLine(plan, monthLabel),
+        })}
+        actions={
           <TkButton
             variant="primary"
             onClick={() => {
@@ -380,8 +369,10 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
           >
             {t("billing.subscribeCustomerService")}
           </TkButton>
-        </div>
-      </div>
+        }
+      >
+        {!plan && <TkAlert tone="danger">{t("billing.planDefinitionsUnavailable")}</TkAlert>}
+      </TkAccessCard>
       {checkoutModal}
     </>
   );

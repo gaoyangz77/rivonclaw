@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Select } from "../../../components/inputs/Select.js";
 import type { CronJobFormData, CronDeliveryMode, FormErrors } from "../cron-utils.js";
 import { TkInfoTip } from "../../../components/design-system/index.js";
+import "./CronDeliveryFields.css";
 
 const DELIVERY_MODES: CronDeliveryMode[] = ["none", "announce", "webhook"];
 
@@ -53,7 +54,7 @@ export function CronDeliveryFields({
             }))}
           />
           {form.deliveryMode === "announce" && (
-            <div className="escalation-cascade-row escalation-cascade-row-flush">
+            <div className="escalation-cascade-row">
               <div className="escalation-cascade-col">
                 <label className="form-label-block">{t("crons.fieldDeliveryChannel")}</label>
                 {channelStatusLoading ? (
@@ -82,9 +83,7 @@ export function CronDeliveryFields({
                   </>
                 )}
               </div>
-              <div
-                className={`escalation-cascade-col${!form.deliveryChannel ? " escalation-cascade-col-disabled" : ""}`}
-              >
+              <div className="escalation-cascade-col" inert={!form.deliveryChannel || undefined}>
                 <label className="form-label-block">{t("crons.fieldDeliveryRecipient")}</label>
                 <Select
                   value={form.deliveryTo}

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { hostSupports } from "../../host/index.js";
+import { TkBanner, TkButton } from "../design-system/index.js";
 import {
   isUsingCloudLlm,
   resolveCloudLlmQuotaBannerState,
@@ -81,18 +82,17 @@ export const CloudLlmQuotaBanner = observer(function CloudLlmQuotaBanner({
     : exhausted ? "billing.cloudQuotaExhaustedBody" : "billing.cloudQuotaLowBody";
 
   return (
-    <div className={`quota-banner quota-banner-${banner.severity}`} role="alert">
-      <span className="quota-banner-title">{t(titleKey)}</span>
-      <span>{t(bodyKey)}</span>
-      <span className="quota-banner-actions">
-        <button
-          type="button"
-          className="quota-banner-action"
-          onClick={() => onNavigate("/account/billing")}
-        >
+    <TkBanner
+      tone={exhausted ? "danger" : "warning"}
+      role="alert"
+      title={t(titleKey)}
+      actions={
+        <TkButton size="sm" variant="secondary" onClick={() => onNavigate("/account/billing")}>
           {t(openKey)}
-        </button>
-      </span>
-    </div>
+        </TkButton>
+      }
+    >
+      <span>{t(bodyKey)}</span>
+    </TkBanner>
   );
 });

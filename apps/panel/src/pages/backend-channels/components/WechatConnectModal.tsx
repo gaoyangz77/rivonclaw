@@ -14,6 +14,7 @@ import {
   TkModalBody,
   TkModalFooter,
   TkModalHeader,
+  TkQrImage,
   TkText,
 } from "../../../components/design-system/index.js";
 import {
@@ -123,11 +124,10 @@ export const WechatConnectModal = observer(function WechatConnectModal({
           {showQr && (
             <div className="backend-channels-qr">
               {qrImage ? (
-                <img
+                <TkQrImage
                   src={qrImage}
-                  width={240}
-                  height={240}
                   alt={t("backendChannels.wechat.qrAlt")}
+                  placeholder={t("backendChannels.wechat.starting")}
                 />
               ) : null}
               {qrError && (

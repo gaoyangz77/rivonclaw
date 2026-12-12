@@ -83,7 +83,7 @@ export const AccountPage = observer(function AccountPage({
 
   if (authChecking) {
     return (
-      <TkPageFrame className="account-page">
+      <TkPageFrame>
         <TkPanel>
           <p>{t("common.loading")}</p>
         </TkPanel>
@@ -93,7 +93,7 @@ export const AccountPage = observer(function AccountPage({
 
   if (!user) {
     return (
-      <TkPageFrame className="account-page">
+      <TkPageFrame>
         <TkPanel>
           <h2>{t("auth.loginRequired")}</h2>
           <p>{t("auth.loginFromSidebar")}</p>
@@ -103,7 +103,7 @@ export const AccountPage = observer(function AccountPage({
   }
 
   return (
-    <TkPageFrame className="account-page" data-tutorial-id="account-page">
+    <TkPageFrame data-tutorial-id="account-page">
       <TkPageHeader title={t("nav.account")} />
       {/* ── Profile & Subscription ── */}
       <AccountProfileCard onLogout={handleLogout} />

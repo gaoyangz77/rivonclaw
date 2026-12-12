@@ -14,6 +14,7 @@ import {
   TkModalBody,
   TkModalFooter,
   TkPrivate,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
 import { AFFILIATE_CREATOR_OWNER_CHANGED } from "../../../lib/affiliate-allocation.js";
@@ -148,7 +149,9 @@ export const AffiliateAllocationControl = observer(function AffiliateAllocationC
         padding="none"
       >
         <TkModalBody className="affiliate-allocation-dialog">
-          <p>{t("ecommerce.affiliateStaff.allocateDescription")}</p>
+          <TkText as="p" tone="secondary">
+            {t("ecommerce.affiliateStaff.allocateDescription")}
+          </TkText>
           {candidates.error ? (
             <TkAlert tone="danger" title={t("ecommerce.affiliateStaff.allocateLoadFailed")}>
               {candidates.error.message}

@@ -1,5 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { TkSection, TkSwitch } from "../../../components/design-system/index.js";
+import {
+  TkList,
+  TkSection,
+  TkStack,
+  TkSwitch,
+  TkText,
+} from "../../../components/design-system/index.js";
 
 interface TelemetrySectionProps {
   telemetryEnabled: boolean;
@@ -18,41 +24,47 @@ export function TelemetrySection({
 
   return (
     <TkSection
-      className="tk-settings-section settings-section-telemetry"
+      className="settings-section-telemetry"
       data-tutorial-id="settings-telemetry"
       description={t("settings.telemetry.description")}
       headingLevel={2}
       title={t("settings.telemetry.title")}
       variant="framed"
     >
-      <TkSwitch
-        label={t("settings.telemetry.toggle")}
-        checked={telemetryEnabled}
-        onChange={handleToggleTelemetry}
-        disabled={saving || !settingsReady}
-      />
+      <TkStack divided>
+        <TkSwitch
+          label={t("settings.telemetry.toggle")}
+          checked={telemetryEnabled}
+          onChange={handleToggleTelemetry}
+          disabled={saving || !settingsReady}
+        />
 
-      <div className="tk-settings-details">
-        <div>
-          <h4>{t("settings.telemetry.whatWeCollect")}</h4>
-          <ul>
-            <li>{t("settings.telemetry.collect.appLifecycle")}</li>
-            <li>{t("settings.telemetry.collect.featureUsage")}</li>
-            <li>{t("settings.telemetry.collect.errors")}</li>
-            <li>{t("settings.telemetry.collect.runtime")}</li>
-          </ul>
-        </div>
+        <div className="settings-details">
+          <div>
+            <TkText as="h4" strong>
+              {t("settings.telemetry.whatWeCollect")}
+            </TkText>
+            <TkList tone="muted">
+              <li>{t("settings.telemetry.collect.appLifecycle")}</li>
+              <li>{t("settings.telemetry.collect.featureUsage")}</li>
+              <li>{t("settings.telemetry.collect.errors")}</li>
+              <li>{t("settings.telemetry.collect.runtime")}</li>
+            </TkList>
+          </div>
 
-        <div>
-          <h4>{t("settings.telemetry.whatWeDontCollect")}</h4>
-          <ul>
-            <li>{t("settings.telemetry.dontCollect.conversations")}</li>
-            <li>{t("settings.telemetry.dontCollect.apiKeys")}</li>
-            <li>{t("settings.telemetry.dontCollect.customPrompts")}</li>
-            <li>{t("settings.telemetry.dontCollect.personalInfo")}</li>
-          </ul>
+          <div>
+            <TkText as="h4" strong>
+              {t("settings.telemetry.whatWeDontCollect")}
+            </TkText>
+            <TkList tone="muted">
+              <li>{t("settings.telemetry.dontCollect.conversations")}</li>
+              <li>{t("settings.telemetry.dontCollect.apiKeys")}</li>
+              <li>{t("settings.telemetry.dontCollect.customPrompts")}</li>
+              <li>{t("settings.telemetry.dontCollect.personalInfo")}</li>
+            </TkList>
+          </div>
         </div>
-      </div>
+      </TkStack>
     </TkSection>
   );
 }

@@ -201,11 +201,11 @@ describe("Max membership upgrades", () => {
     renderMax("RIVONCLAW_AI_MAX", provider);
     fireEvent.click(screen.getByRole("button", { name: "billing.upgradeAccountPlan" }));
     const modal = within(screen.getByRole("dialog", { name: "billing.changeAccountPlan" }));
-    expect(modal.getByRole("button", { name: "Max 2x" })).toBeTruthy();
-    expect(modal.getByRole("button", { name: "Max 3x" })).toBeTruthy();
+    expect(modal.getByRole("radio", { name: "Max 2x" })).toBeTruthy();
+    expect(modal.getByRole("radio", { name: "Max 3x" })).toBeTruthy();
     expect(modal.queryByRole("button", { name: "Max" })).toBeNull();
     expect(modal.getByText("$158.00", { exact: false })).toBeTruthy();
-    fireEvent.click(modal.getByRole("button", { name: "Max 3x" }));
+    fireEvent.click(modal.getByRole("radio", { name: "Max 3x" }));
     expect(modal.getByText("$237.00", { exact: false })).toBeTruthy();
   });
 
@@ -213,8 +213,8 @@ describe("Max membership upgrades", () => {
     renderMax("RIVONCLAW_AI_MAX_2X", "MANUAL");
     fireEvent.click(screen.getByRole("button", { name: "billing.renewSubscription" }));
     const modal = within(screen.getByRole("dialog", { name: "billing.extendPrepaidTitle" }));
-    expect(modal.getByRole("button", { name: "Max 2x" })).toBeTruthy();
-    expect(modal.queryByRole("button", { name: "Max 3x" })).toBeNull();
+    expect(modal.getByRole("radio", { name: "Max 2x" })).toBeTruthy();
+    expect(modal.queryByRole("radio", { name: "Max 3x" })).toBeNull();
   });
 
   it("does not offer upgrades above Max 3x", () => {

@@ -105,6 +105,21 @@ describe("design-system primitives", () => {
     expect(document.querySelector(".tk-v1-panel-footer-end")).toBeTruthy();
   });
 
+  it("trims the inline padding of a dense table frame only on request", () => {
+    render(
+      <>
+        <TkTableFrame compact dense data-testid="dense">
+          <table />
+        </TkTableFrame>
+        <TkTableFrame compact data-testid="plain">
+          <table />
+        </TkTableFrame>
+      </>,
+    );
+    expect(screen.getByTestId("dense").className).toContain("tk-v1-table-dense");
+    expect(screen.getByTestId("plain").className).not.toContain("tk-v1-table-dense");
+  });
+
   it("marks exactly the scrolling panel body, so the inset stays inside the scroll box", () => {
     const { container } = render(
       <TkPanel padding="none">

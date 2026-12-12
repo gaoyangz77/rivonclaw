@@ -155,7 +155,7 @@ export const BadReviewImportModal = observer(function BadReviewImportModal({
               ))}
             </div>
             {problems.length ? (
-              <TkTableFrame variant="embedded">
+              <TkTableFrame variant="embedded" nowrap>
                 <table className="bad-review-table">
                   <thead>
                     <tr>

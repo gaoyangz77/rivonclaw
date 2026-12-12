@@ -20,7 +20,7 @@ describe("ProductTableCell", () => {
         productId="product-1"
       />,
     );
-    expect(document.querySelector(".commerce-product-table-cell-media")).not.toBeNull();
+    expect(document.querySelector(".tk-v1-product-line-media")).not.toBeNull();
     expect(screen.getByText("A long product name").getAttribute("title")).toBe("A long product name");
     expect(screen.getByText("SELLER-A").getAttribute("title")).toBe("SELLER-A · SELLER-B");
     expect(screen.getByText("+1")).not.toBeNull();

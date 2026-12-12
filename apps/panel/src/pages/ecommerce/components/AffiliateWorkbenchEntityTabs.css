@@ -2,12 +2,11 @@
    (AffiliateWorkbenchEntityTabs.tsx). Layout only (ADR-169). */
 
 .affiliate-workbench-samples-table .affiliate-workbench-entity-identity {
-  min-width: 200px;
-  max-width: 32ch;
+  max-width: 30ch;
 }
 
 .affiliate-workbench-samples-table .affiliate-workbench-cell-shop {
-  min-width: 150px;
+  min-width: 120px;
   max-width: 26ch;
 }
 
@@ -20,7 +19,7 @@
 }
 
 .affiliate-workbench-samples-table .affiliate-workbench-metric-gmv {
-  min-width: 96px;
+  min-width: 72px;
 }
 
 .affiliate-workbench-samples-table .affiliate-workbench-cell-waiting {

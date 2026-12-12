@@ -14,6 +14,8 @@ export interface TkCellStackProps {
   tertiary?: ReactNode;
   /** The full text of `secondary`, when it is cut short. */
   secondaryTitle?: string;
+  /** The full text of `primary`, when it is cut short. */
+  primaryTitle?: string;
   /** Keeps each line on one row, for a short value (a time, a count) in a column that shrinks to fit. */
   nowrap?: boolean;
   className?: string;
@@ -29,12 +31,15 @@ export function TkCellStack({
   secondary,
   tertiary,
   secondaryTitle,
+  primaryTitle,
   nowrap,
   className,
 }: TkCellStackProps) {
   return (
     <span className={cx("tk-v1-cell-stack", nowrap && "tk-v1-cell-stack-nowrap", className)}>
-      <span className="tk-v1-cell-stack-primary">{primary}</span>
+      <span className="tk-v1-cell-stack-primary" title={primaryTitle}>
+        {primary}
+      </span>
       {secondary ? (
         <span className="tk-v1-cell-stack-secondary" title={secondaryTitle}>
           {secondary}
@@ -62,6 +67,12 @@ export interface TkPersonCellProps {
   onOpen?: () => void;
   /** Keeps the look of the opening button and opens nothing (the viewer may not open this person). */
   disabled?: boolean;
+  /**
+   * Keeps the name and the detail to one line each, cut with an ellipsis; the full text is the
+   * hover title. For a list scanned row by row, where a long name must not make its row taller.
+   * The parent caps the cell's width (`className`).
+   */
+  truncate?: boolean;
   /** For the parent's placement of the cell (a width cap in a column); never for its look. */
   className?: string;
 }
@@ -75,6 +86,7 @@ export function TkPersonCell({
   openLabel,
   onOpen,
   disabled = false,
+  truncate = false,
   className,
 }: TkPersonCellProps) {
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -92,13 +104,18 @@ export function TkPersonCell({
           )}
         </span>
       )}
-      <TkCellStack primary={name} secondary={detail} />
+      <TkCellStack
+        primary={name}
+        primaryTitle={truncate ? name : undefined}
+        secondary={detail}
+        secondaryTitle={truncate ? detail : undefined}
+      />
     </>
   );
   return onOpen ? (
     <button
       type="button"
-      className={cx("tk-v1-person-cell", className)}
+      className={cx("tk-v1-person-cell", truncate && "tk-v1-person-cell-truncate", className)}
       title={openLabel}
       aria-label={openLabel}
       disabled={disabled}
@@ -107,7 +124,7 @@ export function TkPersonCell({
       {content}
     </button>
   ) : (
-    <span className={cx("tk-v1-person-cell", className)}>{content}</span>
+    <span className={cx("tk-v1-person-cell", truncate && "tk-v1-person-cell-truncate", className)}>{content}</span>
   );
 }
 

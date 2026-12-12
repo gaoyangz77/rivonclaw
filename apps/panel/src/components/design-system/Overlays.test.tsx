@@ -182,6 +182,35 @@ describe("design-system overlays", () => {
     expect(screen.queryByRole("menu", { name: "Queue actions" })).toBeNull();
   });
 
+  it("opens from an icon trigger and marks the chosen item as a checked radio item", () => {
+    const onPick = vi.fn();
+    render(
+      <TkMenu
+        label="Language"
+        triggerLabel="Language"
+        triggerIcon={<svg data-testid="globe" />}
+        triggerVariant="ghost"
+        items={[
+          { id: "en", label: "English", selected: true, onSelect: () => {} },
+          { id: "zh", label: "Chinese", selected: false, onSelect: onPick },
+        ]}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Language" });
+    expect(trigger.classList.contains("tk-v1-icon-button")).toBe(true);
+    fireEvent.click(trigger);
+    const [english, chinese] = screen.getAllByRole("menuitemradio");
+    expect(english?.getAttribute("aria-checked")).toBe("true");
+    expect(english?.classList.contains("is-selected")).toBe(true);
+    expect(chinese?.getAttribute("aria-checked")).toBe("false");
+    english?.focus();
+    fireEvent.keyDown(english!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(chinese);
+    fireEvent.click(chinese!);
+    expect(onPick).toHaveBeenCalledOnce();
+  });
+
   it("uses the v1 action contract inside confirmation dialogs", () => {
     const onConfirm = vi.fn();
     render(

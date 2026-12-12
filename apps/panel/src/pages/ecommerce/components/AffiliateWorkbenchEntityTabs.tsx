@@ -706,7 +706,7 @@ function AffiliateWorkbenchSampleList({
           />
         </TkPanelBody>
       ) : (
-        <TkTableFrame compact variant="embedded">
+        <TkTableFrame compact dense variant="embedded">
           <table className="affiliate-workbench-samples-table">
             <thead>
               <tr>
@@ -855,20 +855,24 @@ function AffiliateWorkbenchSampleList({
                       </td>
                       <td>
                         <TkCluster gap="sm" className="affiliate-workbench-cell-badges">
-                          <SampleStateBadge sampleApplication={row.sampleApplication} />
-                          <AffiliateSampleShipmentWarning
-                            sample={row.sampleApplication}
-                            nowMs={nowMs}
-                          />
-                          <StatusBadges
-                            protectedCreator={row.protected}
-                            humanOnly={row.humanOnly}
-                            proposal={row.proposal}
-                            hasPendingAgentProposal={row.hasPendingAgentProposal}
-                          />
-                          {row.businessDeveloperName ? (
-                            <TkBadge>{row.businessDeveloperName}</TkBadge>
-                          ) : null}
+                          {/* The badges stay on one row so the row keeps its height; only the
+                              reviewer line wraps under them. */}
+                          <TkCluster gap="sm" nowrap>
+                            <SampleStateBadge sampleApplication={row.sampleApplication} />
+                            <AffiliateSampleShipmentWarning
+                              sample={row.sampleApplication}
+                              nowMs={nowMs}
+                            />
+                            <StatusBadges
+                              protectedCreator={row.protected}
+                              humanOnly={row.humanOnly}
+                              proposal={row.proposal}
+                              hasPendingAgentProposal={row.hasPendingAgentProposal}
+                            />
+                            {row.businessDeveloperName ? (
+                              <TkBadge>{row.businessDeveloperName}</TkBadge>
+                            ) : null}
+                          </TkCluster>
                           <SampleReviewerLine
                             className="affiliate-workbench-cell-reviewer"
                             sampleApplication={row.sampleApplication}
@@ -1294,7 +1298,7 @@ function AffiliateWorkbenchMessageList({
           />
         </TkPanelBody>
       ) : (
-        <TkTableFrame compact variant="embedded">
+        <TkTableFrame compact dense variant="embedded">
           <table className="affiliate-workbench-samples-table">
             <thead>
               <tr>
@@ -1765,6 +1769,7 @@ function EntityIdentity(props: {
   return (
     <TkPersonCell
       className="affiliate-workbench-entity-identity"
+      truncate
       name={name}
       detail={handleText}
       avatarSrc={props.avatarUrl ? resolveWebMediaSrc(props.avatarUrl) : null}

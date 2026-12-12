@@ -17,6 +17,8 @@ import {
   TkSection,
   TkText,
   TkTextArea,
+  TkTimeline,
+  TkTimelineItem,
   type TkKeyValueItem,
 } from "../../../../components/design-system/index.js";
 import {
@@ -131,7 +133,7 @@ export const BadReviewDetailModal = observer(function BadReviewDetailModal({
               ) : null}
               <TkKeyValueList items={facts} labelWidth="sm" />
               <TkSection title={t(`${PREFIX}.detail.content`)}>
-                <TkText as="p" className="bad-review-content">
+                <TkText as="p" preserveBreaks>
                   <TkPrivate>
                     {review.content || review.title || t(`${PREFIX}.detail.noContent`)}
                   </TkPrivate>
@@ -189,22 +191,21 @@ export const BadReviewDetailModal = observer(function BadReviewDetailModal({
                     {t(`${PREFIX}.detail.noHistory`)}
                   </TkText>
                 ) : (
-                  <ol className="bad-review-history">
+                  <TkTimeline>
                     {[...review.handlingEvents].reverse().map((event, index) => (
-                      <li key={`${event.at}:${event.to}:${index}`}>
+                      <TkTimelineItem
+                        key={`${event.at}:${event.to}:${index}`}
+                        meta={`${formatCompactDateTime(event.at)} · ${t(`${PREFIX}.eventSource.${event.source}`)}`}
+                      >
                         <strong>{badReviewStatusLabel(t, event.to)}</strong>
-                        <TkText tone="muted">
-                          {formatCompactDateTime(event.at)} ·{" "}
-                          {t(`${PREFIX}.eventSource.${event.source}`)}
-                        </TkText>
                         {event.note ? (
-                          <TkText as="p" className="bad-review-content">
+                          <TkText as="p" preserveBreaks>
                             <TkPrivate>{event.note}</TkPrivate>
                           </TkText>
                         ) : null}
-                      </li>
+                      </TkTimelineItem>
                     ))}
-                  </ol>
+                  </TkTimeline>
                 )}
               </TkSection>
             </div>

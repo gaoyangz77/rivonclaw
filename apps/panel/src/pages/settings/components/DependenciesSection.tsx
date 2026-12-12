@@ -1,5 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton, TkSection } from "../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkButton,
+  TkCluster,
+  TkSection,
+} from "../../../components/design-system/index.js";
 
 interface DependenciesSectionProps {
   depsInstalling: boolean;
@@ -14,14 +19,14 @@ export function DependenciesSection({
 
   return (
     <TkSection
-      className="tk-settings-section settings-section-deps"
+      className="settings-section-deps"
       data-tutorial-id="settings-dependencies"
       description={t("settings.deps.description")}
       headingLevel={2}
       title={t("settings.deps.title")}
       variant="framed"
     >
-      <div className="tk-settings-actions">
+      <TkCluster>
         <TkButton variant="primary" onClick={handleInstallDeps} loading={depsInstalling}>
           {t("settings.deps.installButton")}
         </TkButton>
@@ -30,7 +35,7 @@ export function DependenciesSection({
             {t("settings.deps.statusRunning")}
           </TkBadge>
         )}
-      </div>
+      </TkCluster>
     </TkSection>
   );
 }

@@ -104,6 +104,12 @@
   -webkit-line-clamp: 4;
 }
 
+/* Wraps inside a table cell that keeps to one line (TkText wrap). */
+.tk-v1-text.tk-v1-text-wrap {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 /* A message or note as written: its line breaks stay, long words wrap. */
 .tk-v1-text-preserve {
   overflow-wrap: anywhere;

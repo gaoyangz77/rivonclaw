@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { TkBanner } from "../design-system/index.js";
 
 interface GatewayStartupFailureBannerProps {
   /** The gateway's own startup failure reason; empty while there is none. */
@@ -10,12 +11,14 @@ export function GatewayStartupFailureBanner({ reason }: GatewayStartupFailureBan
   if (!reason) return null;
 
   return (
-    <div className="warning-banner customer-service-routing-banner" role="alert">
-      <span className="customer-service-routing-banner-title">
-        {t("common.gatewayStartupFailedTitle")}
-      </span>
+    <TkBanner
+      tone="warning"
+      role="alert"
+      className="customer-service-routing-banner"
+      title={t("common.gatewayStartupFailedTitle")}
+    >
       <span>{t("common.gatewayStartupFailedBody")}</span>
       <span className="gateway-startup-failure-reason">{reason}</span>
-    </div>
+    </TkBanner>
   );
 }

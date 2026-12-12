@@ -163,7 +163,7 @@ export function CustomersPanel({
                       <PlanCell row={row} />
                     </td>
                     <td className="tk-v1-table-cell-numeric">
-                      <PriceValue row={row} />
+                      <PriceValue row={row} trailing />
                     </td>
                     <td>
                       <EndValue row={row} now={now} />

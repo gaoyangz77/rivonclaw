@@ -46,6 +46,19 @@
   text-align: start;
 }
 
+/* The text takes its full width up to the cell's cap (a table sizes a cell by its content). */
+.tk-v1-person-cell-truncate .tk-v1-cell-stack {
+  width: max-content;
+  max-width: 100%;
+}
+
+.tk-v1-person-cell-truncate :is(.tk-v1-cell-stack-primary, .tk-v1-cell-stack-secondary) {
+  overflow: hidden;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 button.tk-v1-person-cell {
   cursor: pointer;
 }

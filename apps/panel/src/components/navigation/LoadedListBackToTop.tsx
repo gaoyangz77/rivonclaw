@@ -66,6 +66,7 @@ export function LoadedListBackToTop({ enabled }: { enabled: boolean }) {
               <TkButton
                 className="loaded-list-back-to-top-button"
                 variant="secondary"
+                floating
                 onClick={() => {
                   const root = scrollRootRef.current;
                   if (!root) return;

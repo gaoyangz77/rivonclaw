@@ -19,8 +19,11 @@ export const AccountMembersPage = observer(function AccountMembersPage() {
   const user = useEntityStore().currentUser;
 
   return (
-    <TkPageFrame className="account-page" data-tutorial-id="account-members-page">
-      <TkPageHeader title={t("accountMembers.title")} description={t("accountMembers.description")} />
+    <TkPageFrame data-tutorial-id="account-members-page">
+      <TkPageHeader
+        title={t("accountMembers.title")}
+        description={t("accountMembers.description")}
+      />
       {user?.isOwner ? (
         <SubAccountsSection />
       ) : (

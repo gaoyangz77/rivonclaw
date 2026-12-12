@@ -138,6 +138,18 @@
   padding-block: 6px;
 }
 
+/* The quieter second row of filters under the bar (TkWorkspaceFilterBand). */
+.tk-v1-workspace-filter-band {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
+}
+
 /* A card over a dimmed pane: the AI is working on what is underneath. */
 .tk-v1-busy-overlay {
   position: absolute;

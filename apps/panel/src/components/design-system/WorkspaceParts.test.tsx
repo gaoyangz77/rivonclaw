@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
@@ -122,21 +124,45 @@ describe("TkSwitchPill", () => {
 describe("TkAnchoredPopover", () => {
   it("hides its layer while closed and sets the width", () => {
     const { container, rerender } = render(
-      <TkAnchoredPopover open={false} width="lg" trigger={<button type="button">Order</button>}>
+      <TkAnchoredPopover anchor="order" open={false} width="lg" trigger={<button type="button">Order</button>}>
         <TkAnchoredPopoverState tone="error">Failed</TkAnchoredPopoverState>
       </TkAnchoredPopover>,
     );
     const layer = container.querySelector<HTMLElement>(".tk-v1-anchored-layer");
     expect(layer?.hidden).toBe(true);
     expect(layer?.getAttribute("data-width")).toBe("lg");
+    expect(container.querySelector(".tk-v1-anchored")?.getAttribute("data-anchor")).toBe("order");
     rerender(
-      <TkAnchoredPopover open width="lg" trigger={<button type="button">Order</button>}>
+      <TkAnchoredPopover anchor="order" open width="lg" trigger={<button type="button">Order</button>}>
         <TkAnchoredPopoverState tone="error">Failed</TkAnchoredPopoverState>
       </TkAnchoredPopover>,
     );
     expect(layer?.hidden).toBe(false);
     expect(container.querySelector(".tk-v1-anchored")?.getAttribute("data-open")).toBe("true");
     expect(screen.getByRole("alert").textContent).toBe("Failed");
+  });
+
+  it("gives every popover on a page its own anchor kind, with a CSS pair per kind and no anchor-scope", () => {
+    const kinds = ["order", "coupon", "details"] as const;
+    const { container } = render(
+      <div>
+        {kinds.map((kind) => (
+          <TkAnchoredPopover key={kind} anchor={kind} open trigger={<button type="button">{kind}</button>}>
+            <span>{kind} card</span>
+          </TkAnchoredPopover>
+        ))}
+      </div>,
+    );
+    const seen = Array.from(container.querySelectorAll(".tk-v1-anchored")).map((node) =>
+      node.getAttribute("data-anchor"),
+    );
+    expect(seen).toEqual([...kinds]);
+    const css = readFileSync(resolve(process.cwd(), "src/components/design-system/styles/anchored-popover.css"), "utf8");
+    expect(css).not.toMatch(/^\s*anchor-scope:/m);
+    for (const kind of kinds) {
+      expect(css).toContain(`[data-anchor="${kind}"] > .tk-v1-anchored-trigger {\n  anchor-name: --tk-v1-anchor-${kind};`);
+      expect(css).toContain(`[data-anchor="${kind}"] > .tk-v1-anchored-layer {\n  position-anchor: --tk-v1-anchor-${kind};`);
+    }
   });
 
   it("an accordion row wires aria-expanded and the region it opens", () => {

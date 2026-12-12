@@ -1,7 +1,7 @@
 import { GQL } from "@rivonclaw/core";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkPrivate } from "../../../components/design-system/index.js";
+import { TkPrivate, tkTextClass } from "../../../components/design-system/index.js";
 import { shopDisplayLabel } from "../../../lib/shop-display.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import "./AffiliateMessageSourceLabel.css";
@@ -26,7 +26,7 @@ export const AffiliateMessageSourceLabel = observer(function AffiliateMessageSou
       const label = shopDisplayLabel({ alias, shopName: name });
       return (
         <TkPrivate
-          className="affiliate-message-source-label"
+          className={`${tkTextClass({ truncate: true })} affiliate-message-source-label`}
           sensitive={label.sensitive}
           title={label.text}
         >
@@ -37,7 +37,7 @@ export const AffiliateMessageSourceLabel = observer(function AffiliateMessageSou
     // Historical payloads may only carry a combined platform/account label.
     return (
       <TkPrivate
-        className="affiliate-message-source-label"
+        className={`${tkTextClass({ truncate: true })} affiliate-message-source-label`}
         sensitive={Boolean(message.accountLabel)}
         title={message.accountLabel || channelLabel}
       >
@@ -48,7 +48,7 @@ export const AffiliateMessageSourceLabel = observer(function AffiliateMessageSou
   // WhatsApp and email identify the messaging account, not a shop.
   return (
     <TkPrivate
-      className="affiliate-message-source-label"
+      className={`${tkTextClass({ truncate: true })} affiliate-message-source-label`}
       sensitive={message.accountLabel == null && message.shopName != null}
       title={message.accountLabel ?? message.shopName ?? channelLabel}
     >

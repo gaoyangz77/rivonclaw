@@ -21,6 +21,18 @@ describe("TkRoundAvatar", () => {
     expect(container.querySelector("img")).not.toBeNull();
   });
 
+  it("takes the navigation size and a tone", () => {
+    const { container } = render(<TkRoundAvatar name="Dana" size="xs" tone="solid" />);
+    const avatar = container.firstElementChild!;
+    expect(avatar.classList.contains("tk-v1-round-avatar-xs")).toBe(true);
+    expect(avatar.classList.contains("tk-v1-round-avatar-solid")).toBe(true);
+  });
+
+  it("keeps the soft tint without a tone class", () => {
+    const { container } = render(<TkRoundAvatar name="Dana" />);
+    expect(container.firstElementChild!.className).not.toMatch(/-(solid|muted)/);
+  });
+
   it("opens the person when it has an open handler", () => {
     const onOpen = vi.fn();
     render(<TkRoundAvatar name="Maya" onOpen={onOpen} openLabel="Open creator" />);

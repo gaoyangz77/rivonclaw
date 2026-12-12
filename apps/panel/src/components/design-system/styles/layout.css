@@ -129,6 +129,25 @@
   gap: var(--tk-v1-space-6);
 }
 
+/* TkStack divided: the gap is spent on both sides of the hairline. */
+.tk-v1-stack-divided {
+  --tk-v1-stack-gap: var(--tk-v1-page-gap);
+  gap: var(--tk-v1-stack-gap);
+}
+
+.tk-v1-stack-divided.tk-v1-stack-sm {
+  --tk-v1-stack-gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-stack-divided.tk-v1-stack-lg {
+  --tk-v1-stack-gap: var(--tk-v1-space-6);
+}
+
+.tk-v1-stack-divided > * + * {
+  padding-top: var(--tk-v1-stack-gap);
+  border-top: 1px solid var(--tk-v1-border-subtle);
+}
+
 .tk-v1-stack[hidden] {
   display: none;
 }
@@ -612,9 +631,25 @@
   white-space: nowrap;
 }
 
+/* The header row stays in view while the frame scrolls (TkTableFrame stickyHeader). */
+.tk-v1-table-sticky-header thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
 .tk-v1-table-compact td {
   height: var(--tk-v1-row-compact);
   padding-block: var(--tk-v1-space-2);
+}
+
+.tk-v1-table-frame.tk-v1-table-dense :is(th, td) {
+  padding-inline: var(--tk-v1-space-2);
+}
+
+.tk-v1-table-frame.tk-v1-table-dense th {
+  font-size: var(--tk-v1-type-micro);
+  line-height: var(--tk-v1-line-micro);
 }
 
 /* The identifying name of a record inside a table cell: it carries the row's

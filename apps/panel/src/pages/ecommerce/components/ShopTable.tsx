@@ -2,13 +2,12 @@ import { Fragment, useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import type { Shop } from "@rivonclaw/core/models";
-import { ChevronDown, ChevronRight } from "lucide-react";
 import {
   TkAlert,
   TkButton,
+  TkCluster,
   TkEmptyState,
   TkFilterBar,
-  TkIconButton,
   TkInteractiveTableRow,
   TkField,
   TkLoadingState,
@@ -19,6 +18,10 @@ import {
   TkPanelHeader,
   TkPrivate,
   TkTableFrame,
+  TkTableSortLabel,
+  TkTableSpacerRow,
+  TkTableSummaryRow,
+  TkTableToggle,
   usePrivacyMode,
 } from "../../../components/design-system/index.js";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
@@ -189,17 +192,12 @@ export const ShopTable = observer(function ShopTable({
           <TkEmptyState headingLevel={3} title={t("ecommerce.noMatchingShops")} />
         </TkPanelBody>
       ) : (
-        <TkTableFrame variant="embedded" busy={refreshing}>
+        <TkTableFrame variant="embedded" nowrap busy={refreshing}>
           <table className="shop-table" data-tutorial-id="shops-table">
             <thead>
               <tr>
                 <th className="shop-table-col-name" aria-sort="ascending">
-                  <span className="shop-table-sort-heading">
-                    {t("ecommerce.table.headers.name")}
-                    <span className="shop-table-sort-indicator" aria-hidden="true">
-                      ↑
-                    </span>
-                  </span>
+                  <TkTableSortLabel>{t("ecommerce.table.headers.name")}</TkTableSortLabel>
                 </th>
                 <th className="shop-table-col-alias">{t("ecommerce.table.headers.alias")}</th>
                 <th className="tk-v1-table-cell-shrink">{t("ecommerce.table.headers.platform")}</th>
@@ -239,50 +237,47 @@ export const ShopTable = observer(function ShopTable({
                 return (
                   <Fragment key={group.key}>
                     {groupIndex > 0 && (isCollection || previousGroupIsCollection) && (
-                      <tr className="shop-group-spacer" aria-hidden="true">
-                        <td colSpan={8} />
-                      </tr>
+                      <TkTableSpacerRow colSpan={8} />
                     )}
                     {isCollection && (
-                      <tr className="shop-collection-row">
+                      <TkTableSummaryRow>
                         <td>
-                          <div className="shop-collection-identity">
-                            {!normalizedQuery && (
-                              <TkIconButton
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => toggleCollection(group.key)}
-                                aria-expanded={isExpanded}
-                                label={`${t(
-                                  isExpanded ? "chat.collapseMessage" : "chat.expandMessage",
-                                )} ${collectionName}`}
-                                title={
-                                  // An empty title keeps a masked shop name out of the tooltip.
-                                  collectionNameSensitive && privacyMode
-                                    ? ""
-                                    : `${t(
-                                        isExpanded ? "chat.collapseMessage" : "chat.expandMessage",
-                                      )} ${collectionName}`
-                                }
-                              >
-                                {isExpanded ? (
-                                  <ChevronDown strokeWidth={1.75} aria-hidden="true" />
-                                ) : (
-                                  <ChevronRight strokeWidth={1.75} aria-hidden="true" />
-                                )}
-                              </TkIconButton>
-                            )}
+                          {normalizedQuery ? (
                             <TkPrivate
-                              className="tk-v1-table-record-name"
+                              className="tk-v1-table-record-name shop-table-name"
                               sensitive={collectionNameSensitive}
                               title={collectionName}
                             >
                               {collectionName}
                             </TkPrivate>
-                            <span className="shop-collection-count">
-                              {group.shops.length} {t("ecommerce.shops")}
-                            </span>
-                          </div>
+                          ) : (
+                            <TkTableToggle
+                              expanded={isExpanded}
+                              onClick={() => toggleCollection(group.key)}
+                              aria-label={`${t(
+                                isExpanded ? "chat.collapseMessage" : "chat.expandMessage",
+                              )} ${collectionName}`}
+                              title={
+                                // An empty title keeps a masked shop name out of the tooltip.
+                                collectionNameSensitive && privacyMode
+                                  ? ""
+                                  : `${t(
+                                      isExpanded ? "chat.collapseMessage" : "chat.expandMessage",
+                                    )} ${collectionName}`
+                              }
+                            >
+                              <TkPrivate
+                                className="tk-v1-table-record-name shop-table-name"
+                                sensitive={collectionNameSensitive}
+                                title={collectionName}
+                              >
+                                {collectionName}
+                              </TkPrivate>
+                              <TkBadge tone="neutral">
+                                {group.shops.length} {t("ecommerce.shops")}
+                              </TkBadge>
+                            </TkTableToggle>
+                          )}
                         </td>
                         <td className="shop-table-col-alias">-</td>
                         <td className="tk-v1-table-cell-shrink">
@@ -335,7 +330,7 @@ export const ShopTable = observer(function ShopTable({
                           </TkBadge>
                         </td>
                         <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end" />
-                      </tr>
+                      </TkTableSummaryRow>
                     )}
                     {(!isCollection || isExpanded) &&
                       group.shops.map((shop) => {
@@ -345,12 +340,15 @@ export const ShopTable = observer(function ShopTable({
                           <TkInteractiveTableRow
                             key={shopId}
                             data-tutorial-id="shops-item"
-                            className={isCollection ? "shop-collection-child-row" : undefined}
+                            child={isCollection}
                             aria-label={`${t("ecommerce.view")} ${shop.shopName}`}
                             onActivate={() => onOpenDrawer(shopId)}
                           >
                             <td>
-                              <TkPrivate className="tk-v1-table-record-name" title={shop.shopName}>
+                              <TkPrivate
+                                className="tk-v1-table-record-name shop-table-name"
+                                title={shop.shopName}
+                              >
                                 {shop.shopName}
                               </TkPrivate>
                             </td>
@@ -408,7 +406,7 @@ export const ShopTable = observer(function ShopTable({
                               />
                             </td>
                             <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                              <div className="td-actions shop-table-actions">
+                              <TkCluster nowrap justify="end">
                                 {shop.authStatus === "TOKEN_EXPIRED" && (
                                   <TkButton
                                     variant="primary"
@@ -426,7 +424,7 @@ export const ShopTable = observer(function ShopTable({
                                 >
                                   {t("ecommerce.disconnect")}
                                 </TkButton>
-                              </div>
+                              </TkCluster>
                             </td>
                           </TkInteractiveTableRow>
                         );

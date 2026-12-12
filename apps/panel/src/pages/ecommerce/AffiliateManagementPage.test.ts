@@ -1245,7 +1245,7 @@ describe("Affiliate canonical UI contract", () => {
     expect(page).toContain("affiliate-platform-collaboration-primary-panel");
     expect(page).toContain("affiliate-platform-collaboration-context-panel");
     expect(page).toContain("affiliate-platform-collaboration-empty-row");
-    expect(page).toContain("affiliate-platform-collaboration-edit-drawer");
+    expect(page).toContain("<TkSideDrawer");
     expect(page).not.toMatch(
       /affiliate-platform-collaboration-header-actions[\s\S]{0,700}className="modal-close"/u,
     );
@@ -1520,12 +1520,13 @@ describe("Affiliate canonical UI contract", () => {
 
     expect(page).toContain('"overview" | "contacts" | "management"');
     expect(page).toContain("const [proposalHistoryOpen, setProposalHistoryOpen] = useState(false)");
-    expect(page).toContain("aria-expanded={proposalHistoryOpen}");
+    expect(page).toContain("open={proposalHistoryOpen}");
+    expect(page).toContain("count={historicalProposals.length}");
     expect(page).toContain("historicalProposals.length");
     expect(page).toContain('t("auth.email")');
     expect(page).not.toContain("<span>Email</span>");
     expect(page).toContain("asideTabs={");
-    expect(styles).toContain(".affiliate-relationship-proposal-history-toggle");
+    expect(styles).not.toContain(".affiliate-relationship-proposal-history-toggle");
     expect(chinese).toContain('relationshipInformation: "达人关系信息"');
     expect(chinese).toContain('relationshipContacts: "达人联系方式"');
   });
@@ -1655,10 +1656,10 @@ describe("Affiliate canonical UI contract", () => {
     expect(page).toContain("affiliate-relationship-platform-list");
     expect(page).toContain('variant="listing"');
     expect(page).toContain("affiliate-creator-profile-dashboard");
-    expect(page).toContain("affiliate-timeline-row-${entry.lane}");
+    expect(page).toContain("<TkLaneRow");
+    expect(page).toContain("lane={entry.lane}");
     expect(styles).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
-    expect(styles).toContain("affiliate-timeline-row-creator");
-    expect(styles).toContain("affiliate-timeline-row-operator");
+    expect(styles).not.toContain("affiliate-timeline-row");
     expect(chinese).toContain('RELATIONSHIP_BD_ASSIGNED: "分配达人关系负责人"');
     expect(chinese).toContain(
       'SAMPLE_APPLICATION_TERMINAL_STATE_FIRST_OBSERVED: "首次发现样品申请已结束"',
@@ -2442,7 +2443,7 @@ describe("creator tag catalog wiring", () => {
     expect(creatorCard).toContain("relationshipShopIds.map");
     expect(css).toMatch(/\.affiliate-page-frame \.affiliate-creator-compact-progress-row\s*\{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\)/u);
     expect(css).toMatch(/\.affiliate-page-frame \.affiliate-creator-compact-values\.affiliate-creator-shop-list\s*\{[^}]*flex-wrap:\s*wrap/u);
-    expect(css).toMatch(/\.affiliate-page-frame \.affiliate-creator-shop-list > \.affiliate-creator-shop-pill\s*\{[^}]*flex:\s*0 0 auto;[^}]*max-width:\s*100%;[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere/u);
+    expect(css).toMatch(/\.affiliate-page-frame \.affiliate-creator-shop-list > \.affiliate-creator-shop-pill\s*\{[^}]*flex:\s*0 0 auto;[^}]*max-width:\s*100%;[^}]*overflow-wrap:\s*anywhere/u);
   });
 
   it("uses a flat readable register with dedicated status and responsive information groups", () => {
@@ -2459,8 +2460,8 @@ describe("creator tag catalog wiring", () => {
     expect(creatorCard).toContain('className="affiliate-creator-row-state"');
     expect(creatorCard).toContain("systemTags.length > 0 || manualTags.length > 0 ? (");
     expect(css).not.toContain(".affiliate-creator-compact-card::before");
-    expect(css).toMatch(/\.affiliate-creator-compact-card\s*\{[^}]*border-radius:\s*0;[^}]*box-shadow:\s*none/u);
-    expect(css).toMatch(/\.affiliate-creator-row-state \.affiliate-creator-state\s*\{[^}]*flex:\s*0 0 auto;[^}]*white-space:\s*nowrap/u);
+    expect(creatorCard).toContain("<TkRowListRow");
+    expect(css).not.toContain(".affiliate-creator-state");
     expect(css).toMatch(/\.affiliate-creator-compact-metrics\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/u);
     expect(css).toContain('grid-template-areas: "identity relationship" "metrics status" "owner owner"');
     expect(css).toContain('grid-template-areas: "identity" "relationship" "metrics" "status" "owner"');

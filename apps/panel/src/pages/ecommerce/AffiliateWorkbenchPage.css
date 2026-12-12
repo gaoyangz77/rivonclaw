@@ -29,7 +29,7 @@
 
 .affiliate-agent-work-table .affiliate-agent-work-table-creator-button {
   width: 100%;
-  max-width: 100%;
+  max-width: 32ch;
   min-width: 0;
 }
 
@@ -43,9 +43,10 @@
   min-width: max-content;
 }
 
+/* The product's own name is read in full: the column never gets narrower than the longest usual one. */
 .affiliate-workbench-samples-table .commerce-compact-product-field {
-  min-width: 210px;
-  max-width: 280px;
+  min-width: 250px;
+  max-width: 320px;
 }
 
 .affiliate-workbench-entity-table-row {

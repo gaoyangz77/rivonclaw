@@ -1,0 +1,76 @@
+/* CSS ownership: Design System banner strip (TkBanner; README 6.72). */
+
+.tk-v1-banner {
+  --_tk-banner-color: var(--tk-v1-fg-secondary);
+  --_tk-banner-bg: var(--tk-v1-bg-subtle);
+  --_tk-banner-edge: var(--tk-v1-border-default);
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  border-bottom: 1px solid var(--_tk-banner-edge);
+  background: var(--_tk-banner-bg);
+  color: var(--_tk-banner-color);
+  font: 400 var(--tk-v1-type-supporting) / 1.4 var(--tk-v1-font-sans);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-banner-info {
+  --_tk-banner-color: var(--tk-v1-fg-default);
+  --_tk-banner-bg: color-mix(in srgb, var(--tk-v1-info) 11%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-banner-warning {
+  --_tk-banner-color: var(--tk-v1-warning);
+  --_tk-banner-bg: color-mix(in srgb, var(--tk-v1-warning) 11%, var(--tk-v1-bg-surface));
+  --_tk-banner-edge: var(--tk-v1-border-subtle);
+}
+
+.tk-v1-banner-danger {
+  --_tk-banner-color: var(--tk-v1-danger);
+  --_tk-banner-bg: color-mix(in srgb, var(--tk-v1-danger) 11%, var(--tk-v1-bg-surface));
+  --_tk-banner-edge: var(--tk-v1-border-subtle);
+}
+
+.tk-v1-banner-title {
+  font-weight: 600;
+}
+
+.tk-v1-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+/* The state that outranks the page: the tone moves to the title and the edge, the text stays readable. */
+.tk-v1-banner-emphasis {
+  --_tk-banner-edge: var(--_tk-banner-title);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  border-bottom-width: 3px;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-3);
+}
+
+.tk-v1-banner-emphasis.tk-v1-banner-danger {
+  --_tk-banner-title: var(--tk-v1-danger);
+  --_tk-banner-bg: var(--tk-v1-danger-soft);
+}
+
+.tk-v1-banner-emphasis.tk-v1-banner-warning {
+  --_tk-banner-title: var(--tk-v1-warning);
+  --_tk-banner-bg: var(--tk-v1-warning-soft);
+}
+
+.tk-v1-banner-emphasis .tk-v1-banner-title {
+  color: var(--_tk-banner-title);
+}
+
+.tk-v1-banner-emphasis a {
+  color: var(--_tk-banner-title);
+  font-weight: 600;
+  text-decoration: underline;
+}

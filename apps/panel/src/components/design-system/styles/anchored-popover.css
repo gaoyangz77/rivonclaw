@@ -1,20 +1,42 @@
 /* CSS ownership: Design System anchored popover (TkAnchoredPopover and its parts; README 6.70).
- * The trigger carries the anchor name and the wrapper scopes it, so several popovers share one
- * name without meeting each other. The wrapper must stay unpositioned: the layer's `bottom`
- * resolves against the pane, and a positioned wrapper would become its containing block. */
-
-.tk-v1-anchored {
-  anchor-scope: --tk-v1-anchored-trigger;
-}
+ * Each popover kind (`data-anchor` on the wrapper) has its own anchor name: the trigger carries it
+ * and the layer hangs from it. `anchor-scope` is not used, because Chrome and Edge 125 to 130
+ * support anchor positioning without it, and a shared name would attach a layer to another
+ * popover's button. A new kind is a new pair at the end of the "Anchor names" block.
+ * The wrapper must stay unpositioned: the layer's `bottom` resolves against the pane, and a
+ * positioned wrapper would become its containing block. */
 
 .tk-v1-anchored-trigger {
   display: inline-flex;
-  anchor-name: --tk-v1-anchored-trigger;
+}
+
+/* Anchor names: one pair per kind. */
+.tk-v1-anchored[data-anchor="order"] > .tk-v1-anchored-trigger {
+  anchor-name: --tk-v1-anchor-order;
+}
+
+.tk-v1-anchored[data-anchor="order"] > .tk-v1-anchored-layer {
+  position-anchor: --tk-v1-anchor-order;
+}
+
+.tk-v1-anchored[data-anchor="coupon"] > .tk-v1-anchored-trigger {
+  anchor-name: --tk-v1-anchor-coupon;
+}
+
+.tk-v1-anchored[data-anchor="coupon"] > .tk-v1-anchored-layer {
+  position-anchor: --tk-v1-anchor-coupon;
+}
+
+.tk-v1-anchored[data-anchor="details"] > .tk-v1-anchored-trigger {
+  anchor-name: --tk-v1-anchor-details;
+}
+
+.tk-v1-anchored[data-anchor="details"] > .tk-v1-anchored-layer {
+  position-anchor: --tk-v1-anchor-details;
 }
 
 .tk-v1-anchored-layer {
   position: absolute;
-  position-anchor: --tk-v1-anchored-trigger;
   top: calc(anchor(bottom) + var(--tk-v1-space-2));
   right: anchor(right);
   bottom: var(--tk-v1-space-2);

@@ -38,7 +38,7 @@ import { activeWorkspaceTab } from "./lib/workspace-tabs.js";
 import { PageErrorBoundary } from "./components/PageErrorBoundary.js";
 import { WorkspaceTabActivity } from "./components/WorkspaceTabActivity.js";
 import { WorkspaceTabSlot } from "./components/WorkspaceTabSlot.js";
-import { TkConfirmDialog } from "./components/design-system/index.js";
+import { TkBanner, TkConfirmDialog } from "./components/design-system/index.js";
 import { SessionExpiredDialog } from "./components/modals/SessionExpiredDialog.js";
 import { DesktopCloseoutGate } from "./components/closeout/DesktopCloseoutGate.js";
 import { FirstRunActivationModal } from "./components/onboarding/FirstRunActivationModal.js";
@@ -795,14 +795,10 @@ export const App = observer(function App() {
           showWorkspaceTabs={workspaceTabsEnabled}
         >
           {workspaceController.loadError && (
-            <div className="workspace-save-error" role="status">
-              {t("workspace.loadFailed")}
-            </div>
+            <TkBanner role="status">{t("workspace.loadFailed")}</TkBanner>
           )}
           {workspaceController.saveError && (
-            <div className="workspace-save-error" role="status">
-              {t("workspace.saveFailed")}
-            </div>
+            <TkBanner role="status">{t("workspace.saveFailed")}</TkBanner>
           )}
           {/* Keep ChatPage always mounted so its WebSocket connection and pending
               message state survive navigation to other pages (e.g. ProvidersPage). */}

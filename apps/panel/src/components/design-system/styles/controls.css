@@ -477,6 +477,11 @@ a.tk-v1-button.tk-v1-button-link[aria-disabled="true"] {
   background: transparent;
 }
 
+.tk-v1-button.tk-v1-button-floating {
+  border-radius: var(--tk-v1-radius-full);
+  box-shadow: var(--tk-v1-elevation-2);
+}
+
 .tk-v1-spinner {
   width: 13px;
   height: 13px;
@@ -587,6 +592,19 @@ a.tk-v1-button.tk-v1-button-link[aria-disabled="true"] {
 .tk-v1-form-action-row:has(> .tk-v1-field > .tk-v1-label:not(.tk-v1-label-hidden))
   > :is(.tk-v1-button, .btn, .tk-v1-switch-control) {
   margin-top: var(--tk-v1-field-label-offset);
+}
+
+/* `tk-v1-form-action-row-wrap`: the row wraps when the container is narrow (a composer card in a
+   three-column grid); each field then takes at least 140px of the line. */
+.tk-v1-form-action-row.tk-v1-form-action-row-wrap {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.tk-v1-form-action-row-wrap > :is(.tk-v1-field, .tk-v1-choice-select, .tk-v1-select-root) {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* A switch in the row is centred on the control's line, like a button. */

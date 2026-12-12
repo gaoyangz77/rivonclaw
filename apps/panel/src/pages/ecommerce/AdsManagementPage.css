@@ -1,16 +1,16 @@
-/* CSS ownership: ads management feature. Imported in original cascade order. */
+/* CSS ownership: ads management feature. Layout only: the tables, the group rows and the OAuth
+   steps come from the Design System (table rows, TkNumberedStep, TkLinkBox). */
 
 /* The account and coverage tables keep a bounded height and scroll inside their panel, with the
-   header row in view. TkTableFrame has no bounded-height mode or sticky header yet (reported
-   gap), so only that geometry is local; the frame owns every other look. */
-.ads-compact-table-wrap,
-.ads-coverage-table-wrap {
+   header row in view (TkTableFrame stickyHeader). */
+.ads-compact-table-wrap {
   max-height: 440px;
   overflow: auto;
 }
 
 .ads-coverage-table-wrap {
   max-height: clamp(680px, 84vh, 920px);
+  overflow: auto;
 }
 
 .ads-compact-table,
@@ -35,34 +35,10 @@
   min-width: 200px;
 }
 
-.ads-compact-table thead th,
-.ads-coverage-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--tk-v1-bg-subtle);
-}
-
-.ads-advertiser-table th,
-.ads-advertiser-table td {
-  white-space: nowrap;
-}
-
-.ads-coverage-table td {
-  white-space: normal;
-}
-
 /* An issue message wraps inside the column; the token expiry stays on one line
    and decides how wide the column is. */
 .ads-sync-health-cell {
   min-width: 220px;
-}
-.ads-sync-health-cell .tk-v1-text {
-  white-space: normal;
-}
-
-.ads-sync-health-cell .ads-sync-health-date {
-  white-space: nowrap;
 }
 
 .ads-inline-meta {
@@ -73,168 +49,19 @@
 }
 
 /* The account id (the first value) is read whole; other meta values are capped. */
-.ads-inline-meta span:not(:first-child) {
+.ads-inline-meta > :not(:first-child) {
   min-width: 0;
   max-width: 24ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-/* A group heading row spans the table; its toggle is a full-width row button. A grouped table
-   row has no design-system part yet (reported gap). */
-.ads-group-row td {
-  padding: 0;
-  background: var(--tk-v1-bg-subtle);
-}
-
-.ads-group-toggle,
-.ads-coverage-toggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-
-.ads-group-toggle {
-  min-height: 40px;
-  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
-}
-
-.ads-group-toggle svg,
-.ads-coverage-toggle > svg:first-child {
-  flex: 0 0 auto;
-  transition: transform var(--tk-v1-fast);
-}
-
-.ads-chevron-open {
-  transform: rotate(90deg);
-}
-
-.ads-coverage-toggle {
-  padding: 0;
-}
-
-.ads-coverage-toggle .tk-v1-table-record-name {
-  display: block;
-}
-
-.ads-coverage-toggle .ads-coverage-count {
-  display: block;
-}
-
-.ads-coverage-child-row td:first-child {
-  position: relative;
-  padding-left: 42px;
-}
-
-.ads-coverage-child-row td:first-child::before {
-  content: "";
-  position: absolute;
-  left: 24px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--tk-v1-border-default);
-}
-
-.ads-coverage-child-row td:first-child::after {
-  content: "";
-  position: absolute;
-  left: 24px;
-  top: 50%;
-  width: 12px;
-  height: 1px;
-  background: var(--tk-v1-border-default);
-}
-
-.ads-coverage-account-list {
+/* A shop group's name and its count stack inside the toggle. */
+.ads-coverage-group-copy {
   display: grid;
-  gap: var(--tk-v1-space-2);
-  white-space: normal;
+  min-width: 0;
 }
-
-.ads-coverage-account + .ads-coverage-account {
-  padding-top: var(--tk-v1-space-2);
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.ads-coverage-account-name {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.ads-load-more-row td {
-  text-align: center;
-  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
-}
-
-/* ── OAuth Flow (polished auth link form) ── */
 
 .oauth-flow {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.oauth-flow-step {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.oauth-flow-step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--tk-v1-accent);
-  color: var(--tk-v1-on-accent);
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-
-.oauth-flow-step-text {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--tk-v1-fg-default);
-}
-
-.auth-link-box {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 0;
-  background: var(--tk-v1-bg-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  border: 1px solid var(--tk-v1-border-subtle);
-  overflow: hidden;
-}
-
-.auth-link-url-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.auth-link-url {
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  color: var(--tk-v1-fg-secondary);
-  word-break: break-all;
-  line-height: 1.55;
-  padding: 12px 16px;
-  max-height: 80px;
-  overflow-y: auto;
-  user-select: all;
 }

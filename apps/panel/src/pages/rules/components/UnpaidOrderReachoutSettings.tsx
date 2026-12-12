@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
+import { FlaskConical, Info } from "lucide-react";
 import { GQL } from "@rivonclaw/core";
 import type { Shop } from "@rivonclaw/core/models";
 import {
@@ -9,17 +10,26 @@ import {
   TkButton,
   TkCheckbox,
   TkCluster,
+  TkDisclosure,
   TkField,
   TkFormGroup,
   TkFormStack,
+  TkIconTile,
+  TkInset,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
+  TkModalPanes,
+  TkNoticeBody,
   TkPrivate,
+  TkSegmentedMeter,
+  TkSelectableList,
+  TkSelectableListItem,
   TkSwitch,
   TkSwitchControl,
   TkText,
   TkTextArea,
+  tkTextRole,
 } from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
@@ -296,6 +306,13 @@ export function UnpaidOrderReachoutSettings({
   const [workspaceDirty, setWorkspaceDirty] = useState(false);
   const [workspaceBusy, setWorkspaceBusy] = useState(false);
   const [closePrompt, setClosePrompt] = useState(false);
+  // The evaluation section opens by itself once there is something in it (a control group, a
+  // running experiment or a saved draft); the seller can still fold it.
+  const evaluationHasContent = evaluationEnabled || !!running || !!serverDraft;
+  const [evaluationOpen, setEvaluationOpen] = useState(evaluationHasContent);
+  useEffect(() => {
+    if (evaluationHasContent) setEvaluationOpen(true);
+  }, [evaluationHasContent]);
   const hydratedShopRef = useRef<string | null>(null);
   const shopStages = shop.services?.customerService?.unpaidOrderReachoutStages ?? [];
   const shopEnabled = shop.services?.customerService?.unpaidOrderReachoutEnabled ?? false;
@@ -598,6 +615,28 @@ export function UnpaidOrderReachoutSettings({
     setWorkspaceDirty(true);
   }
 
+  // The experiment's traffic split: the control group first, then each plan's share of what is left.
+  const holdoutShare = Number(holdoutPercent) || 5;
+  const allocationSegments = [
+    {
+      id: "holdout",
+      label: t("ecommerce.shopDrawer.aiCS.unpaidNoReachout", { defaultValue: "No reachout" }),
+      value: holdoutShare,
+      valueLabel: `${holdoutPercent || 5}%`,
+      series: 3 as const,
+    },
+    ...workspaceVariants.map((variant, index) => {
+      const share = ((100 - holdoutShare) * Number(variant.percentage || 0)) / 100;
+      return {
+        id: variant.variantKey,
+        label: variant.variantKey,
+        value: share,
+        valueLabel: `${share.toFixed(1)}%`,
+        series: (index % 2 === 0 ? 1 : 2) as 1 | 2,
+      };
+    }),
+  ];
+
   const statusLabel = running
     ? t("ecommerce.shopDrawer.aiCS.unpaidStatusExperiment", {
         defaultValue: "Configuration experiment running",
@@ -746,136 +785,123 @@ export function UnpaidOrderReachoutSettings({
             )}
           </TkFormGroup>
 
-          <details
-            className="unpaid-evaluation"
-            open={evaluationEnabled || !!running || !!serverDraft}
+          <TkDisclosure
+            open={evaluationOpen}
+            onOpenChange={setEvaluationOpen}
+            label={t("ecommerce.shopDrawer.aiCS.unpaidEvaluation", {
+              defaultValue: "Evaluation & optimization",
+            })}
+            hint={t("ecommerce.shopDrawer.aiCS.unpaidEvaluationHint", {
+              defaultValue: "Measure incremental impact and compare complete reachout strategies.",
+            })}
           >
-            <summary>
-              <div>
-                <strong>
-                  {t("ecommerce.shopDrawer.aiCS.unpaidEvaluation", {
-                    defaultValue: "Evaluation & optimization",
-                  })}
-                </strong>
-                <small>
-                  {t("ecommerce.shopDrawer.aiCS.unpaidEvaluationHint", {
-                    defaultValue:
-                      "Measure incremental impact and compare complete reachout strategies.",
-                  })}
-                </small>
-              </div>
-              <span className="unpaid-chevron">⌄</span>
-            </summary>
-            <div className="unpaid-evaluation-body">
-              <div className="unpaid-evaluation-toggle">
-                <div>
-                  <strong>{t("ecommerce.shopDrawer.aiCS.unpaidReachoutControlGroup")}</strong>
-                  <p>{t("ecommerce.shopDrawer.aiCS.unpaidReachoutControlHint")}</p>
-                </div>
-                <TkSwitchControl
-                  label={t("ecommerce.shopDrawer.aiCS.unpaidReachoutControlGroup")}
-                  checked={evaluationEnabled}
-                  disabled={!enabled}
-                  onChange={onEvaluationEnabledChange}
-                />
-              </div>
+            <TkFormStack>
+              <TkSwitch
+                label={t("ecommerce.shopDrawer.aiCS.unpaidReachoutControlGroup")}
+                description={t("ecommerce.shopDrawer.aiCS.unpaidReachoutControlHint")}
+                checked={evaluationEnabled}
+                disabled={!enabled}
+                onChange={onEvaluationEnabledChange}
+              />
               {evaluationEnabled && (
                 <>
-                  <div className="unpaid-holdout-panel">
-                    <div className="unpaid-holdout-panel-head">
-                      <div>
-                        <span className="unpaid-overline">
-                          {t("ecommerce.shopDrawer.aiCS.unpaidTrafficAllocation", {
-                            defaultValue: "Traffic allocation",
-                          })}
-                        </span>
-                        <strong>
-                          {running
-                            ? t("ecommerce.shopDrawer.aiCS.unpaidNestedTrafficSummary", {
-                                holdout: holdoutPercent || 5,
-                                treatment: 100 - (Number(holdoutPercent) || 5),
-                                defaultValue:
-                                  "{{holdout}}% holdout · {{treatment}}% enters configuration optimization",
-                              })
-                            : t("ecommerce.shopDrawer.aiCS.unpaidTrafficSummary", {
-                                holdout: holdoutPercent || 5,
-                                treatment: 100 - (Number(holdoutPercent) || 5),
-                                defaultValue:
-                                  "{{holdout}}% holdout · {{treatment}}% normal reachout",
-                              })}
-                        </strong>
-                        <p>
-                          {running
-                            ? t("ecommerce.shopDrawer.aiCS.unpaidIncrementalProductionHint", {
-                                defaultValue:
-                                  "Incremental evaluation compares holdout with production Plan A. Exploratory B/C variants are analyzed only in the configuration experiment.",
-                              })
-                            : t("ecommerce.shopDrawer.aiCS.unpaidReachoutHoldoutHint")}
-                        </p>
-                      </div>
-                      <label className="unpaid-holdout-field">
-                        <span>
-                          {t("ecommerce.shopDrawer.aiCS.unpaidHoldoutLabel", {
+                  <TkInset padding="lg">
+                    <TkFormStack>
+                      <div className="unpaid-holdout-head">
+                        <div className="unpaid-holdout-copy">
+                          <span className={tkTextRole.label}>
+                            {t("ecommerce.shopDrawer.aiCS.unpaidTrafficAllocation", {
+                              defaultValue: "Traffic allocation",
+                            })}
+                          </span>
+                          <TkText strong>
+                            {running
+                              ? t("ecommerce.shopDrawer.aiCS.unpaidNestedTrafficSummary", {
+                                  holdout: holdoutPercent || 5,
+                                  treatment: 100 - (Number(holdoutPercent) || 5),
+                                  defaultValue:
+                                    "{{holdout}}% holdout · {{treatment}}% enters configuration optimization",
+                                })
+                              : t("ecommerce.shopDrawer.aiCS.unpaidTrafficSummary", {
+                                  holdout: holdoutPercent || 5,
+                                  treatment: 100 - (Number(holdoutPercent) || 5),
+                                  defaultValue:
+                                    "{{holdout}}% holdout · {{treatment}}% normal reachout",
+                                })}
+                          </TkText>
+                          <span className={tkTextRole.copy}>
+                            {running
+                              ? t("ecommerce.shopDrawer.aiCS.unpaidIncrementalProductionHint", {
+                                  defaultValue:
+                                    "Incremental evaluation compares holdout with production Plan A. Exploratory B/C variants are analyzed only in the configuration experiment.",
+                                })
+                              : t("ecommerce.shopDrawer.aiCS.unpaidReachoutHoldoutHint")}
+                          </span>
+                        </div>
+                        <TkField
+                          type="number"
+                          width="xs"
+                          min={1}
+                          max={20}
+                          label={t("ecommerce.shopDrawer.aiCS.unpaidHoldoutLabel", {
                             defaultValue: "Holdout percentage",
                           })}
-                        </span>
-                        <span className="unpaid-number-field">
-                          <input
-                            type="number"
-                            min="1"
-                            max="20"
-                            value={holdoutPercent}
-                            onChange={(event) => onHoldoutPercentChange(event.target.value)}
-                          />
-                          <span>%</span>
-                        </span>
-                      </label>
-                    </div>
-                    <div className="unpaid-traffic-bar" aria-hidden="true">
-                      <span
-                        style={{
-                          width: `${Math.max(1, Math.min(20, Number(holdoutPercent) || 5))}%`,
-                        }}
-                      />
-                      <span />
-                    </div>
-                    <div className="unpaid-traffic-legend">
-                      <span>
-                        <i className="is-holdout" />
-                        {t("ecommerce.shopDrawer.aiCS.unpaidNoReachout", {
-                          defaultValue: "No reachout",
+                          suffix="%"
+                          value={holdoutPercent}
+                          onChange={(event) => onHoldoutPercentChange(event.target.value)}
+                        />
+                      </div>
+                      <TkSegmentedMeter
+                        label={t("ecommerce.shopDrawer.aiCS.unpaidTrafficAllocation", {
+                          defaultValue: "Traffic allocation",
                         })}
-                        <strong>{holdoutPercent || 5}%</strong>
-                      </span>
-                      <span>
-                        <i className="is-treatment" />
-                        {running
-                          ? t("ecommerce.shopDrawer.aiCS.unpaidOptimizedTreatment", {
-                              defaultValue: "Configuration experiment traffic",
-                            })
-                          : t("ecommerce.shopDrawer.aiCS.unpaidTreatment", {
-                              defaultValue: "Treatment",
-                            })}
-                        <strong>{100 - (Number(holdoutPercent) || 5)}%</strong>
-                      </span>
-                    </div>
-                  </div>
+                        total={100}
+                        valueText={`${t("ecommerce.shopDrawer.aiCS.unpaidNoReachout", {
+                          defaultValue: "No reachout",
+                        })} ${holdoutPercent || 5}%, ${100 - (Number(holdoutPercent) || 5)}%`}
+                        segments={[
+                          {
+                            id: "holdout",
+                            label: t("ecommerce.shopDrawer.aiCS.unpaidNoReachout", {
+                              defaultValue: "No reachout",
+                            }),
+                            value: Math.max(1, Math.min(20, Number(holdoutPercent) || 5)),
+                            valueLabel: `${holdoutPercent || 5}%`,
+                            series: 3,
+                          },
+                          {
+                            id: "treatment",
+                            label: running
+                              ? t("ecommerce.shopDrawer.aiCS.unpaidOptimizedTreatment", {
+                                  defaultValue: "Configuration experiment traffic",
+                                })
+                              : t("ecommerce.shopDrawer.aiCS.unpaidTreatment", {
+                                  defaultValue: "Treatment",
+                                }),
+                            value: 100 - Math.max(1, Math.min(20, Number(holdoutPercent) || 5)),
+                            valueLabel: `${100 - (Number(holdoutPercent) || 5)}%`,
+                            series: 1,
+                          },
+                        ]}
+                      />
+                    </TkFormStack>
+                  </TkInset>
                   <div className="unpaid-experiment-summary">
-                    <div className="unpaid-experiment-mark" aria-hidden="true">
-                      A/B
-                    </div>
+                    <TkIconTile tone="accent">
+                      <FlaskConical />
+                    </TkIconTile>
                     <div className="unpaid-experiment-copy">
-                      <span className="unpaid-overline">
+                      <span className={tkTextRole.label}>
                         {t("ecommerce.shopDrawer.aiCS.unpaidAdvancedOptimization", {
                           defaultValue: "Advanced optimization",
                         })}
                       </span>
-                      <strong>
+                      <TkText strong>
                         {t("ecommerce.shopDrawer.aiCS.unpaidConfigOptimization", {
                           defaultValue: "Configuration optimization",
                         })}
-                      </strong>
-                      <p>
+                      </TkText>
+                      <span className={tkTextRole.caption}>
                         {running
                           ? `${t("ecommerce.shopDrawer.aiCS.unpaidExperimentVersion", { defaultValue: "Version" })} ${running.version} · ${running.variants.length} variants`
                           : serverDraft
@@ -887,7 +913,7 @@ export function UnpaidOrderReachoutSettings({
                               : t("ecommerce.shopDrawer.aiCS.unpaidNoConfigExperiment", {
                                   defaultValue: "No configuration experiment is running.",
                                 })}
-                      </p>
+                      </span>
                     </div>
                     <TkButton
                       type="button"
@@ -915,33 +941,33 @@ export function UnpaidOrderReachoutSettings({
                     </TkButton>
                   </div>
                   {settingsDirty && (
-                    <p className="unpaid-inline-note">
+                    <TkText as="p" tone="warning" size="supporting">
                       {t("ecommerce.shopDrawer.aiCS.unpaidSaveBeforeExperiment", {
                         defaultValue:
                           "Save reachout and evaluation settings before configuring an experiment.",
                       })}
-                    </p>
+                    </TkText>
                   )}
                 </>
               )}
-            </div>
-          </details>
+            </TkFormStack>
+          </TkDisclosure>
 
           {evaluation?.config.recentExperiments.some(
             (experiment) => experiment.displayStatus === "FINAL",
           ) && (
-            <div className="unpaid-history-actions">
+            <TkInset padding="md">
               {evaluation.config.recentExperiments
                 .filter((experiment) => experiment.displayStatus === "FINAL")
                 .slice(0, 1)
                 .map((experiment) => (
-                  <div key={experiment.id}>
-                    <span>
+                  <TkCluster key={experiment.id}>
+                    <TkText size="supporting">
                       {t("ecommerce.shopDrawer.aiCS.unpaidPreviousFinal", {
                         defaultValue: "Previous experiment finalized",
                       })}{" "}
                       · v{experiment.version}
-                    </span>
+                    </TkText>
                     {experiment.variants.map((variant) => (
                       <TkButton
                         type="button"
@@ -962,9 +988,9 @@ export function UnpaidOrderReachoutSettings({
                         {variant.label}
                       </TkButton>
                     ))}
-                  </div>
+                  </TkCluster>
                 ))}
-            </div>
+            </TkInset>
           )}
         </TkFormStack>
       </TkModalBody>
@@ -1007,333 +1033,331 @@ export function UnpaidOrderReachoutSettings({
         })}
         closeLabel={t("common.close")}
         size="2xl"
-        className="unpaid-experiment-modal"
         padding="none"
         portal
       >
-        <div className="unpaid-workspace-meta">
-          <TkPrivate sensitive={shopLabel.sensitive}>{shopLabel.text}</TkPrivate>
-          <span>
-            {workspaceMode === "RUNNING"
-              ? t("ecommerce.shopDrawer.aiCS.unpaidRunning", { defaultValue: "Running" })
-              : t("ecommerce.shopDrawer.aiCS.unpaidDraft", { defaultValue: "Draft" })}
-          </span>
-          {running && <span>v{running.version}</span>}
-        </div>
-        <div className="unpaid-workspace-allocation">
-          <div
-            className="unpaid-workspace-holdout"
-            style={{ flexBasis: `${Number(holdoutPercent) || 5}%` }}
-          >
-            {holdoutPercent || 5}%
-          </div>
-          {workspaceVariants.map((variant) => (
-            <div
-              key={variant.variantKey}
-              style={{
-                flexGrow: (100 - (Number(holdoutPercent) || 5)) * Number(variant.percentage || 0),
-              }}
+        <TkModalBody>
+          <TkFormStack gap="sm">
+            <TkCluster>
+              <TkPrivate sensitive={shopLabel.sensitive}>
+                <TkText size="supporting" tone="muted">
+                  {shopLabel.text}
+                </TkText>
+              </TkPrivate>
+              <TkBadge tone={workspaceMode === "RUNNING" ? "info" : "neutral"}>
+                {workspaceMode === "RUNNING"
+                  ? t("ecommerce.shopDrawer.aiCS.unpaidRunning", { defaultValue: "Running" })
+                  : t("ecommerce.shopDrawer.aiCS.unpaidDraft", { defaultValue: "Draft" })}
+              </TkBadge>
+              {running && (
+                <TkText size="supporting" tone="muted">
+                  v{running.version}
+                </TkText>
+              )}
+            </TkCluster>
+            <TkSegmentedMeter
+              label={t("ecommerce.shopDrawer.aiCS.unpaidNestedAllocationTitle", {
+                defaultValue: "Nested traffic allocation",
+              })}
+              total={100}
+              valueText={allocationSegments
+                .map((segment) => `${segment.label} ${segment.valueLabel}`)
+                .join(", ")}
+              segments={allocationSegments}
+            />
+            <TkAlert
+              tone="info"
+              title={t("ecommerce.shopDrawer.aiCS.unpaidNestedAllocationTitle", {
+                defaultValue: "Nested traffic allocation",
+              })}
             >
-              <span>{variant.variantKey}</span>
-              <small>
-                {(
-                  ((100 - (Number(holdoutPercent) || 5)) * Number(variant.percentage || 0)) /
-                  100
-                ).toFixed(1)}
-                %
-              </small>
-            </div>
-          ))}
-        </div>
-        <div className="unpaid-workspace-allocation-note">
-          <strong>
-            {t("ecommerce.shopDrawer.aiCS.unpaidNestedAllocationTitle", {
-              defaultValue: "Nested traffic allocation",
-            })}
-          </strong>
-          <span>
-            {t("ecommerce.shopDrawer.aiCS.unpaidNestedAllocationHint", {
-              holdout: Number(holdoutPercent) || 5,
-              treatment: 100 - (Number(holdoutPercent) || 5),
-              defaultValue:
-                "First {{holdout}}% is kept as no-reachout control. The remaining {{treatment}}% is split among A/B variants; A is always the current production configuration.",
-            })}
-          </span>
-        </div>
-        <div className="unpaid-workspace-body">
-          <aside className="unpaid-variant-nav">
-            <div className="unpaid-variant-nav-head">
-              <strong>
-                {t("ecommerce.shopDrawer.aiCS.unpaidPlans", { defaultValue: "Plans" })}
-              </strong>
-              <span>
-                {workspaceVariants.length}/{MAX_VARIANTS}
-              </span>
-            </div>
-            {workspaceVariants.map((variant) => (
-              <button
-                type="button"
-                className={selectedVariant?.variantKey === variant.variantKey ? "is-selected" : ""}
-                key={variant.variantKey}
-                onClick={() => setSelectedVariantKey(variant.variantKey)}
-              >
-                <span>{variant.variantKey}</span>
-                <div>
-                  <strong>{variant.label || variant.variantKey}</strong>
-                  <small>{variant.percentage}%</small>
-                  {variant.variantKey === "A" && (
-                    <em>
-                      {t("ecommerce.shopDrawer.aiCS.unpaidProductionVariant", {
-                        defaultValue: "Current production",
-                      })}
-                    </em>
-                  )}
-                </div>
-                {(errors.get(variant.variantKey)?.length ?? 0) > 0 && <i>!</i>}
-              </button>
-            ))}
-            {workspaceMode === "DRAFT" && workspaceVariants.length < MAX_VARIANTS && (
-              <button
-                type="button"
-                className="unpaid-add-variant"
-                onClick={() => {
-                  const key = nextVariantKey(workspaceVariants);
-                  setVariants(
-                    rebalanceUnpaidExperimentVariants([
-                      ...workspaceVariants,
-                      { variantKey: key, label: key, percentage: "1", stages: [] },
-                    ]),
-                  );
-                  setSelectedVariantKey(key);
-                  setWorkspaceDirty(true);
-                }}
-              >
-                ＋ {t("ecommerce.shopDrawer.aiCS.unpaidAddPlan", { defaultValue: "Add plan" })}
-              </button>
-            )}
-          </aside>
-          <main className="unpaid-variant-editor">
-            {selectedVariant && (
-              <>
-                <header>
-                  <div>
-                    <span>{selectedVariant.variantKey}</span>
-                    <input
-                      value={selectedVariant.label}
-                      disabled={workspaceMode !== "DRAFT" || selectedIsProduction}
-                      onChange={(event) => updateVariant({ label: event.target.value })}
-                    />
-                  </div>
-                  <label>
-                    {t("ecommerce.shopDrawer.aiCS.unpaidTreatmentShare", {
-                      defaultValue: "Treatment share",
-                    })}
-                    <span>
-                      <input
-                        type="number"
-                        min="1"
-                        max="99"
-                        step="0.01"
-                        value={selectedVariant.percentage}
-                        disabled={workspaceMode !== "DRAFT"}
-                        onChange={(event) => updateVariant({ percentage: event.target.value })}
-                      />
-                      %
-                    </span>
-                  </label>
-                </header>
-                {selectedIsProduction && (
-                  <div className="unpaid-production-lock">
-                    <strong>
-                      {t("ecommerce.shopDrawer.aiCS.unpaidProductionVariant", {
-                        defaultValue: "Current production",
-                      })}
-                    </strong>
-                    <span>
-                      {t("ecommerce.shopDrawer.aiCS.unpaidProductionVariantHint", {
-                        defaultValue:
-                          "Plan A always follows the shop's production stages. Its traffic share can be changed, but its stages cannot be edited inside the experiment.",
-                      })}
-                    </span>
-                  </div>
-                )}
-                <div className="unpaid-variant-toolbar">
-                  {workspaceMode === "DRAFT" && (
-                    <>
-                      <TkButton
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => {
-                          const key = nextVariantKey(workspaceVariants);
-                          setVariants(
-                            rebalanceUnpaidExperimentVariants([
-                              ...workspaceVariants,
-                              {
-                                ...selectedVariant,
-                                variantKey: key,
-                                label: `${selectedVariant.label} (${t("common.copy", { defaultValue: "Copy" })})`,
-                                stages: selectedVariant.stages.map((stage) => ({
-                                  ...stage,
-                                  id: undefined,
-                                })),
-                              },
-                            ]),
-                          );
-                          setSelectedVariantKey(key);
-                          setWorkspaceDirty(true);
-                        }}
-                      >
-                        {t("common.copy", { defaultValue: "Copy" })}
-                      </TkButton>
-                      <TkButton
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={workspaceVariants.length <= 2 || selectedIsProduction}
-                        onClick={() => {
-                          const remaining = rebalanceUnpaidExperimentVariants(
-                            workspaceVariants.filter(
-                              (variant) => variant.variantKey !== selectedVariant.variantKey,
-                            ),
-                          );
-                          setVariants(remaining);
-                          setSelectedVariantKey(remaining[0]?.variantKey ?? "A");
-                          setWorkspaceDirty(true);
-                        }}
-                      >
-                        {t("common.delete")}
-                      </TkButton>
-                    </>
-                  )}
-                </div>
-                <div className="unpaid-variant-stages">
-                  {selectedVariant.stages.map((stage, index) => (
-                    <div className="unpaid-variant-stage-card" key={stage.id ?? index}>
-                      <header>
-                        <strong>
-                          {t("ecommerce.shopDrawer.aiCS.unpaidReachoutStage", { index: index + 1 })}
-                        </strong>
-                        <TkCheckbox
-                          label={t("common.enabled", { defaultValue: "Enabled" })}
-                          checked={stage.enabled}
-                          disabled={workspaceMode !== "DRAFT" || selectedIsProduction}
-                          onChange={(enabled) =>
-                            updateVariant({
-                              stages: selectedVariant.stages.map((item, itemIndex) =>
-                                itemIndex === index ? { ...item, enabled } : item,
-                              ),
-                            })
-                          }
-                        />
-                        {workspaceMode === "DRAFT" && !selectedIsProduction && (
-                          <TkButton
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              updateVariant({
-                                stages: selectedVariant.stages.filter(
-                                  (_, itemIndex) => itemIndex !== index,
-                                ),
-                              })
-                            }
-                          >
-                            {t("common.delete")}
-                          </TkButton>
+              {t("ecommerce.shopDrawer.aiCS.unpaidNestedAllocationHint", {
+                holdout: Number(holdoutPercent) || 5,
+                treatment: 100 - (Number(holdoutPercent) || 5),
+                defaultValue:
+                  "First {{holdout}}% is kept as no-reachout control. The remaining {{treatment}}% is split among A/B variants; A is always the current production configuration.",
+              })}
+            </TkAlert>
+          </TkFormStack>
+        </TkModalBody>
+        <TkModalPanes
+          asideWidth="xs"
+          fillHeight
+          asideLabel={t("ecommerce.shopDrawer.aiCS.unpaidPlans", { defaultValue: "Plans" })}
+          aside={
+            <TkFormStack gap="sm">
+              <TkCluster justify="between">
+                <TkText strong size="supporting">
+                  {t("ecommerce.shopDrawer.aiCS.unpaidPlans", { defaultValue: "Plans" })}
+                </TkText>
+                <TkText size="supporting" tone="muted">
+                  {workspaceVariants.length}/{MAX_VARIANTS}
+                </TkText>
+              </TkCluster>
+              <TkSelectableList>
+                {workspaceVariants.map((variant) => (
+                  <TkSelectableListItem
+                    key={variant.variantKey}
+                    selected={selectedVariant?.variantKey === variant.variantKey}
+                    onSelect={() => setSelectedVariantKey(variant.variantKey)}
+                    icon={
+                      <TkIconTile tone="accent" size="sm">
+                        <strong>{variant.variantKey}</strong>
+                      </TkIconTile>
+                    }
+                    title={variant.label || variant.variantKey}
+                    description={
+                      <>
+                        {variant.percentage}%
+                        {variant.variantKey === "A" && (
+                          <>
+                            {" "}
+                            <TkBadge tone="success">
+                              {t("ecommerce.shopDrawer.aiCS.unpaidProductionVariant", {
+                                defaultValue: "Current production",
+                              })}
+                            </TkBadge>
+                          </>
                         )}
-                      </header>
-                      <div className="unpaid-variant-delay">
-                        <input
-                          type="number"
-                          min="1"
-                          max="2879"
-                          value={stage.delayMinutes}
-                          disabled={workspaceMode !== "DRAFT" || selectedIsProduction}
-                          onChange={(event) =>
-                            updateVariant({
-                              stages: selectedVariant.stages.map((item, itemIndex) =>
-                                itemIndex === index
-                                  ? { ...item, delayMinutes: event.target.value }
-                                  : item,
-                              ),
-                            })
-                          }
-                        />
-                        <span>{humanDelay(Number(stage.delayMinutes), i18n.language)}</span>
+                      </>
+                    }
+                    trailing={
+                      (errors.get(variant.variantKey)?.length ?? 0) > 0 ? (
+                        <TkBadge tone="danger">!</TkBadge>
+                      ) : undefined
+                    }
+                  />
+                ))}
+              </TkSelectableList>
+              {workspaceMode === "DRAFT" && workspaceVariants.length < MAX_VARIANTS && (
+                <TkCluster>
+                  <TkButton
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      const key = nextVariantKey(workspaceVariants);
+                      setVariants(
+                        rebalanceUnpaidExperimentVariants([
+                          ...workspaceVariants,
+                          { variantKey: key, label: key, percentage: "1", stages: [] },
+                        ]),
+                      );
+                      setSelectedVariantKey(key);
+                      setWorkspaceDirty(true);
+                    }}
+                  >
+                    ＋ {t("ecommerce.shopDrawer.aiCS.unpaidAddPlan", { defaultValue: "Add plan" })}
+                  </TkButton>
+                </TkCluster>
+              )}
+            </TkFormStack>
+          }
+        >
+          {selectedVariant && (
+            <TkFormStack>
+              <div className="unpaid-editor-head">
+                <div className="unpaid-editor-name">
+                  <TkIconTile tone="accent">
+                    <strong>{selectedVariant.variantKey}</strong>
+                  </TkIconTile>
+                  <TkField
+                    width="md"
+                    label={t("ecommerce.shopDrawer.aiCS.unpaidPlans", { defaultValue: "Plans" })}
+                    hideLabel
+                    value={selectedVariant.label}
+                    disabled={workspaceMode !== "DRAFT" || selectedIsProduction}
+                    onChange={(event) => updateVariant({ label: event.target.value })}
+                  />
+                </div>
+                <TkField
+                  type="number"
+                  width="xs"
+                  min={1}
+                  max={99}
+                  step={0.01}
+                  label={t("ecommerce.shopDrawer.aiCS.unpaidTreatmentShare", {
+                    defaultValue: "Treatment share",
+                  })}
+                  suffix="%"
+                  value={selectedVariant.percentage}
+                  disabled={workspaceMode !== "DRAFT"}
+                  onChange={(event) => updateVariant({ percentage: event.target.value })}
+                />
+              </div>
+              {selectedIsProduction && (
+                <TkAlert
+                  tone="success"
+                  title={t("ecommerce.shopDrawer.aiCS.unpaidProductionVariant", {
+                    defaultValue: "Current production",
+                  })}
+                >
+                  {t("ecommerce.shopDrawer.aiCS.unpaidProductionVariantHint", {
+                    defaultValue:
+                      "Plan A always follows the shop's production stages. Its traffic share can be changed, but its stages cannot be edited inside the experiment.",
+                  })}
+                </TkAlert>
+              )}
+              {workspaceMode === "DRAFT" && (
+                <TkCluster justify="end">
+                  <TkButton
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      const key = nextVariantKey(workspaceVariants);
+                      setVariants(
+                        rebalanceUnpaidExperimentVariants([
+                          ...workspaceVariants,
+                          {
+                            ...selectedVariant,
+                            variantKey: key,
+                            label: `${selectedVariant.label} (${t("common.copy", { defaultValue: "Copy" })})`,
+                            stages: selectedVariant.stages.map((stage) => ({
+                              ...stage,
+                              id: undefined,
+                            })),
+                          },
+                        ]),
+                      );
+                      setSelectedVariantKey(key);
+                      setWorkspaceDirty(true);
+                    }}
+                  >
+                    {t("common.copy", { defaultValue: "Copy" })}
+                  </TkButton>
+                  <TkButton
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={workspaceVariants.length <= 2 || selectedIsProduction}
+                    onClick={() => {
+                      const remaining = rebalanceUnpaidExperimentVariants(
+                        workspaceVariants.filter(
+                          (variant) => variant.variantKey !== selectedVariant.variantKey,
+                        ),
+                      );
+                      setVariants(remaining);
+                      setSelectedVariantKey(remaining[0]?.variantKey ?? "A");
+                      setWorkspaceDirty(true);
+                    }}
+                  >
+                    {t("common.delete")}
+                  </TkButton>
+                </TkCluster>
+              )}
+              {selectedVariant.stages.map((stage, index) => {
+                const stageLocked = workspaceMode !== "DRAFT" || selectedIsProduction;
+                const setStage = (patch: Partial<VariantDraft["stages"][number]>) =>
+                  updateVariant({
+                    stages: selectedVariant.stages.map((item, itemIndex) =>
+                      itemIndex === index ? { ...item, ...patch } : item,
+                    ),
+                  });
+                return (
+                  <TkInset key={stage.id ?? index}>
+                    <TkFormStack gap="sm">
+                      <div className="unpaid-stage-head">
+                        <TkText strong>
+                          {t("ecommerce.shopDrawer.aiCS.unpaidReachoutStage", { index: index + 1 })}
+                        </TkText>
+                        <TkCluster>
+                          <TkCheckbox
+                            label={t("common.enabled", { defaultValue: "Enabled" })}
+                            checked={stage.enabled}
+                            disabled={stageLocked}
+                            onChange={(enabled) => setStage({ enabled })}
+                          />
+                          {!stageLocked && (
+                            <TkButton
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                updateVariant({
+                                  stages: selectedVariant.stages.filter(
+                                    (_, itemIndex) => itemIndex !== index,
+                                  ),
+                                })
+                              }
+                            >
+                              {t("common.delete")}
+                            </TkButton>
+                          )}
+                        </TkCluster>
                       </div>
+                      <TkField
+                        type="number"
+                        width="sm"
+                        min={1}
+                        max={2879}
+                        label={t("ecommerce.shopDrawer.aiCS.unpaidReachoutStageMinutes")}
+                        hideLabel
+                        suffix={humanDelay(Number(stage.delayMinutes), i18n.language)}
+                        value={stage.delayMinutes}
+                        disabled={stageLocked}
+                        onChange={(event) => setStage({ delayMinutes: event.target.value })}
+                      />
                       <TkTextArea
                         label={t("ecommerce.shopDrawer.aiCS.unpaidReachoutTemplate")}
                         hideLabel
                         rows={4}
                         value={stage.messageTemplate}
-                        disabled={workspaceMode !== "DRAFT" || selectedIsProduction}
-                        onChange={(event) =>
-                          updateVariant({
-                            stages: selectedVariant.stages.map((item, itemIndex) =>
-                              itemIndex === index
-                                ? { ...item, messageTemplate: event.target.value }
-                                : item,
-                            ),
-                          })
-                        }
+                        disabled={stageLocked}
+                        onChange={(event) => setStage({ messageTemplate: event.target.value })}
                       />
-                      <div className="unpaid-token-row">
+                      <TkCluster>
                         {TOKENS.map((token) => (
-                          <button
+                          <TkButton
                             type="button"
                             key={token}
-                            disabled={workspaceMode !== "DRAFT" || selectedIsProduction}
+                            variant="ghost"
+                            size="sm"
+                            disabled={stageLocked}
                             onClick={() =>
-                              updateVariant({
-                                stages: selectedVariant.stages.map((item, itemIndex) =>
-                                  itemIndex === index
-                                    ? {
-                                        ...item,
-                                        messageTemplate: `${item.messageTemplate}${token}`,
-                                      }
-                                    : item,
-                                ),
-                              })
+                              setStage({ messageTemplate: `${stage.messageTemplate}${token}` })
                             }
                           >
                             {token}
-                          </button>
+                          </TkButton>
                         ))}
-                      </div>
-                    </div>
-                  ))}
-                  {workspaceMode === "DRAFT" &&
-                    !selectedIsProduction &&
-                    selectedVariant.stages.length < 3 && (
-                      <button
-                        type="button"
-                        className="unpaid-add-stage"
-                        onClick={() =>
-                          updateVariant({
-                            stages: [
-                              ...selectedVariant.stages,
-                              { enabled: true, delayMinutes: "", messageTemplate: "" },
-                            ],
-                          })
-                        }
-                      >
-                        ＋ {t("ecommerce.shopDrawer.aiCS.unpaidReachoutAddStage")}
-                      </button>
-                    )}
-                </div>
-                {(errors.get(selectedVariant.variantKey)?.length ?? 0) > 0 && (
-                  <div className="unpaid-validation-card">
-                    {t("ecommerce.shopDrawer.aiCS.unpaidVariantInvalid", {
-                      defaultValue:
-                        "This plan needs a name, at least one enabled stage, valid unique delays, and a unique configuration.",
-                    })}
-                  </div>
+                      </TkCluster>
+                    </TkFormStack>
+                  </TkInset>
+                );
+              })}
+              {workspaceMode === "DRAFT" &&
+                !selectedIsProduction &&
+                selectedVariant.stages.length < 3 && (
+                  <TkCluster>
+                    <TkButton
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() =>
+                        updateVariant({
+                          stages: [
+                            ...selectedVariant.stages,
+                            { enabled: true, delayMinutes: "", messageTemplate: "" },
+                          ],
+                        })
+                      }
+                    >
+                      ＋ {t("ecommerce.shopDrawer.aiCS.unpaidReachoutAddStage")}
+                    </TkButton>
+                  </TkCluster>
                 )}
-              </>
-            )}
-          </main>
-        </div>
+              {(errors.get(selectedVariant.variantKey)?.length ?? 0) > 0 && (
+                <TkAlert tone="danger">
+                  {t("ecommerce.shopDrawer.aiCS.unpaidVariantInvalid", {
+                    defaultValue:
+                      "This plan needs a name, at least one enabled stage, valid unique delays, and a unique configuration.",
+                  })}
+                </TkAlert>
+              )}
+            </TkFormStack>
+          )}
+        </TkModalPanes>
         <TkModalFooter
           start={
             <TkText tone="muted" role="status">
@@ -1416,47 +1440,65 @@ export function UnpaidOrderReachoutSettings({
             )
           }
         />
-        {closePrompt && (
-          <div className="unpaid-close-prompt">
-            <strong>
-              {t("ecommerce.shopDrawer.aiCS.unpaidUnsavedDraftTitle", {
-                defaultValue: "Save this experiment draft?",
+      </Modal>
+
+      <Modal
+        isOpen={workspaceOpen && closePrompt}
+        onClose={() => setClosePrompt(false)}
+        title={t("ecommerce.shopDrawer.aiCS.unpaidUnsavedDraftTitle", {
+          defaultValue: "Save this experiment draft?",
+        })}
+        closeLabel={t("common.close")}
+        size="sm"
+        padding="none"
+        hideHeader
+      >
+        <TkModalBody>
+          <TkNoticeBody
+            tone="warning"
+            icon={<Info size={18} />}
+            title={t("ecommerce.shopDrawer.aiCS.unpaidUnsavedDraftTitle", {
+              defaultValue: "Save this experiment draft?",
+            })}
+          >
+            {t("ecommerce.shopDrawer.aiCS.unpaidUnsavedDraftHint", {
+              defaultValue: "The draft can be continued from another device after it is saved.",
+            })}
+          </TkNoticeBody>
+        </TkModalBody>
+        <TkModalFooter
+          start={
+            <TkButton
+              variant="ghost"
+              onClick={() => {
+                setClosePrompt(false);
+                setWorkspaceDirty(false);
+                setWorkspaceOpen(false);
+              }}
+            >
+              {t("ecommerce.shopDrawer.aiCS.unpaidDiscardChanges", {
+                defaultValue: "Discard changes",
               })}
-            </strong>
-            <p>
-              {t("ecommerce.shopDrawer.aiCS.unpaidUnsavedDraftHint", {
-                defaultValue: "The draft can be continued from another device after it is saved.",
-              })}
-            </p>
-            <div>
-              <TkButton variant="ghost" onClick={() => setClosePrompt(false)}>
-                {t("common.cancel")}
-              </TkButton>
-              <TkButton
-                variant="secondary"
-                onClick={() => {
-                  setWorkspaceDirty(false);
+            </TkButton>
+          }
+          cancel={<TkButton onClick={() => setClosePrompt(false)}>{t("common.cancel")}</TkButton>}
+          primary={
+            <TkButton
+              variant="primary"
+              onClick={async () => {
+                const id = await persistDraft();
+                if (id) {
+                  setClosePrompt(false);
                   setWorkspaceOpen(false);
-                }}
-              >
-                {t("ecommerce.shopDrawer.aiCS.unpaidDiscardChanges", {
-                  defaultValue: "Discard changes",
-                })}
-              </TkButton>
-              <TkButton
-                variant="primary"
-                onClick={async () => {
-                  const id = await persistDraft();
-                  if (id) setWorkspaceOpen(false);
-                }}
-              >
-                {t("ecommerce.shopDrawer.aiCS.unpaidSaveAndClose", {
-                  defaultValue: "Save & close",
-                })}
-              </TkButton>
-            </div>
-          </div>
-        )}
+                }
+              }}
+            >
+              {t("ecommerce.shopDrawer.aiCS.unpaidSaveAndClose", {
+                defaultValue: "Save & close",
+              })}
+            </TkButton>
+          }
+        />
       </Modal>
     </>
   );

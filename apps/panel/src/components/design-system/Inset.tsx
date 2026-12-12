@@ -1,4 +1,4 @@
-import { createElement, type HTMLAttributes } from "react";
+import { createElement, type HTMLAttributes, type Ref } from "react";
 import "./tk-v1.css";
 
 function cx(...values: Array<string | false | null | undefined>) {
@@ -20,6 +20,8 @@ export interface TkInsetProps extends HTMLAttributes<HTMLElement> {
   padding?: TkInsetPadding;
   /** A dashed border: an area that is missing something (no product, no content yet). */
   dashed?: boolean;
+  /** The box itself, for code that scrolls it (a log that follows its newest line). */
+  ref?: Ref<HTMLElement>;
 }
 
 /**

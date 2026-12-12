@@ -58,6 +58,10 @@ import { TreeFilePartsLab } from "./TreeFilePartsLab.js";
 import { IntelligencePartsLab } from "./IntelligencePartsLab.js";
 import { ChatPartsLab } from "./ChatPartsLab.js";
 import { WorkspacePartsLab } from "./WorkspacePartsLab.js";
+import { ShellPartsLab } from "./ShellPartsLab.js";
+import { TableRowPartsLab } from "./TableRowPartsLab.js";
+import { RowListPartsLab } from "./RowListPartsLab.js";
+import { SwatchPartsLab } from "./SwatchPartsLab.js";
 import "./DesignSystemPage.css";
 
 const TAB_ITEMS = [
@@ -349,6 +353,10 @@ export function DesignSystemPage() {
         <a href="#intelligence-parts">17 Tags, comparisons, charts and pairing</a>
         <a href="#chat-parts">24 AI chat, file rows and media cards</a>
         <a href="#workspace-parts">26 Conversation workspace</a>
+        <a href="#shell-parts">28 Banners and shell parts</a>
+        <a href="#table-row-parts">30 Table rows, product lines and steps</a>
+        <a href="#row-list-parts">31 Row lists, lane timelines and side drawers</a>
+        <a href="#swatch-parts">32 Swatch picker</a>
       </nav>
 
       <div className="tk-design-lab-layout">
@@ -1007,6 +1015,10 @@ export function DesignSystemPage() {
           <RecordPartsLab />
           <ChatPartsLab />
           <WorkspacePartsLab />
+          <ShellPartsLab />
+          <TableRowPartsLab />
+          <RowListPartsLab />
+          <SwatchPartsLab />
         </div>
       </div>
 

@@ -8,7 +8,7 @@ export function useDoctorRunner() {
   const [doctorStatus, setDoctorStatus] = useState<DoctorStatus>("idle");
   const [doctorOutput, setDoctorOutput] = useState<string[]>([]);
   const [doctorExitCode, setDoctorExitCode] = useState<number | null>(null);
-  const doctorOutputRef = useRef<HTMLPreElement>(null);
+  const doctorOutputRef = useRef<HTMLElement>(null);
   const doctorSseRef = useRef<EventSource | null>(null);
 
   useEffect(() => {

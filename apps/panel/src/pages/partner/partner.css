@@ -7,20 +7,13 @@
 .partner-stacked {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--tk-v1-space-1);
 }
 
-.partner-stacked > .tk-v1-badge {
-  align-self: flex-start;
-}
-
 /* In a column of compared numbers the lines and their badge end at the trailing edge. */
-.tk-v1-table-cell-numeric .partner-stacked {
+.partner-stacked-end {
   align-items: flex-end;
-}
-
-.tk-v1-table-cell-numeric .partner-stacked > .tk-v1-badge {
-  align-self: flex-end;
 }
 
 /* A name with the small edit button beside it. */

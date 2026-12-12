@@ -70,16 +70,13 @@
         "components/billing/BillingAndQuota.css",
         "components/closeout/Closeout.css",
         "components/ecommerce/AffiliateStaffGate.css",
-        "components/ecommerce/CompactProductField.css",
         "components/ecommerce/ProductFilter.css",
-        "components/ecommerce/ProductTableCell.css",
         "components/navigation/LoadedListBackToTop.css",
         "components/office/OfficeOverlay.css",
         "layout/Layout.css",
         "pages/account/AccountBadges.css",
         "pages/account/AccountProfileLegacy.css",
         "pages/backend-channels/BackendChannelsPage.css",
-        "pages/channels/ChannelsLegacy.css",
         "pages/ecommerce/AdsManagementPage.css",
         "pages/ecommerce/AffiliateAnalyticsPage.css",
         "pages/ecommerce/BadReviewManagement.css",
@@ -88,7 +85,6 @@
         "pages/ecommerce/ShopAnalyticsPage.css",
         "pages/ecommerce/components/AffiliateAllocationControl.css",
         "pages/ecommerce/components/AffiliateCreatorBusinessSettingsPanel.css",
-        "pages/ecommerce/components/AffiliateMessageSendError.css",
         "pages/ecommerce/components/AffiliateMessageSourceLabel.css",
         "pages/ecommerce/components/AffiliateShopScopeControl.css",
         "pages/ecommerce/components/CreatorDetailScopeControl.css",
@@ -139,6 +135,10 @@
     {
       "file": "pages/welcome/WelcomePage.css",
       "reason": "Route '/welcome' requires desktopSettings (routes.tsx, internal: true); App.tsx only reaches it on the Desktop host or with VITE_FORCE_WELCOME=1. Frozen 2026-12-11 by the ADR-169 phase 1 review; deleted with Desktop."
+    },
+    {
+      "file": "pages/channels/ChannelsLegacy.css",
+      "reason": "Styles pages/channels/ChannelsPage.tsx, pages/channels/ChannelAccountsTable.tsx and components/modals/FeishuSetupModal.tsx, all listed DESKTOP_ONLY_PAGE in desktop-rest-consumers.test.ts; routes.tsx renders ChannelsPage only when hostSupports('channels') and the browser host lists only backendChannels (host/web/web-agent-features.ts). Frozen 2026-12-11 by the ADR-169 phase 5 review; deleted with Desktop."
     }
   ],
   "start": {

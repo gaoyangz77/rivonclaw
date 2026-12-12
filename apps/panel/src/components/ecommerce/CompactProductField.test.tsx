@@ -25,7 +25,7 @@ it("prioritizes distinct seller SKUs, with a secondary full-name tooltip and pri
       skuLabel="SKU"
     />,
   );
-  expect(container.querySelector(".commerce-compact-product-field-primary")?.textContent).toBe(
+  expect(container.querySelector(".tk-v1-product-line-primary")?.textContent).toBe(
     "SKUSELLER-1+1",
   );
   expect(screen.getByText("SELLER-1").getAttribute("title")).toBe("SELLER-1 · SELLER-2");
@@ -47,8 +47,8 @@ it("keeps a SKU-only product identifiable without inventing a title", () => {
     <CompactProductField skus={["SELLER-ONLY"]} skuLabel="SKU" productId="product-1" />,
   );
   expect(screen.getByText("SELLER-ONLY")).toBeTruthy();
-  expect(container.querySelector(".commerce-compact-product-field-name")).toBeNull();
-  expect(container.querySelector(".commerce-compact-product-field-media svg")).toBeTruthy();
+  expect(container.querySelector(".tk-v1-product-line-name")).toBeNull();
+  expect(container.querySelector(".tk-v1-product-line-media svg")).toBeTruthy();
 });
 
 it("falls back to name and product ID when seller SKUs are unavailable", () => {

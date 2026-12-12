@@ -8,8 +8,13 @@ function cx(...values: Array<string | false | null | undefined>) {
 export interface TkRoundAvatarProps extends HTMLAttributes<HTMLSpanElement> {
   /** The person's name; its first letter shows when there is no picture. */
   name: string;
-  /** `sm` 34px (a card head), `md` 42px (a record's title bar). */
-  size?: "sm" | "md";
+  /** `xs` 22px (a navigation icon), `sm` 34px (a card head), `md` 42px (a record's title bar). */
+  size?: "xs" | "sm" | "md";
+  /**
+   * `tint` (default) is the soft accent circle; `solid` the filled accent circle of the signed-in
+   * account; `muted` a neutral circle for an account that is still loading.
+   */
+  tone?: "tint" | "solid" | "muted";
   /** The picture, an `img` that fills the circle. Without it the first letter of `name` shows. */
   children?: ReactNode;
   /** With `openLabel`, the avatar is one button that opens the person (a hover ring says so). */
@@ -26,6 +31,7 @@ export interface TkRoundAvatarProps extends HTMLAttributes<HTMLSpanElement> {
 export function TkRoundAvatar({
   name,
   size = "sm",
+  tone = "tint",
   className,
   children,
   onOpen,
@@ -35,7 +41,12 @@ export function TkRoundAvatar({
   const initial = name.trim().slice(0, 1).toUpperCase() || "?";
   const avatar = (
     <span
-      className={cx("tk-v1-round-avatar", `tk-v1-round-avatar-${size}`, className)}
+      className={cx(
+        "tk-v1-round-avatar",
+        `tk-v1-round-avatar-${size}`,
+        tone !== "tint" && `tk-v1-round-avatar-${tone}`,
+        className,
+      )}
       aria-hidden="true"
       {...props}
     >

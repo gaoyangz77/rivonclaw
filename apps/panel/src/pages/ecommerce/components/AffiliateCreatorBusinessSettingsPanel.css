@@ -3,16 +3,4 @@
   display: flex;
   flex-direction: column;
   gap: var(--tk-v1-space-1);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.affiliate-creator-business-name-preview code {
-  color: var(--tk-v1-fg-default);
-  font-family: var(--tk-v1-font-mono);
-  overflow-wrap: anywhere;
-}
-
-.affiliate-creator-business-name-preview small {
-  font-size: 13px;
 }

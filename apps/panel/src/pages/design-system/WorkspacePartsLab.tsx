@@ -102,6 +102,7 @@ export function WorkspacePartsLab() {
               <div className="tk-design-lab-workspace-tools">
                 <TkSwitchPill checked={aiOn} label={aiOn ? "AI on" : "AI off"} onClick={() => setAiOn((v) => !v)} />
                 <TkAnchoredPopover
+                  anchor="order"
                   open={open}
                   width="md"
                   trigger={

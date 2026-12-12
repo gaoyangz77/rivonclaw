@@ -19,14 +19,7 @@ export function AffiliatePageFrame({
   className?: string;
 }) {
   return (
-    <TkPageFrame
-      className={classes(
-        "affiliate-page-shell",
-        "affiliate-page-frame",
-        "tk-v1-business-page",
-        className,
-      )}
-    >
+    <TkPageFrame className={classes("affiliate-page-shell", "affiliate-page-frame", className)}>
       {children}
     </TkPageFrame>
   );
@@ -120,62 +113,6 @@ export function AffiliateDetailModal({
     >
       {children}
     </TkModal>
-  );
-}
-
-export function AffiliateMetricGrid({
-  children,
-  className,
-  compact = false,
-}: {
-  children: ReactNode;
-  className?: string;
-  compact?: boolean;
-}) {
-  return (
-    <div
-      className={classes(
-        "affiliate-metric-grid",
-        compact && "affiliate-metric-grid-compact",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function AffiliateMetric({
-  label,
-  value,
-  detail,
-  tone = "neutral",
-}: {
-  label: ReactNode;
-  value: ReactNode;
-  detail?: ReactNode;
-  tone?: "neutral" | "primary" | "success" | "warning" | "danger";
-}) {
-  return (
-    <div className={classes("affiliate-metric", `is-${tone}`)}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {detail ? <small>{detail}</small> : null}
-    </div>
-  );
-}
-
-export function AffiliateStatusPill({
-  children,
-  tone = "neutral",
-  className,
-}: {
-  children: ReactNode;
-  tone?: "neutral" | "primary" | "success" | "warning" | "danger" | "info";
-  className?: string;
-}) {
-  return (
-    <span className={classes("affiliate-status-pill", `is-${tone}`, className)}>{children}</span>
   );
 }
 

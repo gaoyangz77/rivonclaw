@@ -264,7 +264,6 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                               <ImageAssetPreview
                                 src={src}
                                 alt={privacyMode ? "" : good.name}
-                                className="inventory-good-thumb"
                                 emptyLabel={t("ecommerce.inventory.noImage")}
                                 failedLabel={t("ecommerce.inventory.imageLoadFailed")}
                                 labelMode="hidden"

@@ -10,8 +10,3 @@
   flex-direction: column;
   gap: var(--tk-v1-space-4);
 }
-
-.affiliate-allocation-dialog > p {
-  margin: 0;
-  color: var(--color-text-secondary);
-}

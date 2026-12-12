@@ -456,17 +456,25 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               <TkText as="p" tone="muted" size="supporting">
                 {t("ecommerce.affiliateTeam.creatorBusiness.campaignName.variablesHint")}
               </TkText>
-              <div className="affiliate-creator-business-name-preview" aria-live="polite">
+              <TkText
+                as="div"
+                tone="muted"
+                size="supporting"
+                className="affiliate-creator-business-name-preview"
+                aria-live="polite"
+              >
                 <span>{t("ecommerce.affiliateTeam.creatorBusiness.campaignName.preview")}</span>
                 {nameTemplateIssue != null ? null : nameTemplate.trim() === "" ? (
                   <em>{t("ecommerce.affiliateTeam.creatorBusiness.campaignName.previewOff")}</em>
                 ) : (
-                  <code data-testid="campaign-name-preview">{namePreview}</code>
+                  <TkText tone="default" mono breakAnywhere data-testid="campaign-name-preview">
+                    {namePreview}
+                  </TkText>
                 )}
-                <small>
+                <span>
                   {t("ecommerce.affiliateTeam.creatorBusiness.campaignName.previewNote")}
-                </small>
-              </div>
+                </span>
+              </TkText>
             </TkFormGroup>
             <TkFormGroup
               title={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.title")}

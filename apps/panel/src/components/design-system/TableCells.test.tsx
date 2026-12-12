@@ -91,3 +91,17 @@ describe("TkPersonCell avatar slot and disabled", () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 });
+
+describe("TkPersonCell truncate", () => {
+  it("keeps name and detail to one line and gives each its full text as the title", () => {
+    const { container } = render(<TkPersonCell truncate name="A very long creator name" detail="@handle" />);
+    expect(container.querySelector(".tk-v1-person-cell-truncate")).not.toBeNull();
+    expect(screen.getByText("A very long creator name").getAttribute("title")).toBe("A very long creator name");
+    expect(screen.getByText("@handle").getAttribute("title")).toBe("@handle");
+  });
+
+  it("sets no title when it does not truncate", () => {
+    render(<TkPersonCell name="Bo" detail="@bo" />);
+    expect(screen.getByText("Bo").getAttribute("title")).toBeNull();
+  });
+});

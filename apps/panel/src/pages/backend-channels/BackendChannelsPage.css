@@ -33,10 +33,4 @@
   flex-direction: column;
   align-items: center;
   gap: var(--tk-v1-space-3);
-  text-align: center;
-}
-
-.backend-channels-qr img {
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--color-bg);
 }

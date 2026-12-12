@@ -1,19 +1,18 @@
-/* CSS ownership: billing and quota surfaces. Imported in original cascade order. */
+/* Layout of the billing surfaces. Their look comes from Design System parts (TkFactTile,
+   TkActionZone, TkActionTile, TkNestedGroup, TkInset, TkBadge, TkText ...). */
 
 .account-billing-section {
-  margin-bottom: 24px;
+  margin-bottom: var(--tk-v1-space-6);
 }
 
-.billing-dashboard-grid,
-.billing-plan-grid {
+.billing-dashboard-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   align-items: start;
-  gap: 12px;
+  gap: var(--tk-v1-space-3);
 }
 
-.billing-entitlement-tile,
-.billing-plan-tile {
+.billing-entitlement-tile {
   min-width: 0;
 }
 
@@ -21,12 +20,14 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: var(--tk-v1-space-3);
+  margin-bottom: var(--tk-v1-space-4);
 }
 
 .billing-tile-copy {
+  display: grid;
   min-width: 0;
+  gap: var(--tk-v1-space-1);
 }
 
 .billing-tile-status {
@@ -35,50 +36,24 @@
   justify-content: flex-end;
 }
 
-.billing-tile-title {
-  display: block;
-  min-width: 0;
-  color: var(--color-text);
-  font-weight: 600;
-  font-size: 16px;
-  overflow-wrap: anywhere;
-}
-
-.billing-tile-subtitle {
-  margin-top: 3px;
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
-
+/* Without a subscription the tile is one wide row: the copy on the left, status and actions right. */
 .billing-entitlement-tile-compact {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   align-items: center;
-  column-gap: 24px;
-  row-gap: 12px;
+  column-gap: var(--tk-v1-space-6);
+  row-gap: var(--tk-v1-space-3);
 }
 
 .billing-entitlement-tile-compact .billing-tile-head {
   display: contents;
-  margin-bottom: 0;
 }
 
 .billing-entitlement-tile-compact .billing-tile-copy {
   grid-column: 1;
   grid-row: 1 / span 2;
   max-width: 980px;
-}
-
-.billing-entitlement-tile-compact .billing-tile-title {
-  font-size: 17px;
-}
-
-.billing-entitlement-tile-compact .billing-tile-subtitle {
-  margin-top: 6px;
-  max-width: 960px;
-  font-size: 13px;
-  line-height: 1.5;
 }
 
 .billing-entitlement-tile-compact .billing-tile-status {
@@ -91,60 +66,16 @@
 .billing-meta-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-  margin-top: 4px;
+  gap: var(--tk-v1-space-3);
+  margin-top: var(--tk-v1-space-1);
 }
 
-.billing-meta-item {
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-subtle);
-  padding: 10px 12px;
-  min-width: 0;
-}
-
-.billing-meta-label {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.billing-meta-value {
-  display: block;
-  color: var(--color-text);
-  font-size: 13px;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-
-.billing-muted {
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
-
-.billing-warning-text {
-  color: var(--color-warning);
-  font-weight: 600;
-}
-
-.billing-renewal-warning {
-  margin-top: 12px;
-  border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--tk-v1-warning) 11%, transparent);
-  color: var(--color-text);
-  padding: 10px 12px;
-  font-size: 13px;
-  line-height: 1.45;
+.billing-renewal-reminder {
+  margin-top: var(--tk-v1-space-3);
 }
 
 .billing-account-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  justify-content: flex-end;
-  margin-top: 14px;
+  margin-top: var(--tk-v1-space-4);
 }
 
 .billing-entitlement-tile-compact .billing-account-actions {
@@ -154,310 +85,58 @@
   margin-top: 0;
 }
 
-.billing-entitlement-tile-compact .billing-account-plan-picker {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  margin-top: 10px;
-}
-
-.billing-entitlement-tile-compact .billing-account-plan-list {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .billing-usage-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 14px;
+  gap: var(--tk-v1-space-3);
+  margin-top: var(--tk-v1-space-4);
 }
 
 .billing-usage-card {
   display: grid;
   gap: var(--tk-v1-space-2);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-subtle);
-  padding: 12px;
-}
-
-.billing-usage-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.billing-usage-name {
-  color: var(--color-text);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.billing-subsection {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.billing-subsection h4 {
-  margin: 0 0 12px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text);
 }
 
 .billing-shop-subscribe-flow {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-bottom: 14px;
-}
-
-.billing-flow-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.billing-flow-head h5 {
-  margin: 0;
-  color: var(--color-text);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.billing-flow-head p {
-  margin: 4px 0 0;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.billing-flow-cta {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.billing-service-plan-option.is-selected {
-  border-color: color-mix(in srgb, var(--color-primary) 44%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg) 92%);
+  gap: var(--tk-v1-space-4);
 }
 
 .service-checkout-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--tk-v1-space-4);
 }
 
 .service-checkout-field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-}
-
-.service-checkout-label {
-  color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.service-checkout-option-list {
-  display: grid;
-  gap: 8px;
-}
-
-.service-checkout-choice {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: 100%;
-  min-height: 58px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-text);
-  padding: 10px 12px;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.service-checkout-choice span {
-  color: inherit;
-}
-
-.service-checkout-choice small {
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.service-checkout-choice.is-selected small {
-  color: color-mix(in srgb, var(--color-primary) 72%, var(--color-text-secondary));
-}
-
-.service-checkout-choice:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--color-primary) 36%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-bg) 95%);
-}
-
-.service-checkout-choice.is-selected {
-  border-color: color-mix(in srgb, var(--color-primary) 48%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-bg) 91%);
-  color: var(--color-primary);
-}
-
-.service-checkout-choice:disabled {
-  cursor: default;
-  opacity: 1;
-}
-
-.service-checkout-empty {
-  border: 0;
-  background: var(--tk-v1-bg-subtle);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
-  padding: 12px;
-  font-size: 13px;
+  gap: var(--tk-v1-space-2);
 }
 
 .service-checkout-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-
-.service-checkout-summary > div {
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-subtle);
-  padding: 12px;
-  min-width: 0;
-}
-
-.service-checkout-summary span {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 500;
-  margin-bottom: 5px;
-}
-
-.service-checkout-summary strong {
-  color: var(--color-text);
-  font-size: 20px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.service-checkout-summary small {
-  margin-left: 4px;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-}
-
-.service-checkout-summary p {
-  margin: 8px 0 0;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.service-checkout-payment-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.service-checkout-payment-option {
-  min-height: 48px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-  padding: 10px 12px;
-  cursor: pointer;
-}
-
-.service-checkout-payment-option.is-selected {
-  border-color: color-mix(in srgb, var(--color-primary) 44%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-bg) 91%);
-  color: var(--color-primary);
-}
-
-.service-checkout-single-method {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 32%, var(--color-border-light));
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg) 93%);
-  color: var(--color-text);
-  padding: 10px 12px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.billing-shop-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  gap: var(--tk-v1-space-2);
 }
 
 .billing-shop-row {
   display: grid;
   grid-template-columns: minmax(140px, 180px) minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--tk-v1-space-4);
   align-items: center;
-  padding: 14px 0;
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.billing-shop-list > .billing-shop-row:first-child,
-.billing-shop-list > .billing-shop-collection:first-child > .billing-shop-row:first-child {
-  border-top: 0;
 }
 
 .billing-shop-collection {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.billing-shop-collection-header {
-  background: none;
-}
-
-.billing-shop-collection-children {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-left: 30px;
-  padding: 0 0 0 18px;
-  border-left: 1px solid var(--tk-v1-border-subtle);
-}
-
-.billing-shop-collection-child {
-  background: none;
-}
-
-.billing-shop-collection-child .billing-shop-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-text-muted);
+  gap: var(--tk-v1-space-2);
 }
 
 .billing-shop-name {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text);
+  gap: var(--tk-v1-space-2);
   overflow-wrap: anywhere;
 }
 
@@ -466,129 +145,19 @@
   overflow-wrap: anywhere;
 }
 
-.billing-shop-count,
-.shop-collection-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 20px;
-  margin-left: 8px;
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--tk-v1-accent) 11%, transparent);
-  color: var(--tk-v1-accent-text);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.billing-shop-collection-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  margin-left: 2px;
-  border: 0;
-  border-radius: var(--tk-v1-radius-full);
-  color: var(--tk-v1-accent-text);
-  background: color-mix(in srgb, var(--tk-v1-accent) 11%, transparent);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    transform var(--transition-fast);
-}
-
-.billing-shop-collection-toggle:hover {
-  background: color-mix(in srgb, var(--tk-v1-accent) 18%, transparent);
-}
-
-.billing-shop-collection-toggle svg {
-  transition: transform var(--transition-fast);
-}
-
-.billing-shop-collection-toggle-open svg {
-  transform: rotate(90deg);
-}
-
 .billing-shop-services {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
 }
 
-.billing-shop-service {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-  min-width: 0;
-  min-height: 42px;
-  padding: 8px 9px 8px 11px;
-  border: 0;
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-subtle);
-  font-size: 13px;
-}
-
-.billing-shop-service-clickable {
-  cursor: pointer;
-  text-align: left;
-  transition:
-    background var(--transition-fast);
-}
-
-.billing-shop-service-clickable:hover {
-  background: color-mix(in srgb, var(--tk-v1-fg-default) 5%, var(--tk-v1-bg-subtle));
-}
-
-.billing-shop-service-clickable:focus-visible {
-  outline: none;
-  box-shadow: var(--tk-v1-focus);
-}
-
-.billing-shop-service-main,
 .billing-shop-service-foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tk-v1-space-1);
   width: 100%;
   min-width: 0;
-}
-
-.billing-shop-service-foot {
-  align-items: flex-start;
-  flex-direction: column;
-  justify-content: flex-start;
-}
-
-.billing-shop-service-active {
-  background: color-mix(in srgb, var(--tk-v1-accent) 8%, transparent);
-}
-
-.billing-shop-service-label {
-  min-width: 0;
-  color: var(--color-text);
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-
-.billing-shop-service-date {
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-.billing-shop-service-promo {
-  align-self: flex-start;
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-success-soft);
-  color: var(--tk-v1-success);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.2;
-  padding: 5px 10px;
 }
 
 @media (max-width: 1180px) {
@@ -600,11 +169,10 @@
 @media (max-width: 720px) {
   .billing-shop-row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: var(--tk-v1-space-3);
   }
 
-  .billing-shop-services,
-  .billing-entitlement-tile-compact .billing-account-plan-list {
+  .billing-shop-services {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -625,108 +193,15 @@
 .service-detail-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.billing-danger-zone {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 4px;
-  border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--tk-v1-danger) 8%, transparent);
-  padding: 12px;
-}
-
-.billing-action-zone {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 4px;
-  border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--tk-v1-accent) 8%, transparent);
-  padding: 12px;
-}
-
-.billing-danger-zone > div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.billing-action-zone > div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.billing-danger-zone strong,
-.billing-action-zone strong {
-  color: var(--color-text);
-  font-size: 13px;
-}
-
-.billing-danger-zone span,
-.billing-action-zone span {
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.billing-empty {
-  border-radius: var(--tk-v1-radius-3);
-  padding: 14px;
-  color: var(--color-text-secondary);
-  background: var(--color-bg-alt);
-  font-size: 13px;
+  gap: var(--tk-v1-space-3);
 }
 
 .billing-table {
   width: 100%;
   min-width: 840px;
-  border-collapse: collapse;
-  background: var(--color-bg);
-  font-size: 13px;
 }
 
-/* TkTableFrame owns cell padding, header density, row rhythm and the frame's
-   own border, overflow and radius, so none of that is restated here. Only the
-   two things the frame leaves to the caller are: heading alignment (a bare
-   `th` still centres) and top-aligning body cells, which the created/updated
-   column needs because it stacks two lines.
-   `vertical-align` is deliberately NOT set on `th`. The frame gives headers a
-   fixed 36px height and no block padding, relying on the default middle
-   alignment to seat the text; pinning them to the top left the header row
-   jammed against its own border and reading as cut off. */
-.billing-table th,
-.billing-table td {
-  text-align: left;
-}
-
+/* The created/updated column stacks two lines, so body cells sit at the top. */
 .billing-table td {
   vertical-align: top;
-}
-
-/* ── Quota progress bars ── */
-
-/* Subscription expiry hint, rendered as a sibling in `.key-meta`. Picks up
-   the meta row's 8px gap — no own margin. Tabular numerals so 2/2-digit
-   date components line up with the "Subscription" badge metrics. */
-
-/* Tile-scoped action footer. Right-aligned so action buttons hug the
-   bottom-right corner, balancing the top-right Activate button visually.
-   Wraps when the tile is narrow so 4-button rows (Usage / Re-auth / Update
-   / Remove) don't overflow. Soft top separator visually grounds the actions
-   as the "what you can do" zone. */
-.key-card .td-actions {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-border-light);
-  margin-top: auto;
 }

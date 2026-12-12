@@ -12,7 +12,7 @@ export function SetupGuideSection({ guideShown, handleToggleSetupGuide }: SetupG
 
   return (
     <TkSection
-      className="tk-settings-section settings-section-setup-guide"
+      className="settings-section-setup-guide"
       data-tutorial-id="settings-setup-guide"
       headingLevel={2}
       title={t("settings.setupGuide.title")}

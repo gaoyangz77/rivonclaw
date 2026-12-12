@@ -1,7 +1,6 @@
-import { TkPrivate } from "../design-system/index.js";
+import { TkPrivate, TkProductLine, tkProductLineText } from "../design-system/index.js";
 import { ShopIcon } from "../icons.js";
 import { RemoteMediaImage } from "../images/RemoteMediaImage.js";
-import "./CompactProductField.css";
 
 export interface CompactProductFieldProps {
   title?: string | null;
@@ -33,43 +32,40 @@ export function CompactProductField({
   const more = Math.max(0, extraSkuCount ?? sellerSkus.length - 1);
 
   return (
-    <div className="commerce-compact-product-field">
-      <span className="commerce-compact-product-field-media" aria-hidden="true">
-        {imageUrl ? (
+    <TkProductLine
+      size="sm"
+      className="commerce-compact-product-field"
+      media={
+        imageUrl ? (
           <RemoteMediaImage sourceUrl={imageUrl} alt="" loading="lazy" sensitive />
         ) : (
           <ShopIcon />
-        )}
-      </span>
-      <span className="commerce-compact-product-field-copy">
-        {sku ? (
-          <span className="commerce-compact-product-field-primary">
-            <small className="sr-only">{skuLabel}</small>
-            <TkPrivate
-              as="span"
-              className="commerce-compact-product-field-sku"
-              title={sellerSkus.join(" · ")}
-            >
-              {sku}
-            </TkPrivate>
-            {more > 0 ? <small>+{more}</small> : null}
-          </span>
-        ) : null}
-        {name ? (
-          <TkPrivate as="span" className="commerce-compact-product-field-name" title={name}>
-            {name}
+        )
+      }
+    >
+      {sku ? (
+        <span className={tkProductLineText.primary}>
+          <small className="sr-only">{skuLabel}</small>
+          <TkPrivate as="span" className={tkProductLineText.sku} title={sellerSkus.join(" · ")}>
+            {sku}
           </TkPrivate>
-        ) : null}
-        {!sku && productId ? (
-          <span className="commerce-compact-product-field-id" title={productId}>
-            {productIdLabel ? `${productIdLabel} · ` : ""}
-            {productId}
-          </span>
-        ) : null}
-        {!sku && !name && !productId ? (
-          <span className="commerce-compact-product-field-name">{emptyTitle}</span>
-        ) : null}
-      </span>
-    </div>
+          {more > 0 ? <small className={tkProductLineText.count}>+{more}</small> : null}
+        </span>
+      ) : null}
+      {name ? (
+        <TkPrivate as="span" className={tkProductLineText.name} title={name}>
+          {name}
+        </TkPrivate>
+      ) : null}
+      {!sku && productId ? (
+        <span className={tkProductLineText.name} title={productId}>
+          {productIdLabel ? `${productIdLabel} · ` : ""}
+          {productId}
+        </span>
+      ) : null}
+      {!sku && !name && !productId ? (
+        <span className={tkProductLineText.name}>{emptyTitle}</span>
+      ) : null}
+    </TkProductLine>
   );
 }

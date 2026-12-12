@@ -18,7 +18,7 @@ import {
   TkFormStack,
   TkLoadingState,
 } from "../design-system/Primitives.js";
-import { TkCluster } from "../design-system/Cluster.js";
+import { TkLinkBox, TkNumberedStep } from "../design-system/NumberedStep.js";
 import { TkText } from "../design-system/Text.js";
 
 interface ConnectShopModalProps {
@@ -157,34 +157,25 @@ export function ConnectShopModal({
       ) : (
         <>
           <TkModalBody className="oauth-flow" data-tutorial-id="shops-oauth-flow">
-            <div className="oauth-flow-step">
-              <span className="oauth-flow-step-num">1</span>
-              <span className="oauth-flow-step-text">{t("ecommerce.addShopModal.authLink")}</span>
-            </div>
-            <div className="auth-link-box">
-              <div className="auth-link-url-row">
-                <div className="auth-link-url">{oauthAuthUrl}</div>
-                <TkCluster justify="end">
-                  <TkButton
-                    variant="ghost"
-                    size="sm"
-                    leadingIcon={linkCopied ? <CheckIcon /> : <CopyIcon />}
-                    onClick={onCopyAuthUrl}
-                  >
-                    {linkCopied
-                      ? t("ecommerce.addShopModal.copySuccess")
-                      : t("ecommerce.addShopModal.copyButton")}
-                  </TkButton>
-                </TkCluster>
-              </div>
-            </div>
+            <TkNumberedStep number={1}>{t("ecommerce.addShopModal.authLink")}</TkNumberedStep>
+            <TkLinkBox
+              actions={
+                <TkButton
+                  variant="ghost"
+                  size="sm"
+                  leadingIcon={linkCopied ? <CheckIcon /> : <CopyIcon />}
+                  onClick={onCopyAuthUrl}
+                >
+                  {linkCopied
+                    ? t("ecommerce.addShopModal.copySuccess")
+                    : t("ecommerce.addShopModal.copyButton")}
+                </TkButton>
+              }
+            >
+              {oauthAuthUrl}
+            </TkLinkBox>
             <TkAlert tone="info">{t("ecommerce.addShopModal.tooltip")}</TkAlert>
-            <div className="oauth-flow-step">
-              <span className="oauth-flow-step-num">2</span>
-              <span className="oauth-flow-step-text">
-                {t("ecommerce.addShopModal.waitingAuth")}
-              </span>
-            </div>
+            <TkNumberedStep number={2}>{t("ecommerce.addShopModal.waitingAuth")}</TkNumberedStep>
             <TkLoadingState size="inline" label={t("ecommerce.addShopModal.waitingAuth")} />
           </TkModalBody>
           <TkModalFooter

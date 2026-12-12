@@ -18,7 +18,7 @@ export function AutoLaunchSection({
 
   return (
     <TkSection
-      className="tk-settings-section settings-section-auto-launch"
+      className="settings-section-auto-launch"
       data-tutorial-id="settings-auto-launch"
       headingLevel={2}
       title={t("settings.autoLaunch.title")}

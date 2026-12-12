@@ -50,6 +50,7 @@ import {
   TK_CHART_COLOR,
   TkChartShareBar,
   TkChartSwatch,
+  TkChartTooltip,
 } from "../../components/design-system/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useWorkspaceTab, useWorkspaceViewWriter } from "../../lib/workspace-tab-context.js";
@@ -846,20 +847,14 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                               content={({ active, label, payload }) => {
                                 if (!active || !payload?.length) return null;
                                 return (
-                                  <TkPanel variant="raised" padding="sm" className="cs-chart-tooltip">
-                                    {label != null ? <strong>{String(label)}</strong> : null}
-                                    {payload.map((entry, index) => (
-                                      <div
-                                        className="cs-chart-tooltip-row"
-                                        key={`${String(entry.name ?? "series")}:${index}`}
-                                      >
-                                        <TkText tone="secondary" size="supporting">
-                                          {String(entry.name ?? "")}
-                                        </TkText>
-                                        <strong>{formatMetricValue(metric, Number(entry.value))}</strong>
-                                      </div>
-                                    ))}
-                                  </TkPanel>
+                                  <TkChartTooltip
+                                    title={label != null ? String(label) : undefined}
+                                    rows={payload.map((entry, index) => ({
+                                      key: `${String(entry.name ?? "series")}:${index}`,
+                                      label: String(entry.name ?? ""),
+                                      value: formatMetricValue(metric, Number(entry.value)),
+                                    }))}
+                                  />
                                 );
                               }}
                             />

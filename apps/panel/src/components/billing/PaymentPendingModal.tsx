@@ -5,7 +5,14 @@ import { observer } from "mobx-react-lite";
 import { TkModal as Modal, TkModalBody, TkModalFooter } from "../design-system/Overlays.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { billingEnumLabel } from "./billing-labels.js";
-import { TkAlert, TkButton } from "../design-system/index.js";
+import {
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkQrImage,
+  TkText,
+  type TkBadgeTone,
+} from "../design-system/index.js";
 
 interface PaymentPendingModalProps {
   paymentId: string | null;
@@ -13,11 +20,11 @@ interface PaymentPendingModalProps {
   onSuccessComplete?: () => void;
 }
 
-function paymentBadgeClass(status: string): string {
-  if (status === "SUCCEEDED") return "badge badge-success";
-  if (status === "PENDING" || status === "REQUIRES_PAYMENT") return "badge badge-warning";
-  if (status === "FAILED" || status === "CANCELED") return "badge badge-danger";
-  return "badge badge-muted";
+function paymentBadgeTone(status: string): TkBadgeTone {
+  if (status === "SUCCEEDED") return "success";
+  if (status === "PENDING" || status === "REQUIRES_PAYMENT") return "warning";
+  if (status === "FAILED" || status === "CANCELED") return "danger";
+  return "neutral";
 }
 
 export const PaymentPendingModal = observer(function PaymentPendingModal({
@@ -181,33 +188,31 @@ export const PaymentPendingModal = observer(function PaymentPendingModal({
         <>
           <TkModalBody className="payment-pending-body">
             <div className="payment-pending-summary">
-              <span className={paymentBadgeClass(status ?? "")}>
+              <TkBadge tone={paymentBadgeTone(status ?? "")}>
                 {billingEnumLabel(t, "paymentStatus", status)}
-              </span>
-              <span>{subject}</span>
+              </TkBadge>
+              <TkText strong>{subject}</TkText>
             </div>
 
             {isStripe && (
-              <div className="payment-pending-copy">{t("billing.paymentPending.stripeHelp")}</div>
+              <TkText as="div" tone="secondary" size="supporting">
+                {t("billing.paymentPending.stripeHelp")}
+              </TkText>
             )}
 
             {isLakala && (
               <div className="payment-qr-wrap">
-                {qrDataUrl ? (
-                  <img
-                    className="payment-qr-image"
-                    src={qrDataUrl}
-                    alt={t("billing.paymentPending.qrAlt")}
-                  />
-                ) : qrSource ? (
-                  <div className="payment-qr-placeholder">{t("common.loading")}</div>
-                ) : (
-                  <div className="payment-qr-placeholder">
-                    {t("billing.paymentPending.qrUnavailable")}
-                  </div>
-                )}
+                <TkQrImage
+                  src={qrDataUrl}
+                  alt={t("billing.paymentPending.qrAlt")}
+                  placeholder={
+                    qrSource ? t("common.loading") : t("billing.paymentPending.qrUnavailable")
+                  }
+                />
                 {!qrSource && <TkAlert tone="danger">{t("billing.errors.missingQrCode")}</TkAlert>}
-                <div className="payment-pending-copy">{t("billing.paymentPending.lakalaHelp")}</div>
+                <TkText as="div" tone="secondary" size="supporting">
+                  {t("billing.paymentPending.lakalaHelp")}
+                </TkText>
               </div>
             )}
 
@@ -218,14 +223,11 @@ export const PaymentPendingModal = observer(function PaymentPendingModal({
             )}
 
             {succeeded && (
-              <div className="payment-success-box">
-                <strong>{t("billing.paymentPending.success")}</strong>
-                <span>
-                  {finalizing
-                    ? t("billing.paymentPending.successCountdown", { count: autoCloseSeconds ?? 5 })
-                    : t("billing.paymentPending.successClosing")}
-                </span>
-              </div>
+              <TkAlert tone="success" title={t("billing.paymentPending.success")}>
+                {finalizing
+                  ? t("billing.paymentPending.successCountdown", { count: autoCloseSeconds ?? 5 })
+                  : t("billing.paymentPending.successClosing")}
+              </TkAlert>
             )}
           </TkModalBody>
           <TkModalFooter

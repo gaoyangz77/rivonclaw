@@ -707,7 +707,7 @@ describe("Creator Detail scope integration", () => {
     ];
     render(view("creator", "activity"));
 
-    const metas = [...document.querySelectorAll(".affiliate-timeline-meta")].map(
+    const metas = [...document.querySelectorAll(".tk-v1-lane-meta")].map(
       (node) => node.firstElementChild?.textContent ?? "",
     );
     expect(metas).toEqual([
@@ -1218,7 +1218,7 @@ describe("creator translation before sending", () => {
     fireEvent.click(within(document.querySelector('.custom-select-dropdown') as HTMLElement).getByRole("option", { name: label }));
     const composer = document.querySelector('.affiliate-message-composer-text textarea')!;
     fireEvent.change(composer, { target: { value: "你好" } });
-    if (channel === "EMAIL") fireEvent.change(document.querySelector('.affiliate-message-composer-subject')!, { target: { value: "原始主题" } });
+    if (channel === "EMAIL") fireEvent.change(document.querySelector('.affiliate-message-composer-subject input')!, { target: { value: "原始主题" } });
     await translate();
     expect(state.entityStore.messageTranslation.translate.mock.calls[0][0]).toMatchObject({ samples: ["Hola"], fallbackLanguage: "es" });
     fireEvent.click(within(preview()).getByRole("button", { name: "发送译文" }));

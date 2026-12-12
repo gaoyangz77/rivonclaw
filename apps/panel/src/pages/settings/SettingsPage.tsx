@@ -30,14 +30,14 @@ export const SettingsPage = observer(function SettingsPage() {
   const desktop = hostSupports("desktopSettings");
 
   return (
-    <TkPageFrame className="tk-v1-settings-page" data-tutorial-id="settings-page">
+    <TkPageFrame className="settings-page" data-tutorial-id="settings-page">
       <TkPageHeader
         className="tk-settings-page-header"
         title={t("settings.title")}
         description={t("settings.description")}
       />
 
-      <div className="tk-settings-stack">
+      <div className="settings-stack">
         {desktop && (
           <AgentSettingsSection
             saving={toggles.saving}

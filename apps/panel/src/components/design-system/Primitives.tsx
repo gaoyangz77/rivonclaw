@@ -257,15 +257,25 @@ export function TkPanelFooter({
 export interface TkStackProps extends HTMLAttributes<HTMLDivElement> {
   /** `md` (default) is the page's own gap between sections; `sm` and `lg` are for tighter or looser groups. */
   gap?: "sm" | "md" | "lg";
+  /** A hairline and the same gap above every item after the first (a few accounts in one table cell). */
+  divided?: boolean;
 }
 
 /**
  * A column of page sections that share one wrapper (a tab panel's content): they keep the gap the
  * page gives its own sections. For fields in a form use `TkFormStack`.
  */
-export function TkStack({ gap = "md", className, children, ...props }: TkStackProps) {
+export function TkStack({ gap = "md", divided = false, className, children, ...props }: TkStackProps) {
   return (
-    <div className={cx("tk-v1-stack", gap !== "md" && `tk-v1-stack-${gap}`, className)} {...props}>
+    <div
+      className={cx(
+        "tk-v1-stack",
+        gap !== "md" && `tk-v1-stack-${gap}`,
+        divided && "tk-v1-stack-divided",
+        className,
+      )}
+      {...props}
+    >
       {children}
     </div>
   );
@@ -383,8 +393,19 @@ export const TkToolbar = forwardRef<HTMLDivElement, TkToolbarProps>(function TkT
 
 export interface TkTableFrameProps extends HTMLAttributes<HTMLDivElement> {
   compact?: boolean;
+  /**
+   * With `compact`: also trims the inline padding of every cell from 12px to 8px and sets the header
+   * labels at the 12px micro size, for a wide list a seller scans across (the samples queue), so more
+   * columns fit before the frame scrolls sideways.
+   */
+  dense?: boolean;
   /** Keep every cell on one line; the frame scrolls sideways instead (a spreadsheet preview). */
   nowrap?: boolean;
+  /**
+   * The header row stays at the top while the rows scroll. Give the frame a height cap (`max-height`
+   * from the page's own layout class) for it to have something to scroll.
+   */
+  stickyHeader?: boolean;
   variant?: "standalone" | "embedded";
   /**
    * The table is refreshing and its rows are about to change (README 6.6): the body rows dim, a thin
@@ -395,7 +416,17 @@ export interface TkTableFrameProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const TkTableFrame = forwardRef<HTMLDivElement, TkTableFrameProps>(function TkTableFrame(
-  { compact = false, nowrap = false, variant = "standalone", busy = false, className, children, ...props },
+  {
+    compact = false,
+    dense = false,
+    nowrap = false,
+    stickyHeader = false,
+    variant = "standalone",
+    busy = false,
+    className,
+    children,
+    ...props
+  },
   ref,
 ) {
   return (
@@ -405,7 +436,9 @@ export const TkTableFrame = forwardRef<HTMLDivElement, TkTableFrameProps>(functi
         "tk-v1-table-frame",
         `tk-v1-table-frame-${variant}`,
         compact && "tk-v1-table-compact",
+        dense && "tk-v1-table-dense",
         nowrap && "tk-v1-table-nowrap",
+        stickyHeader && "tk-v1-table-sticky-header",
         busy && "tk-v1-table-frame-busy",
         className,
       )}
@@ -447,12 +480,14 @@ export interface TkInteractiveTableRowProps extends Omit<
   disabled?: boolean;
   /** Tint the row (a record the seller just created) until the page stops asking for it. */
   highlighted?: boolean;
+  /** The row belongs to a group row above it (a shop under its collection): a guide line leads to it (README 6.73). */
+  child?: boolean;
 }
 
 /** Clickable record row that preserves native table semantics and ignores nested controls. */
 export const TkInteractiveTableRow = forwardRef<HTMLTableRowElement, TkInteractiveTableRowProps>(
   function TkInteractiveTableRow(
-    { onActivate, disabled = false, highlighted = false, className, ...props },
+    { onActivate, disabled = false, highlighted = false, child = false, className, ...props },
     ref,
   ) {
     return (
@@ -462,7 +497,7 @@ export const TkInteractiveTableRow = forwardRef<HTMLTableRowElement, TkInteracti
         tabIndex={disabled ? undefined : 0}
         aria-disabled={disabled || undefined}
         data-highlighted={highlighted ? "true" : undefined}
-        className={cx(!disabled && "tk-v1-table-row-action", className)}
+        className={cx(!disabled && "tk-v1-table-row-action", child && "tk-v1-table-child-row", className)}
         onClick={(event) => {
           if (
             disabled ||
@@ -506,6 +541,11 @@ interface TkButtonOwnProps {
   size?: TkButtonSize;
   leadingIcon?: ReactNode;
   /**
+   * A pill that floats over the content on a shadow, for the one action that follows the reader
+   * ("Back to top"). Place it with `position: fixed` from the page; the look is the part's.
+   */
+  floating?: boolean;
+  /**
    * Small `TkBadge` counts after the label, inside the one button ("View the list ✓12 ✕2"): one
    * click target and one `aria-expanded`, not a button with a row of badges beside it. They are
    * decoration for the eye (`aria-hidden`), so the label or the button's `title` must say what
@@ -536,8 +576,19 @@ function mergeRel(rel: string | undefined) {
     .join(" ");
 }
 
-function buttonClasses(variant: TkButtonVariant, size: TkButtonSize, className?: string) {
-  return cx("tk-v1-button", `tk-v1-button-${variant}`, `tk-v1-button-${size}`, className);
+function buttonClasses(
+  variant: TkButtonVariant,
+  size: TkButtonSize,
+  className?: string,
+  floating?: boolean,
+) {
+  return cx(
+    "tk-v1-button",
+    `tk-v1-button-${variant}`,
+    `tk-v1-button-${size}`,
+    floating && "tk-v1-button-floating",
+    className,
+  );
 }
 
 const TkButtonControl = forwardRef<HTMLButtonElement, TkButtonProps>(function TkButtonControl(
@@ -546,6 +597,7 @@ const TkButtonControl = forwardRef<HTMLButtonElement, TkButtonProps>(function Tk
     size = "md",
     loading = false,
     leadingIcon,
+    floating,
     badges,
     className,
     children,
@@ -558,7 +610,7 @@ const TkButtonControl = forwardRef<HTMLButtonElement, TkButtonProps>(function Tk
   return (
     <button
       ref={ref}
-      className={buttonClasses(variant, size, className)}
+      className={buttonClasses(variant, size, className, floating)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       type={type}
@@ -581,6 +633,7 @@ const TkButtonAnchor = forwardRef<HTMLAnchorElement, TkButtonAnchorProps>(functi
     variant = "secondary",
     size = "md",
     leadingIcon,
+    floating,
     badges,
     className,
     children,
@@ -596,7 +649,7 @@ const TkButtonAnchor = forwardRef<HTMLAnchorElement, TkButtonAnchorProps>(functi
   return (
     <a
       ref={ref}
-      className={buttonClasses(variant, size, className)}
+      className={buttonClasses(variant, size, className, floating)}
       href={disabled ? undefined : href}
       role={disabled ? "link" : undefined}
       aria-disabled={disabled || undefined}
@@ -676,6 +729,43 @@ export const TkIconButton = forwardRef<HTMLButtonElement, TkIconButtonProps>(fun
       {children}
       {loading ? <ButtonSpinner /> : null}
     </button>
+  );
+});
+
+export interface TkIconLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children"> {
+  label: string;
+  href: string;
+  variant?: Exclude<TkButtonVariant, "link">;
+  size?: TkButtonSize;
+  children: ReactNode;
+}
+
+/**
+ * The icon-only action that goes to another address (README 6.1): an `<a>` with the `TkIconButton`
+ * look, named by `label`. `target="_blank"` always gets `rel="noopener noreferrer"`.
+ */
+export const TkIconLink = forwardRef<HTMLAnchorElement, TkIconLinkProps>(function TkIconLink(
+  { label, variant = "secondary", size = "md", className, children, title, target, rel, ...props },
+  ref,
+) {
+  return (
+    <a
+      ref={ref}
+      className={cx(
+        "tk-v1-button",
+        `tk-v1-button-${variant}`,
+        `tk-v1-button-${size}`,
+        "tk-v1-icon-button",
+        className,
+      )}
+      aria-label={label}
+      title={title ?? label}
+      target={target}
+      rel={target === "_blank" ? mergeRel(rel) : rel}
+      {...props}
+    >
+      {children}
+    </a>
   );
 });
 

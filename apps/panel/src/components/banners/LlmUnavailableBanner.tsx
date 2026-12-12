@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { TkBanner } from "../design-system/index.js";
 
 interface LlmUnavailableBannerProps {
   show: boolean;
@@ -9,11 +10,13 @@ export function LlmUnavailableBanner({ show }: LlmUnavailableBannerProps) {
   if (!show) return null;
 
   return (
-    <div className="warning-banner customer-service-routing-banner" role="alert">
-      <span className="customer-service-routing-banner-title">
-        {t("ecommerce.llmUnavailableTitle")}
-      </span>
+    <TkBanner
+      tone="warning"
+      role="alert"
+      className="customer-service-routing-banner"
+      title={t("ecommerce.llmUnavailableTitle")}
+    >
       <span>{t("ecommerce.llmUnavailableBody")}</span>
-    </div>
+    </TkBanner>
   );
 }

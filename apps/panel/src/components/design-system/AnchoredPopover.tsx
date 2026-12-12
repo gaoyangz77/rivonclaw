@@ -8,9 +8,19 @@ function cx(...values: Array<string | false | null | undefined>) {
 
 export type TkAnchoredPopoverWidth = "sm" | "md" | "lg";
 
+/**
+ * Which anchor name a popover hangs from. Every kind has its own `anchor-name` / `position-anchor`
+ * pair in `styles/anchored-popover.css`, so popovers in one pane never meet each other without
+ * relying on `anchor-scope` (Chrome and Edge 125 to 130 anchor but do not scope). Two popovers that
+ * can be on the page at once must use different kinds; a new kind needs a new CSS pair.
+ */
+export type TkAnchoredPopoverAnchor = "order" | "coupon" | "details";
+
 export interface TkAnchoredPopoverProps extends HTMLAttributes<HTMLDivElement> {
   /** The button that opens it. The popover hangs from this element's bottom-right corner. */
   trigger: ReactNode;
+  /** The anchor kind (see `TkAnchoredPopoverAnchor`): one per popover that shares a pane with others. */
+  anchor: TkAnchoredPopoverAnchor;
   open: boolean;
   /** `sm` 300px (a few facts), `md` 560px (a list to act on), `lg` 640px (a record with sections). */
   width?: TkAnchoredPopoverWidth;
@@ -23,18 +33,20 @@ export interface TkAnchoredPopoverProps extends HTMLAttributes<HTMLDivElement> {
  * the coupons to send, the facts of a conversation. It reaches from just under the trigger to the
  * bottom of the pane, so it never leaves it at any window height; the body scrolls. The page owns
  * the open state and closing (outside click, Escape); the part owns the look and the anchoring.
- * Put it in a `position: relative` pane and keep its wrapper unpositioned. For a menu of actions
+ * Put it in a `position: relative` pane and keep its wrapper unpositioned. Give each popover of a
+ * pane its own `anchor` kind. For a menu of actions
  * use `TkMenu`; for a short hint `TkPopover`.
  */
 export const TkAnchoredPopover = forwardRef<HTMLDivElement, TkAnchoredPopoverProps>(
   function TkAnchoredPopover(
-    { trigger, open, width = "md", className, children, ...props },
+    { trigger, anchor, open, width = "md", className, children, ...props },
     ref,
   ) {
     return (
       <div
         ref={ref}
         className={cx("tk-v1-anchored", className)}
+        data-anchor={anchor}
         data-open={open ? "true" : undefined}
         {...props}
       >

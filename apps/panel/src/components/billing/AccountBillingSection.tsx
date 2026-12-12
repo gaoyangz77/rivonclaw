@@ -9,7 +9,6 @@ import type {
   Shop,
 } from "@rivonclaw/core/models";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import { ChevronRightIcon } from "../icons.js";
 import { ShopServiceCheckoutModal } from "./ShopServiceCheckoutModal.js";
 import { AccountServiceMembershipStatus } from "./AccountServiceMembershipStatus.js";
 import { TkButton, TkConfirmDialog as ConfirmDialog, TkProgress } from "../design-system/index.js";
@@ -43,12 +42,26 @@ import {
 import panelI18n from "../../i18n/index.js";
 import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
 import {
+  TkActionTile,
+  TkActionZone,
   TkAlert,
+  TkBadge,
+  type TkBadgeTone,
+  TkCluster,
+  TkFactTile,
+  TkFormGroup,
+  TkFormStack,
+  TkIconButton,
+  TkInset,
+  TkNestedGroup,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkPrivate,
+  TkStack,
   TkTableFrame,
+  TkText,
+  TkTurnChevron,
 } from "../design-system/index.js";
 
 type ShopServiceKey = "customerService" | "inventory" | "affiliate";
@@ -118,37 +131,49 @@ function subscriptionAmount(subscription: BillingEntitlementStatus["subscription
     : null;
 }
 
-function entitlementBadgeClass(entitlement: BillingEntitlementStatus | null): string {
-  if (entitlement?.allowed) return "badge badge-active";
-  if (entitlement?.code === "PAYMENT_REQUIRED") return "badge badge-warning";
-  return "badge badge-muted";
+function entitlementBadgeTone(entitlement: BillingEntitlementStatus | null): TkBadgeTone {
+  if (entitlement?.allowed) return "success";
+  if (entitlement?.code === "PAYMENT_REQUIRED") return "warning";
+  return "neutral";
 }
 
-function paymentBadgeClass(status: string): string {
-  if (status === "SUCCEEDED") return "badge badge-success";
-  if (status === "PENDING" || status === "REQUIRES_PAYMENT") return "badge badge-warning";
-  if (status === "FAILED" || status === "CANCELED") return "badge badge-danger";
-  return "badge badge-muted";
+function paymentBadgeTone(status: string): TkBadgeTone {
+  if (status === "SUCCEEDED") return "success";
+  if (status === "PENDING" || status === "REQUIRES_PAYMENT") return "warning";
+  if (status === "FAILED" || status === "CANCELED") return "danger";
+  return "neutral";
+}
+
+function BillingEmpty({ children }: { children: ReactNode }) {
+  return (
+    <TkInset padding="lg">
+      <TkText tone="secondary" size="supporting">
+        {children}
+      </TkText>
+    </TkInset>
+  );
 }
 
 function UsageList({ entitlement }: { entitlement: BillingEntitlementStatus | null }) {
   const { t } = useTranslation();
   if (!entitlement?.usage.length) {
-    return <span className="billing-muted">{t("billing.noUsage")}</span>;
+    return (
+      <TkText tone="muted" size="micro">
+        {t("billing.noUsage")}
+      </TkText>
+    );
   }
 
   return (
     <div className="billing-usage-list">
       {sortUsageWindows(entitlement.usage).map((usage) => (
-        <div key={`${usage.metric}:${usage.window}`} className="billing-usage-card">
-          <div className="billing-usage-card-head">
-            <span className="billing-usage-name">
+        <TkInset key={`${usage.metric}:${usage.window}`} className="billing-usage-card">
+          <TkCluster justify="between" nowrap>
+            <TkText strong size="supporting">
               {billingEnumLabel(t, "usageMetric", usage.metric)}
-            </span>
-            <span className="badge badge-muted">
-              {billingEnumLabel(t, "usageWindow", usage.window)}
-            </span>
-          </div>
+            </TkText>
+            <TkBadge tone="neutral">{billingEnumLabel(t, "usageWindow", usage.window)}</TkBadge>
+          </TkCluster>
           <TkProgress
             label={billingEnumLabel(t, "usageMetric", usage.metric)}
             hideLabel
@@ -159,22 +184,17 @@ function UsageList({ entitlement }: { entitlement: BillingEntitlementStatus | nu
               percent: usagePercentLabel(usage.remainingPercent),
             })}
           />
-          <div className="billing-muted">
+          <TkText tone="muted" size="micro">
             {t("account.quotaRefreshAt", { time: formatDateTime(usage.refreshAt) })}
-          </div>
-        </div>
+          </TkText>
+        </TkInset>
       ))}
     </div>
   );
 }
 
 function BillingMetaItem({ label, value }: { label: string; value: string | null | undefined }) {
-  return (
-    <div className="billing-meta-item">
-      <span className="billing-meta-label">{label}</span>
-      <span className="billing-meta-value">{value || "-"}</span>
-    </div>
-  );
+  return <TkFactTile label={label} value={value} />;
 }
 
 function AccountSubscriptionDetailModal({
@@ -253,38 +273,36 @@ function AccountSubscriptionDetailModal({
         </div>
         {(subscription?.cancelAtPeriodEnd ||
           subscription?.renewalMode === GQL.BillingRenewalMode.NonRenewing) && (
-          <div className="billing-renewal-warning">{t("billing.cancelAtPeriodEnd")}</div>
+          <TkAlert tone="warning">{t("billing.cancelAtPeriodEnd")}</TkAlert>
         )}
         {onExtendPrepaid && (
-          <div className="billing-action-zone">
-            <div>
-              <strong>{t("billing.extendPrepaidTitle")}</strong>
-              <span>
-                {t("billing.renewSubscriptionMessage", {
-                  date: formatDateTime(subscription?.currentPeriodEnd),
-                })}
-              </span>
-            </div>
-            <TkButton type="button" variant="primary" onClick={onExtendPrepaid}>
-              {t("billing.extendPrepaid")}
-            </TkButton>
-          </div>
+          <TkActionZone
+            title={t("billing.extendPrepaidTitle")}
+            description={t("billing.renewSubscriptionMessage", {
+              date: formatDateTime(subscription?.currentPeriodEnd),
+            })}
+            action={
+              <TkButton type="button" variant="primary" onClick={onExtendPrepaid}>
+                {t("billing.extendPrepaid")}
+              </TkButton>
+            }
+          />
         )}
         {onManagePaymentMethod && (
-          <div className="billing-action-zone">
-            <div>
-              <strong>{t("billing.managePaymentMethod")}</strong>
-              <span>{t("billing.managePaymentMethodMessage")}</span>
-            </div>
-            <TkButton
-              type="button"
-              variant="secondary"
-              onClick={() => handleManagePaymentMethod().catch(() => {})}
-              disabled={portalPending}
-            >
-              {portalPending ? t("common.loading") : t("billing.changePaymentMethod")}
-            </TkButton>
-          </div>
+          <TkActionZone
+            title={t("billing.managePaymentMethod")}
+            description={t("billing.managePaymentMethodMessage")}
+            action={
+              <TkButton
+                type="button"
+                variant="secondary"
+                onClick={() => handleManagePaymentMethod().catch(() => {})}
+                disabled={portalPending}
+              >
+                {portalPending ? t("common.loading") : t("billing.changePaymentMethod")}
+              </TkButton>
+            }
+          />
         )}
         {portalError && (
           <TkAlert tone="danger">
@@ -292,19 +310,18 @@ function AccountSubscriptionDetailModal({
           </TkAlert>
         )}
         {onCancelSubscription && (
-          <div className="billing-danger-zone">
-            <div>
-              <strong>{t("billing.cancelSubscriptionTitle")}</strong>
-              <span>
-                {t("billing.cancelSubscriptionMessage", {
-                  date: formatDateTime(subscription?.currentPeriodEnd),
-                })}
-              </span>
-            </div>
-            <TkButton type="button" variant="danger" onClick={onCancelSubscription}>
-              {t("billing.cancelSubscription")}
-            </TkButton>
-          </div>
+          <TkActionZone
+            tone="danger"
+            title={t("billing.cancelSubscriptionTitle")}
+            description={t("billing.cancelSubscriptionMessage", {
+              date: formatDateTime(subscription?.currentPeriodEnd),
+            })}
+            action={
+              <TkButton type="button" variant="danger" onClick={onCancelSubscription}>
+                {t("billing.cancelSubscription")}
+              </TkButton>
+            }
+          />
         )}
       </div>
     </Modal>
@@ -411,23 +428,21 @@ function EntitlementSummary({
     >
       <div className="billing-tile-head">
         <div className="billing-tile-copy">
-          <span className="billing-tile-title">{title}</span>
-          <div className="billing-tile-subtitle">
+          <TkText strong size="lead" breakAnywhere>
+            {title}
+          </TkText>
+          <TkText tone="muted" size="micro">
             {subscription?.planId
               ? billingEnumLabel(t, "subscriptionStatus", subscription.status)
               : t("billing.accountAiDescription")}
-          </div>
+          </TkText>
         </div>
         <div className="billing-tile-status">
-          <span
-            className={
-              hasAccountSubscription ? entitlementBadgeClass(entitlement) : "badge badge-muted"
-            }
-          >
+          <TkBadge tone={hasAccountSubscription ? entitlementBadgeTone(entitlement) : "neutral"}>
             {hasAccountSubscription
               ? entitlementStatusLabel(t, entitlement)
               : t("billing.notSubscribed")}
-          </span>
+          </TkBadge>
         </div>
       </div>
       {hasAccountSubscription && (
@@ -461,18 +476,20 @@ function EntitlementSummary({
         </div>
       )}
       {showRenewalReminder && (
-        <div className="billing-renewal-warning">
+        <TkAlert tone="warning" className="billing-renewal-reminder">
           {t("billing.renewalReminder", {
             date: formatDateTime(subscription?.currentPeriodEnd),
           })}
-        </div>
+        </TkAlert>
       )}
       {hasAccountSubscription && <UsageList entitlement={entitlement} />}
       {accountLlm && (
-        <div className="billing-account-actions">
+        <TkCluster gap="md" justify="end" className="billing-account-actions">
           {(subscription?.cancelAtPeriodEnd ||
             subscription?.renewalMode === GQL.BillingRenewalMode.NonRenewing) && (
-            <span className="billing-warning-text">{t("billing.cancelAtPeriodEnd")}</span>
+            <TkText tone="warning" strong>
+              {t("billing.cancelAtPeriodEnd")}
+            </TkText>
           )}
           {hasAccountSubscription && !canExtendPrepaid && (
             <TkButton variant="secondary" onClick={() => setDetailModalOpen(true)}>
@@ -480,7 +497,7 @@ function EntitlementSummary({
             </TkButton>
           )}
           {!canOpenAccountPlanPicker ? (
-            <span className="badge badge-muted">{t("billing.highestPlan")}</span>
+            <TkBadge tone="neutral">{t("billing.highestPlan")}</TkBadge>
           ) : (
             <TkButton
               variant="primary"
@@ -519,7 +536,7 @@ function EntitlementSummary({
               {t("billing.upgradeAccountPlan")}
             </TkButton>
           )}
-        </div>
+        </TkCluster>
       )}
       {accountLlm && (
         <>
@@ -701,45 +718,43 @@ function ShopServiceDetailModal({
         </div>
         {(subscription?.cancelAtPeriodEnd ||
           subscription?.renewalMode === GQL.BillingRenewalMode.NonRenewing) && (
-          <div className="billing-renewal-warning">{t("billing.cancelAtPeriodEnd")}</div>
+          <TkAlert tone="warning">{t("billing.cancelAtPeriodEnd")}</TkAlert>
         )}
         {(canExtendPrepaid || canResumeSubscription) &&
           serviceKey &&
           entitlement &&
           onExtendPrepaid && (
-            <div className="billing-action-zone">
-              <div>
-                <strong>{t("billing.extendPrepaidTitle")}</strong>
-                <span>
-                  {t("billing.renewSubscriptionMessage", {
-                    date: formatDateTime(subscription.currentPeriodEnd),
-                  })}
-                </span>
-              </div>
-              <TkButton
-                type="button"
-                variant="primary"
-                onClick={() => onExtendPrepaid(serviceKey, entitlement)}
-              >
-                {t("billing.extendPrepaid")}
-              </TkButton>
-            </div>
+            <TkActionZone
+              title={t("billing.extendPrepaidTitle")}
+              description={t("billing.renewSubscriptionMessage", {
+                date: formatDateTime(subscription.currentPeriodEnd),
+              })}
+              action={
+                <TkButton
+                  type="button"
+                  variant="primary"
+                  onClick={() => onExtendPrepaid(serviceKey, entitlement)}
+                >
+                  {t("billing.extendPrepaid")}
+                </TkButton>
+              }
+            />
           )}
         {canManagePaymentMethod && onManagePaymentMethod && (
-          <div className="billing-action-zone">
-            <div>
-              <strong>{t("billing.managePaymentMethod")}</strong>
-              <span>{t("billing.managePaymentMethodMessage")}</span>
-            </div>
-            <TkButton
-              type="button"
-              variant="secondary"
-              onClick={() => handleManagePaymentMethod().catch(() => {})}
-              disabled={portalPending}
-            >
-              {portalPending ? t("common.loading") : t("billing.changePaymentMethod")}
-            </TkButton>
-          </div>
+          <TkActionZone
+            title={t("billing.managePaymentMethod")}
+            description={t("billing.managePaymentMethodMessage")}
+            action={
+              <TkButton
+                type="button"
+                variant="secondary"
+                onClick={() => handleManagePaymentMethod().catch(() => {})}
+                disabled={portalPending}
+              >
+                {portalPending ? t("common.loading") : t("billing.changePaymentMethod")}
+              </TkButton>
+            }
+          />
         )}
         {portalError && (
           <TkAlert tone="danger">
@@ -747,23 +762,22 @@ function ShopServiceDetailModal({
           </TkAlert>
         )}
         {canCancelSubscription && onCancelSubscription && (
-          <div className="billing-danger-zone">
-            <div>
-              <strong>{t("billing.cancelSubscriptionTitle")}</strong>
-              <span>
-                {t("billing.cancelSubscriptionMessage", {
-                  date: formatDateTime(subscription.currentPeriodEnd),
-                })}
-              </span>
-            </div>
-            <TkButton
-              type="button"
-              variant="danger"
-              onClick={() => onCancelSubscription(entitlement)}
-            >
-              {t("billing.cancelSubscription")}
-            </TkButton>
-          </div>
+          <TkActionZone
+            tone="danger"
+            title={t("billing.cancelSubscriptionTitle")}
+            description={t("billing.cancelSubscriptionMessage", {
+              date: formatDateTime(subscription.currentPeriodEnd),
+            })}
+            action={
+              <TkButton
+                type="button"
+                variant="danger"
+                onClick={() => onCancelSubscription(entitlement)}
+              >
+                {t("billing.cancelSubscription")}
+              </TkButton>
+            }
+          />
         )}
       </div>
     </Modal>
@@ -774,14 +788,15 @@ function ShopServiceRow({
   row,
   planDefinitions,
   serviceKeys: serviceKeysProp,
-  className,
+  nested = false,
   nameAccessory,
   emptyServicesMessageKey = "billing.noEnabledShopServices",
 }: {
   row: ShopServiceBillingRow & { shops?: Shop[] };
   planDefinitions: readonly BillingPlanDefinition[];
   serviceKeys?: readonly ShopServiceKey[];
-  className?: string;
+  /** The row is a shop under its collection: its name reads quieter. */
+  nested?: boolean;
   nameAccessory?: ReactNode;
   emptyServicesMessageKey?: string;
 }) {
@@ -860,13 +875,15 @@ function ShopServiceRow({
 
   return (
     <>
-      <div className={`billing-shop-row${className ? ` ${className}` : ""}`}>
+      <div className="billing-shop-row">
         <div className="billing-shop-name">
-          <TkPrivate className="billing-shop-name-text" sensitive={rowLabel.sensitive}>
-            {rowLabel.text}
-          </TkPrivate>
+          <TkText strong={!nested} tone={nested ? "muted" : "default"} size="body">
+            <TkPrivate className="billing-shop-name-text" sensitive={rowLabel.sensitive}>
+              {rowLabel.text}
+            </TkPrivate>
+          </TkText>
           {row.shops && row.shops.length > 1 && (
-            <span className="billing-shop-count">{row.shops.length}</span>
+            <TkBadge tone="accent">{row.shops.length}</TkBadge>
           )}
           {nameAccessory}
         </div>
@@ -880,60 +897,52 @@ function ShopServiceRow({
               const showLimitedTimeFree = !!entitlement?.allowed && !serviceValidUntil;
               const showRenewalReminder = shouldShowRenewalReminder(entitlement);
               return (
-                <div
+                <TkActionTile
                   key={key}
-                  className={`billing-shop-service billing-shop-service-clickable ${entitlement?.allowed ? "billing-shop-service-active" : "billing-shop-service-action"}`}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => handleServiceClick(key, entitlement)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      handleServiceClick(key, entitlement);
-                    }
-                  }}
+                  active={!!entitlement?.allowed}
+                  onActivate={() => handleServiceClick(key, entitlement)}
                 >
-                  <div className="billing-shop-service-main">
-                    <span className="billing-shop-service-label">
+                  <TkCluster justify="between" nowrap>
+                    <TkText strong breakAnywhere>
                       {t(`billing.services.${key}`)}
-                    </span>
-                    <span className={entitlementBadgeClass(entitlement)}>
+                    </TkText>
+                    <TkBadge tone={entitlementBadgeTone(entitlement)}>
                       {entitlementStatusLabel(t, entitlement)}
-                    </span>
-                  </div>
+                    </TkBadge>
+                  </TkCluster>
                   {(serviceValidUntil || showLimitedTimeFree || subscription) && (
                     <div className="billing-shop-service-foot">
                       {serviceValidUntil && (
-                        <span className="billing-shop-service-date">
+                        <TkText tone="muted" size="micro">
                           {t("billing.validUntil")}: {formatDateTime(serviceValidUntil)}
-                        </span>
+                        </TkText>
                       )}
                       {showLimitedTimeFree && (
-                        <span className="billing-shop-service-promo">
-                          {t("billing.limitedTimeFree")}
-                        </span>
+                        <TkBadge tone="success">{t("billing.limitedTimeFree")}</TkBadge>
                       )}
                       {subscription && showRenewalReminder && (
-                        <span className="billing-warning-text">
+                        <TkText tone="warning" strong>
                           {t("billing.renewBefore", {
                             date: formatDateTime(subscription.currentPeriodEnd),
                           })}
-                        </span>
+                        </TkText>
                       )}
                       {subscription && !isAccountServiceEntitlement(entitlement) &&
                       (subscription.cancelAtPeriodEnd ||
                         subscription.renewalMode === GQL.BillingRenewalMode.NonRenewing) ? (
-                        <span className="billing-warning-text">
+                        <TkText tone="warning" strong>
                           {t("billing.cancelAtPeriodEnd")}
-                        </span>
+                        </TkText>
                       ) : null}
                     </div>
                   )}
-                </div>
+                </TkActionTile>
               );
             })
           ) : (
-            <span className="billing-muted">{t(emptyServicesMessageKey)}</span>
+            <TkText tone="muted" size="micro">
+              {t(emptyServicesMessageKey)}
+            </TkText>
           )}
         </div>
       </div>
@@ -1008,41 +1017,39 @@ function BillingShopServiceGroup({
   }
 
   return (
-    <div
-      className={`billing-shop-collection${childrenVisible ? " billing-shop-collection-open" : ""}`}
-    >
+    <div className="billing-shop-collection">
       {group.customerServiceRow && (
         <ShopServiceRow
           row={group.customerServiceRow}
           planDefinitions={planDefinitions}
           serviceKeys={["customerService"]}
-          className="billing-shop-collection-header"
           nameAccessory={
-            <button
-              type="button"
-              className={`billing-shop-collection-toggle${childrenVisible ? " billing-shop-collection-toggle-open" : ""}`}
-              onClick={() => setChildrenVisible((value) => !value)}
-              aria-expanded={childrenVisible}
+            <TkIconButton
+              variant="ghost"
+              size="sm"
+              label={childrenVisible ? t("common.collapseMessage") : t("common.expandMessage")}
               title={childrenVisible ? t("common.collapseMessage") : t("common.expandMessage")}
+              aria-expanded={childrenVisible}
+              onClick={() => setChildrenVisible((value) => !value)}
             >
-              <ChevronRightIcon />
-            </button>
+              <TkTurnChevron expanded={childrenVisible} />
+            </TkIconButton>
           }
         />
       )}
       {childrenVisible && (
-        <div className="billing-shop-collection-children">
+        <TkNestedGroup>
           {group.rows.map((row) => (
             <ShopServiceRow
               key={row.shop.id}
               row={row}
               planDefinitions={planDefinitions}
               serviceKeys={STANDALONE_SHOP_SERVICE_KEYS}
-              className="billing-shop-collection-child"
+              nested
               emptyServicesMessageKey="billing.noStandaloneShopServices"
             />
           ))}
-        </div>
+        </TkNestedGroup>
       )}
     </div>
   );
@@ -1083,19 +1090,21 @@ const ShopServiceSubscriptionFlow = observer(function ShopServiceSubscriptionFlo
 
   return (
     <div className="billing-shop-subscribe-flow" data-tutorial-id="billing-subscribe-flow">
-      <div className="billing-flow-head">
-        <div>
-          <h5>{t("billing.subscribeShopServices")}</h5>
-          <p>{t("billing.shopSubscriptionHint")}</p>
-        </div>
+      <div>
+        <TkText as="h4" strong>
+          {t("billing.subscribeShopServices")}
+        </TkText>
+        <TkText as="p" tone="secondary" size="micro">
+          {t("billing.shopSubscriptionHint")}
+        </TkText>
       </div>
 
       {!servicePlans.length ? (
         <TkAlert tone="danger">{t("billing.planDefinitionsUnavailable")}</TkAlert>
       ) : !candidateShops.length ? (
-        <div className="billing-empty">{t("billing.noShopsNeedService")}</div>
+        <BillingEmpty>{t("billing.noShopsNeedService")}</BillingEmpty>
       ) : (
-        <div className="billing-flow-cta">
+        <TkCluster>
           <TkButton
             type="button"
             variant="primary"
@@ -1103,7 +1112,7 @@ const ShopServiceSubscriptionFlow = observer(function ShopServiceSubscriptionFlo
           >
             {t("billing.openServiceCheckout")}
           </TkButton>
-        </div>
+        </TkCluster>
       )}
       <ShopServiceCheckoutModal
         isOpen={checkoutModalOpen}
@@ -1140,7 +1149,7 @@ const PaymentRecords = observer(function PaymentRecords() {
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   if (!displayPayments.length) {
-    return <div className="billing-empty">{t("billing.noCompletedPayments")}</div>;
+    return <BillingEmpty>{t("billing.noCompletedPayments")}</BillingEmpty>;
   }
 
   return (
@@ -1168,9 +1177,9 @@ const PaymentRecords = observer(function PaymentRecords() {
                 {billingEnumLabel(t, "paymentMethod", payment.method)}
               </td>
               <td className="tk-v1-table-cell-shrink">
-                <span className={paymentBadgeClass(payment.status)}>
+                <TkBadge tone={paymentBadgeTone(payment.status)}>
                   {billingEnumLabel(t, "paymentStatus", payment.status)}
-                </span>
+                </TkBadge>
               </td>
               <td className="tk-v1-table-cell-shrink">{payment.currency}</td>
               <td className="tk-v1-table-cell-numeric">
@@ -1179,7 +1188,9 @@ const PaymentRecords = observer(function PaymentRecords() {
               <td>{payment.subject}</td>
               <td className="tk-v1-table-cell-shrink">
                 <div>{formatDateTime(payment.createdAt)}</div>
-                <div className="billing-muted">{formatDateTime(payment.updatedAt)}</div>
+                <TkText as="div" tone="muted" size="micro">
+                  {formatDateTime(payment.updatedAt)}
+                </TkText>
               </td>
               <td className="tk-v1-table-cell-shrink">{formatDateTime(payment.paidAt)}</td>
             </tr>
@@ -1221,43 +1232,53 @@ export const AccountBillingSection = observer(function AccountBillingSection() {
       />
 
       <TkPanelBody>
-        <div className="billing-dashboard-grid" data-tutorial-id="billing-account-plan">
-          {(billingOverview?.accountServices ?? []).filter(item => item.entitlement.subscription).map(item => (
-            <AccountServiceMembershipStatus key={item.product} entitlement={item.entitlement} />
-          ))}
-          <EntitlementSummary
-            title={accountPlan ? billingPlanDisplayName(t, accountPlan) : t("billing.accountAi")}
-            entitlement={accountLlm?.entitlement ?? null}
-            accountLlm={accountLlm}
-            planDefinitions={planDefinitions}
-          />
-        </div>
-
-        <div className="billing-subsection" data-tutorial-id="billing-shop-services">
-          <h3>{t("billing.shopServices")}</h3>
-          <ShopServiceSubscriptionFlow
-            groups={shopBillingGroups}
-            planDefinitions={planDefinitions}
-          />
-          <div className="billing-shop-list" data-tutorial-id="billing-shop-list">
-            {shopBillingGroups.length ? (
-              shopBillingGroups.map((group) => (
-                <BillingShopServiceGroup
-                  key={group.key}
-                  group={group}
-                  planDefinitions={planDefinitions}
-                />
-              ))
-            ) : (
-              <div className="billing-empty">{t("billing.noShopBilling")}</div>
-            )}
+        <TkFormStack gap="lg">
+          <div className="billing-dashboard-grid" data-tutorial-id="billing-account-plan">
+            {(billingOverview?.accountServices ?? []).filter(item => item.entitlement.subscription).map(item => (
+              <AccountServiceMembershipStatus key={item.product} entitlement={item.entitlement} />
+            ))}
+            <EntitlementSummary
+              title={accountPlan ? billingPlanDisplayName(t, accountPlan) : t("billing.accountAi")}
+              entitlement={accountLlm?.entitlement ?? null}
+              accountLlm={accountLlm}
+              planDefinitions={planDefinitions}
+            />
           </div>
-        </div>
 
-        <div className="billing-subsection" data-tutorial-id="billing-payments">
-          <h3>{t("billing.paymentRecords")}</h3>
-          <PaymentRecords />
-        </div>
+          <TkFormGroup
+            title={t("billing.shopServices")}
+            headingLevel={3}
+            data-tutorial-id="billing-shop-services"
+          >
+            <TkFormStack>
+              <ShopServiceSubscriptionFlow
+                groups={shopBillingGroups}
+                planDefinitions={planDefinitions}
+              />
+              {shopBillingGroups.length ? (
+                <TkStack divided gap="sm" data-tutorial-id="billing-shop-list">
+                  {shopBillingGroups.map((group) => (
+                    <BillingShopServiceGroup
+                      key={group.key}
+                      group={group}
+                      planDefinitions={planDefinitions}
+                    />
+                  ))}
+                </TkStack>
+              ) : (
+                <BillingEmpty>{t("billing.noShopBilling")}</BillingEmpty>
+              )}
+            </TkFormStack>
+          </TkFormGroup>
+
+          <TkFormGroup
+            title={t("billing.paymentRecords")}
+            headingLevel={3}
+            data-tutorial-id="billing-payments"
+          >
+            <PaymentRecords />
+          </TkFormGroup>
+        </TkFormStack>
       </TkPanelBody>
     </TkPanel>
   );

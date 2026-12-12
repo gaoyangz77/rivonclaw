@@ -29,6 +29,7 @@ import { formatLocalizedTime } from "../../lib/format-datetime.js";
 import {
   TkAlert,
   TkButton,
+  TkChartTooltip,
   TkChoiceSelect,
   TkEmptyState,
   TkFilterBar,
@@ -41,7 +42,6 @@ import {
   TkPanelHeader,
   TkStatGrid,
   TkTableFrame,
-  TkText,
 } from "../../components/design-system/index.js";
 
 const PERFORMANCE_TABS = ["history", "realtime", "unpaid"] as const;
@@ -1167,17 +1167,14 @@ function CsChartTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <TkPanel variant="raised" padding="sm" className="cs-chart-tooltip">
-      {label != null ? <strong>{String(label)}</strong> : null}
-      {payload.map((entry, index) => (
-        <div className="cs-chart-tooltip-row" key={`${entry.name ?? "series"}:${index}`}>
-          <TkText tone="secondary" size="supporting">
-            {entry.name}
-          </TkText>
-          <strong>{formatValue(entry.value)}</strong>
-        </div>
-      ))}
-    </TkPanel>
+    <TkChartTooltip
+      title={label != null ? String(label) : undefined}
+      rows={payload.map((entry, index) => ({
+        key: `${entry.name ?? "series"}:${index}`,
+        label: entry.name,
+        value: formatValue(entry.value),
+      }))}
+    />
   );
 }
 

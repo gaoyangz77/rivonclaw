@@ -686,7 +686,7 @@ describe("Creator detail", () => {
       fireEvent.click(screen.getByRole("tab", { name: label("relationshipInspectorContacts") }));
       const email = document.querySelector('input[type="email"]') as HTMLInputElement;
       fireEvent.change(email, { target: { value: "creator@example.com" } });
-      const saveEmail = email.parentElement!.querySelector("button") as HTMLButtonElement;
+      const saveEmail = email.closest(".affiliate-creator-contact-field")!.querySelector("button") as HTMLButtonElement;
       expect(saveEmail.disabled).toBe(false);
 
       openManagement();

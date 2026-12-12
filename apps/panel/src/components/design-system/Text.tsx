@@ -43,6 +43,11 @@ export interface TkTextProps extends HTMLAttributes<HTMLElement> {
   truncate?: boolean;
   /** Cut after this many lines with an ellipsis; give the full text in `title`. Renders as a block. */
   lines?: 2 | 3 | 4;
+  /**
+   * Let the text wrap inside a table whose cells keep to one line (`TkTableFrame nowrap`): a reason
+   * or a message that is longer than its column.
+   */
+  wrap?: boolean;
   /** Keep the line breaks of the text (a message, a note, a bio) and let long words wrap. */
   preserveBreaks?: boolean;
   /** Tabular figures, for a time or a count that sits in a column. */
@@ -65,6 +70,7 @@ type TkTextRole = Pick<
   | "strong"
   | "truncate"
   | "lines"
+  | "wrap"
   | "preserveBreaks"
   | "numeric"
   | "mono"
@@ -84,6 +90,7 @@ export function tkTextClass({
   strong = false,
   truncate = false,
   lines,
+  wrap = false,
   preserveBreaks = false,
   numeric = false,
   mono = false,
@@ -98,6 +105,7 @@ export function tkTextClass({
     strong && "tk-v1-text-strong",
     truncate && "tk-v1-text-truncate",
     lines && `tk-v1-text-lines tk-v1-text-lines-${lines}`,
+    wrap && "tk-v1-text-wrap",
     preserveBreaks && "tk-v1-text-preserve",
     numeric && "tk-v1-text-numeric",
     mono && "tk-v1-text-mono",
@@ -136,6 +144,7 @@ export function TkText({
   strong,
   truncate,
   lines,
+  wrap,
   preserveBreaks,
   numeric,
   mono,
@@ -156,6 +165,7 @@ export function TkText({
           strong,
           truncate,
           lines,
+          wrap,
           preserveBreaks,
           numeric,
           mono,

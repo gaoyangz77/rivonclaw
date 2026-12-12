@@ -29,13 +29,13 @@ export function ChatSettingsSection({
 
   return (
     <TkSection
-      className="tk-settings-section settings-section-chat"
+      className="settings-section-chat"
       data-tutorial-id="settings-chat"
       headingLevel={2}
       title={t("settings.chat.title")}
       variant="framed"
     >
-      <div className="tk-settings-switch-list">
+      <>
         <TkSwitch
           label={t("settings.chat.showAgentEvents")}
           description={t("settings.chat.showAgentEventsHint")}
@@ -59,7 +59,7 @@ export function ChatSettingsSection({
             disabled={saving || !settingsReady}
           />
         )}
-      </div>
+      </>
     </TkSection>
   );
 }

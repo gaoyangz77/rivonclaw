@@ -1,0 +1,55 @@
+/* CSS ownership: Design System numbered step and link box (TkNumberedStep, TkLinkBox; README 6.73). */
+
+.tk-v1-numbered-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tk-v1-numbered-step-number {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-accent);
+  color: var(--tk-v1-on-accent);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-numbered-step-text {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+}
+
+.tk-v1-link-box {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-link-box-url {
+  max-height: 80px;
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  overflow-y: auto;
+  color: var(--tk-v1-fg-secondary);
+  font-family: var(--tk-v1-font-mono);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.55;
+  word-break: break-all;
+  user-select: all;
+}
+
+.tk-v1-link-box-actions {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -2,24 +2,13 @@
   "$comment": "ADR-169 ratchets: feature-css-ds-selector (selector lines naming a `.tk-v1-*` class, per stylesheet) and legacy-bridge-css (declarations left in a compatibility bridge, per file). May only decrease; update with `node scripts/check-panel-architecture.mjs --update-css-baseline`. Raising a number or adding a file also fails on push (scripts/check-panel-css-ratchet.mjs).",
   "rules": {
     "feature-css-ds-selector": {
-      "components/ecommerce/AffiliateStaffGate.css": 1,
-      "pages/design-system/DesignSystemPage.css": 1,
-      "pages/ecommerce/AdsManagementPage.css": 2,
-      "pages/ecommerce/AffiliateAnalyticsPage.css": 3,
-      "pages/ecommerce/components/AffiliateUi.css": 43,
-      "pages/ecommerce/InventoryManagementPage.css": 1,
-      "pages/ecommerce/ShopAnalyticsPage.css": 3,
-      "pages/partner/partner.css": 3,
-      "pages/rules/components/UnpaidOrderReachoutSettings.css": 1,
-      "pages/settings/SettingsPage.css": 2,
-      "pages/tiktok-shops/TikTokShopsPage.css": 4
+      "pages/design-system/DesignSystemPage.css": 1
     },
     "legacy-bridge-css": {
       "components/modals/ModalLegacy.css": 260,
-      "pages/account/AccountProfileLegacy.css": 1,
       "pages/channels/ChannelsLegacy.css": 80,
-      "styles/legacy-dark.css": 121,
-      "styles/legacy-shared.css": 322,
+      "styles/legacy-dark.css": 79,
+      "styles/legacy-shared.css": 300,
       "styles/legacy-utilities.css": 42
     }
   }

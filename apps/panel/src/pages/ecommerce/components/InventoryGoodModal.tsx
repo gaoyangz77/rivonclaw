@@ -217,7 +217,7 @@ export const InventoryGoodModal = observer(function InventoryGoodModal() {
               <ImageAssetPreview
                 src={previewUrl}
                 alt={draft.name || draft.sku}
-                className="inventory-good-image-preview"
+                size="lg"
                 emptyLabel={t("ecommerce.inventory.noImage")}
                 failedLabel={t("ecommerce.inventory.imageLoadFailed")}
               />

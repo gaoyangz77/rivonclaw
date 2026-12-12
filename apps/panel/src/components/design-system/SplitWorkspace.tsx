@@ -92,6 +92,22 @@ export function TkWorkspaceBarControls({
   );
 }
 
+/**
+ * A second, quieter row of filters under a `TkWorkspaceBar` (README 6.73), shown when the seller
+ * asks for more filters. Put it in a `TkCollapsible` so it opens in place.
+ */
+export function TkWorkspaceFilterBand({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx("tk-v1-workspace-filter-band", className)} {...props}>
+      {children}
+    </div>
+  );
+}
+
 export interface TkBusyOverlayProps extends HTMLAttributes<HTMLDivElement> {
   /** What the AI is doing, one short line. */
   title: string;

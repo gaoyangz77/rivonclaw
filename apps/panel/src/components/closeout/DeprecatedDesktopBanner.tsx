@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { EXTERNAL_LINKS } from "../../lib/external-links.js";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
-import "./Closeout.css";
+import { TkBanner } from "../design-system/index.js";
 
 /** Deprecated mode (ADR-134): once this device has migrated, every page says Desktop is retired. */
 export const DeprecatedDesktopBanner = observer(function DeprecatedDesktopBanner() {
@@ -12,17 +12,11 @@ export const DeprecatedDesktopBanner = observer(function DeprecatedDesktopBanner
 
   const address = EXTERNAL_LINKS.webApp;
   return (
-    <div className="closeout-deprecated-banner" role="alert">
-      <span className="closeout-deprecated-banner-title">{t("closeout.bannerTitle")}</span>
+    <TkBanner tone="danger" emphasis role="alert" title={t("closeout.bannerTitle")}>
       <span>{t("closeout.bannerBody")}</span>
-      <a
-        className="closeout-deprecated-banner-link"
-        href={address}
-        target="_blank"
-        rel="noreferrer"
-      >
+      <a href={address} target="_blank" rel="noreferrer">
         {address}
       </a>
-    </div>
+    </TkBanner>
   );
 });

@@ -1,6 +1,4 @@
-/* CSS ownership: customer service performance. Imported in original cascade order. */
-
-/* Affiliate proposal review */
+/* CSS ownership: customer service performance. Layout only. */
 
 /* The page rhythm and the workspace fill come from TkPageFrame layout="workspace". */
 .cs-workspace-page {
@@ -10,32 +8,12 @@
   min-height: 0;
 }
 
-/* The workspace page header is TkPageHeader; its geometry and typography come
-   from --tk-v1-page-header-* and must not be restated here. */
-
+/* The conversation workspace panel fills the page; its look is TkPanel's. */
 .cs-workspace-panel {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-surface);
-  overflow: hidden;
-}
-
-/* The escalation queue band is a TkPanelHeader; it owns its own inset, rule and
-   header surface, so nothing here restates them. */
-
-.cs-conversation-filter-secondary {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  padding: var(--tk-v1-space-2) var(--tk-v1-space-4);
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
 }
 
 .cs-conversation-filter-buttons {
@@ -43,15 +21,6 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-}
-
-.cs-advanced-filter-toggle svg {
-  flex: 0 0 auto;
-  transition: transform var(--tk-v1-fast);
-}
-
-.cs-advanced-filter-toggle.active svg {
-  transform: rotate(90deg);
 }
 
 /* Customer Service data pages: the charts sit two to a row and stack on narrow screens. Panels,
@@ -64,20 +33,6 @@
 
 .cs-performance-chart {
   min-width: 0;
-}
-
-.cs-chart-tooltip {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-1);
-  max-width: 320px;
-}
-
-.cs-chart-tooltip-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--tk-v1-space-3);
 }
 
 .cs-performance-table {

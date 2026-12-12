@@ -1,6 +1,5 @@
-/* CSS ownership: application shell. Imported in original cascade order. */
-
-/* ===== 5. Layout ===== */
+/* CSS ownership: application shell geometry. Layout only; the look of the shell is the design system's
+   (components/design-system/styles/app-shell.css, README 6.72). */
 
 .layout-root {
   display: flex;
@@ -9,76 +8,6 @@
   min-height: 0;
   overflow: hidden;
   overscroll-behavior: none;
-}
-
-/* The whole app as a roller shutter door over the pixel office
-   (components/office/OfficeShutter.tsx). Plain flex passthrough while down. */
-.layout-door {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-
-/* Only while the office is in play does the door become a positioned,
-   transformed layer: a transform makes this element the containing block for
-   every fixed descendant (modals, toasts), which is right while they ride the
-   door up and wrong for the hours the door is simply down. `--office-openness`
-   is set imperatively on the door: 0 = down, 1 = rolled all the way up. */
-.layout-door--rolling {
-  position: relative;
-  /* One above the office stage (10010), which itself sits above every
-     other layer of the Panel - a screensaver nothing can poke through. */
-  z-index: 10011;
-  background: var(--color-bg-page);
-  /* The door does not slide away, it folds: pinned at its top edge and
-     squashed toward it, like a pleated blind gathering, until at full openness
-     there is nothing of it left. The office is revealed from the bottom up as
-     the fabric shortens. Squashing the live UI is deliberate: text and panels
-     crumpling into the top edge is what reads as folding.
-
-     It closes all the way to zero rather than parking on a sliver of itself.
-     A real blind's housing is an object; the app squashed to 1.4% of its
-     height is not - it renders as a 14px smear of sidebar and page chrome
-     stretched over the office, which is the first thing the eye lands on. The
-     pull-down affordance loses nothing: the grip is its own fixed element
-     (`.office-shutter-grip`), not part of the door. */
-  transform-origin: top center;
-  transform: scaleY(calc(1 - var(--office-openness, 0)));
-  transition: transform 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  will-change: transform;
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
-}
-
-/* The pleats: a horizontal crease pattern laid over the door, invisible while
-   it hangs flat and darkening as it gathers. Drawn INSIDE the squashed box, so
-   the creases compress with the fabric - and go with it, since a door folded
-   to nothing has nothing left to crease. */
-.layout-door--rolling::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  /* Above everything inside the door - the sidebar and page chrome carry
-     their own z-indexes and would otherwise sit on top of the creases, leaving
-     the pleats stopping at the menu's edge. The door is its own stacking
-     context, so this never competes with anything outside it. */
-  z-index: 10000;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0 22px,
-    color-mix(in srgb, var(--color-text) 28%, transparent) 22px 27px,
-    color-mix(in srgb, var(--color-bg) 55%, transparent) 27px 32px
-  );
-  opacity: var(--office-openness, 0);
-  transition: opacity 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-/* While a finger owns the door it must track the drag, not chase it. */
-.layout-door--dragging,
-.layout-door--dragging::after {
-  transition: none;
 }
 
 .layout-body {
@@ -96,9 +25,6 @@
   width: 212px;
   flex-shrink: 0;
   padding: var(--tk-v1-space-5) var(--sidebar-inline) var(--tk-v1-space-3);
-  background: var(--sidebar-bg);
-  border-right: 1px solid var(--sidebar-border, var(--tk-v1-border-default));
-  box-shadow: var(--sidebar-shadow, none);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -108,11 +34,6 @@
   /* Sidebar overlays (tooltips and menus) must paint above the sibling content
      pane instead of being visually cut off at the sidebar edge. */
   z-index: var(--tk-v1-z-shell, 10);
-  isolation: isolate;
-  transition:
-    width 0.2s ease,
-    min-width 0.2s ease,
-    padding 0.2s ease;
 }
 
 .sidebar-collapsed {
@@ -127,26 +48,24 @@
   right: 0;
   width: 4px;
   height: 100%;
-  cursor: col-resize;
-  background: transparent;
-  transition: background-color 0.15s;
   z-index: 10;
 }
 
-.sidebar-resize-handle:hover,
-.sidebar-resize-handle:active {
-  background-color: color-mix(in srgb, var(--tk-v1-accent) 28%, transparent);
+/* Hide resize handle when collapsed */
+.sidebar-collapsed .sidebar-resize-handle {
+  display: none;
 }
 
 .sidebar-brand {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--tk-v1-fg-default);
   margin: 0 6px 18px;
-  letter-spacing: -0.01em;
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.sidebar-collapsed .sidebar-brand {
+  justify-content: center;
+  margin: 0 0 18px;
 }
 
 /* The TK mark is wider than tall (448x320 desktop, 430x367 web V3); size it by height. */
@@ -181,24 +100,13 @@
   display: block;
 }
 
-.sidebar-collapsed .sidebar-brand {
-  justify-content: center;
-  margin: 0 0 18px;
-}
-
 .sidebar-command-trigger {
   flex: none;
   margin-bottom: var(--tk-v1-space-3);
 }
 
 .sidebar-version {
-  font-size: 13px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  color: var(--tk-v1-fg-muted);
   margin-left: -2px;
-  letter-spacing: 0;
-  line-height: 1;
 }
 
 .sidebar-hierarchical-nav {
@@ -213,8 +121,6 @@
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--tk-v1-fg-muted) 42%, transparent) transparent;
 }
 
 /* .tk-v1-hierarchical-nav pins its width to 100% of its container, which would
@@ -222,23 +128,6 @@
    nav stretches through the bleed, so the sidebar hands the width back. */
 .sidebar > .sidebar-hierarchical-nav {
   width: auto;
-}
-
-.sidebar-hierarchical-nav::-webkit-scrollbar {
-  width: 6px;
-}
-
-.sidebar-hierarchical-nav::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sidebar-hierarchical-nav::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--tk-v1-fg-muted) 36%, transparent);
-  border-radius: var(--tk-v1-radius-full);
-}
-
-.sidebar-hierarchical-nav::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--tk-v1-fg-muted) 56%, transparent);
 }
 
 /* The first-run guide's entry, pinned above the credits card. */
@@ -252,176 +141,20 @@
   flex: none;
   margin-top: var(--tk-v1-space-2);
   padding-top: var(--tk-v1-space-2);
-  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
-.nav-account-avatar {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--tk-v1-accent);
-  color: var(--tk-v1-on-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.nav-account-avatar-loading {
-  background: var(--color-sidebar-hover);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-/* Sidebar collapse toggle */
-.sidebar-collapse-toggle {
+/* Sidebar collapse toggle. A TkIconButton: the sidebar's placement outranks the part's own `position`. */
+.sidebar > .sidebar-collapse-toggle {
   position: absolute;
   top: 10px;
   right: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border: none;
-  background: transparent;
-  color: var(--tk-v1-fg-muted);
-  cursor: pointer;
-  border-radius: var(--tk-v1-radius-3);
   z-index: 5;
-  transition:
-    color var(--transition-fast),
-    background-color var(--transition-fast);
 }
 
-.sidebar-collapse-toggle:hover {
-  background-color: var(--color-sidebar-hover);
-  color: var(--tk-v1-fg-default);
-}
-
-.sidebar-collapsed .sidebar-collapse-toggle {
+.sidebar.sidebar-collapsed > .sidebar-collapse-toggle {
   position: static;
   align-self: center;
   margin-bottom: 8px;
-}
-
-/* Sidebar bottom actions */
-.sidebar-bottom-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 8px 4px 0;
-  padding-top: 8px;
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-/* Hide resize handle when collapsed */
-.sidebar-collapsed .sidebar-resize-handle {
-  display: none;
-}
-
-/* Theme menu (sidebar) */
-.theme-menu-wrapper {
-  position: relative;
-}
-
-.theme-menu-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--tk-v1-fg-muted);
-  cursor: pointer;
-  border-radius: var(--tk-v1-radius-3);
-  transition:
-    color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-.theme-menu-trigger:hover {
-  color: var(--tk-v1-fg-default);
-  background-color: var(--color-sidebar-hover);
-}
-
-.theme-menu-popup {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  min-width: 148px;
-  background: var(--tk-v1-bg-raised);
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-4);
-  box-shadow: var(--tk-v1-elevation-2);
-  padding: 4px;
-  z-index: var(--tk-v1-z-popover);
-}
-
-.theme-menu-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 7px 10px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  font-family: var(--font-sans);
-  color: var(--tk-v1-fg-secondary);
-  cursor: pointer;
-  border-radius: var(--tk-v1-radius-3);
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.theme-menu-option:hover {
-  background-color: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-default);
-  transform: none !important;
-}
-
-.theme-menu-option-active {
-  background-color: var(--tk-v1-accent-soft);
-  color: var(--tk-v1-accent-text);
-  font-weight: 600;
-}
-
-.theme-menu-option-icon {
-  width: 18px;
-  text-align: center;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.sidebar-action-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--tk-v1-fg-muted);
-  cursor: pointer;
-  border-radius: var(--tk-v1-radius-3);
-  text-decoration: none;
-  transition:
-    color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-.sidebar-action-trigger:hover {
-  color: var(--tk-v1-fg-default);
-  background-color: var(--color-sidebar-hover);
 }
 
 /* Main content */
@@ -429,8 +162,6 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: var(--main-content-bg, var(--color-bg-page));
-  background-size: var(--main-content-bg-size, auto);
   overflow: hidden;
 }
 
@@ -442,15 +173,6 @@
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-}
-
-.workspace-save-error {
-  flex: 0 0 auto;
-  padding: var(--tk-v1-space-2) var(--tk-v1-space-4);
-  border-bottom: 1px solid var(--tk-v1-border-default);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-supporting);
 }
 
 .workspace-page {
@@ -472,83 +194,6 @@
   --tk-v1-shell-content-bottom: var(--tk-v1-space-4);
 }
 
-/* Language menu (sidebar) */
-.lang-menu-wrapper {
-  position: relative;
-}
-
-.lang-menu-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--tk-v1-fg-muted);
-  cursor: pointer;
-  border-radius: var(--tk-v1-radius-3);
-  transition:
-    color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-.lang-menu-trigger:hover {
-  color: var(--tk-v1-fg-default);
-  background-color: var(--color-sidebar-hover);
-  transform: none;
-}
-
-.lang-menu-popup {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  min-width: 180px;
-  max-height: min(360px, calc(100vh - 80px));
-  overflow-y: auto;
-  background: var(--tk-v1-bg-raised);
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-4);
-  box-shadow: var(--tk-v1-elevation-2);
-  padding: 4px;
-  z-index: var(--tk-v1-z-popover);
-}
-
-.lang-menu-popup-down {
-  bottom: auto;
-  top: calc(100% + 6px);
-}
-
-.lang-menu-option {
-  display: block;
-  width: 100%;
-  padding: 7px 10px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  font-family: var(--font-sans);
-  color: var(--tk-v1-fg-secondary);
-  cursor: pointer;
-  border-radius: var(--tk-v1-radius-3);
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-  text-align: left;
-}
-
-.lang-menu-option:hover {
-  background-color: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-default);
-  transform: none !important;
-}
-
-.lang-menu-option-active {
-  background-color: var(--tk-v1-accent-soft);
-  color: var(--tk-v1-accent-text);
-  font-weight: 600;
-}
-
 /* ===== Narrow screens =====
    Below 760px (NARROW_SHELL_QUERY in Layout.tsx) the sidebar is a drawer over the page, opened from
    a top bar, and the page gets the full width. */
@@ -559,18 +204,10 @@
   gap: var(--tk-v1-space-2);
   min-height: 48px;
   padding: 0 var(--tk-v1-space-3);
-  border-bottom: 1px solid var(--tk-v1-border-default);
-  background: var(--sidebar-bg);
 }
 
 .shell-topbar-title {
   min-width: 0;
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-size: 15px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Above the page and its sticky bars, below popovers (the navigation's own flyouts) and dialogs. */
@@ -580,18 +217,6 @@
   left: 0;
   width: min(280px, 86vw);
   z-index: var(--tk-v1-z-sticky);
-  box-shadow: var(--tk-v1-elevation-3);
-  transform: translateX(-100%);
-  visibility: hidden;
-  transition:
-    transform 0.2s ease,
-    visibility 0s linear 0.2s;
-}
-
-.sidebar-drawer.is-open {
-  transform: none;
-  visibility: visible;
-  transition: transform 0.2s ease;
 }
 
 .sidebar-drawer-backdrop {
@@ -599,7 +224,4 @@
   inset: 0;
   z-index: var(--tk-v1-z-sticky);
   padding: 0;
-  border: 0;
-  background: var(--tk-v1-overlay-backdrop);
-  cursor: default;
 }

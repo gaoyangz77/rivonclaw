@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import { TkPrivate } from "../design-system/index.js";
+import { TkPrivate, TkProductLine, tkProductLineText } from "../design-system/index.js";
 import { ShopIcon } from "../icons.js";
 import { RemoteMediaImage } from "../images/RemoteMediaImage.js";
-import "./ProductTableCell.css";
 
 export interface ProductTableCellProps {
   title?: string | null;
@@ -36,41 +35,39 @@ export function ProductTableCell({
   const remainingSkuCount = extraSkuCount ?? distinctSkus.length - 1;
 
   return (
-    <div className={`commerce-product-table-cell${className ? ` ${className}` : ""}`}>
-      <span className="commerce-product-table-cell-media" aria-hidden="true">
-        {image ?? (imageUrl ? (
+    <TkProductLine
+      className={`commerce-product-table-cell${className ? ` ${className}` : ""}`}
+      media={
+        image ??
+        (imageUrl ? (
           <RemoteMediaImage sourceUrl={imageUrl} alt="" loading="lazy" sensitive />
         ) : (
           <ShopIcon />
-        ))}
-      </span>
-      <span className="commerce-product-table-cell-copy">
-        <TkPrivate
-          as="strong"
-          className="commerce-product-table-cell-title"
-          sensitive={Boolean(productTitle)}
-          title={productTitle || undefined}
-        >
-          {productTitle || productId || emptyTitle}
-        </TkPrivate>
-        {firstSku ? (
-          <small className="commerce-product-table-cell-meta">
-            <span className="commerce-product-table-cell-label">{skuLabel} · </span>
-            <TkPrivate
-              as="span"
-              className="commerce-product-table-cell-sku"
-              title={distinctSkus.join(" · ")}
-            >
-              {firstSku}
-            </TkPrivate>
-            {remainingSkuCount > 0 ? <span>+{remainingSkuCount}</span> : null}
-          </small>
-        ) : productId && productTitle ? (
-          <small className="commerce-product-table-cell-meta" title={productId}>
-            {productIdLabel ? `${productIdLabel} · ` : null}{productId}
-          </small>
-        ) : null}
-      </span>
-    </div>
+        ))
+      }
+    >
+      <TkPrivate
+        as="strong"
+        className={tkProductLineText.title}
+        sensitive={Boolean(productTitle)}
+        title={productTitle || undefined}
+      >
+        {productTitle || productId || emptyTitle}
+      </TkPrivate>
+      {firstSku ? (
+        <small className={tkProductLineText.meta}>
+          <span>{skuLabel} · </span>
+          <TkPrivate as="span" className={tkProductLineText.metaValue} title={distinctSkus.join(" · ")}>
+            {firstSku}
+          </TkPrivate>
+          {remainingSkuCount > 0 ? <span>+{remainingSkuCount}</span> : null}
+        </small>
+      ) : productId && productTitle ? (
+        <small className={tkProductLineText.meta} title={productId}>
+          {productIdLabel ? `${productIdLabel} · ` : null}
+          {productId}
+        </small>
+      ) : null}
+    </TkProductLine>
   );
 }

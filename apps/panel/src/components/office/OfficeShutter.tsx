@@ -11,7 +11,7 @@ import type { OfficeShutter as OfficeShutterState } from "./useOfficeShutter.js"
 
 /**
  * How long the door's roll takes; must match the CSS transition on
- * `.layout-door--rolling`. The office behind the door stays mounted this long
+ * `.tk-v1-shell-door-rolling` (design-system/styles/app-shell.css). The office behind the door stays mounted this long
  * after a close so the door has something to roll down over.
  */
 const ROLL_MS = 320;
@@ -72,8 +72,8 @@ export function OfficeShutter({
     <>
       <div
         ref={doorRef}
-        className={`layout-door${rolling ? " layout-door--rolling" : ""}${
-          shutter.dragging ? " layout-door--dragging" : ""
+        className={`tk-v1-shell-door${rolling ? " tk-v1-shell-door-rolling" : ""}${
+          shutter.dragging ? " tk-v1-shell-door-dragging" : ""
         }`}
       >
         {children}
@@ -83,9 +83,7 @@ export function OfficeShutter({
           hidden while the door is up, when the office's own grip takes over. */}
       <div
         data-tutorial-id="office-shutter-handle"
-        className={`office-shutter-handle${
-          rolling && !shutter.dragging ? " office-shutter-handle--hidden" : ""
-        }`}
+        className={`tk-v1-shell-handle${rolling && !shutter.dragging ? " is-hidden" : ""}`}
         role="button"
         tabIndex={0}
         aria-label={t("office.pullUp")}
@@ -97,7 +95,7 @@ export function OfficeShutter({
       />
       {rolling && (
         <>
-          <div className="office-stage">
+          <div className="tk-v1-shell-office-stage">
             <OfficeOverlay onExit={shutter.close} />
           </div>
           {/* The door folds up into the top edge and leaves nothing behind,
@@ -105,7 +103,7 @@ export function OfficeShutter({
               the door again. Deliberately a sibling of the door rather than a
               child: a child would be scaled away with it. */}
           <div
-            className="office-shutter-grip"
+            className="tk-v1-shell-grip"
             role="button"
             tabIndex={0}
             aria-label={t("office.pullDown")}

@@ -15,7 +15,6 @@ import { CustomerServiceReplyComposer } from "./components/CustomerServiceReplyC
 import { useToast } from "../../components/Toast.js";
 import {
   CheckIcon,
-  ChevronRightIcon,
   CloseIcon,
   CopyIcon,
   InfoIcon,
@@ -132,6 +131,8 @@ import {
   TkText,
   TkTextArea,
   TkTooltip,
+  TkTurnChevron,
+  TkWorkspaceFilterBand,
 } from "../../components/design-system/index.js";
 import { paginationLabels, paginationSummary } from "../../lib/pattern-labels.js";
 import type { TkMenuItem, TkTabItem } from "../../components/design-system/index.js";
@@ -995,8 +996,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
           size="sm"
           aria-expanded={conversationAdvancedFiltersOpen}
           aria-controls="cs-advanced-filters"
-          className={`cs-advanced-filter-toggle${conversationAdvancedFiltersOpen ? " active" : ""}`}
-          leadingIcon={<ChevronRightIcon aria-hidden="true" />}
+          leadingIcon={<TkTurnChevron expanded={conversationAdvancedFiltersOpen} size={14} />}
           onClick={() => setConversationAdvancedFiltersOpen((value) => !value)}
         >
           {conversationAdvancedFiltersOpen
@@ -1085,7 +1085,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
 
         {/* Advanced filters open in place: the row grows and fades in instead of popping. */}
         <TkCollapsible id="cs-advanced-filters" open={conversationAdvancedFiltersOpen}>
-          <div className="cs-conversation-filter-secondary">
+          <TkWorkspaceFilterBand>
             <TkChoiceSelect
               label={t("ecommerce.customerServiceWorkspace.filterAiState")}
               hideLabel
@@ -1144,7 +1144,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                 },
               ]}
             />
-          </div>
+          </TkWorkspaceFilterBand>
         </TkCollapsible>
 
         <TkSplitWorkspace
@@ -1347,6 +1347,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       workspace.selectedConversationOrderIdsError) && (
                       <TkAnchoredPopover
                         ref={conversationOrderRef}
+                        anchor="order"
                         open={conversationOrderOpen}
                         width="lg"
                         trigger={
@@ -1414,6 +1415,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                     )}
                     <TkAnchoredPopover
                       ref={conversationCouponRef}
+                      anchor="coupon"
                       open={conversationCouponOpen}
                       width="md"
                       trigger={
@@ -1446,6 +1448,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                     </TkAnchoredPopover>
                     <TkAnchoredPopover
                       ref={conversationDetailsRef}
+                      anchor="details"
                       open={conversationDetailsOpen}
                       width="sm"
                       trigger={

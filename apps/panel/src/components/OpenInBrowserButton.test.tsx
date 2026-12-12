@@ -24,7 +24,7 @@ describe("OpenInBrowserButton", () => {
     render(<OpenInBrowserButton />);
 
     const button = screen.getByRole("button", { name: "common.openInBrowser" });
-    expect(button.getAttribute("data-tooltip")).toBe("common.openInBrowser");
+    expect(button.getAttribute("title")).toBe("common.openInBrowser");
     fireEvent.click(button);
 
     expect(fetchJsonMock).toHaveBeenCalledWith("/app/open-in-browser", {

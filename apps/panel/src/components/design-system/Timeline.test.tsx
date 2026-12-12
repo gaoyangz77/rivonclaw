@@ -2,7 +2,15 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
-import { TkTimeline, TkTimelineDot, TkTimelineGap, TkTimelineItem } from "./Timeline.js";
+import {
+  TkLaneLegend,
+  TkLaneRow,
+  TkLaneTimeline,
+  TkTimeline,
+  TkTimelineDot,
+  TkTimelineGap,
+  TkTimelineItem,
+} from "./Timeline.js";
 
 afterEach(cleanup);
 
@@ -36,5 +44,32 @@ describe("TkTimeline", () => {
     );
     expect(container.querySelector("div.tk-v1-timeline-gap")?.getAttribute("title")).toBe("detail");
     expect(container.querySelector(".tk-v1-timeline-dot.mine")?.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
+describe("TkLaneTimeline (README 6.74)", () => {
+  it("hangs creator, operator and system events on one spine with a hidden legend", () => {
+    const { container } = render(
+      <TkLaneTimeline>
+        <TkLaneLegend creator="Creator" system="System" operator="Staff" />
+        <TkLaneRow lane="creator" meta="Creator · 9:00">
+          Asked for a sample
+        </TkLaneRow>
+        <TkTimelineGap as="div">3 days later</TkTimelineGap>
+        <TkLaneRow lane="operator" meta="Staff · 9:05">
+          Approved
+        </TkLaneRow>
+        <TkLaneRow lane="system" meta="System · 9:06">
+          Shipped
+        </TkLaneRow>
+      </TkLaneTimeline>,
+    );
+    expect(container.querySelector(".tk-v1-lane-legend")?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelectorAll(".tk-v1-lane-row")).toHaveLength(3);
+    expect(container.querySelectorAll(".tk-v1-timeline-dot")).toHaveLength(3);
+    expect(container.querySelector(".tk-v1-lane-row-creator .tk-v1-inset-success")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-lane-row-operator .tk-v1-inset-accent")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-lane-row-system .tk-v1-inset-dashed")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-lane-row-creator .tk-v1-lane-meta")?.textContent).toBe("Creator · 9:00");
   });
 });

@@ -1,0 +1,134 @@
+/* CSS ownership: Design System access card and payment QR image (TkAccessCard, TkQrImage; README 6.73). */
+
+.tk-v1-access-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tk-v1-access-card-card {
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-access-card-inline {
+  width: min(100%, 560px);
+  margin-top: 6px;
+  padding-left: 12px;
+  border-left: 2px solid var(--tk-v1-warning);
+}
+
+.tk-v1-access-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--tk-v1-fg-default);
+  font-weight: 600;
+}
+
+.tk-v1-access-card-inline .tk-v1-access-card-head {
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-access-card-title {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-access-card-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tk-v1-access-card-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.tk-v1-access-card-fact {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-access-card-fact > span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+}
+
+.tk-v1-access-card-fact > strong {
+  display: block;
+  min-width: 0;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-access-card-note {
+  margin: 10px 0 0;
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.5;
+}
+
+.tk-v1-access-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+  margin-top: 12px;
+}
+
+.tk-v1-access-card-card .tk-v1-access-card-actions {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.tk-v1-access-card-inline .tk-v1-access-card-actions {
+  margin-top: 10px;
+}
+
+.tk-v1-qr-image {
+  box-sizing: border-box;
+  width: min(260px, 76vw);
+  height: min(260px, 76vw);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+}
+
+img.tk-v1-qr-image {
+  padding: 10px;
+  background: var(--tk-v1-qr-light);
+  object-fit: contain;
+}
+
+.tk-v1-qr-image-empty {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
+  text-align: center;
+}

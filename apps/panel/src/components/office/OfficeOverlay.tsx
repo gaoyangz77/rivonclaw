@@ -7,6 +7,7 @@ import {
 } from "@rivonclaw/pixel-agents-bridge";
 import { SCENE_ROOM_LABEL_KEYS, type SceneSnapshot } from "@rivonclaw/scene-contract";
 import { activityCaptionKey, isReadingTool } from "../../lib/office-activity.js";
+import { TkButton } from "../design-system/index.js";
 import { useOfficeScene } from "./useOfficeScene.js";
 
 /**
@@ -265,15 +266,15 @@ export function OfficeOverlay({ onExit }: { onExit: () => void }) {
   }, [frame]);
 
   return (
-    <div className="office-overlay">
+    <div className="tk-v1-shell-office office-overlay">
       {failed ? (
-        <p className="office-overlay__message">{t("office.unavailable")}</p>
+        <p className="tk-v1-shell-office-message">{t("office.unavailable")}</p>
       ) : (
-        <iframe className="office-overlay__frame" ref={iframeRef} title={t("office.title")} />
+        <iframe className="tk-v1-shell-office-frame" ref={iframeRef} title={t("office.title")} />
       )}
-      <button type="button" className="office-overlay__exit" onClick={onExit}>
+      <TkButton variant="secondary" className="office-overlay__exit" onClick={onExit}>
         {t("office.exit")}
-      </button>
+      </TkButton>
     </div>
   );
 }

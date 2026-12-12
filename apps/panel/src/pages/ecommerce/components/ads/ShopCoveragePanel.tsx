@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   TkBadge,
   TkButton,
+  TkCluster,
   TkEmptyState,
   TkLoadingState,
   TkPanel,
@@ -10,10 +11,14 @@ import {
   TkPanelHeader,
   TkPrivate,
   TkSegmented,
+  TkStack,
+  TkTableChildRow,
   TkTableFrame,
+  TkTableMoreRow,
+  TkTableToggle,
   TkText,
 } from "../../../../components/design-system/index.js";
-import { ChevronRightIcon, ShopIcon } from "../../../../components/icons.js";
+import { ShopIcon } from "../../../../components/icons.js";
 import { formatShopRegionLabel } from "../../../../lib/ecommerce-labels.js";
 import {
   readinessBadgeTone,
@@ -141,8 +146,8 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
           />
         </TkPanelBody>
       ) : (
-        <TkTableFrame variant="embedded" busy={loading} className="ads-coverage-table-wrap">
-          <table className="ads-advertiser-table ads-coverage-table">
+        <TkTableFrame variant="embedded" stickyHeader busy={loading} className="ads-coverage-table-wrap">
+          <table className="ads-coverage-table">
             <thead>
               <tr>
                 <th className="ads-coverage-col-shop">{t("adsManagement.shopColumns.shop")}</th>
@@ -173,19 +178,14 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
 
                 return (
                   <Fragment key={group.key}>
-                    <tr className="ads-coverage-group-row">
+                    <tr>
                       <td>
-                        <button
-                          type="button"
-                          className="ads-coverage-toggle"
-                          aria-expanded={expanded}
+                        <TkTableToggle
+                          expanded={expanded}
                           onClick={() => toggleCoverageGroup(group.key)}
                         >
-                          <ChevronRightIcon
-                            className={expanded ? "ads-chevron-open" : undefined}
-                          />
                           <ShopIcon />
-                          <span>
+                          <span className="ads-coverage-group-copy">
                             <TkPrivate
                               className="tk-v1-table-record-name"
                               sensitive={group.collectionNameSensitive}
@@ -193,11 +193,11 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                             >
                               {group.collectionDisplayName}
                             </TkPrivate>
-                            <TkText tone="muted" size="supporting" className="ads-coverage-count">
+                            <TkText tone="muted" size="supporting">
                               {group.shops.length} {t("ecommerce.shops", { defaultValue: "shops" })}
                             </TkText>
                           </span>
-                        </button>
+                        </TkTableToggle>
                       </td>
                       <td className="tk-v1-table-cell-shrink">
                         <span className="tk-v1-table-truncate" title={regions}>
@@ -238,7 +238,7 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                         }) => {
                           const sortedAccounts = sortedAccountsByShopId.get(shop.id) ?? accounts;
                           return (
-                          <tr className="ads-coverage-child-row" key={shop.id}>
+                          <TkTableChildRow key={shop.id}>
                             <td>
                               <TkPrivate
                                 as="div"
@@ -258,14 +258,14 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                             </td>
                             <td>
                               {sortedAccounts.length > 0 ? (
-                                <div className="ads-coverage-account-list">
+                                <TkStack divided gap="sm">
                                   {sortedAccounts.map(({ access, advertiser }) => {
                                     const isCurrentGmvMax =
                                       access.advertiserId ===
                                       readiness.exclusiveAuthorizedAdvertiserId;
                                     return (
-                                      <div className="ads-coverage-account" key={access.id}>
-                                        <div className="ads-coverage-account-name">
+                                      <div key={access.id}>
+                                        <TkCluster>
                                           <span
                                             className="tk-v1-table-record-name"
                                             title={advertiser?.advertiserName || access.advertiserId}
@@ -277,14 +277,14 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                                               {t("adsManagement.currentGmvMaxAccount")}
                                             </TkBadge>
                                           ) : null}
-                                        </div>
+                                        </TkCluster>
                                         <TkText as="div" tone="muted" size="supporting">
                                           {access.advertiserId}
                                         </TkText>
                                       </div>
                                     );
                                   })}
-                                </div>
+                                </TkStack>
                               ) : (
                                 "-"
                               )}
@@ -319,23 +319,21 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                                 "-"
                               )}
                             </td>
-                          </tr>
+                          </TkTableChildRow>
                           );
                         },
                       )}
                     {hasMore ? (
-                      <tr className="ads-load-more-row">
-                        <td colSpan={5}>
-                          <TkButton
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => showMoreForGroup(group.key)}
-                          >
-                            {`${t("crons.loadMore", { defaultValue: "Load more" })} (${visibleRows.length}/${group.rows.length})`}
-                          </TkButton>
-                        </td>
-                      </tr>
+                      <TkTableMoreRow colSpan={5}>
+                        <TkButton
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => showMoreForGroup(group.key)}
+                        >
+                          {`${t("crons.loadMore", { defaultValue: "Load more" })} (${visibleRows.length}/${group.rows.length})`}
+                        </TkButton>
+                      </TkTableMoreRow>
                     ) : null}
                   </Fragment>
                 );

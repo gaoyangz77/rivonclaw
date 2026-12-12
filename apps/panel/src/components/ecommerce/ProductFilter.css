@@ -24,8 +24,6 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 12px;
 }
 .product-filter-selected {
   display: flex;
@@ -58,7 +56,6 @@
   min-height: var(--tk-v1-control-default);
   padding-block: var(--tk-v1-space-2);
   justify-content: flex-start;
-  text-align: start;
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -70,6 +67,7 @@
 .product-filter-option-copy {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
   min-width: 0;
   flex: 1;
@@ -83,15 +81,9 @@
   width: 100%;
 }
 .product-filter-title {
-  display: block;
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .product-filter-hint {
   margin: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 12px;
 }

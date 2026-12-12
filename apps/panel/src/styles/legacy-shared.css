@@ -249,33 +249,6 @@
 /* Outlined danger — "Remove", "Delete" */
 
 /* ===== 16. Tooltip ===== */
-.sidebar-action-tooltip {
-  position: relative;
-}
-
-.sidebar-action-tooltip::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 6px 10px;
-  background: var(--tk-v1-fg-default);
-  color: var(--tk-v1-bg-surface);
-  font-size: 12px;
-  line-height: 1.4;
-  border-radius: 4px;
-  white-space: nowrap;
-  z-index: 1000;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-}
-
-.sidebar-action-tooltip:hover::after,
-.sidebar-action-tooltip:focus-visible::after {
-  opacity: 1;
-}
 
 /* ===== 17. Custom Select ===== */
 .custom-select {
@@ -615,19 +588,9 @@
   color: var(--color-success);
 }
 
-.badge-active {
-  background-color: var(--color-primary-light);
-  color: var(--color-primary);
-}
-
 .badge-warning {
   background-color: var(--tk-v1-warning-soft);
   color: var(--tk-v1-warning);
-}
-
-.badge-danger {
-  background-color: var(--color-danger-light);
-  color: var(--color-danger);
 }
 
 .badge-muted {

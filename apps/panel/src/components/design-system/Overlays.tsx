@@ -18,6 +18,7 @@ import { Modal, type ModalProps, type ModalSize } from "../modals/Modal.js";
 import { ModalDismissContext } from "../modals/modal-dismiss-context.js";
 import {
   TkButton,
+  TkIconButton,
   TkTabs,
   type TkButtonSize,
   type TkButtonVariant,
@@ -440,6 +441,11 @@ export interface TkMenuActionItem {
   leadingIcon?: ReactNode;
   tone?: "default" | "danger";
   disabled?: boolean;
+  /**
+   * Marks the item as the chosen one of a set (the current language, the current theme): it is read
+   * as a checked radio item and shown in the accent tint. Leave it out for an action.
+   */
+  selected?: boolean;
   onSelect: () => void;
 }
 
@@ -454,6 +460,7 @@ export function TkMenu({
   label,
   triggerLabel,
   triggerAriaLabel,
+  triggerIcon,
   items,
   placement = "bottom-start",
   triggerVariant = "secondary",
@@ -463,6 +470,8 @@ export function TkMenu({
   triggerLabel: string;
   /** Names the trigger for assistive technology when its visible label is a glyph such as "…". */
   triggerAriaLabel?: string;
+  /** An icon in place of the label: the trigger becomes a `TkIconButton` named by `triggerLabel`. */
+  triggerIcon?: ReactNode;
   items: TkMenuItem[];
   placement?: TkOverlayPlacement;
   triggerVariant?: TkButtonVariant;
@@ -476,7 +485,7 @@ export function TkMenu({
     if (!open) return;
     const frame = requestAnimationFrame(() => {
       menuRef.current
-        ?.querySelector<HTMLButtonElement>("[role='menuitem']:not(:disabled)")
+        ?.querySelector<HTMLButtonElement>("[role^='menuitem']:not(:disabled)")
         ?.focus();
     });
     return () => cancelAnimationFrame(frame);
@@ -484,7 +493,7 @@ export function TkMenu({
 
   function handleMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     const menuItems = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>("[role='menuitem']:not(:disabled)") ??
+      menuRef.current?.querySelectorAll<HTMLButtonElement>("[role^='menuitem']:not(:disabled)") ??
         [],
     );
     if (!menuItems.length) return;
@@ -516,20 +525,35 @@ export function TkMenu({
       role="menu"
       className="tk-v1-menu"
       contentRef={menuRef}
-      trigger={(props) => (
-        <TkButton
-          {...props}
-          aria-label={triggerAriaLabel}
-          ref={(node) => {
-            props.ref(node);
-            triggerRef.current = node;
-          }}
-          variant={triggerVariant}
-          size={triggerSize}
-        >
-          {triggerLabel}
-        </TkButton>
-      )}
+      trigger={(props) =>
+        triggerIcon ? (
+          <TkIconButton
+            {...props}
+            label={triggerAriaLabel ?? triggerLabel}
+            ref={(node) => {
+              props.ref(node);
+              triggerRef.current = node;
+            }}
+            variant={triggerVariant === "link" ? "ghost" : triggerVariant}
+            size={triggerSize}
+          >
+            {triggerIcon}
+          </TkIconButton>
+        ) : (
+          <TkButton
+            {...props}
+            aria-label={triggerAriaLabel}
+            ref={(node) => {
+              props.ref(node);
+              triggerRef.current = node;
+            }}
+            variant={triggerVariant}
+            size={triggerSize}
+          >
+            {triggerLabel}
+          </TkButton>
+        )
+      }
     >
       <div onKeyDown={handleMenuKeyDown}>
         {items.map((item) => {
@@ -540,8 +564,13 @@ export function TkMenu({
             <button
               key={item.id}
               type="button"
-              role="menuitem"
-              className={cx("tk-v1-menu-item", item.tone === "danger" && "is-danger")}
+              role={item.selected === undefined ? "menuitem" : "menuitemradio"}
+              aria-checked={item.selected}
+              className={cx(
+                "tk-v1-menu-item",
+                item.tone === "danger" && "is-danger",
+                item.selected && "is-selected",
+              )}
               disabled={item.disabled}
               onClick={() => {
                 item.onSelect();

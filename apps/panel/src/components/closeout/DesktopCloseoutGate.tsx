@@ -6,7 +6,14 @@ import { trackEvent } from "../../api/settings.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 import { AuthModal } from "../modals/AuthModal.js";
-import { TkAlert, TkButton, TkModal, TkModalBody, TkModalFooter } from "../design-system/index.js";
+import {
+  TkAlert,
+  TkButton,
+  TkModal,
+  TkModalBody,
+  TkModalFooter,
+  TkText,
+} from "../design-system/index.js";
 import "./Closeout.css";
 
 const KNOWN_ERROR_CODES = new Set([
@@ -78,14 +85,14 @@ export const DesktopCloseoutGate = observer(function DesktopCloseoutGate() {
         {result ? (
           <>
             <TkModalBody className="closeout-gate-body">
-              <p>
+              <TkText as="p" size="body">
                 {t("closeout.resultCounts", {
                   wechat: result.receipt.wechatAccounts,
                   feishu: result.receipt.feishuAccounts,
                   tasks: result.receipt.scheduledTasks,
                   files: result.receipt.files,
                 })}
-              </p>
+              </TkText>
               {skippedIds.length > 0 && (
                 <TkAlert tone="warning">
                   {t("closeout.skippedAccounts", { ids: skippedIds.join(", ") })}
@@ -108,9 +115,15 @@ export const DesktopCloseoutGate = observer(function DesktopCloseoutGate() {
         ) : (
           <>
             <TkModalBody className="closeout-gate-body">
-              <p>{t("closeout.modalIntro")}</p>
-              <p className="closeout-gate-secondary">{t("closeout.modalWhat")}</p>
-              <p className="closeout-gate-secondary">{t("closeout.modalHandover")}</p>
+              <TkText as="p" size="body">
+                {t("closeout.modalIntro")}
+              </TkText>
+              <TkText as="p" size="body" tone="secondary">
+                {t("closeout.modalWhat")}
+              </TkText>
+              <TkText as="p" size="body" tone="secondary">
+                {t("closeout.modalHandover")}
+              </TkText>
               {!signedIn && <TkAlert tone="info">{t("closeout.signInRequired")}</TkAlert>}
               {failure && (
                 <TkAlert tone="danger" title={t("closeout.errorTitle")}>
@@ -119,9 +132,9 @@ export const DesktopCloseoutGate = observer(function DesktopCloseoutGate() {
                       ? t(`closeout.errors.${failure.code}`)
                       : t("closeout.errors.UNKNOWN")}
                   </p>
-                  <p className="closeout-gate-detail">
+                  <TkText as="p" tone="secondary" breakAnywhere>
                     {t("closeout.errorDetail", { detail: failure.detail })}
-                  </p>
+                  </TkText>
                 </TkAlert>
               )}
             </TkModalBody>

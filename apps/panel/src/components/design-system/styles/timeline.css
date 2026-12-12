@@ -76,3 +76,151 @@
   font-size: var(--tk-v1-type-supporting);
   font-weight: 600;
 }
+
+/* Lane timeline (README 6.74): creator left, staff right, system events centred on one spine. */
+.tk-v1-lane-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 8px 18px;
+}
+
+.tk-v1-lane-timeline > .tk-v1-timeline-gap {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: min(56%, 520px);
+  margin: 1px auto 6px;
+}
+
+.tk-v1-lane-legend {
+  position: sticky;
+  z-index: 2;
+  top: -20px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  margin: -8px -8px 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--tk-v1-border-default);
+  background: color-mix(in srgb, var(--tk-v1-bg-surface) 95%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  letter-spacing: 0.035em;
+}
+
+.tk-v1-lane-legend-creator {
+  color: color-mix(in srgb, var(--tk-v1-success) 72%, var(--tk-v1-fg-default));
+}
+
+.tk-v1-lane-legend-system {
+  text-align: center;
+}
+
+.tk-v1-lane-legend-operator {
+  color: var(--tk-v1-accent-text);
+  text-align: right;
+}
+
+.tk-v1-lane-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+  gap: 10px;
+  min-height: 56px;
+  padding: 4px 0 10px;
+}
+
+.tk-v1-lane-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -6px;
+  left: 50%;
+  width: 1px;
+  background: var(--tk-v1-border-default);
+  transform: translateX(-0.5px);
+}
+
+.tk-v1-lane-row > .tk-v1-timeline-dot {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+}
+
+/* A system event is centred on the spine, so its card stands in for the dot. */
+.tk-v1-lane-row-system > .tk-v1-timeline-dot {
+  display: none;
+}
+
+.tk-v1-lane-row-creator > .tk-v1-timeline-dot {
+  border-color: color-mix(in srgb, var(--tk-v1-success) 70%, var(--tk-v1-border-default));
+}
+
+.tk-v1-lane-row-operator > .tk-v1-timeline-dot {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 72%, var(--tk-v1-border-default));
+}
+
+.tk-v1-lane-entry {
+  min-width: 0;
+}
+
+.tk-v1-lane-row-creator > .tk-v1-lane-entry {
+  grid-column: 1;
+}
+
+.tk-v1-lane-row-operator > .tk-v1-lane-entry {
+  grid-column: 3;
+}
+
+.tk-v1-lane-row-system > .tk-v1-lane-entry {
+  grid-column: 1 / -1;
+  width: min(72%, 680px);
+  justify-self: center;
+  padding-inline: 18px;
+}
+
+.tk-v1-lane-row-creator .tk-v1-lane-meta {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.tk-v1-lane-row-system .tk-v1-lane-meta {
+  justify-content: center;
+}
+
+@media (max-width: 820px) {
+  .tk-v1-lane-legend {
+    display: none;
+  }
+
+  .tk-v1-lane-row {
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .tk-v1-lane-row::before {
+    left: 8px;
+  }
+
+  .tk-v1-lane-row > .tk-v1-timeline-dot {
+    left: 8px;
+  }
+
+  .tk-v1-lane-row > .tk-v1-lane-entry,
+  .tk-v1-lane-row-system > .tk-v1-lane-entry {
+    width: auto;
+    grid-column: 2;
+    padding-inline: 0;
+  }
+
+  .tk-v1-lane-row-creator .tk-v1-lane-meta,
+  .tk-v1-lane-row-system .tk-v1-lane-meta {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}

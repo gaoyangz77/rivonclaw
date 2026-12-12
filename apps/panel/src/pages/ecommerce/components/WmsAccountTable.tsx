@@ -21,6 +21,7 @@ import {
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
+  TkTableDetailRow,
   TkTableFrame,
   TkText,
 } from "../../../components/design-system/index.js";
@@ -241,43 +242,53 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                       </td>
                     </tr>
                     {expanded && (
-                      <tr className="wms-expanded-row">
-                        <td />
-                        <td colSpan={7}>
-                          {account.lastSyncError && (
-                            <TkAlert tone="danger">{account.lastSyncError}</TkAlert>
-                          )}
-                          {accountWarehouses.length === 0 ? (
-                            <TkText as="p" tone="muted">
-                              {t("ecommerce.inventory.noSyncedWarehouses")}
-                            </TkText>
-                          ) : (
-                            <div className="wms-warehouse-list">
-                              <div className="wms-warehouse-list-header">
-                                <span>{t("ecommerce.inventory.warehouseName")}</span>
-                                <span>{t("ecommerce.inventory.warehouseCode")}</span>
-                                <span>{t("ecommerce.inventory.warehouseType")}</span>
-                                <span>{t("ecommerce.inventory.region")}</span>
-                              </div>
-                              {accountWarehouses.map((warehouse) => (
-                                <div className="wms-warehouse-row" key={warehouse.id}>
-                                  <div className="tk-v1-table-record-name" title={warehouse.name}>
-                                    {warehouse.name}
-                                  </div>
-                                  <TkText tone="muted">{warehouseCode(warehouse)}</TkText>
-                                  <div>
-                                    {t(
-                                      `ecommerce.inventory.warehouseTypes.${warehouse.warehouseType}`,
-                                      { defaultValue: warehouse.warehouseType },
-                                    )}
-                                  </div>
-                                  <div>{warehouse.regionCode || "\u2014"}</div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </td>
-                      </tr>
+                      <TkTableDetailRow colSpan={8} indent>
+                        {account.lastSyncError && (
+                          <TkAlert tone="danger">{account.lastSyncError}</TkAlert>
+                        )}
+                        {accountWarehouses.length === 0 ? (
+                          <TkText as="p" tone="muted">
+                            {t("ecommerce.inventory.noSyncedWarehouses")}
+                          </TkText>
+                        ) : (
+                          <TkTableFrame variant="embedded" compact>
+                            <table className="wms-warehouse-table">
+                              <thead>
+                                <tr>
+                                  <th>{t("ecommerce.inventory.warehouseName")}</th>
+                                  <th>{t("ecommerce.inventory.warehouseCode")}</th>
+                                  <th>{t("ecommerce.inventory.warehouseType")}</th>
+                                  <th>{t("ecommerce.inventory.region")}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {accountWarehouses.map((warehouse) => (
+                                  <tr key={warehouse.id}>
+                                    <td>
+                                      <div
+                                        className="tk-v1-table-record-name"
+                                        title={warehouse.name}
+                                      >
+                                        {warehouse.name}
+                                      </div>
+                                    </td>
+                                    <td>
+                                      <TkText tone="muted">{warehouseCode(warehouse)}</TkText>
+                                    </td>
+                                    <td>
+                                      {t(
+                                        `ecommerce.inventory.warehouseTypes.${warehouse.warehouseType}`,
+                                        { defaultValue: warehouse.warehouseType },
+                                      )}
+                                    </td>
+                                    <td>{warehouse.regionCode || "\u2014"}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </TkTableFrame>
+                        )}
+                      </TkTableDetailRow>
                     )}
                   </Fragment>
                 );

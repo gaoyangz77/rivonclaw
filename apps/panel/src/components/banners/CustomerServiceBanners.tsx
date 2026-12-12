@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { TkPrivate } from "../design-system/index.js";
+import { TkBadge, TkBanner, TkPrivate } from "../design-system/index.js";
 
 export interface CustomerServiceRoutingProblem {
   shopId: string;
@@ -28,12 +28,12 @@ export function CustomerServiceBridgeBanner({
   if (!show) return null;
 
   return (
-    <div className="warning-banner">
-      {state === "reconnecting" && <span className="spinner" />}
+    <TkBanner tone="warning">
+      {state === "reconnecting" && <span className="tk-v1-spinner" aria-hidden="true" />}
       {state === "reconnecting"
         ? t("ecommerce.shopDrawer.aiCS.bridgeReconnecting", { attempt: reconnectAttempt })
         : t("ecommerce.shopDrawer.aiCS.bridgeDisconnected")}
-    </div>
+    </TkBanner>
   );
 }
 
@@ -46,20 +46,22 @@ export function CustomerServiceRoutingBanner({ problems }: CustomerServiceRoutin
   if (problems.length === 0) return null;
 
   return (
-    <div className="warning-banner customer-service-routing-banner" role="alert">
-      <span className="customer-service-routing-banner-title">
-        {t("ecommerce.customerServiceRoutingUnavailableTitle")}
-      </span>
+    <TkBanner
+      tone="warning"
+      role="alert"
+      className="customer-service-routing-banner"
+      title={t("ecommerce.customerServiceRoutingUnavailableTitle")}
+    >
       <span className="customer-service-routing-banner-items">
         {problems.map((problem) => (
-          <span className="customer-service-routing-banner-item" key={problem.shopId}>
+          <TkBadge tone="warning" key={problem.shopId}>
             <TkPrivate as="strong" sensitive={problem.shopNameSensitive}>
               {problem.shopName}
-            </TkPrivate>
-            <span>{t(`ecommerce.customerServiceRoutingIssue_${problem.issue}`)}</span>
-          </span>
+            </TkPrivate>{" "}
+            {t(`ecommerce.customerServiceRoutingIssue_${problem.issue}`)}
+          </TkBadge>
         ))}
       </span>
-    </div>
+    </TkBanner>
   );
 }

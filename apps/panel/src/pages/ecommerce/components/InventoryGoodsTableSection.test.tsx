@@ -71,7 +71,7 @@ describe("InventoryGoodsTableSection privacy masking", () => {
   it("renders the goods image and marks the name while privacy mode is off", () => {
     render(<InventoryGoodsTableSection />);
 
-    const image = document.querySelector<HTMLImageElement>(".inventory-good-thumb img");
+    const image = document.querySelector<HTMLImageElement>(".tk-v1-image-slot img");
     expect(image?.getAttribute("src")).toBe("https://cdn.example.test/good-1.jpg");
 
     const name = screen.getByText("Merino wool base layer");
@@ -86,8 +86,8 @@ describe("InventoryGoodsTableSection privacy masking", () => {
     setPrivacyMode(true);
     render(<InventoryGoodsTableSection />);
 
-    expect(document.querySelector(".inventory-good-thumb img")).toBeNull();
-    expect(document.querySelector(".image-asset-preview-empty")).not.toBeNull();
+    expect(document.querySelector(".tk-v1-image-slot img")).toBeNull();
+    expect(document.querySelector('.tk-v1-image-slot[data-status="empty"]')).not.toBeNull();
   });
 
   it("marks the SKU cell and drops its tooltip while privacy mode is on", () => {
@@ -95,7 +95,7 @@ describe("InventoryGoodsTableSection privacy masking", () => {
 
     const sku = screen.getByText("SKU-1");
     expect(sku.getAttribute("data-tk-private")).toBe("text");
-    expect(sku.className).toBe("commerce-product-table-cell-sku");
+    expect(sku.className).toBe("tk-v1-product-line-meta-value");
     expect(sku.getAttribute("title")).toBe("SKU-1");
 
     act(() => setPrivacyMode(true));

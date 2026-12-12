@@ -37,7 +37,8 @@ import {
   TkStatGrid,
   TkText,
   TK_CHART_COLOR,
-  TkChartSwatch,
+  TkChartKey,
+  TkChartTooltip,
   tkChartSeriesColor,
   type TkBadgeTone,
   type TkKeyValueItem,
@@ -113,20 +114,18 @@ function SpsChartTooltip({
   const { i18n } = useTranslation();
   if (!active || !payload?.length) return null;
   return (
-    <div className="sps-chart-tooltip">
-      <strong>{formatChartDate(String(label ?? ""), i18n.language)}</strong>
-      {payload.map((entry) => (
-        <div key={String(entry.dataKey ?? entry.name)}>
-          <TkPrivate
-            className="tk-v1-table-truncate"
-            sensitive={sensitiveByShopId?.get(String(entry.dataKey)) ?? true}
-          >
+    <TkChartTooltip
+      title={formatChartDate(String(label ?? ""), i18n.language)}
+      rows={payload.map((entry) => ({
+        key: String(entry.dataKey ?? entry.name),
+        label: (
+          <TkPrivate sensitive={sensitiveByShopId?.get(String(entry.dataKey)) ?? true}>
             {entry.name}
           </TkPrivate>
-          <b>{formatSpsValue(Number(entry.value), unit, i18n.language)}</b>
-        </div>
-      ))}
-    </div>
+        ),
+        value: formatSpsValue(Number(entry.value), unit, i18n.language),
+      }))}
+    />
   );
 }
 
@@ -299,7 +298,7 @@ function ShopDiagnosisCard({ shop }: { shop: GQL.SpsAnalyticsShopView }) {
             <TkKeyValueList items={findings} labelWidth="sm" />
             <details className="sps-method-details">
               <summary>{t("shopAnalytics.shop.method")}</summary>
-              <TkKeyValueList items={method} labelWidth="md" columns="single" />
+              <TkKeyValueList className="sps-method-kv" items={method} labelWidth="md" columns="single" />
             </details>
           </>
         )}
@@ -378,16 +377,14 @@ function MarketSection({ market }: { market: GQL.SpsAnalyticsMarketView }) {
                 {chart.series.length > 0 ? (
                   <TkCluster className="sps-chart-legend" aria-label={t("shopAnalytics.chart.seriesAria")}>
                     {chart.series.map((series, index) => (
-                      <span key={series.shopId} className="sps-series-key">
-                        <TkChartSwatch color={tkChartSeriesColor(index)} />
+                      <TkChartKey key={series.shopId} color={tkChartSeriesColor(index)}>
                         <TkPrivate
-                          className="tk-v1-table-truncate"
                           sensitive={sensitiveByShopId.get(series.shopId) ?? true}
                           title={series.shopName}
                         >
                           {series.shopName}
                         </TkPrivate>
-                      </span>
+                      </TkChartKey>
                     ))}
                   </TkCluster>
                 ) : null}

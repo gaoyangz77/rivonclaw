@@ -14,10 +14,12 @@ import {
   TkPanelHeader,
   TkSegmented,
   TkTableFrame,
+  TkTableGroupRow,
+  TkTableMoreRow,
   TkText,
   type TkBadgeTone,
 } from "../../../../components/design-system/index.js";
-import { AdsIcon, ChevronRightIcon } from "../../../../components/icons.js";
+import { AdsIcon } from "../../../../components/icons.js";
 import { formatLocalizedDateTime } from "../../../../lib/format-datetime.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
 import { filterBarLabels } from "../../../../lib/pattern-labels.js";
@@ -280,10 +282,12 @@ export const AdvertiserAccountsPanel = memo(
           <TkTableFrame
             variant="embedded"
             compact
+            nowrap
+            stickyHeader
             busy={loading}
             className="ads-compact-table-wrap"
           >
-            <table className="ads-advertiser-table ads-compact-table">
+            <table className="ads-compact-table">
               <thead>
                 <tr>
                   <th className="ads-advertiser-col-name">{t("adsManagement.columns.name")}</th>
@@ -303,22 +307,14 @@ export const AdvertiserAccountsPanel = memo(
 
                   return (
                     <Fragment key={group.id}>
-                      <tr className="ads-group-row">
-                        <td colSpan={4}>
-                          <button
-                            type="button"
-                            className="ads-group-toggle"
-                            aria-expanded={expanded}
-                            onClick={() => toggleAdvertiserGroup(group.id)}
-                          >
-                            <ChevronRightIcon
-                              className={expanded ? "ads-chevron-open" : undefined}
-                            />
-                            <strong>{group.label}</strong>
-                            <TkBadge tone="neutral">{group.advertisers.length}</TkBadge>
-                          </button>
-                        </td>
-                      </tr>
+                      <TkTableGroupRow
+                        colSpan={4}
+                        expanded={expanded}
+                        onToggle={() => toggleAdvertiserGroup(group.id)}
+                      >
+                        <strong>{group.label}</strong>
+                        <TkBadge tone="neutral">{group.advertisers.length}</TkBadge>
+                      </TkTableGroupRow>
                       {expanded &&
                         visibleAdvertisers.map((advertiser) => (
                           <tr key={advertiser.id}>
@@ -331,11 +327,19 @@ export const AdvertiserAccountsPanel = memo(
                               </div>
                               <TkText as="div" tone="muted" size="supporting" className="ads-inline-meta">
                                 <span>{advertiser.advertiserId}</span>
-                                <span title={advertiser.advertiserRole || undefined}>
+                                <TkText
+                                  as="span"
+                                  truncate
+                                  title={advertiser.advertiserRole || undefined}
+                                >
                                   {advertiser.advertiserRole || "-"}
-                                </span>
-                                <span>{advertiser.currency || "-"}</span>
-                                <span>{advertiser.platform}</span>
+                                </TkText>
+                                <TkText as="span" truncate>
+                                  {advertiser.currency || "-"}
+                                </TkText>
+                                <TkText as="span" truncate>
+                                  {advertiser.platform}
+                                </TkText>
                               </TkText>
                             </td>
                             <td className="tk-v1-table-cell-shrink">
@@ -361,7 +365,7 @@ export const AdvertiserAccountsPanel = memo(
                                   )}
                                 </TkBadge>
                                 {advertiser.syncIssueCode ? (
-                                  <TkText as="div" tone="muted" size="supporting">
+                                  <TkText as="div" tone="muted" size="supporting" wrap>
                                     {t(`adsManagement.syncIssue.${advertiser.syncIssueCode}`, {
                                       defaultValue: advertiser.syncIssueCode,
                                     })}
@@ -372,13 +376,14 @@ export const AdvertiserAccountsPanel = memo(
                                     as="div"
                                     tone="muted"
                                     size="supporting"
+                                    wrap
                                     className="tk-v1-table-truncate"
                                     title={advertiser.syncIssueMessage || advertiser.lastBiSyncError || undefined}
                                   >
                                     {advertiser.syncIssueMessage || advertiser.lastBiSyncError}
                                   </TkText>
                                 ) : null}
-                                <TkText as="div" tone="muted" size="supporting" className="ads-sync-health-date">
+                                <TkText as="div" tone="muted" size="supporting">
                                   {t("adsManagement.columns.tokenExpiry")}:{" "}
                                   {formatLocalizedDateTime(
                                     advertiser.accessTokenExpiresAt,
@@ -403,18 +408,16 @@ export const AdvertiserAccountsPanel = memo(
                           </tr>
                         ))}
                       {hasMore ? (
-                        <tr className="ads-load-more-row">
-                          <td colSpan={4}>
-                            <TkButton
-                              type="button"
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => showMoreForGroup(group.id)}
-                            >
-                              {`${t("crons.loadMore", { defaultValue: "Load more" })} (${visibleAdvertisers.length}/${group.advertisers.length})`}
-                            </TkButton>
-                          </td>
-                        </tr>
+                        <TkTableMoreRow colSpan={4}>
+                          <TkButton
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => showMoreForGroup(group.id)}
+                          >
+                            {`${t("crons.loadMore", { defaultValue: "Load more" })} (${visibleAdvertisers.length}/${group.advertisers.length})`}
+                          </TkButton>
+                        </TkTableMoreRow>
                       ) : null}
                     </Fragment>
                   );

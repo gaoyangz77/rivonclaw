@@ -12,9 +12,6 @@
   align-items: center;
   gap: var(--tk-v1-space-2);
   margin: 0 0 var(--tk-v1-space-3);
-  color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-supporting);
-  line-height: 1.5;
 }
 
 @media (max-width: 900px) {

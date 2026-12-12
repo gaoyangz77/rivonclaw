@@ -1,0 +1,271 @@
+/* CSS ownership: Design System application shell chrome (README 6.72).
+   The look of the door, the sidebar, the top bar, the drawer and the office handle. The geometry of the
+   sidebar and its contents stays in layout/Layout.css; this file holds what they look like. */
+
+/* The whole app as a roller shutter door over the pixel office (components/office/OfficeShutter.tsx).
+   Plain flex passthrough while down. */
+.tk-v1-shell-door {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Only while the office is in play does the door become a positioned, transformed layer: a transform
+   makes it the containing block of every fixed descendant (modals, toasts), which is right while they
+   ride the door up and wrong for the hours the door is simply down. `--office-openness` is set
+   imperatively on the door: 0 = down, 1 = rolled all the way up. One above the office stage (10010). */
+.tk-v1-shell-door-rolling {
+  position: relative;
+  z-index: 10011;
+  background: var(--tk-v1-bg-canvas);
+  /* The door folds rather than slides: pinned at its top edge and squashed toward it like a pleated
+     blind, until at full openness nothing of it is left. */
+  transform-origin: top center;
+  transform: scaleY(calc(1 - var(--office-openness, 0)));
+  transition: transform 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+  box-shadow: var(--tk-v1-elevation-3);
+  overflow: hidden;
+}
+
+/* The pleats: a crease pattern laid over the door, invisible while it hangs flat and darkening as it
+   gathers. Drawn inside the squashed box, so the creases compress with the fabric. */
+.tk-v1-shell-door-rolling::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 22px,
+    color-mix(in srgb, var(--tk-v1-fg-default) 28%, transparent) 22px 27px,
+    color-mix(in srgb, var(--tk-v1-bg-surface) 55%, transparent) 27px 32px
+  );
+  opacity: var(--office-openness, 0);
+  transition: opacity 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* While a finger owns the door it tracks the drag instead of chasing it. */
+.tk-v1-shell-door-dragging,
+.tk-v1-shell-door-dragging::after {
+  transition: none;
+}
+
+/* The door's lower edge: the grab target that lifts it. Visible at rest, quiet, brightening under the cursor. */
+.tk-v1-shell-handle {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10009;
+  height: 12px;
+  background: linear-gradient(to top, var(--tk-v1-border-default), transparent);
+  cursor: grab;
+  opacity: 0.8;
+  transition: opacity 140ms ease;
+}
+
+/* The pill is the muted TEXT colour, not a border colour: on the light theme the border greys sit
+   within a few points of the page ground and the pill vanished. */
+.tk-v1-shell-handle::before {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 96px;
+  height: 6px;
+  margin-left: -48px;
+  border-radius: 3px;
+  background: var(--tk-v1-fg-muted);
+  opacity: 0.6;
+  transition: opacity 140ms ease;
+}
+
+.tk-v1-shell-handle:hover,
+.tk-v1-shell-handle:focus-visible,
+.tk-v1-shell-handle:hover::before,
+.tk-v1-shell-handle:focus-visible::before {
+  opacity: 1;
+}
+
+/* Out of the way while the door is up. Hidden, not unmounted, so a drag that began on this strip
+   keeps its element until the finger lets go. */
+.tk-v1-shell-handle.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The pill along the top of the window, where the door folded away to; grabbed to pull it back down. */
+.tk-v1-shell-grip {
+  position: fixed;
+  top: 4px;
+  left: 50%;
+  z-index: 10012;
+  width: 96px;
+  height: 6px;
+  margin-left: -48px;
+  border-radius: 3px;
+  background: var(--tk-v1-fg-muted);
+  cursor: grab;
+  opacity: 0.6;
+  transition: opacity 140ms ease;
+}
+
+.tk-v1-shell-grip:hover,
+.tk-v1-shell-grip:focus-visible {
+  opacity: 0.8;
+}
+
+/* The office behind the door: above everything the Panel otherwise draws, one below the door. */
+.tk-v1-shell-office-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 10010;
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-shell-office {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--tk-v1-bg-surface);
+  cursor: pointer;
+}
+
+/* Inert on purpose: every click belongs to the overlay's exit handler. */
+.tk-v1-shell-office-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
+
+.tk-v1-shell-office-message {
+  margin: 0;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-body);
+}
+
+/* Sidebar ------------------------------------------------------------------ */
+
+.tk-v1-shell-sidebar {
+  /* Its overlays (menus, tooltips) paint within the sidebar's own stacking context. */
+  isolation: isolate;
+  border-right: 1px solid var(--sidebar-border, var(--tk-v1-border-default));
+  background: var(--sidebar-bg, var(--tk-v1-bg-sidebar));
+  box-shadow: var(--sidebar-shadow, none);
+  transition:
+    width 0.2s ease,
+    min-width 0.2s ease,
+    padding 0.2s ease;
+}
+
+/* Below the narrow breakpoint the sidebar is a drawer: off screen until opened. */
+.tk-v1-shell-sidebar.is-drawer {
+  box-shadow: var(--tk-v1-elevation-3);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+
+.tk-v1-shell-sidebar.is-drawer.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.2s ease;
+}
+
+.tk-v1-shell-drawer-backdrop {
+  border: 0;
+  background: var(--tk-v1-overlay-backdrop);
+  cursor: default;
+}
+
+.tk-v1-shell-resize-handle {
+  background: transparent;
+  cursor: col-resize;
+  transition: background-color 0.15s;
+}
+
+.tk-v1-shell-resize-handle:hover,
+.tk-v1-shell-resize-handle:active {
+  background-color: color-mix(in srgb, var(--tk-v1-accent) 28%, transparent);
+}
+
+.tk-v1-shell-brand {
+  color: var(--tk-v1-fg-default);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.tk-v1-shell-version {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* The navigation's own scroll region: a thin scrollbar that sits on the sidebar's edge. */
+.tk-v1-shell-nav-scroll {
+  scrollbar-color: color-mix(in srgb, var(--tk-v1-fg-muted) 42%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+.tk-v1-shell-nav-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tk-v1-shell-nav-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tk-v1-shell-nav-scroll::-webkit-scrollbar-thumb {
+  border-radius: var(--tk-v1-radius-full);
+  background: color-mix(in srgb, var(--tk-v1-fg-muted) 36%, transparent);
+}
+
+.tk-v1-shell-nav-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--tk-v1-fg-muted) 56%, transparent);
+}
+
+/* The pinned entries under the scrolling list are set apart by a hairline. */
+.tk-v1-shell-nav-pinned {
+  border-top: 1px solid var(--tk-v1-border-subtle);
+}
+
+/* Top bar of the narrow shell ----------------------------------------------- */
+
+.tk-v1-shell-topbar {
+  border-bottom: 1px solid var(--tk-v1-border-default);
+  background: var(--sidebar-bg, var(--tk-v1-bg-sidebar));
+}
+
+.tk-v1-shell-topbar-title {
+  overflow: hidden;
+  color: var(--tk-v1-fg-default);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A cover over the whole window while a tracked request runs: dims the page and blocks clicks. */
+.tk-v1-shell-busy-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--tk-v1-bg-surface);
+  cursor: wait;
+  opacity: 0.5;
+  pointer-events: all;
+}

@@ -1685,7 +1685,12 @@ layers that hang from the detail's buttons.
 - `TkAnchoredPopover` (`trigger`, `open`, `width` sm 300 / md 560 / lg 640) is a card that hangs under
   its trigger inside the detail pane and reaches to the bottom of the pane, so it never leaves it. The
   page owns the open state and closing (outside click, Escape); the part owns the look and the
-  anchoring (`anchor-scope` gives each popover its own anchor). Put it in a `position: relative`
+  anchoring. `anchor` (`order`, `coupon` or `details`, required) picks the anchor name the popover
+  hangs from. Every kind has its own `anchor-name` / `position-anchor` pair in
+  `styles/anchored-popover.css`, because `anchor-scope` (Chrome and Edge 131, Firefox 147) is newer
+  than anchor positioning (Chrome and Edge 125): with one shared name, Chrome 125 to 130 would hang a
+  popover under another popover's button. Popovers that can be on one page at once use different
+  kinds; a new kind means a new CSS pair. Put it in a `position: relative`
   pane. Parts: `TkAnchoredPopoverHead` (`title`, `actions`), `TkAnchoredPopoverBody` (the one
   scroll region), `TkAnchoredPopoverBar` (a control under the head), `TkAnchoredPopoverNote`,
   `TkAnchoredPopoverState` (loading, empty, `tone="error"`), `TkAnchoredPopoverSection` (`title`, or
@@ -1718,6 +1723,137 @@ layers that hang from the detail's buttons.
   details. `TkChatThread` `bare` fills a framed panel; `TkChatMessage` takes `tone` (default, routine,
   summary, note), `fit` (fill, content, card, media), `heading`, `headingMeta` and `foot`;
   `TkChatTranslation` is the translation under a message.
+
+### 6.72 App shell and banner (`TkBanner`, `tk-v1-shell-*`, ADR-169 phase 5)
+
+The shell's look is the design system's; `layout/Layout.css` only places things.
+
+- `TkBanner` (`tone` neutral / info / warning / danger, `title`, `actions`, `emphasis`) is the
+  full-width strip at the top of the shell for news or a problem that concerns the whole account
+  (credits running low, an update, a device warning). Content is centred and wraps: `title` leads,
+  the children follow, `actions` (small `TkButton`s, a `TkIconButton` to dismiss) close the line.
+  `emphasis` is the louder form (larger text, a thick edge in the tone) for the one state that
+  outranks the page. It is not for a message inside a page (`TkAlert`) and has no close button of
+  its own. Give it `role="alert"` when it appears without the person asking.
+- Shell classes, applied by `layout/Layout.tsx` and `components/office/OfficeShutter.tsx` next to
+  their placement classes (`styles/app-shell.css`): `tk-v1-shell-sidebar` (`is-drawer`, `is-open`
+  for the narrow-screen drawer), `tk-v1-shell-drawer-backdrop`, `tk-v1-shell-resize-handle`,
+  `tk-v1-shell-brand`, `tk-v1-shell-version`, `tk-v1-shell-nav-scroll` (thin scrollbar on the
+  navigation's own scroll region), `tk-v1-shell-nav-pinned` (hairline above the pinned entries),
+  `tk-v1-shell-topbar` and `-title`, `tk-v1-shell-busy-veil` (dims the window while a tracked
+  request runs), and for the pixel office `tk-v1-shell-door` (`-rolling`, `-dragging`),
+  `tk-v1-shell-handle` (`is-hidden`), `-grip`, `-office-stage`, `-office`, `-office-frame`,
+  `-office-message`. A page never uses them; only the shell does.
+- `TkRoundAvatar` `size="xs"` (22px, a navigation icon) and `tone` `tint` / `solid` (the signed-in
+  account) / `muted` (still loading).
+- `TkMenu` `triggerIcon` turns the trigger into a `TkIconButton`; an item with `selected` is a
+  checked radio item in the accent tint (the current language or theme).
+- `TkIconLink` is the icon-only link: an `<a>` with the `TkIconButton` look. `TkButton` `floating`
+  is the pill on a shadow for the one action that follows the reader ("Back to top").
+
+### 6.73 Table rows, product lines, image slots, chart cards and steps (ADR-169 phase 5, commerce pages)
+
+Parts the commerce pages (Ads, Inventory, Shop analytics, bad reviews, customer-service
+performance, billing) share. Design Lab section 30.
+
+- **Table rows** (`TableRows.tsx`, `styles/table-rows.css`), all inside a `TkTableFrame`:
+  `TkTableToggle` (a turning chevron and the row's identity, `aria-expanded`), `TkTableGroupRow`
+  (a heading row that spans the table and folds its group), `TkTableChildRow` (a row under its
+  group, with a guide line down the first cell), `TkTableDetailRow` (the expanded detail of a row on
+  a quiet tint; `indent` leaves the first column blank), `TkTableMoreRow` (one centred "load more").
+  `TkTableFrame` takes `stickyHeader` so a header stays in view while a long list scrolls inside a
+  height the page sets.
+- **`TkProductLine`** is a product's identity in a table row or work queue: a bordered tile (`media`)
+  and the lines beside it. `size="md"` is a 48px tile with a bold two-line title and a quiet meta
+  line; `size="sm"` is a 32px tile with the SKU, a count and a name. The lines are elements the
+  product code renders (a `TkPrivate`, a `strong`) with the `tkProductLineText` classes. For a
+  product shown on its own use `TkProductCard`; inside another record `TkProductSummary`.
+- **`TkImageSlot`** is where a seller's own picture appears: `status` is `empty`, `loading`,
+  `loaded` or `failed`. `size="fill"` takes its parent's size and `size="thumb"` is a 48px square; both show a quiet outline until the
+  picture is there; `size="lg"` is a framed 96px preview that says the state in words (a failed
+  load is tinted warning).
+- **`TkChartKey`** is a series key in a legend (swatch and a name cut with an ellipsis);
+  **`TkChartTooltip`** is the card a chart shows on a point (title and one `label` / `value` row per
+  series). Both live in `Chart.tsx`. The chart axis text and grid lines of every Recharts chart in
+  the Panel take their colour and size from `styles/chart.css`, not from a page stylesheet.
+- **`TkNumberedStep`** is one instruction of a short hand-off in a dialog ("1  Open the link");
+  **`TkLinkBox`** is the address the seller opens or copies, in a quiet mono box with an `actions`
+  row. The steps of a wizard stay `TkStepRail`.
+- **`TkAccessCard`** is what a seller's paid service looks like in a record: the title with its
+  state as badges, the facts as small label and value tiles, a sentence and the buttons. `variant`
+  `card` (default) is a bordered card; `inline` is a left-edged strip in the warning tone for an
+  offer inside another record. **`TkQrImage`** is a payment QR code, black on a tile that stays white
+  in every theme, with a same-sized quiet box (`placeholder`) until it is there.
+- **`TkTurnChevron`** is the arrow of anything that opens in place: it points right when closed,
+  down when open, and turns between them. `TkTableToggle` and a "more filters" button use it.
+  **`TkWorkspaceFilterBand`** is the second, quieter row of filters under a `TkWorkspaceBar`; put it
+  in a `TkCollapsible` so it opens in place.
+- `TkStack` `divided` puts a hairline between its children (a list of groups). `TkText` `wrap` lets
+  a long message break anywhere inside a no-wrap cell. `TkFormActionRow` takes the class
+  `tk-v1-form-action-row-wrap` when its fields should wrap onto more lines.
+
+### 6.74 Row list, lane timeline and side drawer (ADR-169 phase 4, affiliate pages)
+
+Parts the creator list and the creator and collaboration dialogs share. Design Lab section 31.
+
+- **`TkRowList`, `TkRowListHeader`, `TkRowListRow`** (`RowList.tsx`, `styles/row-list.css`): records
+  laid out as rows of columns under one header band. The part owns the surface, the header band
+  (quiet 13px semibold labels, one line each), the divider between rows and, with `interactive`,
+  the pointer cursor, the hover fill and the focus ring of a row that opens its record. The page
+  places the columns: it gives the header and every row the same `grid-template-columns`. Use it
+  when each record has several short facts and opens a dialog (the creator list); use
+  `TkTableFrame` for a table the seller scans by column and `TkRecordCard` for a stack of cards.
+- **`TkLaneTimeline`, `TkLaneRow`, `TkLaneLegend`** (`Timeline.tsx`, `styles/timeline.css`): the
+  history of one relationship. The creator's events hang left of a centre spine, staff and AI
+  events right, system and platform records centred (`lane` `creator`, `operator`, `system`). A
+  row is a dot on the spine, a quiet `meta` line (who, when) and the event in a card tinted by its
+  lane (green, accent, dashed neutral). `TkLaneLegend` is the sticky lane names above the rows,
+  hidden from assistive technology because every event names who did it. `TkTimelineGap` between
+  rows says how much time passed. Below 820px the lanes collapse to one rail. A single list of
+  events is `TkTimeline`.
+- **`TkSideDrawer`** (`SideDrawer.tsx`, `styles/side-drawer.css`): an editor that covers the
+  trailing edge of the dialog it belongs to, at most 440px wide: a raised `TkPanel` of a
+  `TkPanelHeader` (title, close button) and one scrolling `TkPanelBody`. It is placed absolutely
+  against the nearest positioned ancestor and is not a modal of its own; the dialog keeps the focus
+  trap. A drawer in the viewport corner is `TkCornerDrawer`.
+- `TkDisclosureTrigger` carries the "show details" toggle of an agenda card and `TkDisclosure`
+  `count` the proposal-history toggle; `TkInset` `dashed` the empty and error states of an agenda
+  entity; `TkField` the contact inputs; `TkBadge` the contact-ready chips.
+
+### 6.75 Swatch picker and shop-table rows (ADR-169 phase 5, settings and shops)
+
+`TkSwatchPicker` (`SwatchPicker.tsx`, `styles/swatch-picker.css`) is a choice of one colour as a row
+of 28px round swatches: the accent colour in Settings. It is a radio group named by `label`; each
+`option` (`value`, `label`, `tone`) is a radio named by its colour, and `tone` selects the
+`--tk-v1-accent-*` gradient. The chosen swatch carries the selection ring, so the choice is never
+colour alone. `disabled` disables the whole group. For a choice between words use `TkSegmentedField`,
+for options that need a sentence `TkChoiceCards`. `TkInset` forwards `ref`, for a box that code scrolls
+(the diagnostics log). Design Lab section 32.
+
+Shop-table rows extend 6.73: `TkTableSummaryRow` is a group row that is a row of the table (the
+collection's toggle and count in the first cell, an aggregate such as "2/3 authorised" in each other
+column); `TkTableSpacerRow colSpan` is the 8px gap between two groups; `TkInteractiveTableRow child`
+is a clickable row under its group with the guide line of `TkTableChildRow`; `TkTableSortLabel`
+is a column title with the sort arrow (the `th` carries `aria-sort`).
+
+### 6.76 Billing tiles (`TkFactTile`, `TkActionZone`, `TkActionTile`, `TkNestedGroup`, ADR-169 phase 5)
+
+Parts of the billing page and its dialogs (`Tiles.tsx`, `styles/tiles.css`), Design Lab section 32.
+
+- **`TkFactTile`** `label`, `value`: one fact as a quiet tile, the label (12px muted) over the value
+  (13px medium); an empty value shows "-". The page lays tiles on its own auto-fit grid.
+- **`TkActionZone`** `tone` (`accent` default, `danger`), `title`, `description`, `action`: a tinted
+  band in a dialog that offers one action with its explanation ("Extend the plan", "Cancel the
+  subscription"). Text left, button right; under 480px the button drops below.
+- **`TkActionTile`** `active`, `onActivate`: a tile that opens something when pressed (a shop's
+  service with its badge and dates). A `div role="button"` that can hold badges; Enter and Space
+  activate it. `active` tints it accent.
+- **`TkNestedGroup`**: rows that belong to the row above, set in 32px under a guide line (the shops of
+  a collection). For a table use `TkTableChildRow`.
+
+Inside a panel the billing page also uses `TkFormGroup headingLevel={3}` for its titled sections,
+`TkInset` for a usage allowance (a `TkProgress` inside), `TkChoiceCards` for plan choice and
+`TkSegmentedField` for the payment method.
 
 ## 7. AI interaction patterns
 

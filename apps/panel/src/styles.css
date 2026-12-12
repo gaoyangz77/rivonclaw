@@ -8,7 +8,6 @@
 @import "./styles/legacy-shared.css";
 @import "./pages/welcome/WelcomePage.css";
 @import "./pages/channels/ChannelsLegacy.css";
-@import "./pages/account/AccountBadges.css";
 @import "./pages/stt/SttPage.css";
 @import "./components/banners/Banners.css";
 @import "./components/inputs/SelectLegacy.css";
@@ -18,11 +17,8 @@
 @import "./pages/skills/SkillsPage.css";
 @import "./pages/extras/ExtrasPage.css";
 @import "./components/modals/AuthModal.css";
-@import "./components/UserMenu.css";
-@import "./pages/account/AccountProfileLegacy.css";
 @import "./components/billing/BillingAndQuota.css";
 @import "./pages/account/AccountSections.css";
-@import "./providers/GraphQLLoading.css";
 @import "./pages/tiktok-shops/TikTokShopsPage.css";
 @import "./pages/ecommerce/InventoryManagementPage.css";
 @import "./pages/ecommerce/components/ShopDrawer.css";

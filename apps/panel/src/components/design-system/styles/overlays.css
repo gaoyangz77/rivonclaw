@@ -97,6 +97,12 @@
   box-shadow: none;
 }
 
+.tk-v1-menu-item.is-selected {
+  background: var(--tk-v1-accent-soft);
+  color: var(--tk-v1-accent-text);
+  font-weight: 600;
+}
+
 .tk-v1-menu-item:disabled {
   color: var(--tk-v1-fg-disabled);
   cursor: not-allowed;

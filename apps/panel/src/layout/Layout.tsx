@@ -13,8 +13,11 @@ import { getUserInitial } from "../lib/user-manager.js";
 import { canSeeRoute } from "../lib/permission-scope.js";
 import { readAgentAccountKind } from "../lib/agent-account.js";
 import {
+  TkButton,
   TkCommandTrigger,
   TkHierarchicalNav,
+  TkIconButton,
+  TkRoundAvatar,
   holdsOnlyLinks,
 } from "../components/design-system/index.js";
 import {
@@ -271,10 +274,14 @@ export const Layout = observer(function Layout({
   function renderNavIcon(route: RouteEntry) {
     if (route.pageKey !== "account") return route.icon;
     if (user) {
-      return <span className="nav-account-avatar">{getUserInitial(user)}</span>;
+      return <TkRoundAvatar name={getUserInitial(user)} size="xs" tone="solid" />;
     }
     if (authChecking) {
-      return <span className="nav-account-avatar nav-account-avatar-loading">...</span>;
+      return (
+        <TkRoundAvatar name="..." size="xs" tone="muted">
+          ...
+        </TkRoundAvatar>
+      );
     }
     return <UserPlusIcon />;
   }
@@ -384,18 +391,17 @@ export const Layout = observer(function Layout({
       <ShellDoor shutter={shutter} withOffice={hostSupports("office")}>
         <GlobalBannerStack onNavigate={onNavigate} onCurrentVersionChange={setCurrentVersion} />
         {narrow && (
-          <div className="shell-topbar">
-            <button
+          <div className="shell-topbar tk-v1-shell-topbar">
+            <TkIconButton
               ref={drawerTriggerRef}
-              type="button"
-              className="sidebar-action-trigger"
-              aria-label={t("nav.mainNavigation")}
+              variant="ghost"
+              label={t("nav.mainNavigation")}
               aria-expanded={drawerOpen}
               aria-controls="shell-sidebar"
               onClick={() => setDrawerOpen(true)}
             >
               <MenuIcon />
-            </button>
+            </TkIconButton>
             {isWebHost ? (
               <span className="sidebar-brand-mark">
                 <img
@@ -412,14 +418,14 @@ export const Layout = observer(function Layout({
             ) : (
               <img src="/brand-mark.svg" alt="" className="sidebar-brand-logo" />
             )}
-            <span className="shell-topbar-title">{currentPageLabel}</span>
+            <span className="shell-topbar-title tk-v1-shell-topbar-title">{currentPageLabel}</span>
           </div>
         )}
         <div className="layout-body">
           {narrow && drawerOpen && (
             <button
               type="button"
-              className="sidebar-drawer-backdrop"
+              className="sidebar-drawer-backdrop tk-v1-shell-drawer-backdrop"
               aria-label={t("common.close")}
               onClick={() => setDrawerOpen(false)}
             />
@@ -429,8 +435,9 @@ export const Layout = observer(function Layout({
             id="shell-sidebar"
             className={[
               "sidebar",
+              "tk-v1-shell-sidebar",
               collapsed && "sidebar-collapsed",
-              narrow && "sidebar-drawer",
+              narrow && "sidebar-drawer is-drawer",
               narrow && drawerOpen && "is-open",
             ]
               .filter(Boolean)
@@ -441,19 +448,19 @@ export const Layout = observer(function Layout({
             inert={narrow && !drawerOpen}
           >
             {!narrow && (
-              <button
-                type="button"
+              <TkIconButton
+                variant="ghost"
+                size="sm"
                 className="sidebar-collapse-toggle"
                 onClick={handleToggleCollapse}
-                title={collapsed ? t("nav.expand") : t("nav.collapse")}
-                aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
+                label={collapsed ? t("nav.expand") : t("nav.collapse")}
                 aria-expanded={!collapsed}
                 aria-controls="shell-sidebar"
               >
                 <MenuIcon />
-              </button>
+              </TkIconButton>
             )}
-            <div className="sidebar-brand">
+            <div className="sidebar-brand tk-v1-shell-brand">
               {isWebHost ? (
                 collapsed ? (
                   <span className="sidebar-brand-mark">
@@ -488,7 +495,7 @@ export const Layout = observer(function Layout({
                   {!collapsed && (
                     <>
                       <span className="sidebar-brand-text">{t("common.brandName")}</span>
-                      {currentVersion && <span className="sidebar-version">v{currentVersion}</span>}
+                      {currentVersion && <span className="sidebar-version tk-v1-shell-version">v{currentVersion}</span>}
                     </>
                   )}
                 </>
@@ -511,7 +518,7 @@ export const Layout = observer(function Layout({
               disclosure="inline"
               defaultExpandedItemIds={defaultExpandedGroupIds}
               onExpandedItemIdsChange={handleExpandedGroupsChange}
-              className="sidebar-hierarchical-nav"
+              className="sidebar-hierarchical-nav tk-v1-shell-nav-scroll"
             />
             <OnboardingGuideEntry currentPath={currentPath} collapsed={collapsed} />
             {sidebarCredits && (
@@ -528,23 +535,23 @@ export const Layout = observer(function Layout({
                 onChange={handleNavigationSelect}
                 label={t("nav.pinnedNavigation")}
                 collapsed={collapsed}
-                className="sidebar-bottom-navigation"
+                className="sidebar-bottom-navigation tk-v1-shell-nav-pinned"
                 flyoutAlign="end"
               />
             )}
             {hostSupports("office") && (
-              <button
-                type="button"
-                className="office-screensaver-trigger"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 onClick={shutter.open}
                 title={t("office.openHint")}
               >
                 {collapsed ? <OfficeIcon /> : t("office.open")}
-              </button>
+              </TkButton>
             )}
             {!collapsed && !narrow && (
               <div
-                className="sidebar-resize-handle"
+                className="sidebar-resize-handle tk-v1-shell-resize-handle"
                 role="separator"
                 aria-orientation="vertical"
                 aria-label={t("nav.mainNavigation")}
@@ -620,6 +627,6 @@ function ShellDoor({
   withOffice: boolean;
   children: ReactNode;
 }) {
-  if (!withOffice) return <div className="layout-door">{children}</div>;
+  if (!withOffice) return <div className="tk-v1-shell-door">{children}</div>;
   return <OfficeShutter shutter={shutter}>{children}</OfficeShutter>;
 }

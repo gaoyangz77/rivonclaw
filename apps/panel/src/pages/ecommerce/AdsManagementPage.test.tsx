@@ -345,7 +345,7 @@ describe("AdsManagementPage", () => {
     expect(accountsPanel.queryByText("Alpha Account")).toBeNull();
 
     // Expand authorized group
-    const authorizedGroupBtn = Array.from(document.querySelectorAll("button.ads-group-toggle")).find(
+    const authorizedGroupBtn = Array.from(document.querySelectorAll("button.tk-v1-table-toggle")).find(
       (btn) => btn.textContent?.includes("adsManagement.authorizedAdvertisers"),
     );
     expect(authorizedGroupBtn).toBeTruthy();
@@ -378,7 +378,7 @@ describe("AdsManagementPage", () => {
     expect(screen.getByText("Alpha GB + 1")).toBeTruthy();
 
     // Expand the coverage group
-    const coverageToggle = document.querySelector(".ads-coverage-toggle")!;
+    const coverageToggle = document.querySelector(".ads-coverage-table .tk-v1-table-toggle")!;
     fireEvent.click(coverageToggle);
     expect(screen.getByText("Alpha US")).toBeTruthy();
 
@@ -448,7 +448,7 @@ describe("AdsManagementPage", () => {
     expect(screen.queryByText("Load more (50/60)")).toBeNull();
 
     // Expand coverage group with 65 shops -> shows 50 then Load more (50/65)
-    const coverageToggle = document.querySelector(".ads-coverage-toggle")!;
+    const coverageToggle = document.querySelector(".ads-coverage-table .tk-v1-table-toggle")!;
     fireEvent.click(coverageToggle);
     const covLoadMoreBtn = screen.getByText("Load more (50/65)");
     expect(covLoadMoreBtn).toBeTruthy();

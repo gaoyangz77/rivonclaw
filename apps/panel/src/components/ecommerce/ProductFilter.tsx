@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { requestUserProducts, type ProductOption } from "./product-catalog-request.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { shopDisplayLabel } from "../../lib/shop-display.js";
-import { TkButton, TkField, TkPopover, TkPrivate } from "../design-system/index.js";
+import { TkButton, TkField, TkPopover, TkPrivate, TkText } from "../design-system/index.js";
 import "./ProductFilter.css";
 
 export interface ProductFilterValue {
@@ -142,7 +142,7 @@ export const ProductFilter = observer(function ProductFilter({
             {t("ecommerce.affiliateWorkspace.workbench.searchCreator")}
           </TkButton>
         </form>
-        <div className="product-filter-actions">
+        <TkText as="div" tone="muted" size="micro" className="product-filter-actions">
           <span>
             {t("ecommerce.affiliateWorkspace.workbench.productsSelected", { count: value.length })}
           </span>
@@ -170,7 +170,7 @@ export const ProductFilter = observer(function ProductFilter({
               {t("ecommerce.affiliateWorkspace.workbench.reloadProducts")}
             </TkButton>
           ) : null}
-        </div>
+        </TkText>
         {value.length > 0 && (
           <div
             className="product-filter-selected"
@@ -191,7 +191,9 @@ export const ProductFilter = observer(function ProductFilter({
                   })}
                 >
                   <span className="product-filter-option-layout">
-                    <span className="product-filter-title">{option?.title ?? item.productId}</span>
+                    <TkText as="span" truncate className="product-filter-title">
+                      {option?.title ?? item.productId}
+                    </TkText>
                     <span aria-hidden="true">×</span>
                   </span>
                 </TkButton>
@@ -231,22 +233,27 @@ export const ProductFilter = observer(function ProductFilter({
                 <span className="product-filter-option-layout">
                   <span aria-hidden="true">{checked ? "✓" : "+"}</span>
                   <span className="product-filter-option-copy">
-                    <span className="product-filter-title" title={option.title ?? option.productId}>
+                    <TkText
+                      as="span"
+                      truncate
+                      className="product-filter-title"
+                      title={option.title ?? option.productId}
+                    >
                       {option.title || option.productId}
-                    </span>
-                    <span className="product-filter-meta">
+                    </TkText>
+                    <TkText as="span" tone="muted" size="micro" className="product-filter-meta">
                       <TkPrivate sensitive={shop.sensitive}>{shop.text}</TkPrivate>
                       <span>{option.productId}</span>
-                    </span>
+                    </TkText>
                   </span>
                 </span>
               </TkButton>
             );
           })}
         </div>
-        <p className="product-filter-hint">
+        <TkText as="p" tone="muted" size="micro" className="product-filter-hint">
           {t("ecommerce.affiliateWorkspace.workbench.productSelectionHint")}
-        </p>
+        </TkText>
         <TkButton size="sm" variant="primary" onClick={() => setOpen(false)}>
           {t("ecommerce.affiliateWorkspace.workbench.finishProductSelection")}
         </TkButton>

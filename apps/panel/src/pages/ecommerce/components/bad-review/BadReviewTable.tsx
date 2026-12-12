@@ -13,6 +13,7 @@ import {
   TkPrivate,
   TkTableFrame,
   TkText,
+  tkTextClass,
 } from "../../../../components/design-system/index.js";
 import {
   paginationLabels,
@@ -89,9 +90,13 @@ const BadReviewRow = observer(function BadReviewRow({
       </td>
       <td className="bad-review-shop-cell">
         {shop.sensitive ? (
-          <TkPrivate title={shop.text}>{shop.text}</TkPrivate>
+          <TkPrivate className={tkTextClass({ truncate: true })} title={shop.text}>
+            {shop.text}
+          </TkPrivate>
         ) : (
-          <span title={shop.text}>{shop.text}</span>
+          <TkText truncate title={shop.text}>
+            {shop.text}
+          </TkText>
         )}
       </td>
       <td className="bad-review-order-cell">
@@ -103,7 +108,10 @@ const BadReviewRow = observer(function BadReviewRow({
       </td>
       <td>{review.rating ?? "-"}</td>
       <td className="bad-review-content-cell">
-        <TkPrivate title={review.content || review.title || t(`${PREFIX}.detail.noContent`)}>
+        <TkPrivate
+          className={tkTextClass({ truncate: true })}
+          title={review.content || review.title || t(`${PREFIX}.detail.noContent`)}
+        >
           {review.content || review.title || t(`${PREFIX}.detail.noContent`)}
         </TkPrivate>
       </td>
@@ -179,7 +187,7 @@ export const BadReviewTable = observer(function BadReviewTable({
   const aliasByShopId = new Map(entityStore.shops.map((shop) => [shop.id, shop.alias ?? null]));
   return (
     <>
-      <TkTableFrame variant="embedded">
+      <TkTableFrame variant="embedded" nowrap>
         <table className="bad-review-table">
           <thead>
             <tr>

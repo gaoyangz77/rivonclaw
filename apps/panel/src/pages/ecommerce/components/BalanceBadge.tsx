@@ -6,7 +6,7 @@ import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useRuntimeStatus } from "../../../store/RuntimeStatusProvider.js";
 import { entitlementStatusLabel } from "../../../components/billing/billing-labels.js";
 import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
-import { TkBadge } from "../../../components/design-system/index.js";
+import { TkBadge, TkCluster } from "../../../components/design-system/index.js";
 import { hostSupports } from "../../../host/index.js";
 
 const ASSIGNMENT_BADGE = {
@@ -54,7 +54,7 @@ export const BalanceBadge = observer(function BalanceBadge({
     : ASSIGNMENT_BADGE[shop.customerServiceDeviceAssignment(runtimeStatus.deviceId)];
 
   return (
-    <div className="shop-service-badges">
+    <TkCluster nowrap>
       <ShopAiStateBadge kind="customerService" enabled />
       <TkBadge tone={entitlement.allowed ? "success" : "warning"}>
         {entitlementStatusLabel(t, entitlement)}
@@ -62,6 +62,6 @@ export const BalanceBadge = observer(function BalanceBadge({
       {entitlement.allowed ? (
         <TkBadge tone={assignmentBadge.tone}>{t(assignmentBadge.labelKey)}</TkBadge>
       ) : null}
-    </div>
+    </TkCluster>
   );
 });

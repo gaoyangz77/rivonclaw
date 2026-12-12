@@ -7,11 +7,12 @@ import {
   TkConfirmDialog as ConfirmDialog,
   TkAlert,
   TkButton,
-  TkCluster,
   TkLoadingState,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
+  TkNumberedStep,
+  TkLinkBox,
   TkPageFrame,
   TkPageHeader,
 } from "../../components/design-system/index.js";
@@ -368,30 +369,23 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
         padding="none"
       >
         <TkModalBody className="oauth-flow">
-          <div className="oauth-flow-step">
-            <span className="oauth-flow-step-num">1</span>
-            <span className="oauth-flow-step-text">{t("adsManagement.openAuthLink")}</span>
-          </div>
-          <div className="auth-link-box">
-            <div className="auth-link-url-row">
-              <div className="auth-link-url">{oauthAuthUrl}</div>
-              <TkCluster justify="end">
-                <TkButton
-                  variant="ghost"
-                  size="sm"
-                  leadingIcon={linkCopied ? <CheckIcon /> : <CopyIcon />}
-                  onClick={handleCopyAuthUrl}
-                >
-                  {linkCopied ? t("common.copied") : t("common.copy")}
-                </TkButton>
-              </TkCluster>
-            </div>
-          </div>
+          <TkNumberedStep number={1}>{t("adsManagement.openAuthLink")}</TkNumberedStep>
+          <TkLinkBox
+            actions={
+              <TkButton
+                variant="ghost"
+                size="sm"
+                leadingIcon={linkCopied ? <CheckIcon /> : <CopyIcon />}
+                onClick={handleCopyAuthUrl}
+              >
+                {linkCopied ? t("common.copied") : t("common.copy")}
+              </TkButton>
+            }
+          >
+            {oauthAuthUrl}
+          </TkLinkBox>
           <TkAlert tone="info">{t("adsManagement.oauthHint")}</TkAlert>
-          <div className="oauth-flow-step">
-            <span className="oauth-flow-step-num">2</span>
-            <span className="oauth-flow-step-text">{t("adsManagement.waitingAuth")}</span>
-          </div>
+          <TkNumberedStep number={2}>{t("adsManagement.waitingAuth")}</TkNumberedStep>
           <TkLoadingState size="inline" label={t("adsManagement.waitingAuth")} />
         </TkModalBody>
         <TkModalFooter

@@ -574,7 +574,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                 )}
               </TkFormGroup>
               <TkFormGroup title={t("ecommerce.affiliateAnalytics.explore.filters")}>
-                <div className="tk-v1-form-action-row">
+                <div className="tk-v1-form-action-row tk-v1-form-action-row-wrap">
                   <TkChoiceSelect
                     width="full"
                     label={t("ecommerce.affiliateAnalytics.explore.filterDimension")}
@@ -595,7 +595,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                     onChange={(value) => setFilterOperator(value as "IN" | "NOT_IN")}
                   />
                 </div>
-                <div className="tk-v1-form-action-row">
+                <div className="tk-v1-form-action-row tk-v1-form-action-row-wrap">
                   <TkField
                     type="search"
                     width="full"
@@ -641,7 +641,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                     </TkPanelBody>
                   </TkPanel>
                 )}
-                <div className="tk-v1-form-action-row">
+                <div className="tk-v1-form-action-row tk-v1-form-action-row-wrap">
                   <TkField
                     width="full"
                     label={t("ecommerce.affiliateAnalytics.explore.exactValue")}

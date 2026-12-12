@@ -3,12 +3,12 @@ import { useTranslation } from "react-i18next";
 
 import {
   TkButton,
+  TkCheckbox,
   TkChoiceSelect,
   TkField,
   TkPanel,
   TkPanelBody,
   TkPopover,
-  TkPrivate,
 } from "../../../components/design-system/index.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../../lib/shop-display.js";
 import "./AffiliateShopScopeControl.css";
@@ -134,15 +134,14 @@ export function AffiliateShopScopeControl({
               {visibleShops.map((shop) => {
                 const display = shopDisplayLabel(shop, shop.id);
                 return (
-                  <label className="affiliate-shop-scope-option" key={shop.id}>
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(shop.id)}
-                      onChange={() => toggle(shop.id)}
-                    />
-                    <TkPrivate sensitive={display.sensitive}>{display.text}</TkPrivate>
-                    <small>{shop.region}</small>
-                  </label>
+                  <TkCheckbox
+                    key={shop.id}
+                    label={display.text}
+                    labelSensitive={display.sensitive}
+                    description={shop.region ?? undefined}
+                    checked={selected.includes(shop.id)}
+                    onChange={() => toggle(shop.id)}
+                  />
                 );
               })}
             </TkPanelBody>

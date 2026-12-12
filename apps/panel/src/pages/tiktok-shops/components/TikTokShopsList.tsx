@@ -12,6 +12,7 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkCluster,
   TkEmptyState,
   TkPanel,
   TkPanelBody,
@@ -89,7 +90,7 @@ export function TikTokShopsList({
             <TkEmptyState headingLevel={3} title={t("tiktokShops.noShops")} />
           </TkPanelBody>
         ) : (
-          <TkTableFrame variant="embedded">
+          <TkTableFrame variant="embedded" nowrap>
             <table className="shop-table">
               <thead>
                 <tr>
@@ -118,7 +119,10 @@ export function TikTokShopsList({
                       onActivate={() => onView(shop.id)}
                     >
                       <td>
-                        <TkPrivate className="tk-v1-table-record-name" title={shop.shopName}>
+                        <TkPrivate
+                          className="tk-v1-table-record-name shop-table-name"
+                          title={shop.shopName}
+                        >
                           {shop.shopName}
                         </TkPrivate>
                       </td>
@@ -131,7 +135,7 @@ export function TikTokShopsList({
                         </TkBadge>
                       </td>
                       <td className="tk-v1-table-cell-shrink">
-                        <div className="shop-service-badges">{renderCsAccessBadge(shop)}</div>
+                        <TkCluster nowrap>{renderCsAccessBadge(shop)}</TkCluster>
                       </td>
                       <td className="tk-v1-table-cell-shrink">
                         <ShopAiStateBadge
@@ -140,7 +144,7 @@ export function TikTokShopsList({
                         />
                       </td>
                       <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                        <div className="td-actions shop-table-actions">
+                        <TkCluster nowrap justify="end">
                           {(shop.authStatus === "TOKEN_EXPIRED" ||
                             needsPromotionPriceReauthorization(shop)) && (
                             <TkButton
@@ -157,7 +161,7 @@ export function TikTokShopsList({
                           <TkButton variant="danger" size="sm" onClick={() => onDelete(shop.id)}>
                             {t("tiktokShops.disconnect")}
                           </TkButton>
-                        </div>
+                        </TkCluster>
                       </td>
                     </TkInteractiveTableRow>
                   );

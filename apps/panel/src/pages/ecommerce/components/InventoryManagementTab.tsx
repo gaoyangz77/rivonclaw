@@ -3,12 +3,19 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
   TkAlert,
+  TkBadge,
   TkButton,
+  TkCluster,
   TkEmptyState,
   TkFormStack,
   TkLoadingState,
+  TkPanel,
+  TkPanelBody,
   TkSection,
+  TkTableFrame,
   TkTabs,
+  TkText,
+  type TkBadgeTone,
 } from "../../../components/design-system/index.js";
 import type { Shop, ShopWarehouse, Warehouse } from "@rivonclaw/core/models";
 import { Select } from "../../../components/inputs/Select.js";
@@ -39,10 +46,10 @@ function shopWarehouseRoleDirection(type: string) {
   return "";
 }
 
-function shopWarehouseRoleClass(type: string) {
-  if (type === "RETURN") return "inventory-role-chip-warning";
-  if (type === "SALES") return "inventory-role-chip-primary";
-  return "inventory-role-chip-muted";
+function shopWarehouseRoleTone(type: string): TkBadgeTone {
+  if (type === "RETURN") return "warning";
+  if (type === "SALES") return "accent";
+  return "neutral";
 }
 
 interface ShopWarehouseRow {
@@ -140,7 +147,7 @@ export const InventoryManagementTab = observer(function InventoryManagementTab({
             }
           />
         ) : (
-          <div className="shop-info-card inventory-mapping-list">
+          <TkPanel padding="none">
             <TkTabs
               items={[
                 {
@@ -162,116 +169,119 @@ export const InventoryManagementTab = observer(function InventoryManagementTab({
             />
 
             {activeWarehouseRows.length === 0 ? (
-              <div className="shop-info-card-hint inventory-tab-empty">
-                {activeShopWarehouseTab === "official"
-                  ? t("ecommerce.inventory.noOfficialShopWarehouses")
-                  : t("ecommerce.inventory.noThirdPartyShopWarehouses")}
-              </div>
+              <TkPanelBody>
+                <TkText as="p" tone="muted" size="supporting">
+                  {activeShopWarehouseTab === "official"
+                    ? t("ecommerce.inventory.noOfficialShopWarehouses")
+                    : t("ecommerce.inventory.noThirdPartyShopWarehouses")}
+                </TkText>
+              </TkPanelBody>
             ) : (
-              <div className="inventory-mapping-grid">
-                <div className="inventory-mapping-header">
-                  <span>{t("ecommerce.inventory.shopWarehouseColumn")}</span>
-                  <span>{t("ecommerce.inventory.warehouseStatusColumn")}</span>
-                  <span>{t("ecommerce.inventory.canonicalWarehouseColumn")}</span>
-                </div>
-                {activeWarehouseRows.map(
-                  ({ shopWarehouse, mappedWarehouse, isReadOnlyMapping }) => {
-                    const saving = inventory.isShopWarehouseMappingSaving(shopWarehouse.id);
-                    const mappingState = shopWarehouseMappingState(shopWarehouse);
+              <TkTableFrame variant="embedded">
+                <table className="inventory-mapping-table">
+                  <thead>
+                    <tr>
+                      <th>{t("ecommerce.inventory.shopWarehouseColumn")}</th>
+                      <th className="tk-v1-table-cell-shrink">
+                        {t("ecommerce.inventory.warehouseStatusColumn")}
+                      </th>
+                      <th>{t("ecommerce.inventory.canonicalWarehouseColumn")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activeWarehouseRows.map(
+                      ({ shopWarehouse, mappedWarehouse, isReadOnlyMapping }) => {
+                        const saving = inventory.isShopWarehouseMappingSaving(shopWarehouse.id);
+                        const mappingState = shopWarehouseMappingState(shopWarehouse);
 
-                    return (
-                      <div
-                        className={`inventory-mapping-row${isReadOnlyMapping ? " inventory-mapping-row-readonly" : ""}`}
-                        key={shopWarehouse.id}
-                      >
-                        <div className="inventory-shop-warehouse">
-                          <div className="inventory-row-title">
-                            <span>{shopWarehouse.name}</span>
-                            {shopWarehouse.isDefault && (
-                              <span className="inventory-default-mark">
-                                {t("ecommerce.inventory.defaultWarehouse")}
-                              </span>
-                            )}
-                            <span
-                              className={`inventory-role-chip ${shopWarehouseRoleClass(shopWarehouse.warehouseType)}`}
-                            >
-                              <span className="inventory-role-arrow">
-                                {shopWarehouseRoleDirection(shopWarehouse.warehouseType)}
-                              </span>
-                              {t(
-                                `ecommerce.inventory.shopWarehouseTypes.${shopWarehouse.warehouseType}`,
-                                { defaultValue: shopWarehouse.warehouseType },
+                        return (
+                          <tr key={shopWarehouse.id}>
+                            <td>
+                              <TkCluster gap="sm">
+                                <strong>{shopWarehouse.name}</strong>
+                                {shopWarehouse.isDefault && (
+                                  <TkBadge tone="accent">
+                                    {t("ecommerce.inventory.defaultWarehouse")}
+                                  </TkBadge>
+                                )}
+                                <TkBadge tone={shopWarehouseRoleTone(shopWarehouse.warehouseType)}>
+                                  {shopWarehouseRoleDirection(shopWarehouse.warehouseType)}{" "}
+                                  {t(
+                                    `ecommerce.inventory.shopWarehouseTypes.${shopWarehouse.warehouseType}`,
+                                    { defaultValue: shopWarehouse.warehouseType },
+                                  )}
+                                </TkBadge>
+                              </TkCluster>
+                              <TkText
+                                as="div"
+                                tone="muted"
+                                size="supporting"
+                                truncate
+                                title={platformWarehouseCode(shopWarehouse)}
+                              >
+                                {platformWarehouseCode(shopWarehouse)}
+                              </TkText>
+                            </td>
+                            <td className="tk-v1-table-cell-shrink">
+                              <TkBadge tone={shopWarehouse.warehouseId ? "success" : "neutral"}>
+                                {t(`ecommerce.inventory.mappingState.${mappingState}`, {
+                                  defaultValue: mappingState,
+                                })}
+                              </TkBadge>
+                            </td>
+                            <td>
+                              {isReadOnlyMapping ? (
+                                <>
+                                  <TkText as="div" strong truncate>
+                                    {mappedWarehouse ? formatWarehouseOption(mappedWarehouse) : "\u2014"}
+                                  </TkText>
+                                  <TkText as="div" tone="muted" size="supporting">
+                                    {t("ecommerce.inventory.managedByPlatform")}
+                                  </TkText>
+                                </>
+                              ) : (
+                                <div className="inventory-mapping-control">
+                                  <Select
+                                    value={shopWarehouse.warehouseId ?? ""}
+                                    onChange={(warehouseId) => {
+                                      inventory
+                                        .writeShopWarehouseMapping(
+                                          shop.id,
+                                          shopWarehouse.id,
+                                          warehouseId || null,
+                                        )
+                                        .catch(() => {});
+                                    }}
+                                    options={warehouseOptions}
+                                    disabled={saving}
+                                    searchable
+                                    className="input-full"
+                                  />
+                                  <TkButton
+                                    size="sm"
+                                    onClick={() =>
+                                      inventory
+                                        .writeShopWarehouseMapping(shop.id, shopWarehouse.id, null)
+                                        .catch(() => {})
+                                    }
+                                    disabled={saving || !shopWarehouse.warehouseId}
+                                  >
+                                    {saving
+                                      ? t("common.loading")
+                                      : t("ecommerce.inventory.clearMapping")}
+                                  </TkButton>
+                                </div>
                               )}
-                            </span>
-                          </div>
-                          <div className="inventory-row-meta">
-                            <span className="inventory-platform-id">
-                              {platformWarehouseCode(shopWarehouse)}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="inventory-row-state">
-                          <div className="inventory-status-line">
-                            <span
-                              className={
-                                shopWarehouse.warehouseId
-                                  ? "inventory-chip inventory-chip-green"
-                                  : "inventory-chip inventory-chip-muted"
-                              }
-                            >
-                              {t(`ecommerce.inventory.mappingState.${mappingState}`, {
-                                defaultValue: mappingState,
-                              })}
-                            </span>
-                          </div>
-                        </div>
-                        {isReadOnlyMapping ? (
-                          <div className="inventory-readonly-mapping">
-                            <div className="inventory-readonly-mapping-main">
-                              {mappedWarehouse ? formatWarehouseOption(mappedWarehouse) : "\u2014"}
-                            </div>
-                            <div className="td-meta">
-                              {t("ecommerce.inventory.managedByPlatform")}
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="inventory-mapping-control">
-                            <Select
-                              value={shopWarehouse.warehouseId ?? ""}
-                              onChange={(warehouseId) => {
-                                inventory
-                                  .writeShopWarehouseMapping(
-                                    shop.id,
-                                    shopWarehouse.id,
-                                    warehouseId || null,
-                                  )
-                                  .catch(() => {});
-                              }}
-                              options={warehouseOptions}
-                              disabled={saving}
-                              searchable
-                              className="input-full"
-                            />
-                            <TkButton
-                              size="sm"
-                              onClick={() =>
-                                inventory
-                                  .writeShopWarehouseMapping(shop.id, shopWarehouse.id, null)
-                                  .catch(() => {})
-                              }
-                              disabled={saving || !shopWarehouse.warehouseId}
-                            >
-                              {saving ? t("common.loading") : t("ecommerce.inventory.clearMapping")}
-                            </TkButton>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  },
-                )}
-              </div>
+                            </td>
+                          </tr>
+                        );
+                      },
+                    )}
+                  </tbody>
+                </table>
+              </TkTableFrame>
             )}
-          </div>
+          </TkPanel>
         )}
       </TkFormStack>
     </TkSection>

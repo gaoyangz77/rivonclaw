@@ -3,8 +3,6 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AffiliateDetailModal,
-  AffiliateMetric,
-  AffiliateMetricGrid,
   AffiliatePageFrame,
   AffiliatePageHeader,
   affiliateEntityCardClassName,
@@ -22,19 +20,11 @@ describe("Affiliate UI primitives", () => {
 
     expect(container.firstElementChild?.classList.contains("affiliate-page-shell")).toBe(true);
     expect(container.firstElementChild?.classList.contains("affiliate-page-frame")).toBe(true);
-    expect(container.firstElementChild?.classList.contains("tk-v1-business-page")).toBe(true);
     expect(container.firstElementChild?.classList.contains("test-page")).toBe(true);
     expect(screen.getByRole("heading", { name: "Creators" })).not.toBeNull();
   });
 
-  it("keeps metrics and entity-card variants stable across listing contexts", () => {
-    render(
-      <AffiliateMetricGrid compact>
-        <AffiliateMetric label="Followers" value="12.6K" />
-      </AffiliateMetricGrid>,
-    );
-
-    expect(screen.getByText("12.6K").closest(".affiliate-metric")).not.toBeNull();
+  it("keeps entity-card variants stable across listing contexts", () => {
     expect(affiliateEntityCardClassName("embedded", true, "sample-card")).toContain(
       "affiliate-entity-card-embedded",
     );

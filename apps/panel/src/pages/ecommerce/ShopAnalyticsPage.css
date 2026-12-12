@@ -1,7 +1,6 @@
 /* CSS ownership: shop analytics (dashboard pattern, README 6.19). Layout only: the page is built
-   from TkPageHeader, TkFilterBar, TkStatGrid + TkMetric, TkAlert, TkSection and TkPanel. The
-   chart legend key and the chart tooltip have no design-system part yet (reported gap) and keep
-   their own rules below. */
+   from TkPageHeader, TkFilterBar, TkStatGrid + TkMetric, TkAlert, TkSection and TkPanel, with
+   TkChartKey and TkChartTooltip for the chart. */
 
 /* The scope picker's shop list scrolls inside the popover. */
 .sps-shop-picker-list {
@@ -50,53 +49,6 @@
   display: block;
 }
 
-.sps-method-details > .tk-v1-kv {
+.sps-method-kv {
   margin-top: var(--tk-v1-space-3);
-}
-
-/* Chart legend key: the series swatch before each shop name. */
-.sps-series-key {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  max-width: 24ch;
-  min-width: 0;
-}
-
-.sps-series-key > .tk-v1-table-truncate {
-  max-width: 18ch;
-}
-
-.sps-chart .recharts-cartesian-axis-tick-value {
-  fill: var(--tk-v1-fg-muted);
-}
-
-/* Chart tooltip (recharts renders it; no design-system chart tooltip yet). */
-.sps-chart-tooltip {
-  min-width: 180px;
-  max-width: 320px;
-  padding: 12px 14px;
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-raised);
-  box-shadow: var(--tk-v1-elevation-2);
-}
-
-.sps-chart-tooltip > strong {
-  display: block;
-  margin-bottom: 7px;
-}
-
-.sps-chart-tooltip > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 3px 0;
-  min-width: 0;
-}
-
-.sps-chart-tooltip > div > .tk-v1-table-truncate {
-  max-width: 24ch;
-  flex: 1 1 auto;
-  min-width: 0;
 }

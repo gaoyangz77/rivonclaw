@@ -36,7 +36,7 @@ export function GraphQLLoadingProvider({ children }: { children: React.ReactNode
   return (
     <GraphQLLoadingContext.Provider value={value}>
       {children}
-      {count > 0 && <div className="graphql-loading-overlay" />}
+      {count > 0 && <div className="tk-v1-shell-busy-veil" aria-hidden="true" />}
     </GraphQLLoadingContext.Provider>
   );
 }

@@ -1,19 +1,9 @@
-/* CSS ownership: TikTok shops feature and the shop table. Imported in original cascade order. */
-
-.shop-service-label {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--tk-v1-fg-default);
-}
+/* Layout of the shop tables (Shops and TikTok shops). Their look is the Design System table parts. */
 
 .shop-table {
   width: max-content;
   min-width: 100%;
   table-layout: auto;
-}
-
-.shop-table th {
-  white-space: nowrap;
 }
 
 .shop-table-col-name {
@@ -25,109 +15,12 @@
   min-width: 140px;
 }
 
-/* The actions box is only as wide as its buttons; auto margin puts it at the
-   column's trailing edge under the right-aligned header. */
-.shop-table-actions {
-  justify-content: flex-end;
-  gap: var(--tk-v1-space-1);
-  width: max-content;
-  min-width: 0;
-  margin-left: auto;
-}
-
-.shop-table-sort-heading {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.shop-table-sort-indicator {
-  color: color-mix(in srgb, var(--tk-v1-accent) 72%, var(--tk-v1-fg-secondary));
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.shop-table .shop-collection-row,
-.shop-table .shop-group-spacer {
-  background: transparent;
-}
-
-.shop-group-spacer td {
-  height: 8px;
-  padding: 0;
-  border: 0;
-  background: var(--tk-v1-bg-surface);
-}
-
-.shop-collection-row .tk-v1-table-record-name {
-  font-weight: 600;
-}
-
-.shop-collection-identity {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-v1-space-1);
-  min-width: 0;
-}
-
-.shop-collection-identity .tk-v1-table-record-name {
-  min-width: 0;
-  max-width: 26ch;
-}
-
-.shop-collection-identity .shop-collection-count {
-  flex: 0 0 auto;
-  margin-left: 0;
-  padding: 0 5px;
-  white-space: nowrap;
-}
-
-.shop-collection-row td {
-  border-bottom: 1px solid color-mix(in srgb, var(--tk-v1-accent) 12%, var(--tk-v1-border-subtle));
-}
-
-.shop-collection-child-row td {
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 52%, var(--tk-v1-bg-surface) 48%);
-}
-
-.shop-collection-child-row td:first-child {
-  position: relative;
-  padding-left: 32px;
-}
-
-.shop-collection-child-row td:first-child::before {
-  content: "";
-  position: absolute;
-  left: 18px;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--tk-v1-accent) 35%, var(--tk-v1-border-subtle));
-  transform: translateY(-50%);
-}
-
-.shop-table .tk-v1-table-record-name {
+.shop-table-name {
   max-width: 28ch;
-}
-
-.shop-collection-child-row .tk-v1-table-record-name {
-  max-width: 24ch;
-  font-weight: 600;
 }
 
 /* The alias cell is a .tk-v1-inline-input; only its floor width is local. */
 .shop-alias-input {
   width: 100%;
   min-width: 140px;
-}
-
-/* Customer-service state and device assignment stay inline side-by-side inside the
-   horizontally scrollable table instead of stacking vertically into a narrow column. */
-.shop-table .shop-service-badges {
-  display: inline-flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: var(--tk-v1-space-1);
 }

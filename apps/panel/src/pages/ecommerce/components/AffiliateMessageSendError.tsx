@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkButton } from "../../../components/design-system/index.js";
-import "./AffiliateMessageSendError.css";
+import { TkAlert, TkButton, TkText } from "../../../components/design-system/index.js";
 
 export function AffiliateMessageSendError({
   message,
@@ -15,7 +14,6 @@ export function AffiliateMessageSendError({
   return (
     <TkAlert
       tone="danger"
-      className="affiliate-message-send-error"
       title={t(`${key}.${restriction ? `${restriction}Title` : "title"}`)}
       actions={
         <TkButton size="sm" variant="ghost" onClick={onDismiss}>
@@ -33,7 +31,9 @@ export function AffiliateMessageSendError({
           </details>
         </>
       ) : (
-        message
+        <TkText as="div" preserveBreaks>
+          {message}
+        </TkText>
       )}
     </TkAlert>
   );

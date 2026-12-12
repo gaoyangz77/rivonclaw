@@ -5,24 +5,14 @@
   width: max-content;
 }
 
-.bad-review-table th,
-.bad-review-table td {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
 .bad-review-table .bad-review-content-cell {
   min-width: 240px;
   max-width: 340px;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .bad-review-shop-cell {
   min-width: 150px;
   max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .bad-review-order-cell {
@@ -46,26 +36,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--tk-v1-space-4);
-}
-
-.bad-review-history {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* A review and a note keep the buyer's line breaks. */
-.bad-review-content {
-  white-space: pre-wrap;
-}
-
-.bad-review-history li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-1);
 }
 
 .bad-review-file-input {

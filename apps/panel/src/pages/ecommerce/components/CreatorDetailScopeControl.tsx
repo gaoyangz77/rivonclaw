@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkChoiceSelect } from "../../../components/design-system/index.js";
+import { TkBadge, TkChoiceSelect, TkText } from "../../../components/design-system/index.js";
 import "./CreatorDetailScopeControl.css";
 
 export function CreatorDetailScopeControl({
@@ -44,11 +44,11 @@ export function CreatorDetailScopeControl({
 export function CreatorGlobalInformation({ profile = false }: { profile?: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className="affiliate-creator-scope-note">
+    <TkText as="div" tone="muted" size="supporting" className="affiliate-creator-scope-note">
       <TkBadge>{t("ecommerce.affiliateWorkspace.creatorScope.globalInformation")}</TkBadge>
       <span>
         {t(`ecommerce.affiliateWorkspace.creatorScope.${profile ? "profileHint" : "globalHint"}`)}
       </span>
-    </div>
+    </TkText>
   );
 }

@@ -1,10 +1,12 @@
 import { resolveWebMediaSrc } from "../../lib/tk-media-url.js";
 import { useEffect, useState } from "react";
+import { TkImageSlot } from "../design-system/ImageSlot.js";
 
 export interface ImageAssetPreviewProps {
   src?: string | null;
   alt: string;
-  className?: string;
+  /** `fill` takes its parent's size (a product tile); `lg` is the framed 96px preview. */
+  size?: "fill" | "lg";
   emptyLabel: string;
   failedLabel: string;
   labelMode?: "visible" | "hidden";
@@ -13,7 +15,7 @@ export interface ImageAssetPreviewProps {
 export function ImageAssetPreview({
   src,
   alt,
-  className,
+  size = "fill",
   emptyLabel,
   failedLabel,
   labelMode = "visible",
@@ -29,8 +31,9 @@ export function ImageAssetPreview({
   const label = status === "failed" ? failedLabel : status === "empty" ? emptyLabel : "";
 
   return (
-    <div
-      className={`image-asset-preview image-asset-preview-${status}${className ? ` ${className}` : ""}`}
+    <TkImageSlot
+      status={status}
+      size={size}
       title={status === "failed" ? failedLabel : undefined}
     >
       {src && status !== "failed" && (
@@ -44,6 +47,6 @@ export function ImageAssetPreview({
       {label && status !== "loaded" && (
         <span className={labelMode === "hidden" ? "sr-only" : undefined}>{label}</span>
       )}
-    </div>
+    </TkImageSlot>
   );
 }

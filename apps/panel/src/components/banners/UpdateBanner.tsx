@@ -11,6 +11,7 @@ import {
   type UpdateInfo,
 } from "../../api/index.js";
 import { getHost } from "../../host/index.js";
+import { TkBanner, TkButton, TkProgress } from "../design-system/index.js";
 
 interface UpdateBannerProps {
   onCurrentVersionChange: (version: string) => void;
@@ -114,49 +115,44 @@ export function UpdateBanner({ onCurrentVersionChange }: UpdateBannerProps) {
 
   const ds = downloadStatus;
   return (
-    <div className="update-banner">
-      <span className="update-banner-content">
-        {ds.status === "idle" && (
-          <>
-            {t("update.bannerText", { version: updateInfo.latestVersion })}
-            <button className="update-banner-action" onClick={handleDownload}>
-              {t("update.download")}
-            </button>
-          </>
-        )}
-        {ds.status === "downloading" && (
-          <>
-            {t("update.downloading", { percent: ds.percent ?? 0 })}
-            <span className="update-progress-bar">
-              <span className="update-progress-fill" style={{ width: `${ds.percent ?? 0}%` }} />
-            </span>
-            <button className="update-banner-action" onClick={handleCancel}>
-              {t("update.cancel")}
-            </button>
-          </>
-        )}
-        {ds.status === "verifying" && t("update.verifying")}
-        {ds.status === "ready" && (
-          <>
-            {t("update.ready")}{" "}
-            <button
-              className="update-banner-action update-banner-action-primary"
-              onClick={handleInstall}
-            >
-              {t("update.installRestart")}
-            </button>
-          </>
-        )}
-        {ds.status === "installing" && t("update.installing")}
-        {ds.status === "error" && (
-          <>
-            {t("update.error", { message: ds.message ?? "" })}{" "}
-            <button className="update-banner-action" onClick={handleDownload}>
-              {t("update.retry")}
-            </button>
-          </>
-        )}
-      </span>
-    </div>
+    <TkBanner tone="info">
+      {ds.status === "idle" && (
+        <>
+          {t("update.bannerText", { version: updateInfo.latestVersion })}
+          <TkButton size="sm" variant="link" onClick={handleDownload}>
+            {t("update.download")}
+          </TkButton>
+        </>
+      )}
+      {ds.status === "downloading" && (
+        <>
+          {t("update.downloading", { percent: ds.percent ?? 0 })}
+          <span className="update-progress-bar">
+            <TkProgress label={t("update.downloading", { percent: ds.percent ?? 0 })} hideLabel size="sm" value={ds.percent ?? 0} max={100} />
+          </span>
+          <TkButton size="sm" variant="link" onClick={handleCancel}>
+            {t("update.cancel")}
+          </TkButton>
+        </>
+      )}
+      {ds.status === "verifying" && t("update.verifying")}
+      {ds.status === "ready" && (
+        <>
+          {t("update.ready")}
+          <TkButton size="sm" variant="primary" onClick={handleInstall}>
+            {t("update.installRestart")}
+          </TkButton>
+        </>
+      )}
+      {ds.status === "installing" && t("update.installing")}
+      {ds.status === "error" && (
+        <>
+          {t("update.error", { message: ds.message ?? "" })}
+          <TkButton size="sm" variant="link" onClick={handleDownload}>
+            {t("update.retry")}
+          </TkButton>
+        </>
+      )}
+    </TkBanner>
   );
 }

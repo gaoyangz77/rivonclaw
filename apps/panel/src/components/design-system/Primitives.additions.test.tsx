@@ -3,7 +3,15 @@
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { TkAlert, TkBadge, TkButton, TkEmptyState, TkMetric, TkPanel } from "./Primitives.js";
+import {
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkEmptyState,
+  TkIconLink,
+  TkMetric,
+  TkPanel,
+} from "./Primitives.js";
 
 afterEach(cleanup);
 
@@ -247,5 +255,30 @@ describe("TkEmptyState title node", () => {
   it("accepts a node as the title", () => {
     render(<TkEmptyState title={<em>Masked name</em>} />);
     expect(screen.getByText("Masked name").tagName).toBe("EM");
+  });
+});
+
+describe("TkIconLink and TkButton floating", () => {
+  it("is an anchor with the icon-button look, named by its label", () => {
+    render(
+      <TkIconLink variant="ghost" href="https://example.com" label="Open website" target="_blank">
+        <svg />
+      </TkIconLink>,
+    );
+    const link = screen.getByRole("link", { name: "Open website" });
+    expect(link.getAttribute("href")).toBe("https://example.com");
+    expect(link.getAttribute("title")).toBe("Open website");
+    expect(link.getAttribute("rel")).toContain("noopener");
+    expect(link.classList.contains("tk-v1-icon-button")).toBe(true);
+    expect(link.classList.contains("tk-v1-button-ghost")).toBe(true);
+  });
+
+  it("marks a floating button", () => {
+    render(
+      <TkButton floating variant="secondary">
+        Back to top
+      </TkButton>,
+    );
+    expect(screen.getByRole("button", { name: "Back to top" }).classList.contains("tk-v1-button-floating")).toBe(true);
   });
 });

@@ -1,0 +1,137 @@
+/* CSS ownership: Design System table row parts (TkTableToggle, TkTableGroupRow, TkTableChildRow, TkTableSummaryRow,
+   TkTableDetailRow, TkTableMoreRow; README 6.73). They sit inside a `TkTableFrame`. */
+
+.tk-v1-table-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tk-v1-table-toggle:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-table-toggle > svg {
+  flex: 0 0 auto;
+}
+
+.tk-v1-turn-chevron {
+  flex: 0 0 auto;
+  transition: transform var(--tk-v1-fast);
+}
+
+.tk-v1-turn-chevron[data-expanded] {
+  transform: rotate(90deg);
+}
+
+.tk-v1-table-toggle .tk-v1-turn-chevron {
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-table-toggle.tk-v1-table-toggle-block {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+}
+
+.tk-v1-table-frame tr.tk-v1-table-group-row > td {
+  padding: 0;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-table-frame tr.tk-v1-table-group-row:hover {
+  background: transparent;
+}
+
+.tk-v1-table-frame tr.tk-v1-table-detail-row > td {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-table-frame tr.tk-v1-table-detail-row:hover {
+  background: transparent;
+}
+
+.tk-v1-table-frame tr.tk-v1-table-child-row > td:first-child {
+  position: relative;
+  padding-inline-start: 42px;
+}
+
+.tk-v1-table-frame tr.tk-v1-table-child-row > td:first-child::before,
+.tk-v1-table-frame tr.tk-v1-table-child-row > td:first-child::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  background: var(--tk-v1-border-default);
+}
+
+.tk-v1-table-frame tr.tk-v1-table-child-row > td:first-child::before {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.tk-v1-table-frame tr.tk-v1-table-child-row > td:first-child::after {
+  top: 50%;
+  width: 12px;
+  height: 1px;
+}
+
+.tk-v1-table-frame tr.tk-v1-table-more-row > td {
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+}
+
+.tk-v1-table-more-row-body {
+  display: flex;
+  justify-content: center;
+}
+
+.tk-v1-table-frame tr.tk-v1-table-summary-row {
+  background: transparent;
+}
+
+.tk-v1-table-frame tr.tk-v1-table-summary-row:hover {
+  background: transparent;
+}
+
+.tk-v1-table-frame tr.tk-v1-table-summary-row > td {
+  border-bottom: 1px solid color-mix(in srgb, var(--tk-v1-accent) 12%, var(--tk-v1-border-subtle));
+}
+
+.tk-v1-table-frame tr.tk-v1-table-spacer-row {
+  background: transparent;
+}
+
+.tk-v1-table-frame tr.tk-v1-table-spacer-row:hover {
+  background: transparent;
+}
+
+.tk-v1-table-frame tr.tk-v1-table-spacer-row > td {
+  height: var(--tk-v1-space-2);
+  padding: 0;
+  border: 0;
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-table-sort-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+}
+
+.tk-v1-table-sort-arrow {
+  color: color-mix(in srgb, var(--tk-v1-accent) 72%, var(--tk-v1-fg-secondary));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}

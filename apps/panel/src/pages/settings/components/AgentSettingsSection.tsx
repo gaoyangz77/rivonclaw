@@ -18,7 +18,7 @@ export function AgentSettingsSection({
 
   return (
     <TkSection
-      className="tk-settings-section settings-section-agent"
+      className="settings-section-agent"
       data-tutorial-id="settings-agent"
       headingLevel={2}
       title={t("settings.agent.title")}

@@ -468,8 +468,8 @@ describe("AfterSaleReviewPage", () => {
     const nullRow = (await screen.findByText("Null image mug")).closest("tr")!;
     expect(blankRow.querySelector("img")).toBeNull();
     expect(nullRow.querySelector("img")).toBeNull();
-    expect(blankRow.querySelector(".commerce-compact-product-field-media svg")).toBeTruthy();
-    expect(nullRow.querySelector(".commerce-compact-product-field-media svg")).toBeTruthy();
+    expect(blankRow.querySelector(".tk-v1-product-line-media svg")).toBeTruthy();
+    expect(nullRow.querySelector(".tk-v1-product-line-media svg")).toBeTruthy();
   });
 
   it("shows the live order with its shipping and recipient in the detail", async () => {

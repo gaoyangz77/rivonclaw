@@ -7,7 +7,17 @@ import { Select } from "../inputs/Select.js";
 import { TkModal as Modal } from "../design-system/Overlays.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { PaymentPendingModal } from "./PaymentPendingModal.js";
-import { TkAlert, TkButton, TkModalBody, TkModalFooter } from "../design-system/index.js";
+import {
+  TkAlert,
+  TkButton,
+  TkChoiceCards,
+  TkCluster,
+  TkInset,
+  TkModalBody,
+  TkModalFooter,
+  TkSegmentedField,
+  TkText,
+} from "../design-system/index.js";
 import {
   billingPlanDisplayName,
   checkoutProviderLabelKey,
@@ -173,29 +183,32 @@ export const ShopServiceCheckoutModal = observer(function ShopServiceCheckoutMod
       <Modal isOpen={isOpen} onClose={onClose} title={title} size="md" padding="none">
         <TkModalBody className="service-checkout-form">
           <div className="service-checkout-field">
-            <span className="service-checkout-label">
+            <TkText tone="muted" size="micro" strong>
               {planLabel ?? t("billing.chooseShopServicePlan")}
-            </span>
-            <div className="service-checkout-option-list">
-              {plans.map((plan) => (
-                <button
-                  key={plan.planId}
-                  type="button"
-                  className={`service-checkout-choice${selectedPlan?.planId === plan.planId ? " is-selected" : ""}`}
-                  onClick={() => setSelectedPlanId(plan.planId)}
-                >
-                  <span>{billingPlanDisplayName(t, plan)}</span>
-                  {planDescription(t, plan) && <small>{planDescription(t, plan)}</small>}
-                </button>
-              ))}
-            </div>
+            </TkText>
+            <TkChoiceCards
+              label={planLabel ?? t("billing.chooseShopServicePlan")}
+              value={selectedPlan?.planId ?? ""}
+              onChange={setSelectedPlanId}
+              options={plans.map((plan) => ({
+                value: plan.planId,
+                title: billingPlanDisplayName(t, plan),
+                description: planDescription(t, plan),
+              }))}
+            />
           </div>
 
           {!scopeId && (
             <div className="service-checkout-field">
-              <span className="service-checkout-label">{t("billing.selectShop")}</span>
+              <TkText tone="muted" size="micro" strong>
+                {t("billing.selectShop")}
+              </TkText>
               {!shops.length ? (
-                <div className="service-checkout-empty">{t("billing.noShopsNeedService")}</div>
+                <TkInset>
+                  <TkText tone="muted" size="supporting">
+                    {t("billing.noShopsNeedService")}
+                  </TkText>
+                </TkInset>
               ) : (
                 <Select
                   value={selectedShopId}
@@ -216,45 +229,47 @@ export const ShopServiceCheckoutModal = observer(function ShopServiceCheckoutMod
           )}
 
           {providers.length > 1 ? (
-            <div className="service-checkout-field">
-              <span className="service-checkout-label">{t("billing.paymentMethod")}</span>
-              <div className="service-checkout-payment-options">
-                {providers.map((provider) => (
-                  <button
-                    key={provider}
-                    type="button"
-                    className={`service-checkout-payment-option${selectedProvider === provider ? " is-selected" : ""}`}
-                    onClick={() => setSelectedProvider(provider)}
-                  >
-                    {t(checkoutProviderLabelKey(provider))}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <TkSegmentedField
+              label={t("billing.paymentMethod")}
+              items={providers.map((provider) => ({
+                id: provider,
+                label: t(checkoutProviderLabelKey(provider)),
+              }))}
+              value={selectedProvider}
+              onChange={(value) => setSelectedProvider(value as CheckoutProvider)}
+            />
           ) : (
             <div className="service-checkout-field">
-              <span className="service-checkout-label">{t("billing.paymentMethod")}</span>
-              <div className="service-checkout-single-method">
-                {t(checkoutProviderLabelKey(selectedProvider))}
-              </div>
+              <TkText tone="muted" size="micro" strong>
+                {t("billing.paymentMethod")}
+              </TkText>
+              <TkInset tone="accent" padding="sm">
+                <TkText strong size="supporting">
+                  {t(checkoutProviderLabelKey(selectedProvider))}
+                </TkText>
+              </TkInset>
             </div>
           )}
 
           {selectedPlan && (
-            <div className="service-checkout-summary">
-              <div>
-                <span>
-                  {showPriceNotice
-                    ? t("billing.monthlyPlanPrice")
-                    : t("billing.subscriptionAmount")}
-                </span>
-                <strong>
+            <TkInset className="service-checkout-summary">
+              <TkText tone="muted" size="micro" strong>
+                {showPriceNotice ? t("billing.monthlyPlanPrice") : t("billing.subscriptionAmount")}
+              </TkText>
+              <TkCluster gap="sm" align="center">
+                <TkText strong size="title" numeric>
                   {checkoutPriceLine(selectedPlan, selectedProvider)}
-                  <small>/{t("subscription.month")}</small>
-                </strong>
-                {showPriceNotice && <p>{priceNotice}</p>}
-              </div>
-            </div>
+                </TkText>
+                <TkText tone="secondary" size="micro">
+                  /{t("subscription.month")}
+                </TkText>
+              </TkCluster>
+              {showPriceNotice && (
+                <TkText as="p" tone="secondary" size="micro">
+                  {priceNotice}
+                </TkText>
+              )}
+            </TkInset>
           )}
 
           {!plans.length && (
@@ -266,9 +281,7 @@ export const ShopServiceCheckoutModal = observer(function ShopServiceCheckoutMod
             </TkAlert>
           )}
           {checkoutNotice && (
-            <div className="info-box info-box-blue">
-              {t(`billing.subscriptionStartAction.${checkoutNotice}`)}
-            </div>
+            <TkAlert tone="info">{t(`billing.subscriptionStartAction.${checkoutNotice}`)}</TkAlert>
           )}
         </TkModalBody>
 
