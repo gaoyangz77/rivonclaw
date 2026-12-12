@@ -6462,6 +6462,57 @@ function relationshipTimelineTitle(
   return item.summary;
 }
 
+/**
+ * Detail lines for timeline events whose backend summary is a fixed English template. They are
+ * rendered from the event's structured fields in the seller's language; null falls back to the
+ * summary (AI-written summaries are already in the account's AI language).
+ */
+export function relationshipTimelineEventDetailLines(
+  event: Pick<
+    GQL.AffiliateRelationshipTimelineEvent,
+    "eventType" | "manualTagName" | "manualTagDeletedFromCatalog" | "systemTag" | "samplePlatformStatus"
+  >,
+  t: ReturnType<typeof useTranslation>["t"],
+): string[] | null {
+  switch (event.eventType) {
+    case GQL.AffiliateLifecycleEventType.TagAdded:
+    case GQL.AffiliateLifecycleEventType.TagRemoved: {
+      if (!event.manualTagName) return null;
+      const lines = [
+        t("ecommerce.affiliateWorkspace.timelineDetails.manualTag", { name: event.manualTagName }),
+      ];
+      if (event.manualTagDeletedFromCatalog) {
+        lines.push(t("ecommerce.affiliateWorkspace.timelineDetails.manualTagDeletedFromCatalog"));
+      }
+      return lines;
+    }
+    case GQL.AffiliateLifecycleEventType.CreatorSystemTagAdded:
+    case GQL.AffiliateLifecycleEventType.CreatorSystemTagRemoved:
+      return event.systemTag
+        ? [
+            t("ecommerce.affiliateWorkspace.timelineDetails.systemTag", {
+              name: creatorSystemTagLabel(t, event.systemTag),
+            }),
+          ]
+        : null;
+    case GQL.AffiliateLifecycleEventType.ContentDetected:
+      // The event title already says the creator published content.
+      return [];
+    case GQL.AffiliateLifecycleEventType.SampleApplicationTerminalStateFirstObserved:
+      return event.samplePlatformStatus
+        ? [
+            t("ecommerce.affiliateWorkspace.timelineDetails.samplePlatformStatus", {
+              status: t(
+                `ecommerce.affiliateWorkspace.timelineDetails.samplePlatformStatuses.${event.samplePlatformStatus}`,
+              ),
+            }),
+          ]
+        : null;
+    default:
+      return null;
+  }
+}
+
 function relationshipTimelineDetail(
   item: GQL.AffiliateRelationshipTimelineItem,
   t: ReturnType<typeof useTranslation>["t"],
@@ -6472,7 +6523,10 @@ function relationshipTimelineDetail(
     lines.push(item.message.textPreview);
   }
   const event = item.businessEvent ?? item.actionEvent;
-  if (
+  const localizedEventLines = event ? relationshipTimelineEventDetailLines(event, t) : null;
+  if (localizedEventLines) {
+    lines.push(...localizedEventLines);
+  } else if (
     event?.displaySummary &&
     normalizeTimelineText(event.displaySummary) !==
       normalizeTimelineText(formatAffiliateEnumLabel(event.eventType))

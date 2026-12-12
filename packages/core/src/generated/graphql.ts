@@ -5518,7 +5518,15 @@ export interface AffiliateRelationshipTimelineEvent {
   eventType: AffiliateLifecycleEventType;
   fromStage?: Maybe<AffiliateLifecycleStage>;
   lifecycleEventId: Scalars["ID"]["output"];
+  /** TAG_REMOVED because the tag itself was deleted from the seller's tag catalog. */
+  manualTagDeletedFromCatalog: Scalars["Boolean"]["output"];
+  /** Manual tag name of a TAG_ADDED / TAG_REMOVED event, so clients render the event in the seller's language instead of displaySummary. */
+  manualTagName?: Maybe<Scalars["String"]["output"]>;
   relationshipSequence?: Maybe<Scalars["Int"]["output"]>;
+  /** TikTok sample application status a sample-state observation event recorded. */
+  samplePlatformStatus?: Maybe<TikTokSampleApplicationPlatformStatus>;
+  /** System tag of a CREATOR_SYSTEM_TAG_ADDED / CREATOR_SYSTEM_TAG_REMOVED event. */
+  systemTag?: Maybe<AffiliateCreatorSystemTag>;
   toStage?: Maybe<AffiliateLifecycleStage>;
 }
 
@@ -21573,6 +21581,27 @@ export const TikTokPlatformErrorRetryability = {
 
 export type TikTokPlatformErrorRetryability =
   (typeof TikTokPlatformErrorRetryability)[keyof typeof TikTokPlatformErrorRetryability];
+/** Raw TikTok sample application status values, preserved separately from normalized seller lifecycle status. */
+export const TikTokSampleApplicationPlatformStatus = {
+  AwaitingShipment: "AWAITING_SHIPMENT",
+  Completed: "COMPLETED",
+  ContentPending: "CONTENT_PENDING",
+  DelOpenCollab: "DEL_OPEN_COLLAB",
+  OpsCancelled: "OPS_CANCELLED",
+  OpsCompleted: "OPS_COMPLETED",
+  OpsFailed: "OPS_FAILED",
+  OverdueCancelled: "OVERDUE_CANCELLED",
+  Pending: "PENDING",
+  RejectCancelled: "REJECT_CANCELLED",
+  SellerNotShipCancelled: "SELLER_NOT_SHIP_CANCELLED",
+  Shipped: "SHIPPED",
+  UnfulfillableCancelled: "UNFULFILLABLE_CANCELLED",
+  UnfulfillCancelled: "UNFULFILL_CANCELLED",
+  WithdrawCancelled: "WITHDRAW_CANCELLED",
+} as const;
+
+export type TikTokSampleApplicationPlatformStatus =
+  (typeof TikTokSampleApplicationPlatformStatus)[keyof typeof TikTokSampleApplicationPlatformStatus];
 /** Raw TikTok sample content fulfillment status values. */
 export const TikTokSampleContentFulfillmentPlatformStatus = {
   Cancelled: "CANCELLED",

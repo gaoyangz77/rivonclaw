@@ -4726,6 +4726,10 @@ export const AFFILIATE_RELATIONSHIP_TIMELINE_QUERY = gql`
           toStage
           actorRole
           displaySummary
+          manualTagName
+          manualTagDeletedFromCatalog
+          systemTag
+          samplePlatformStatus
         }
         actionEvent {
           lifecycleEventId
@@ -4736,6 +4740,10 @@ export const AFFILIATE_RELATIONSHIP_TIMELINE_QUERY = gql`
           toStage
           actorRole
           displaySummary
+          manualTagName
+          manualTagDeletedFromCatalog
+          systemTag
+          samplePlatformStatus
         }
         timePassed {
           fromAt

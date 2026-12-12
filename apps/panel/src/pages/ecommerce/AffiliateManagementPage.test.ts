@@ -39,6 +39,7 @@ import {
   proposalSampleDecisionOverrideTarget,
   proposalSampleReviewRows,
   proposalSkuStockItems,
+  relationshipTimelineEventDetailLines,
   relationshipTimelineLane,
   replaceAffiliateProposalPageBuffer,
   selectAffiliateProposalItems,
@@ -2506,6 +2507,90 @@ describe("creator TikTok profile link", () => {
       const label = i18n.t("ecommerce.affiliateWorkspace.openCreatorTikTokProfile");
       expect(label).not.toBe("ecommerce.affiliateWorkspace.openCreatorTikTokProfile");
       expect(label).toContain("TikTok");
+    }
+    await i18n.changeLanguage("en");
+  });
+});
+
+describe("Creator timeline event details in the seller's language", () => {
+  const event = (
+    overrides: Partial<GQL.AffiliateRelationshipTimelineEvent>,
+  ): GQL.AffiliateRelationshipTimelineEvent =>
+    ({
+      lifecycleEventId: "event-1",
+      eventType: GQL.AffiliateLifecycleEventType.TagAdded,
+      entityType: GQL.AffiliateLifecycleEntityType.AffiliateCreatorRelationship,
+      entityId: "relationship-1",
+      displaySummary: "Added creator tag: Skincare",
+      manualTagName: null,
+      manualTagDeletedFromCatalog: false,
+      systemTag: null,
+      samplePlatformStatus: null,
+      decisionRelevant: false,
+      ...overrides,
+    }) as GQL.AffiliateRelationshipTimelineEvent;
+
+  it("renders tag, system tag and TikTok status details in Chinese, never the English summary", async () => {
+    await i18n.changeLanguage("zh");
+    const t = i18n.t.bind(i18n);
+    expect(relationshipTimelineEventDetailLines(event({ manualTagName: "Skincare" }), t)).toEqual([
+      "标签：Skincare",
+    ]);
+    expect(
+      relationshipTimelineEventDetailLines(
+        event({
+          eventType: GQL.AffiliateLifecycleEventType.TagRemoved,
+          manualTagName: "Skincare",
+          manualTagDeletedFromCatalog: true,
+        }),
+        t,
+      ),
+    ).toEqual(["标签：Skincare", "这个标签已从标签列表中删除。"]);
+    expect(
+      relationshipTimelineEventDetailLines(
+        event({
+          eventType: GQL.AffiliateLifecycleEventType.CreatorSystemTagAdded,
+          systemTag: GQL.AffiliateCreatorSystemTag.NoCampaignDisturb,
+        }),
+        t,
+      ),
+    ).toEqual(["系统标签：勿扰"]);
+    expect(
+      relationshipTimelineEventDetailLines(
+        event({
+          eventType: GQL.AffiliateLifecycleEventType.SampleApplicationTerminalStateFirstObserved,
+          samplePlatformStatus: GQL.TikTokSampleApplicationPlatformStatus.OverdueCancelled,
+        }),
+        t,
+      ),
+    ).toEqual(["TikTok 状态：已过期"]);
+    expect(
+      relationshipTimelineEventDetailLines(
+        event({ eventType: GQL.AffiliateLifecycleEventType.ContentDetected }),
+        t,
+      ),
+    ).toEqual([]);
+    await i18n.changeLanguage("en");
+  });
+
+  it("falls back to the summary when the structured field is missing or the event is AI-written", () => {
+    const t = i18n.t.bind(i18n);
+    expect(relationshipTimelineEventDetailLines(event({ manualTagName: null }), t)).toBeNull();
+    expect(
+      relationshipTimelineEventDetailLines(
+        event({ eventType: GQL.AffiliateLifecycleEventType.ProposalCreated }),
+        t,
+      ),
+    ).toBeNull();
+  });
+
+  it("labels every TikTok sample status in every language", async () => {
+    for (const language of ["en", "zh", "de", "es", "fr", "id", "it", "th"]) {
+      await i18n.changeLanguage(language);
+      for (const status of Object.values(GQL.TikTokSampleApplicationPlatformStatus)) {
+        const key = `ecommerce.affiliateWorkspace.timelineDetails.samplePlatformStatuses.${status}`;
+        expect(i18n.t(key)).not.toBe(key);
+      }
     }
     await i18n.changeLanguage("en");
   });
