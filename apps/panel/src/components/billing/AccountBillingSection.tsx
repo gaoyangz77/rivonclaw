@@ -1222,7 +1222,7 @@ export const AccountBillingSection = observer(function AccountBillingSection() {
       as="section"
       padding="none"
       clip
-      className="section-card account-billing-section"
+      className="account-billing-section"
       data-tutorial-id="billing-overview"
     >
       <TkPanelHeader

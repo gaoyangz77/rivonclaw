@@ -1,6 +1,7 @@
 import { resolveWebMediaSrc } from "../../lib/tk-media-url.js";
 import { useEffect, useState } from "react";
 import { TkImageSlot } from "../design-system/ImageSlot.js";
+import { tkVisuallyHiddenClass } from "../design-system/VisuallyHidden.js";
 
 export interface ImageAssetPreviewProps {
   src?: string | null;
@@ -45,7 +46,7 @@ export function ImageAssetPreview({
         />
       )}
       {label && status !== "loaded" && (
-        <span className={labelMode === "hidden" ? "sr-only" : undefined}>{label}</span>
+        <span className={labelMode === "hidden" ? tkVisuallyHiddenClass : undefined}>{label}</span>
       )}
     </TkImageSlot>
   );

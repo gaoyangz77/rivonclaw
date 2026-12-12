@@ -2,90 +2,6 @@
 
 /* ===== 37. Modal ===== */
 
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: var(--tk-v1-overlay-backdrop);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  overflow: hidden;
-  overscroll-behavior: contain;
-  z-index: 1000;
-}
-
-.modal-content {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  background-color: var(--color-bg);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  width: 90%;
-  max-height: calc(100vh - 48px);
-  max-height: calc(100dvh - 48px);
-  max-width: 500px;
-  margin: 0;
-  flex-shrink: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  transform: translate(-50%, -50%);
-  border: 1px solid var(--tk-v1-border-subtle);
-  box-shadow: var(--tk-v1-elevation-3);
-}
-
-/* Base geometry for the legacy `Modal` component's own header markup. Superseded
-   by `TkModalHeader`, which owns modal header geometry for new call sites; this
-   rule stays until every remaining `.modal-header` consumer has migrated. */
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--tk-v1-space-5);
-}
-
-.modal-header-main {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-}
-
-.modal-scroll-region {
-  min-height: 0;
-  flex: 1 1 auto;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.modal-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.modal-close-btn {
-  border: none;
-  background: none;
-  font-size: 24px;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  padding: 0 8px;
-  line-height: 1;
-  border-radius: var(--radius-sm);
-  transition:
-    color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-.modal-close-btn:hover {
-  color: var(--color-text);
-  background-color: var(--color-sidebar-hover);
-  transform: none;
-}
-
 .modal-section-title {
   margin: 0 0 12px 0;
   font-size: 15px;
@@ -467,12 +383,6 @@
 }
 
 /* -- OAuth waiting indicator -- */
-
-@keyframes oauth-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 
 .form-checkbox-row {
   display: flex;

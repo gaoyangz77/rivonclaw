@@ -1,15 +1,13 @@
 {
   "$comment": "ADR-169 ratchets: feature-css-ds-selector (selector lines naming a `.tk-v1-*` class, per stylesheet) and legacy-bridge-css (declarations left in a compatibility bridge, per file). May only decrease; update with `node scripts/check-panel-architecture.mjs --update-css-baseline`. Raising a number or adding a file also fails on push (scripts/check-panel-css-ratchet.mjs).",
   "rules": {
-    "feature-css-ds-selector": {
-      "pages/design-system/DesignSystemPage.css": 1
-    },
+    "feature-css-ds-selector": {},
     "legacy-bridge-css": {
-      "components/modals/ModalLegacy.css": 260,
+      "components/modals/ModalLegacy.css": 204,
       "pages/channels/ChannelsLegacy.css": 80,
-      "styles/legacy-dark.css": 79,
-      "styles/legacy-shared.css": 300,
-      "styles/legacy-utilities.css": 42
+      "styles/legacy-dark.css": 57,
+      "styles/legacy-shared.css": 130,
+      "styles/legacy-utilities.css": 22
     }
   }
 }

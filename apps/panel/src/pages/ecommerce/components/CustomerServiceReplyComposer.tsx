@@ -14,7 +14,7 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useToast } from "../../../components/Toast.js";
-import { TkAlert, TkComposer, TkButton } from "../../../components/design-system/index.js";
+import { TkAlert, TkComposer, TkButton, TkText } from "../../../components/design-system/index.js";
 import { MessageEmojiButton } from "../../../components/inputs/MessageEmojiButton.js";
 import { MessageAttachmentPreviews } from "../../../components/inputs/MessageAttachmentPreviews.js";
 import { useMessageAttachmentDrafts } from "../../../hooks/useMessageAttachmentDrafts.js";
@@ -300,11 +300,11 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
         </TkAlert>
       ) : null}
       {videoProgress ? (
-        <p className="form-hint" role="status">
+        <TkText as="p" tone="muted" size="supporting" role="status">
           {videoProgress.phase === "uploading"
             ? t("messageAttachments.videoUploading", { percent: videoProgress.percent })
             : t("messageAttachments.videoSending")}
-        </p>
+        </TkText>
       ) : null}
       <MessageAttachmentPreviews
         items={attachments.items}

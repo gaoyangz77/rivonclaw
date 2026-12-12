@@ -2,108 +2,8 @@
 
 /* Legacy control adoption bridge --------------------------------------------
    Controls are migrated independently from the surface contract. */
-:is(.tk-v1-page, .tk-v1-modal) .btn {
-  height: var(--tk-v1-control-default);
-  padding: 0 var(--tk-v1-space-3);
-  border-radius: var(--tk-v1-radius-4);
-  box-shadow: var(--tk-v1-elevation-1);
-  font-family: var(--tk-v1-font-sans);
-  font-size: var(--tk-v1-type-control);
-  font-weight: 500;
-  line-height: var(--tk-v1-line-control);
-  transition:
-    background-color var(--tk-v1-fast),
-    border-color var(--tk-v1-fast),
-    box-shadow var(--tk-v1-fast),
-    color var(--tk-v1-fast),
-    opacity var(--tk-v1-fast);
-}
 
-:is(.tk-v1-page, .tk-v1-modal) .btn-sm {
-  height: var(--tk-v1-control-compact);
-  padding-inline: 10px;
-  font-size: var(--tk-v1-type-supporting);
-}
-
-:is(.tk-v1-page, .tk-v1-modal) .btn-primary {
-  border-color: var(--tk-v1-accent);
-  background: var(--tk-v1-accent);
-  box-shadow: none;
-  color: var(--tk-v1-on-accent);
-}
-
-:is(.tk-v1-page, .tk-v1-modal) .btn-primary:hover:not(:disabled) {
-  border-color: var(--tk-v1-accent-hover);
-  background: var(--tk-v1-accent-hover);
-  box-shadow: none;
-  transform: none;
-}
-
-:is(.tk-v1-page, .tk-v1-modal) .btn-primary:active:not(:disabled) {
-  border-color: var(--tk-v1-accent-active);
-  background: var(--tk-v1-accent-active);
-}
-
-:is(.tk-v1-page, .tk-v1-modal) :is(.btn-secondary, .btn-outline) {
-  border-color: var(--tk-v1-border-default);
-  background: var(--tk-v1-bg-raised);
-  box-shadow: var(--tk-v1-elevation-1);
-  color: var(--tk-v1-fg-default);
-}
-
-:is(.tk-v1-page, .tk-v1-modal) :is(.btn-secondary, .btn-outline):hover:not(:disabled) {
-  border-color: var(--tk-v1-border-strong);
-  background: var(--tk-v1-bg-subtle);
-  box-shadow: var(--tk-v1-elevation-1);
-  transform: none;
-}
-
-:is(.tk-v1-page, .tk-v1-modal) :is(.btn-ghost, .btn-invisible) {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  color: var(--tk-v1-fg-secondary);
-}
-
-:is(.tk-v1-page, .tk-v1-modal) :is(.btn-ghost, .btn-invisible):hover:not(:disabled) {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--tk-v1-fg-default) 5%, transparent);
-  box-shadow: none;
-  color: var(--tk-v1-fg-default);
-  transform: none;
-}
-
-:is(.tk-v1-page, .tk-v1-modal) .btn-danger {
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 28%, transparent);
-  background: var(--tk-v1-danger-soft);
-  box-shadow: none;
-  color: var(--tk-v1-danger);
-}
-
-:is(.tk-v1-page, .tk-v1-modal) .btn-danger:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 42%, transparent);
-  background: color-mix(in srgb, var(--tk-v1-danger) 14%, var(--tk-v1-bg-surface));
-  box-shadow: none;
-}
-
-:is(.tk-v1-page, .tk-v1-modal) .btn:focus-visible {
-  outline: none;
-  box-shadow: var(--tk-v1-focus);
-}
-
-:is(.tk-v1-page, .tk-v1-modal) .btn:active:not(:disabled) {
-  transform: none;
-}
-
-:is(.tk-v1-page, .tk-v1-modal) .btn:disabled {
-  border-color: var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-  background-image: none;
-  box-shadow: none;
-  color: var(--tk-v1-fg-disabled);
-}
-
-:is(.tk-v1-page, .tk-v1-modal) :is(.form-input, .input-full, .ads-search-input) {
+:is(.tk-v1-page, .tk-v1-modal) .input-full {
   min-height: var(--tk-v1-control-default);
   border: 1px solid var(--tk-v1-border-default);
   border-radius: var(--tk-v1-radius-4);
@@ -113,7 +13,7 @@
   font: 400 var(--tk-v1-type-control) / 1.2 var(--tk-v1-font-sans);
 }
 
-:is(.tk-v1-page, .tk-v1-modal) :is(.form-input, .input-full, .ads-search-input):focus {
+:is(.tk-v1-page, .tk-v1-modal) .input-full:focus {
   border-color: var(--tk-v1-accent);
   outline: none;
   box-shadow: var(--tk-v1-focus);
@@ -584,13 +484,13 @@ a.tk-v1-button.tk-v1-button-link[aria-disabled="true"] {
   flex: 0 1 auto;
 }
 
-.tk-v1-form-action-row > :is(.tk-v1-button, .btn) {
+.tk-v1-form-action-row > .tk-v1-button {
   flex: 0 0 auto;
   min-height: var(--tk-v1-control-default);
 }
 
 .tk-v1-form-action-row:has(> .tk-v1-field > .tk-v1-label:not(.tk-v1-label-hidden))
-  > :is(.tk-v1-button, .btn, .tk-v1-switch-control) {
+  > :is(.tk-v1-button, .tk-v1-switch-control) {
   margin-top: var(--tk-v1-field-label-offset);
 }
 
@@ -658,66 +558,6 @@ a.tk-v1-button.tk-v1-button-link[aria-disabled="true"] {
 .tk-v1-badge-danger {
   --_tk-badge-color: var(--tk-v1-danger);
   --_tk-badge-bg: var(--tk-v1-danger-soft);
-}
-
-/* Legacy badge adoption bridge -----------------------------------------------
-   `.badge` call sites render the TkBadge contract until they migrate. The page
-   scope sits in :where() so feature rules that size a badge in context still
-   apply; the tone rules are specific enough to replace the legacy dark-theme
-   paint. `active` marks an enabled/authorized state, which TkBadge calls success. */
-:where(.tk-v1-page, .tk-v1-modal) .badge {
-  --_tk-badge-color: var(--tk-v1-fg-secondary);
-  --_tk-badge-bg: var(--tk-v1-neutral-soft);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 24px;
-  padding: 2px 8px;
-  border: 1px solid transparent;
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--_tk-badge-bg);
-  color: var(--_tk-badge-color);
-  font-family: var(--tk-v1-font-sans);
-  font-size: var(--tk-v1-type-supporting);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: normal;
-  line-height: 18px;
-  white-space: nowrap;
-}
-
-:where(.tk-v1-page, .tk-v1-modal) .badge:is(.badge-success, .badge-active) {
-  --_tk-badge-color: var(--tk-v1-success);
-  --_tk-badge-bg: var(--tk-v1-success-soft);
-}
-
-:where(.tk-v1-page, .tk-v1-modal) .badge.badge-info {
-  --_tk-badge-color: var(--tk-v1-info);
-  --_tk-badge-bg: var(--tk-v1-info-soft);
-}
-
-:where(.tk-v1-page, .tk-v1-modal) .badge.badge-warning {
-  --_tk-badge-color: var(--tk-v1-warning);
-  --_tk-badge-bg: var(--tk-v1-warning-soft);
-}
-
-:where(.tk-v1-page, .tk-v1-modal) .badge.badge-danger {
-  --_tk-badge-color: var(--tk-v1-danger);
-  --_tk-badge-bg: var(--tk-v1-danger-soft);
-}
-
-:where(.tk-v1-page, .tk-v1-modal)
-  .badge:is(
-    .badge-success,
-    .badge-active,
-    .badge-info,
-    .badge-warning,
-    .badge-danger,
-    .badge-muted
-  ) {
-  border-color: transparent;
-  background: var(--_tk-badge-bg);
-  color: var(--_tk-badge-color);
 }
 
 /* A badge that opens details: the badge itself is the button, so there is one focus target. */
@@ -958,7 +798,7 @@ button.tk-v1-badge-action:disabled {
 }
 
 /* A button placed straight into a form keeps its own width; it is never stretched across the form. */
-:is(.tk-v1-form-stack, .tk-v1-form-group-body) > :is(.tk-v1-button, .btn) {
+:is(.tk-v1-form-stack, .tk-v1-form-group-body) > .tk-v1-button {
   justify-self: start;
 }
 
@@ -1149,6 +989,149 @@ button.tk-v1-badge-action:disabled {
   border-color: var(--tk-v1-border-subtle);
   background: var(--tk-v1-bg-subtle);
   box-shadow: none;
+}
+
+/* Select (components/inputs/Select.tsx) ---------------------------------------
+   The `custom-select*` names are the component's structure hooks (tests and a few Desktop
+   stylesheets address them); the rules below are the geometry and behaviour every Select has.
+   The look (colour, border colour, radius, font, shadow) follows in the `.tk-v1-select-*` and
+   `.tk-v1-choice-select-control` rules after them. */
+.custom-select {
+  position: relative;
+}
+
+.custom-select-trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  border-width: 1px;
+  border-style: solid;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 140ms var(--tk-v1-ease-standard),
+    box-shadow 140ms var(--tk-v1-ease-standard);
+}
+
+.custom-select-trigger:hover:not(:disabled) {
+  filter: none;
+  transform: none;
+}
+
+.custom-select-trigger:focus-visible {
+  outline: none;
+}
+
+.custom-select-trigger:disabled {
+  cursor: not-allowed;
+}
+
+.custom-select-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.custom-select-placeholder {
+  color: var(--tk-v1-fg-muted);
+  flex: 1;
+  min-width: 0;
+}
+
+.custom-select-badge {
+  display: inline-flex;
+  min-width: max-content;
+  align-items: center;
+  padding: 3px 7px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--tk-v1-radius-full);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 9px;
+  font-weight: 780;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.custom-select-chevron {
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.custom-select-dropdown {
+  max-height: 280px;
+  overflow-y: auto;
+  border-width: 1px;
+  border-style: solid;
+}
+
+.custom-select-search-wrap {
+  position: sticky;
+  top: 0;
+  padding: 6px;
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  z-index: 1;
+}
+
+.custom-select-search {
+  width: 100%;
+  padding: 6px 8px;
+  border-width: 1px;
+  border-style: solid;
+  outline: none;
+}
+
+.custom-select-option {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background-color: transparent;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 0;
+  transition: background-color 140ms var(--tk-v1-ease-standard);
+}
+
+.custom-select-option:last-child {
+  border-bottom: none;
+}
+
+.custom-select-option:hover {
+  filter: none;
+  transform: none !important;
+}
+
+.custom-select-option-create .custom-select-option-label {
+  font-style: italic;
+  color: var(--tk-v1-fg-muted);
+}
+
+.custom-select-option-main {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.custom-select-option-label {
+  min-width: 0;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-select-option-desc {
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .custom-select:is(.tk-v1-select-root, .tk-v1-choice-select-control) .custom-select-trigger {

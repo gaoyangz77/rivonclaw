@@ -89,3 +89,5 @@ export * from "./NumberedStep.js";
 export * from "./AccessCard.js";
 export * from "./SwatchPicker.js";
 export * from "./Tiles.js";
+export * from "./VisuallyHidden.js";
+export * from "./Entry.js";

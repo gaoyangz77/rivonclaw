@@ -229,6 +229,38 @@ button:disabled {
   color: var(--color-text);
 }
 
+[data-theme="dark"] ::selection {
+  background: var(--brand-tint-35);
+  color: var(--tk-v1-fg-default);
+}
+
+/* Scrollbars: thin, transparent track, a quiet thumb that darkens on hover. */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--tk-v1-neutral-soft);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--tk-v1-border-default);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -259,6 +291,10 @@ code {
   padding: 2px 6px;
   border-radius: 4px;
   letter-spacing: 0.01em;
+}
+
+[data-theme="dark"] code {
+  background-color: color-mix(in srgb, var(--tk-v1-overlay-backdrop) 27%, transparent);
 }
 
 /* Recording-only highlights, controlled by Playwright during video takes (see RecordingHighlightLayer). */

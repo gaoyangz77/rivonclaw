@@ -125,6 +125,7 @@ import {
   TkTimelineGap,
   TkTimelineItem,
   TkSwitch,
+  TkPageEnter,
   TkText,
   TkTextArea,
   tkTextClass,
@@ -1166,18 +1167,17 @@ export const AffiliateIntelligencePage = observer(function AffiliateIntelligence
 
   if (authChecking) {
     return (
-      <div className="page-enter">
+      <TkPageEnter>
         <AffiliateLoadingState />
-      </div>
+      </TkPageEnter>
     );
   }
 
   if (!user) {
     return (
       <AffiliatePageFrame>
-        <TkPanel className="section-card">
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+        <TkPanel>
+          <TkEmptyState title={t("auth.loginRequired")} description={t("auth.loginFromSidebar")} />
         </TkPanel>
       </AffiliatePageFrame>
     );
@@ -1718,18 +1718,17 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
 
   if (authChecking) {
     return (
-      <div className="page-enter">
+      <TkPageEnter>
         <AffiliateLoadingState />
-      </div>
+      </TkPageEnter>
     );
   }
 
   if (!user) {
     return (
       <AffiliatePageFrame>
-        <TkPanel className="section-card">
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+        <TkPanel>
+          <TkEmptyState title={t("auth.loginRequired")} description={t("auth.loginFromSidebar")} />
         </TkPanel>
       </AffiliatePageFrame>
     );
@@ -3853,18 +3852,17 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
 
   if (authChecking) {
     return (
-      <div className="page-enter">
+      <TkPageEnter>
         <AffiliateLoadingState />
-      </div>
+      </TkPageEnter>
     );
   }
 
   if (!user) {
     return (
       <AffiliatePageFrame>
-        <TkPanel className="section-card">
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+        <TkPanel>
+          <TkEmptyState title={t("auth.loginRequired")} description={t("auth.loginFromSidebar")} />
         </TkPanel>
       </AffiliatePageFrame>
     );
@@ -12172,9 +12170,9 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                         )}
                         disabled={!relationshipId || ownershipBusy}
                       />
-                      <small className="form-hint">
+                      <TkText as="small" tone="muted" size="supporting">
                         {t("ecommerce.affiliateTeam.ownerShopScopeHint")}
-                      </small>
+                      </TkText>
                     </label>
                   )}
                   {businessDeveloperOnly && !relationshipOwnerId && relationshipId && !relationshipProtection ? (
@@ -12998,7 +12996,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                       placeholder={t("ecommerce.affiliateWorkspace.messageComposerEmailSubject")} /> : null}
                   </div>
                   {!composerUsesShop && composerContactsError ? <AffiliateQueryErrorState error={composerContactsError} onRetry={() => void refetchComposerContacts()} />
-                    : !composerUsesShop && !composerContactsLoading && !composerAccountOptions.length ? <p className="form-hint">{t("ecommerce.affiliateWorkspace.campaignReply.noAccounts")}</p> : null}
+                    : !composerUsesShop && !composerContactsLoading && !composerAccountOptions.length ? <TkText as="p" tone="muted" size="supporting">{t("ecommerce.affiliateWorkspace.campaignReply.noAccounts")}</TkText> : null}
                   {messageHistorySync ? (
                     <TkAlert
                       tone={messageHistorySync === "failed" ? "warning" : "info"}
@@ -13091,9 +13089,9 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                     </div>
                     <div className="affiliate-message-composer-footer-actions">
                       {pendingReplyToLifecycleEventId && hasPendingProposal ? (
-                        <span className="form-hint">
+                        <TkText tone="muted" size="supporting">
                           {t("ecommerce.affiliateWorkspace.manualMessageProposalHint")}
-                        </span>
+                        </TkText>
                       ) : pendingReplyToLifecycleEventId ? (
                         <TkButton
                           variant="secondary"

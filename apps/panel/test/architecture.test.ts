@@ -296,7 +296,7 @@ describe("Panel architecture guardrails", () => {
       join(SRC_ROOT, "pages", "ecommerce", "CustomerServiceConversationsPage.tsx"),
       "utf-8",
     );
-    if (!csWorkspace.includes('<TkPageFrame className="cs-workspace-page" layout="workspace">') || !csWorkspace.includes('<h1 className="sr-only">')) {
+    if (!csWorkspace.includes('<TkPageFrame className="cs-workspace-page" layout="workspace">') || !csWorkspace.includes('<TkVisuallyHidden as="h1">')) {
       violations.push("ecommerce/CustomerServiceConversationsPage.tsx");
     }
     // The data pages (Customer Service, Affiliate) show former pages as tabs: the frame and the one

@@ -1,6 +1,6 @@
 import { Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkCluster, TkText } from "../design-system/index.js";
+import { TkBadge, TkCluster, TkText, TkVisuallyHidden } from "../design-system/index.js";
 
 /** One place an instruction text is, or is not, read. */
 export interface UsedForItem {
@@ -23,7 +23,7 @@ export function UsedForStrip({ items }: { items: readonly UsedForItem[] }) {
       {items.map((item) => (
         <TkBadge key={item.text} tone={item.used ? "success" : "neutral"}>
           {item.used ? <Check size={12} aria-hidden="true" /> : <X size={12} aria-hidden="true" />}
-          <span className="sr-only">{t(item.used ? "shopSettings.usedFor.yes" : "shopSettings.usedFor.no")}</span>
+          <TkVisuallyHidden>{t(item.used ? "shopSettings.usedFor.yes" : "shopSettings.usedFor.no")}</TkVisuallyHidden>
           {item.text}
         </TkBadge>
       ))}

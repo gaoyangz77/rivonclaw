@@ -44,6 +44,8 @@ import {
   TkInset,
   TkMediaCard,
   TkText,
+  TkVisuallyHidden,
+  tkVisuallyHiddenClass,
 } from "../../../components/design-system/index.js";
 import { ImageIcon, VideoIcon } from "../../../components/icons.js";
 import {
@@ -288,11 +290,11 @@ function InsertMediaButton({
         title={label}
       >
         {icon}
-        <span className="sr-only">{label}</span>
+        <TkVisuallyHidden>{label}</TkVisuallyHidden>
       </ButtonWithTooltip>
       <input
         accept={accept.join(",")}
-        className="sr-only"
+        className={tkVisuallyHiddenClass}
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = "";

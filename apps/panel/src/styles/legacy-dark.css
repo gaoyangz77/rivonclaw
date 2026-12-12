@@ -8,38 +8,10 @@
 /* D1 (legacy color aliases) moved to styles/foundation.css, which resolves them into Design System v1. */
 
 /* ===== D2. Body & Globals ===== */
-[data-theme="dark"] body {
-  background-color: var(--color-bg-page);
-  color: var(--color-text);
-}
-
-[data-theme="dark"] ::selection {
-  background: var(--brand-tint-35);
-  color: var(--tk-v1-fg-default);
-}
-
-[data-theme="dark"] code {
-  background-color: color-mix(in srgb, var(--tk-v1-overlay-backdrop) 27%, transparent);
-}
-
-/* ===== D3. Sidebar ===== */
-[data-theme="dark"] .sidebar-brand {
-  color: var(--tk-v1-fg-default);
-}
-
-[data-theme="dark"] .sidebar-resize-handle:hover,
-[data-theme="dark"] .sidebar-resize-handle:active {
-  background-color: var(--tk-v1-neutral-soft);
-}
 
 /* Dark theme menu */
 
 /* Dark user popover */
-
-/* ===== D4. Main Content ===== */
-[data-theme="dark"] .main-content {
-  background: var(--main-content-bg, var(--color-bg-page));
-}
 
 /* ===== D5b. Language menu ===== */
 
@@ -65,31 +37,6 @@
 }
 
 /* ===== D9. Buttons ===== */
-
-/* ===== D10. Custom Select ===== */
-[data-theme="dark"] .custom-select-trigger {
-  background-color: var(--tk-v1-bg-subtle);
-  border-color: var(--tk-v1-border-default);
-  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--tk-v1-overlay-backdrop) 23%, transparent);
-}
-
-[data-theme="dark"] .custom-select-trigger:hover:not(:disabled) {
-  border-color: var(--tk-v1-border-default);
-}
-
-[data-theme="dark"] .custom-select-dropdown {
-  background: var(--surface-dropdown);
-  border-color: var(--tk-v1-border-default);
-  box-shadow: var(--shadow-lg);
-}
-
-[data-theme="dark"] .custom-select-option {
-  border-bottom-color: var(--tk-v1-border-subtle);
-}
-
-[data-theme="dark"] .custom-select-option:hover {
-  background-color: var(--tk-v1-bg-subtle);
-}
 
 /* ===== D11. Stat Cards ===== */
 
@@ -224,23 +171,8 @@
 /* ===== D24b. Warning Banner ===== */
 
 /* ===== D25. Scrollbar ===== */
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: var(--tk-v1-neutral-soft);
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: var(--tk-v1-border-default);
-}
 
 /* ===== D26. Modal ===== */
-[data-theme="dark"] .modal-backdrop {
-  background-color: var(--tk-v1-overlay-backdrop);
-}
-
-[data-theme="dark"] .modal-content {
-  background-color: var(--tk-v1-bg-surface);
-  border: 1px solid var(--tk-v1-border-subtle);
-}
 
 /* ===== D27. Tooltip ===== */
 

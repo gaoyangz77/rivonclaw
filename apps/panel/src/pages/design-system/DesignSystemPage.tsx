@@ -42,6 +42,7 @@ import {
   TkSwitch,
   TkTableFrame,
   TkTabs,
+  TkVisuallyHidden,
   TkWorkspaceTabs,
 } from "../../components/design-system/index.js";
 import { StructurePatternsLab } from "./StructurePatternsLab.js";
@@ -62,6 +63,7 @@ import { ShellPartsLab } from "./ShellPartsLab.js";
 import { TableRowPartsLab } from "./TableRowPartsLab.js";
 import { RowListPartsLab } from "./RowListPartsLab.js";
 import { SwatchPartsLab } from "./SwatchPartsLab.js";
+import { EntryPartsLab } from "./EntryPartsLab.js";
 import "./DesignSystemPage.css";
 
 const TAB_ITEMS = [
@@ -357,6 +359,7 @@ export function DesignSystemPage() {
         <a href="#table-row-parts">30 Table rows, product lines and steps</a>
         <a href="#row-list-parts">31 Row lists, lane timelines and side drawers</a>
         <a href="#swatch-parts">32 Swatch picker</a>
+        <a href="#entry-parts">37 Visually hidden text and page entry</a>
       </nav>
 
       <div className="tk-design-lab-layout">
@@ -882,7 +885,7 @@ export function DesignSystemPage() {
               </div>
             </div>
 
-            <TkAlert tone="info" title="Navigation contract">
+            <TkAlert className="tk-design-lab-navigation-note" tone="info" title="Navigation contract">
               一级父项只负责展开，不同时承担跳转；最多两层可交互导航。二级分组标题只帮助扫描，不制造第三层。
             </TkAlert>
           </section>
@@ -932,7 +935,7 @@ export function DesignSystemPage() {
                       <th>Expected value</th>
                       <th>Status</th>
                       <th>
-                        <span className="sr-only">Actions</span>
+                        <TkVisuallyHidden>Actions</TkVisuallyHidden>
                       </th>
                     </tr>
                   </thead>
@@ -1019,6 +1022,7 @@ export function DesignSystemPage() {
           <TableRowPartsLab />
           <RowListPartsLab />
           <SwatchPartsLab />
+          <EntryPartsLab />
         </div>
       </div>
 

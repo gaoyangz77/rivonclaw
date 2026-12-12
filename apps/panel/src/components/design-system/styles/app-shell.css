@@ -199,6 +199,12 @@
   background-color: color-mix(in srgb, var(--tk-v1-accent) 28%, transparent);
 }
 
+/* In the dark theme the handle lights up neutral, not accent: the sidebar edge is a quiet hairline there. */
+[data-theme="dark"] .tk-v1-shell-resize-handle:hover,
+[data-theme="dark"] .tk-v1-shell-resize-handle:active {
+  background-color: var(--tk-v1-neutral-soft);
+}
+
 .tk-v1-shell-brand {
   color: var(--tk-v1-fg-default);
   font-size: 16px;

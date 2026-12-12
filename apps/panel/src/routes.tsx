@@ -17,6 +17,7 @@ import {
   AdsIcon,
   ModuleIcon,
 } from "./components/icons.js";
+import { TkLoadingScreen } from "./components/design-system/index.js";
 import type { HostCapability } from "./host/host-adapter.js";
 import { hostSupports } from "./host/index.js";
 import { SECTION_VIEW_PARAM } from "./lib/data-page.js";
@@ -33,7 +34,7 @@ function lazyRoute(loader: () => Promise<ComponentType<any>>): ComponentType<any
   const LazyPage = lazy(() => loader().then((Component) => ({ default: Component })));
   return function LazyRoute(props: Record<string, unknown>) {
     return (
-      <Suspense fallback={<div className="app-loading" />}>
+      <Suspense fallback={<TkLoadingScreen />}>
         <LazyPage {...props} />
       </Suspense>
     );

@@ -133,6 +133,7 @@ import {
   TkTooltip,
   TkTurnChevron,
   TkWorkspaceFilterBand,
+  TkVisuallyHidden,
 } from "../../components/design-system/index.js";
 import { paginationLabels, paginationSummary } from "../../lib/pattern-labels.js";
 import type { TkMenuItem, TkTabItem } from "../../components/design-system/index.js";
@@ -1034,9 +1035,9 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
 
   return (
     <TkPageFrame className="cs-workspace-page" layout="workspace">
-      <h1 className="sr-only">
+      <TkVisuallyHidden as="h1">
         {t("ecommerce.customerServiceWorkspace.conversationsPageTitle")}
-      </h1>
+      </TkVisuallyHidden>
 
       {!isDemoMode &&
         isOwner &&

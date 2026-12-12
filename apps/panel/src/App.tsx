@@ -38,7 +38,7 @@ import { activeWorkspaceTab } from "./lib/workspace-tabs.js";
 import { PageErrorBoundary } from "./components/PageErrorBoundary.js";
 import { WorkspaceTabActivity } from "./components/WorkspaceTabActivity.js";
 import { WorkspaceTabSlot } from "./components/WorkspaceTabSlot.js";
-import { TkBanner, TkConfirmDialog } from "./components/design-system/index.js";
+import { TkBanner, TkConfirmDialog, TkLoadingScreen } from "./components/design-system/index.js";
 import { SessionExpiredDialog } from "./components/modals/SessionExpiredDialog.js";
 import { DesktopCloseoutGate } from "./components/closeout/DesktopCloseoutGate.js";
 import { FirstRunActivationModal } from "./components/onboarding/FirstRunActivationModal.js";
@@ -729,7 +729,7 @@ export const App = observer(function App() {
   }, []);
 
   if (showWelcome === null) {
-    return <div className="app-loading">{t("common.loading")}</div>;
+    return <TkLoadingScreen>{t("common.loading")}</TkLoadingScreen>;
   }
 
   if (showWelcome) {
@@ -738,7 +738,7 @@ export const App = observer(function App() {
   }
 
   if (!workspaceController.ready) {
-    return <div className="app-loading">{t("common.loading")}</div>;
+    return <TkLoadingScreen>{t("common.loading")}</TkLoadingScreen>;
   }
 
   const ChatComponent = ROUTE_MAP.get("/")!.component;

@@ -339,7 +339,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                         </td>
                       )}
                       <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                        <div className="td-actions">
+                        <TkCluster nowrap justify="end">
                           <TkButton
                             variant="secondary"
                             size="sm"
@@ -356,7 +356,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                           >
                             {deleting ? t("common.loading") : t("common.delete")}
                           </TkButton>
-                        </div>
+                        </TkCluster>
                       </td>
                     </tr>
                   );

@@ -99,11 +99,7 @@
     "6": {
       "title": "Design Lab and bridges",
       "files": [
-        "components/modals/ModalLegacy.css",
-        "pages/design-system/DesignSystemPage.css",
-        "styles/legacy-dark.css",
-        "styles/legacy-shared.css",
-        "styles/legacy-utilities.css"
+        "pages/design-system/DesignSystemPage.css"
       ]
     }
   },
@@ -139,6 +135,22 @@
     {
       "file": "pages/channels/ChannelsLegacy.css",
       "reason": "Styles pages/channels/ChannelsPage.tsx, pages/channels/ChannelAccountsTable.tsx and components/modals/FeishuSetupModal.tsx, all listed DESKTOP_ONLY_PAGE in desktop-rest-consumers.test.ts; routes.tsx renders ChannelsPage only when hostSupports('channels') and the browser host lists only backendChannels (host/web/web-agent-features.ts). Frozen 2026-12-11 by the ADR-169 phase 5 review; deleted with Desktop."
+    },
+    {
+      "file": "components/modals/ModalLegacy.css",
+      "reason": "What is left styles only Desktop-only code: the channels page family (pages/channels/ChannelAccountsTable.tsx, ChannelsPage.tsx; components/modals/AddChannelAccountModal.tsx, FeishuSetupModal.tsx, QrLoginModal.tsx, ManageAllowlistModal.tsx - all DESKTOP_ONLY_PAGE in desktop-rest-consumers.test.ts; routes.tsx renders ChannelsPage only when hostSupports('channels'), which the browser host never lists), WhatsNewModal and TelemetryConsentModal (App.tsx shows them only behind hostSupports('desktopUpdates') / ('desktopSettings')), and the crons forms. The web-reachable rules of this file (dialog shell, form hints, form labels) moved to design-system parts in ADR-169 phase 6. Frozen 2026-12-11 by the ADR-169 phase 6 review; deleted with Desktop."
+    },
+    {
+      "file": "styles/legacy-dark.css",
+      "reason": "What is left is the dark-theme variant of Desktop-only classes: skills page (SkillCard, pages/skills/SkillsPage.tsx; route needs localSkills), channels family, STT/Extras (stt), key usage (localLlmUsage), welcome page, UpdateBanner (desktopUpdates), permission switcher in ChannelAccountsTable. The dark rules of web-reachable classes (dialog shell, Select, shell sidebar, main content) were deleted or moved to design-system parts in ADR-169 phase 6. Frozen 2026-12-11 by the ADR-169 phase 6 review; deleted with Desktop."
+    },
+    {
+      "file": "styles/legacy-shared.css",
+      "reason": "What is left styles only Desktop-only code: .section-card/.table-hover-row/.table-scroll-wrap/.td-*/.empty-cell/.row-deleting/.badge* (SkillCard, FeishuSetupModal, QrLoginModal, ChannelAccountsTable, ChannelsPage, CronJobTable, CronRunHistory, UsageTable, UsageChart, KeyUsagePage, SttPage, ExtrasPage, AuthGate - none has a web route: routes.tsx requires localSkills / localCron / localLlmUsage / stt / channels, and AuthGate and ManageAllowlistModal have no importer at all), plus the old form classes of the crons/STT/extras forms. Frozen 2026-12-11 by the ADR-169 phase 6 review; deleted with Desktop."
+    },
+    {
+      "file": "styles/legacy-utilities.css",
+      "reason": "What is left is utility classes of Desktop-only code: .text-muted/.text-secondary/.font-medium/.text-right (pages/crons/CronJobTable.tsx, CronRunHistory.tsx, pages/skills/SkillsPage.tsx, pages/stt/SttPage.tsx, pages/extras/ExtrasPage.tsx, pages/channels/ChannelAccountsTable.tsx, ChannelsPage.tsx), .advanced-chevron* (ChannelAccountsTable), .sr-input (pages/chat/ChatInputArea.tsx, the Desktop chat; the web composer uses the hidden attribute), .welcome-* and .sidebar-bottom-actions (pages/welcome/WelcomePage.tsx and components/BottomActions.tsx, imported only by WelcomePage; route '/welcome' requires desktopSettings). All of them are behind routes whose capability the browser host never provides (routes.tsx: channels, localCron, localSkills, stt, localLlmUsage, desktopSettings; ChatRoute needs localGateway). The web utilities (.sr-only, .page-enter, .app-loading) moved to TkVisuallyHidden, TkPageEnter and TkLoadingScreen in ADR-169 phase 6. Frozen 2026-12-11 by the ADR-169 phase 6 review; deleted with Desktop."
     }
   ],
   "start": {

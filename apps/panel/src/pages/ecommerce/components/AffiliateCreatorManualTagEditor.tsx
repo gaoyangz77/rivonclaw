@@ -331,7 +331,7 @@ export function AffiliateCreatorManualTagEditor({
       </div>
       <TkPanel variant="subtle" padding="sm" className="affiliate-system-tag-editor">
         <TkText strong>{t("ecommerce.affiliateWorkspace.systemTags.title")}</TkText>
-        <p className="form-hint">{t("ecommerce.affiliateWorkspace.systemTags.hint")}</p>
+        <TkText as="p" tone="muted" size="supporting">{t("ecommerce.affiliateWorkspace.systemTags.hint")}</TkText>
         <div className="affiliate-system-tag-options">
           {systemTagDefinitions.map((definition) => {
             const attached = systemTags.includes(definition.tag);
@@ -379,7 +379,7 @@ export function AffiliateCreatorManualTagEditor({
       <TkText strong className="affiliate-tag-editor-section-title">
         {t("ecommerce.affiliateWorkspace.manualTags.title")}
       </TkText>
-      <p className="form-hint">{t("ecommerce.affiliateWorkspace.manualTags.hint")}</p>
+      <TkText as="p" tone="muted" size="supporting">{t("ecommerce.affiliateWorkspace.manualTags.hint")}</TkText>
 
       <div className="affiliate-creator-tag-list">
         {manualTags.length ? (

@@ -1,4 +1,4 @@
-import { TkPrivate, TkProductLine, tkProductLineText } from "../design-system/index.js";
+import { TkPrivate, TkProductLine, tkProductLineText, TkVisuallyHidden } from "../design-system/index.js";
 import { ShopIcon } from "../icons.js";
 import { RemoteMediaImage } from "../images/RemoteMediaImage.js";
 
@@ -45,7 +45,7 @@ export function CompactProductField({
     >
       {sku ? (
         <span className={tkProductLineText.primary}>
-          <small className="sr-only">{skuLabel}</small>
+          <TkVisuallyHidden as="small">{skuLabel}</TkVisuallyHidden>
           <TkPrivate as="span" className={tkProductLineText.sku} title={sellerSkus.join(" · ")}>
             {sku}
           </TkPrivate>

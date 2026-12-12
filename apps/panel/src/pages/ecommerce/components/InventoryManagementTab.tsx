@@ -255,7 +255,6 @@ export const InventoryManagementTab = observer(function InventoryManagementTab({
                                     options={warehouseOptions}
                                     disabled={saving}
                                     searchable
-                                    className="input-full"
                                   />
                                   <TkButton
                                     size="sm"

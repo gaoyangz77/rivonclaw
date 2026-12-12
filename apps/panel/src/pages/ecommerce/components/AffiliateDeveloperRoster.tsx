@@ -20,6 +20,7 @@ import {
   TkStatGrid,
   TkTableFrame,
   TkText,
+  TkVisuallyHidden,
 } from "../../../components/design-system/index.js";
 import { SHOP_REGIONS } from "../../../lib/affiliate-bd-shop-scope.js";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
@@ -262,9 +263,9 @@ export function AffiliateDeveloperRoster({
                       {t("ecommerce.affiliateTeam.acceptingCreators")}
                     </th>
                     <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                      <span className="sr-only">
+                      <TkVisuallyHidden>
                         {t("common.actions", { defaultValue: "Actions" })}
-                      </span>
+                      </TkVisuallyHidden>
                     </th>
                   </tr>
                 </thead>

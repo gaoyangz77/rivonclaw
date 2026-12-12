@@ -17,6 +17,7 @@ import {
   TkProgress,
   TkStatGrid,
   TkTableFrame,
+  TkVisuallyHidden,
 } from "../../../components/design-system/index.js";
 import { paginationLabels, paginationSummary } from "../../../lib/pattern-labels.js";
 import { PROTECTION_PREVIEW_PAGE_SIZE } from "../affiliate-creator-import-types.js";
@@ -133,9 +134,9 @@ export function AffiliateCreatorImportPreviewStep({
                       {t("ecommerce.affiliateTeam.protectionPreviewOutcome")}
                     </th>
                     <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                      <span className="sr-only">
+                      <TkVisuallyHidden>
                         {t("common.actions", { defaultValue: "Actions" })}
-                      </span>
+                      </TkVisuallyHidden>
                     </th>
                   </tr>
                 </thead>

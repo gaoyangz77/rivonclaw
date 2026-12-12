@@ -12,6 +12,7 @@ import {
   TkTableFrame,
   TkText,
   type TkBadgeTone,
+  TkVisuallyHidden,
 } from "../../../components/design-system/index.js";
 
 /** The select value that stands for "no BD" in an account owner picker. */
@@ -112,7 +113,7 @@ export function ChannelAccountsTable({
             {owners && <th>{t("ecommerce.affiliateTeam.assignDeveloper")}</th>}
             {hasActions && (
               <th className="tk-v1-table-cell-end">
-                <span className="sr-only">{t("common.actions", { defaultValue: "Actions" })}</span>
+                <TkVisuallyHidden>{t("common.actions", { defaultValue: "Actions" })}</TkVisuallyHidden>
               </th>
             )}
           </tr>

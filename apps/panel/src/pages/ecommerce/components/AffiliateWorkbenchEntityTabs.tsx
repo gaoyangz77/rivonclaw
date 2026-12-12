@@ -46,6 +46,7 @@ import {
   TkText,
   TkIconTile,
   tkTextClass,
+  TkVisuallyHidden,
 } from "../../../components/design-system/index.js";
 import { filterBarLabels } from "../../../lib/pattern-labels.js";
 import { useToast } from "../../../components/Toast.js";
@@ -739,9 +740,9 @@ function AffiliateWorkbenchSampleList({
                   </>
                 )}
                 <th className="tk-v1-table-cell-end">
-                  <span className="sr-only">
+                  <TkVisuallyHidden>
                     {t("common.actions", { defaultValue: "Actions" })}
-                  </span>
+                  </TkVisuallyHidden>
                 </th>
               </tr>
             </thead>
@@ -1317,9 +1318,9 @@ function AffiliateWorkbenchMessageList({
                 </th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</th>
                 <th className="tk-v1-table-cell-end">
-                  <span className="sr-only">
+                  <TkVisuallyHidden>
                     {t("common.actions", { defaultValue: "Actions" })}
-                  </span>
+                  </TkVisuallyHidden>
                 </th>
               </tr>
             </thead>

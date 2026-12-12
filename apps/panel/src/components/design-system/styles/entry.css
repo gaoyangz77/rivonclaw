@@ -1,0 +1,29 @@
+/* CSS ownership: Design System page entry motion and the full-window loading screen (Entry.tsx). */
+
+/* Opacity only: a transform on an element that keeps `animation-fill-mode: both` makes it the
+   containing block of its `position: fixed` children (dropdowns, drawers) in Chromium. */
+@keyframes tk-v1-page-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.tk-v1-page-enter {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin-inline: 0;
+  animation: tk-v1-page-enter 250ms var(--tk-v1-ease-standard) both;
+}
+
+.tk-v1-loading-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: var(--tk-v1-fg-muted);
+}

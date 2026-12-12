@@ -439,7 +439,7 @@ the tooltip keeps line breaks). The tip sits in a row one label line tall, so th
 with its neighbours. `TkField` and `TkSelect` do not take it yet.
 
 `Select` owns `default` / `ghost` appearance and `default` / `compact` density. A page chooses a
-variant through props; it never restyles `.custom-select-trigger`. `TkComposer` owns the combined
+variant through props; it never restyles `.custom-select-trigger`. The `custom-select*` class names are its structure hooks and `styles/controls.css` owns all of their rules (geometry, look, states); there is no legacy bridge for them. `TkComposer` owns the combined
 textarea, focus boundary, keyboard submit, disabled state, and send action. Mixed field/action rows
 use `.tk-v1-form-action-row` so every action shares the default control baseline.
 
@@ -624,11 +624,11 @@ not trigger the row. Destructive or state-changing actions stay explicit in the 
 Badges communicate categorical state. A live status may add a dot or pulse. Pills are not used as
 general decoration. Labels use explicit language such as `Running`, `Needs review`, and `Failed`.
 
-New code uses `TkBadge`. Legacy `.badge` call sites inside a page or modal render the same contract
-through the badge bridge in `styles/controls.css`, the way `.btn` adopts `TkButton`: `badge-success`
-and `badge-active` (an enabled, authorized, or current state) map to `success`, `badge-muted` to
-`neutral`, and `badge-info`/`badge-warning`/`badge-danger` to their namesakes. Do not restyle
-`.badge` per feature; migrate the call site to `TkBadge` instead.
+Use `TkBadge` (tones `neutral`, `accent`, `info`, `success`, `warning`, `danger`). The legacy
+`.badge` / `.badge-*` classes no longer map onto the contract: only Desktop-only code (the skills
+card, the QR login and Feishu setup dialogs) still renders them, with the look of
+`styles/legacy-shared.css`. Do not restyle a badge per feature, and do not add a `.badge` call site;
+use `TkBadge`.
 
 ### 6.8 Overlay
 
@@ -645,6 +645,7 @@ from assistive technology, then unmounts it. A closing `Modal` replays its last 
 caller that clears its record as it closes never shows an empty dialog. Under
 `prefers-reduced-motion` or skipped animations (tests) the overlay unmounts in the same render.
 
+- The dialog shell's markup keeps the hook classes `modal-backdrop`, `modal-content`, `modal-header`, `modal-header-main`, `modal-title`, `modal-close-btn` and `modal-scroll-region` (tests, `backdropClassName` and a few feature selectors address them); their geometry and look are in `styles/overlays.css`, with the zero-specificity `:where(.modal-backdrop)` / `:where(.modal-content)` base so a dialog's own `className` still sets its width or height.
 - All overlays render through a document-level portal and reposition on resize, nested scroll, and
   viewport collision.
 - The layer scale is semantic: shell, sticky content, ordinary popover, modal, modal-child popover,
@@ -1855,6 +1856,22 @@ Inside a panel the billing page also uses `TkFormGroup headingLevel={3}` for its
 `TkInset` for a usage allowance (a `TkProgress` inside), `TkChoiceCards` for plan choice and
 `TkSegmentedField` for the payment method.
 
+### 6.77 Design Lab chrome (`styles/design-lab.css`, ADR-169 phase 6)
+
+The Design Lab (`pages/design-system/`) shows the system itself, so the look of its own frames is a
+Design System concern. `styles/design-lab.css` holds it: page canvas and type, the hero and its signal
+line, section numbers and headings, the section nav, the reference plane and layer samples, colour
+swatches, type and radius samples, the navigation prototype (toolbar, shell, sidebar, brand, canvas,
+principles), the specimen tables (contract, operational), rule cards and the workbench frame. The
+classes are `.tk-design-lab-*`; the page sheet `DesignSystemPage.css` carries only their placement
+(grids, gaps, sizes, scroll) under the same names, like any feature stylesheet.
+
+Rules for new specimens: a frame that needs a colour, border, radius, shadow or type is added to
+`design-lab.css` with tokens only (swatches use a modifier class, never an inline colour); a frame that
+only places parts stays in `DesignSystemPage.css`. A specimen that wants a look the system already has
+uses the part, not a copy. The Lab names no `.tk-v1-*` class in the page sheet: to space a part, give it
+a `tk-design-lab-*` class through its `className` prop.
+
 ## 7. AI interaction patterns
 
 AI state is expressed with a signal system rather than sparkles.
@@ -1966,6 +1983,29 @@ specified.
 ### Human reply translation
 
 Customer-service and Affiliate composers share `MessageTranslationPreview` and `useMessageTranslation`: a secondary Translate & send action prepares an editable preview using Desktop's default model. Only explicit confirmation invokes the existing delivery path; cancellation preserves the original draft and attachments. Language decisions live in volatile Panel MST memory and are isolated by account, conversation and reply route. Only already-loaded inbound text is used; no history or Performance query is added. See `apps/desktop/src/messaging/README.md` for the local API and cache policy.
+
+### 6.82 Visually hidden text (`TkVisuallyHidden`, `tkVisuallyHiddenClass`, ADR-169 phase 6)
+
+`TkVisuallyHidden` (`VisuallyHidden.tsx`, `styles/visually-hidden.css`) is text that a screen reader
+reads and the eye does not see: the name of an icon-only control, the "Actions" title of a table
+column that holds only buttons, the page title of a screen whose header is a graphic. It is 1px,
+absolutely positioned and clipped, so it takes no room and keeps its place in the accessibility tree.
+`as` is `span` (default), `small`, `div`, `p`, `h1`, `h2` or `h3`; the tag keeps its meaning (a page
+title that only a screen reader reads is an `h1`). For an element that is not a `TkVisuallyHidden`
+(a file `input` that a button opens, a label that is hidden in one mode) use the class string
+`tkVisuallyHiddenClass`. It replaces the global `.sr-only`. Never use it for what nobody should read:
+that is the `hidden` attribute. Design Lab section 37.
+
+### 6.83 Page entry and loading screen (`TkPageEnter`, `TkLoadingScreen`, ADR-169 phase 6)
+
+`TkPageEnter` (`Entry.tsx`, `styles/entry.css`) is the wrapper a page-level placeholder sits in so it
+fades in the way a page does: opacity only, 250ms, full width. `TkPageFrame` already carries the same
+motion (`tkPageEnterClass`), so a page built on it needs no wrapper. The fade is opacity only on
+purpose: a `transform` on an element that keeps its final animation state makes it the containing
+block of its `position: fixed` children (dropdowns, drawers) in Chromium. `TkLoadingScreen` is the
+whole window before the app shell exists: a muted line, or nothing, centred at `min-height: 100vh`,
+shown while the app decides what to render and while a page chunk loads. Inside a page, use
+`TkEmptyState busy`. Design Lab section 37.
 
 ### 6.10 Segmented meter
 

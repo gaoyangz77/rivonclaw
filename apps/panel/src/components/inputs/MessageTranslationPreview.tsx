@@ -6,6 +6,7 @@ import {
   TkModal,
   TkModalBody,
   TkModalFooter,
+  TkText,
   TkTextArea,
 } from "../design-system/index.js";
 import type { useMessageTranslation } from "../../hooks/useMessageTranslation.js";
@@ -49,7 +50,7 @@ export function MessageTranslationPreview({
           rows={3}
         />
         {preview.fromAutoSend && preview.source === "site" && !preview.textSent ? (
-          <p className="form-hint">{t("messageTranslation.siteReview")}</p>
+          <TkText as="p" tone="muted" size="supporting">{t("messageTranslation.siteReview")}</TkText>
         ) : null}
         {preview.loading ? <p role="status">{t("messageTranslation.generating")}</p> : null}
         {preview.language ? (
@@ -62,9 +63,9 @@ export function MessageTranslationPreview({
             onChange={(event) => controller.edit(event.target.value)}
           />
         ) : null}
-        {preview.textSent ? <p className="form-hint">{t("messageTranslation.textSent")}</p> : null}
+        {preview.textSent ? <TkText as="p" tone="muted" size="supporting">{t("messageTranslation.textSent")}</TkText> : null}
         {preview.freezeText ? (
-          <p className="form-hint">{t("messageTranslation.deliveryUncertain")}</p>
+          <TkText as="p" tone="muted" size="supporting">{t("messageTranslation.deliveryUncertain")}</TkText>
         ) : null}
         {preview.error ? (
           <TkAlert tone="danger" title={t("messageTranslation.failed")}>

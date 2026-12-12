@@ -22,6 +22,7 @@ import { ChevronDown, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert, X } 
 import * as m from "motion/react-m";
 import { Select, type SelectOption } from "../inputs/Select.js";
 import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
+import { tkPageEnterClass } from "./Entry.js";
 import { TK_SPRING_LIVELY } from "./motion.js";
 import { TkNumberTicker } from "./MotionPrimitives.js";
 import { TkInfoTip } from "./Overlays.js";
@@ -45,7 +46,7 @@ export const TkPageFrame = forwardRef<HTMLDivElement, TkPageFrameProps>(function
     <div
       ref={ref}
       className={cx(
-        "page-enter",
+        tkPageEnterClass,
         "tk-v1-page",
         layout === "workspace" && "tk-v1-page-workspace",
         className,

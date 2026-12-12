@@ -24,6 +24,7 @@ import {
   TkTableFrame,
   TkTag,
   TkText,
+  TkVisuallyHidden,
 } from "../../../components/design-system/index.js";
 import {
   AFFILIATE_BUSINESS_DEVELOPERS_QUERY,
@@ -236,9 +237,9 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                       })}
                     </th>
                     <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                      <span className="sr-only">
+                      <TkVisuallyHidden>
                         {t("common.actions", { defaultValue: "Actions" })}
-                      </span>
+                      </TkVisuallyHidden>
                     </th>
                   </tr>
                 </thead>

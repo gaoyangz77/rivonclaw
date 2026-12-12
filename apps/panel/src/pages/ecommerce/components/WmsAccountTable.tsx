@@ -190,7 +190,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                         {formatLocalizedDateTime(account.lastSyncedAt, i18n.language)}
                       </td>
                       <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                        <div className="td-actions">
+                        <TkCluster nowrap justify="end">
                           <TkButton
                             variant="secondary"
                             size="sm"
@@ -238,7 +238,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                               },
                             ]}
                           />
-                        </div>
+                        </TkCluster>
                       </td>
                     </tr>
                     {expanded && (

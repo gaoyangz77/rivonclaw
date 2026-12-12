@@ -116,7 +116,7 @@ export const ChatComposer = observer(function ChatComposer() {
               ref={fileInput}
               type="file"
               multiple
-              className="sr-input"
+              hidden
               data-testid="agent-chat-file-input"
               onChange={(event) => {
                 attach(event.target.files);

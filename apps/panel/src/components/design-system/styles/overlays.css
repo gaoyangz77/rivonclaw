@@ -186,6 +186,35 @@
   pointer-events: none;
 }
 
+/* The dialog shell's geometry: the backdrop is a fixed flex frame, the dialog is centred in it.
+   `:where()` keeps these at zero specificity, so a feature's own `className` on a dialog (width,
+   max-height ...) still wins, as it did when this lived in a legacy bridge. */
+:where(.modal-backdrop) {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+:where(.modal-content) {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  flex-shrink: 0;
+  width: 90%;
+  max-width: 500px;
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translate(-50%, -50%);
+}
+
 .modal-backdrop:has(.tk-v1-modal) {
   z-index: var(--tk-v1-z-modal);
   background: var(--tk-v1-overlay-backdrop);
@@ -224,7 +253,9 @@
 }
 
 .tk-v1-modal .modal-header {
+  display: flex;
   align-items: flex-start;
+  justify-content: space-between;
   margin: calc(0px - var(--tk-v1-modal-inset)) calc(0px - var(--tk-v1-modal-inset))
     var(--tk-v1-space-4);
   padding: var(--tk-v1-space-4) var(--tk-v1-space-5);
@@ -241,7 +272,18 @@
    rule. It is the modal's scroll box, so the inset lives inside it: it reaches
    the modal's inline edges and pads back in by the same variable, putting the
    scrollbar on the modal's edge instead of 20px inside it. */
+.tk-v1-modal .modal-header-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
 .tk-v1-modal .modal-scroll-region {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin-inline: calc(0px - var(--tk-v1-modal-inset));
   padding-inline: var(--tk-v1-modal-inset);
 }
@@ -326,12 +368,20 @@
 }
 
 .tk-v1-modal .modal-title {
+  margin: 0;
   color: var(--tk-v1-fg-default);
   font: 600 16px / 24px var(--tk-v1-font-sans);
   letter-spacing: -0.01em;
 }
 
 .tk-v1-modal .modal-close-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  line-height: 1;
+  transition:
+    color var(--tk-v1-duration-fast) var(--tk-v1-ease-standard),
+    background-color var(--tk-v1-duration-fast) var(--tk-v1-ease-standard);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -344,6 +394,7 @@
 }
 
 .tk-v1-modal .modal-close-btn:hover {
+  transform: none;
   background: var(--tk-v1-bg-subtle);
   color: var(--tk-v1-fg-default);
 }

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import {
   TkBadge,
   TkButton,
+  TkCluster,
   TkEmptyState,
   TkField,
   TkFilterBar,
@@ -395,7 +396,7 @@ export const AdvertiserAccountsPanel = memo(
                               </div>
                             </td>
                             <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                              <div className="td-actions">
+                              <TkCluster nowrap justify="end">
                                 <TkButton
                                   variant="danger"
                                   size="sm"
@@ -403,7 +404,7 @@ export const AdvertiserAccountsPanel = memo(
                                 >
                                   {t("adsManagement.disconnect")}
                                 </TkButton>
-                              </div>
+                              </TkCluster>
                             </td>
                           </tr>
                         ))}
