@@ -214,7 +214,6 @@ describe("creating a task", () => {
       "Summarise yesterday",
     );
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    expect((dialog.getByLabelText("Time zone") as HTMLSelectElement).value).toBe(zone);
     await userEvent.click(dialog.getByRole("button", { name: "Create task" }));
 
     await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
@@ -244,8 +243,12 @@ describe("creating a task", () => {
     );
     await userEvent.click(dialog.getByRole("radio", { name: "Repeat" }));
     fireEvent.change(dialog.getByLabelText("Every"), { target: { value: "30" } });
-    fireEvent.change(dialog.getByLabelText("Unit"), { target: { value: "MINUTES" } });
-    fireEvent.change(dialog.getByLabelText("Time zone"), { target: { value: "Europe/Berlin" } });
+    await userEvent.click(dialog.getByRole("button", { name: "Unit" }));
+    await userEvent.click(screen.getByRole("option", { name: "minutes" }));
+    // The time zone list is long, so it is searched by the zone's name.
+    await userEvent.click(dialog.getByRole("button", { name: "Time zone" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Search time zone..." }), "Europe/Berlin");
+    await userEvent.click(screen.getAllByRole("option")[0]);
     await userEvent.click(dialog.getByRole("button", { name: "Create task" }));
 
     await waitFor(() => expect(api.create).toHaveBeenCalled());
@@ -284,7 +287,8 @@ describe("creating a task", () => {
     const { api, dialog } = await openCreate();
     await userEvent.click(dialog.getByRole("radio", { name: "Repeat" }));
     fireEvent.change(dialog.getByLabelText("Every"), { target: { value: "2" } });
-    fireEvent.change(dialog.getByLabelText("Unit"), { target: { value: "MINUTES" } });
+    await userEvent.click(dialog.getByRole("button", { name: "Unit" }));
+    await userEvent.click(screen.getByRole("option", { name: "minutes" }));
     await userEvent.click(dialog.getByRole("button", { name: "Create task" }));
 
     expect(dialog.getByText("Enter a name.")).toBeTruthy();
@@ -353,9 +357,9 @@ describe("editing a task", () => {
     await userEvent.click(await screen.findByRole("menuitem", { name: "Edit" }));
     const dialog = within(screen.getByRole("dialog", { name: "Edit scheduled task" }));
     expect((dialog.getByLabelText("Name") as HTMLInputElement).value).toBe("Task t1");
-    const zoneSelect = dialog.getByLabelText("Time zone") as HTMLSelectElement;
-    expect(zoneSelect.value).toBe("Asia/Shanghai");
-    expect(zoneSelect.selectedOptions[0].textContent).toBe("China Standard Time · Asia/Shanghai");
+    expect(dialog.getByRole("button", { name: "Time zone" }).textContent).toBe(
+      "China Standard Time · Asia/Shanghai",
+    );
     expect(dialog.queryByLabelText("Enable task right away")).toBeNull();
 
     await userEvent.clear(dialog.getByLabelText("Name"));

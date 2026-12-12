@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
-import { TkConfirmDialog, TkSelect } from "../../../components/design-system/index.js";
+import { TkChoiceSelect, TkConfirmDialog } from "../../../components/design-system/index.js";
 import {
   useBackendChannelsController,
   useBackendChannelsStore,
@@ -63,7 +63,7 @@ export const AssigneeControl = observer(function AssigneeControl({ peer }: { pee
 
   return (
     <>
-      <TkSelect
+      <TkChoiceSelect
         width="md"
         label={t("backendChannels.assign.label")}
         hint={
@@ -75,21 +75,19 @@ export const AssigneeControl = observer(function AssigneeControl({ peer }: { pee
         }
         value={current}
         disabled={busy}
-        data-testid={`assignee-${peer.id}`}
-        onChange={(event) => {
-          if (event.target.value !== current) setPending(event.target.value);
+        searchable
+        searchPlaceholder={t("backendChannels.assign.searchPlaceholder")}
+        options={[
+          { value: UNASSIGNED, label: t("backendChannels.assign.unassigned") },
+          ...options.map((option) => ({ value: option.id, label: option.label })),
+          ...(current !== UNASSIGNED && !options.some((option) => option.id === current)
+            ? [{ value: current, label: peer.assigneeName ?? current }]
+            : []),
+        ]}
+        onChange={(value) => {
+          if (value !== current) setPending(value);
         }}
-      >
-        <option value={UNASSIGNED}>{t("backendChannels.assign.unassigned")}</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-        {current !== UNASSIGNED && !options.some((option) => option.id === current) && (
-          <option value={current}>{peer.assigneeName ?? current}</option>
-        )}
-      </TkSelect>
+      />
       <TkConfirmDialog
         isOpen={pending !== null}
         title={t("backendChannels.assign.confirm.title")}

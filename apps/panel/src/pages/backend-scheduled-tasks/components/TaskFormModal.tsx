@@ -17,7 +17,7 @@ import {
   TkPanel,
   TkPanelBody,
   TkSegmented,
-  TkSelect,
+  TkChoiceSelect,
   TkTextArea,
   TkToolbar,
 } from "../../../components/design-system/index.js";
@@ -220,18 +220,16 @@ export const TaskFormModal = observer(function TaskFormModal({
                 error={errorText(errors.every)}
                 onChange={(event) => update("everyValue", event.target.value)}
               />
-              <TkSelect
+              <TkChoiceSelect
                 width="sm"
                 label={t(`${PREFIX}.form.everyUnit`)}
                 value={draft.everyUnit}
-                onChange={(event) => update("everyUnit", event.target.value as GQL.EveryUnit)}
-              >
-                {Object.values(GQL.EveryUnit).map((unit) => (
-                  <option key={unit} value={unit}>
-                    {t(`${PREFIX}.form.unit.${unit}`)}
-                  </option>
-                ))}
-              </TkSelect>
+                onChange={(value) => update("everyUnit", value as GQL.EveryUnit)}
+                options={Object.values(GQL.EveryUnit).map((unit) => ({
+                  value: unit,
+                  label: t(`${PREFIX}.form.unit.${unit}`),
+                }))}
+              />
             </TkToolbar>
           )}
           {draft.kind === GQL.ScheduleKind.Cron && (
@@ -246,19 +244,16 @@ export const TaskFormModal = observer(function TaskFormModal({
             />
           )}
 
-          <TkSelect
+          <TkChoiceSelect
             width="lg"
             label={t(`${PREFIX}.form.timeZone`)}
             value={draft.timeZone}
             hint={errorText(errors.timeZone) ?? t(`${PREFIX}.form.timeZoneHint`)}
-            onChange={(event) => update("timeZone", event.target.value)}
-          >
-            {zones.map(({ zone, label }) => (
-              <option key={zone} value={zone}>
-                {label}
-              </option>
-            ))}
-          </TkSelect>
+            onChange={(value) => update("timeZone", value)}
+            searchable
+            searchPlaceholder={t("crons.searchPlaceholderTz")}
+            options={zones.map(({ zone, label }) => ({ value: zone, label, searchTerms: [zone] }))}
+          />
 
           <TkField
             type="number"

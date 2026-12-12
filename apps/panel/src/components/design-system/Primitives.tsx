@@ -15,10 +15,9 @@ import {
   type ReactNode,
   type Ref,
   type RefAttributes,
-  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
-import { ChevronDown, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Inbox, Info, TriangleAlert, X } from "lucide-react";
 import * as m from "motion/react-m";
 import { Select, type SelectOption } from "../inputs/Select.js";
 import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
@@ -1015,64 +1014,6 @@ export function TkField({
           {...props}
         />
         {suffix && <span className="tk-v1-input-suffix">{suffix}</span>}
-      </div>
-      <FieldSupport error={error} hint={hint} errorId={errorId} hintId={hintId} />
-    </div>
-  );
-}
-
-export interface TkSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
-  label: string;
-  hint?: string;
-  /** Shown first, in the danger tone; the hint stays under it. */
-  error?: string;
-  /** The control's width; see {@link TkControlWidth}. */
-  width?: TkControlWidth;
-  children: ReactNode;
-}
-
-export function TkSelect({
-  label,
-  hint,
-  error,
-  width,
-  className,
-  id,
-  children,
-  ...props
-}: TkSelectProps) {
-  const generatedId = useId();
-  const selectId = id ?? generatedId;
-  const { errorId, hintId } = fieldSupportIds(selectId, error, hint);
-
-  return (
-    <div
-      className={cx(
-        "tk-v1-field",
-        controlWidthClass(width),
-        error && "tk-v1-field-error",
-        className,
-      )}
-    >
-      <label className="tk-v1-label" htmlFor={selectId}>
-        {label}
-      </label>
-      <div className="tk-v1-select-shell" data-disabled={props.disabled ? "" : undefined}>
-        <select
-          id={selectId}
-          className="tk-v1-select"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(errorId, hintId)}
-          {...props}
-        >
-          {children}
-        </select>
-        <ChevronDown
-          size={15}
-          strokeWidth={1.75}
-          className="tk-v1-select-chevron"
-          aria-hidden="true"
-        />
       </div>
       <FieldSupport error={error} hint={hint} errorId={errorId} hintId={hintId} />
     </div>

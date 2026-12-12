@@ -564,9 +564,22 @@ for (const filePath of files) {
       const controls = nativeControls(content);
       if (controls.length > 0) {
         violations.push(
-          `FAIL [native-control] ${relPath} renders browser-drawn control(s): ${controls.join(", ")}. Use the design-system part (TkSelect, TkTextArea, TkCheckbox, TkDisclosure, TkProgress, ...); a file input behind a styled button carries \`hidden\`.`,
+          `FAIL [native-control] ${relPath} renders browser-drawn control(s): ${controls.join(", ")}. Use the design-system part (TkChoiceSelect, TkTextArea, TkCheckbox, TkDisclosure, TkProgress, ...); a file input behind a styled button carries \`hidden\`.`,
         );
       }
+    }
+
+    // A native <select> opens a list the operating system draws, which no stylesheet reaches, so
+    // not even the Design System may wrap one: every choice from a list is TkChoiceSelect / Select.
+    // (Outside the Design System the rule above already reports it.)
+    if (
+      relPath.startsWith("components/design-system/") &&
+      !relPath.includes(".test.") &&
+      jsxOpeningTags(content, "select").length > 0
+    ) {
+      violations.push(
+        `FAIL [native-control] ${relPath} renders a native <select>, whose option list the operating system draws. Use TkChoiceSelect (searchable for a long list).`,
+      );
     }
 
     if (/\b(?:toggle-switch|toggle-track|toggle-thumb|extras-toggle)\b/.test(content)) {

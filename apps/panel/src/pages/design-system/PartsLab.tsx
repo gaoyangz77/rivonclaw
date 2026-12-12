@@ -35,7 +35,6 @@ import {
   TkProgress,
   TkSection,
   TkSegmented,
-  TkSelect,
   TkGoogleMark,
   TkSignalTrace,
   type TkSignalTraceState,
@@ -286,15 +285,15 @@ export function PartsLab() {
             <TkFormRow columns={3}>
               <TkField label="From" type="date" />
               <TkField label="To" type="date" />
-              <TkSelect
+              <TkChoiceSelect
                 label="Region"
                 error="Pick a region."
                 hint="Where orders ship from."
-                defaultValue=""
-              >
-                <option value="">Choose</option>
-                <option value="us">United States</option>
-              </TkSelect>
+                value=""
+                onChange={() => undefined}
+                placeholder="Choose"
+                options={[{ value: "us", label: "United States" }]}
+              />
             </TkFormRow>
             <TkChoiceSelect
               label="Ship from"

@@ -605,8 +605,8 @@ button.tk-v1-badge-action:disabled {
   line-height: var(--tk-v1-line-control);
 }
 
-/* The required mark. A field is required when its control says so (`required` on TkField,
-   TkSelect and TkTextArea; the `required` prop of TkChoiceSelect), so the mark and the browser's
+/* The required mark. A field is required when its control says so (`required` on TkField
+   and TkTextArea; the `required` prop of TkChoiceSelect), so the mark and the browser's
    own validation can never disagree. Pages never type an asterisk into a label. */
 .tk-v1-field:is(:has(:required), [data-required])
   > :is(.tk-v1-label, .tk-v1-label-row > .tk-v1-label, .tk-v1-label-info-row > .tk-v1-label)::after {
@@ -791,7 +791,7 @@ button.tk-v1-badge-action:disabled {
 }
 
 [class*="tk-v1-control-width-"]
-  > :is(.tk-v1-input-shell, .tk-v1-select-shell, .tk-v1-choice-select-control) {
+  > :is(.tk-v1-input-shell, .tk-v1-choice-select-control) {
   justify-self: start;
   width: var(--_tk-control-width);
   max-width: 100%;
@@ -923,69 +923,16 @@ button.tk-v1-badge-action:disabled {
   gap: var(--tk-v1-space-3);
 }
 
-.tk-v1-field-error .tk-v1-select,
 .tk-v1-field-error .custom-select-trigger {
   border-color: var(--tk-v1-danger);
 }
 
-.tk-v1-select-shell {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-}
-
-.tk-v1-select {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  height: var(--tk-v1-control-default);
-  padding: 0 34px 0 10px;
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-4);
-  outline: 0;
-  background: var(--tk-v1-bg-raised);
-  box-shadow: none;
-  color: var(--tk-v1-fg-default);
-  font: 400 var(--tk-v1-type-control) / 1.2 var(--tk-v1-font-sans);
-  cursor: pointer;
-  transition:
-    border-color var(--tk-v1-fast),
-    box-shadow var(--tk-v1-fast);
-}
-
-.tk-v1-select:hover:not(:disabled) {
-  border-color: var(--tk-v1-border-strong);
-}
-
-.tk-v1-select:focus-visible {
-  border-color: var(--tk-v1-accent);
-  box-shadow: var(--tk-v1-focus);
-}
-
-.tk-v1-select-chevron {
-  position: absolute;
-  right: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--tk-v1-fg-muted);
-  pointer-events: none;
-}
-
-.tk-v1-select:disabled + .tk-v1-select-chevron {
-  color: var(--tk-v1-fg-disabled);
-}
-
-.tk-v1-select:disabled,
 .tk-v1-input:disabled {
   color: var(--tk-v1-fg-disabled);
   cursor: not-allowed;
 }
 
-.tk-v1-input-shell:has(.tk-v1-input:disabled),
-.tk-v1-select:disabled {
+.tk-v1-input-shell:has(.tk-v1-input:disabled) {
   border-color: var(--tk-v1-border-subtle);
   background: var(--tk-v1-bg-subtle);
   box-shadow: none;

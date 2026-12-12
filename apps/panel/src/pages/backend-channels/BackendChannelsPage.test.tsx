@@ -129,6 +129,16 @@ function setupOf(outcome: string, extra: Partial<Setup> = {}): Setup {
 const MANUAL_TOGGLE = "Already have a Lark app? Enter its App ID";
 
 /** Open the manual form from the scan view of the Feishu dialog. */
+/** The "Assigned to" choice on a contact row: a design-system dropdown, not a native select. */
+function assigneeTrigger(peerId: string): HTMLElement {
+  return within(screen.getByTestId(`peer-${peerId}`)).getByRole("button", { name: "Assigned to" });
+}
+
+async function choose(user: ReturnType<typeof userEvent.setup>, trigger: HTMLElement, option: string) {
+  await user.click(trigger);
+  await user.click(await screen.findByRole("option", { name: option }));
+}
+
 async function openManualForm() {
   await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
   const dialog = screen.getByRole("dialog");
@@ -291,9 +301,10 @@ describe("BackendChannelsPage", () => {
     // The console link follows the chosen platform.
     const consoleLink = within(dialog).getByRole("link", { name: "Open the Lark developer console" }) as HTMLAnchorElement;
     expect(consoleLink.href).toBe("https://open.feishu.cn/app");
-    await userEvent.selectOptions(within(dialog).getByLabelText("Platform"), "LARK");
+    const platform = within(dialog).getByRole("button", { name: "Platform" });
+    await choose(userEvent.setup(), platform, "Lark");
     expect(consoleLink.href).toBe("https://open.larksuite.com/app");
-    await userEvent.selectOptions(within(dialog).getByLabelText("Platform"), "FEISHU");
+    await choose(userEvent.setup(), platform, "Feishu");
     expect(within(dialog).queryByText(/desktop app/)).toBeNull();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
@@ -746,12 +757,12 @@ describe("BackendChannelsPage", () => {
     it("assigns a Feishu contact only after the owner confirms that a new chat starts", async () => {
       const user = userEvent.setup();
       const { api, store, unmount } = await mountPage();
-      const select = screen.getByTestId("assignee-p2") as HTMLSelectElement;
-      expect(select.value).toBe("");
-      expect(within(select).getByRole("option", { name: "Main account (you)" })).toBeTruthy();
-      expect(within(select).getByRole("option", { name: "kai@example.com" })).toBeTruthy();
-
-      await user.selectOptions(select, "sub-1");
+      const trigger = assigneeTrigger("p2");
+      expect(trigger.textContent).toBe("Unassigned");
+      await user.click(trigger);
+      expect(screen.getByRole("option", { name: "Main account (you)" })).toBeTruthy();
+      expect(screen.getByRole("option", { name: "kai@example.com" })).toBeTruthy();
+      await user.click(screen.getByRole("option", { name: "Lin" }));
       expect(api.assignPeer).not.toHaveBeenCalled();
       expect(screen.getByText(/A new chat will start for this contact/)).toBeTruthy();
       await user.click(screen.getByRole("button", { name: "Assign" }));
@@ -763,10 +774,10 @@ describe("BackendChannelsPage", () => {
     it("does nothing when the owner cancels the confirmation", async () => {
       const user = userEvent.setup();
       const { api, unmount } = await mountPage();
-      await user.selectOptions(screen.getByTestId("assignee-p2"), "sub-1");
+      await choose(user, assigneeTrigger("p2"), "Lin");
       await user.click(screen.getByRole("button", { name: "Cancel" }));
       expect(api.assignPeer).not.toHaveBeenCalled();
-      expect((screen.getByTestId("assignee-p2") as HTMLSelectElement).value).toBe("");
+      expect(assigneeTrigger("p2").textContent).toBe("Unassigned");
       unmount();
     });
 
@@ -777,7 +788,7 @@ describe("BackendChannelsPage", () => {
           accountId === "f1" ? [peer("p2", "f1", { status: "APPROVED", assignedUserId: "sub-1", assigneeName: "Lin", assignedExplicitly: true })] : [],
         ),
       });
-      await user.selectOptions(screen.getByTestId("assignee-p2"), "");
+      await choose(user, assigneeTrigger("p2"), "Unassigned");
       expect(screen.getByText(/answered as an unassigned contact/)).toBeTruthy();
       await user.click(screen.getByRole("button", { name: "Assign" }));
       expect(api.assignPeer).toHaveBeenCalledWith("p2", null);
@@ -799,8 +810,9 @@ describe("BackendChannelsPage", () => {
       const wechat = within(screen.getByTestId("account-w1"));
       expect(wechat.getByText(/also makes that person the bot's manager/)).toBeTruthy();
       // A WeChat contact can be left unassigned too (owner, 2026-12-01).
-      expect(within(screen.getByTestId("assignee-p3")).queryByRole("option", { name: "Unassigned" })).toBeTruthy();
-      await user.selectOptions(screen.getByTestId("assignee-p3"), "sub-1");
+      await user.click(assigneeTrigger("p3"));
+      expect(screen.getByRole("option", { name: "Unassigned" })).toBeTruthy();
+      await user.click(screen.getByRole("option", { name: "Lin" }));
       expect(screen.getByText(/Lin will also manage this WeChat bot/)).toBeTruthy();
       const before = (api.groups as ReturnType<typeof vi.fn>).mock.calls.length;
       await user.click(screen.getByRole("button", { name: "Assign" }));
@@ -816,7 +828,7 @@ describe("BackendChannelsPage", () => {
           throw new Error("Only the owner can assign");
         }),
       });
-      await user.selectOptions(screen.getByTestId("assignee-p2"), "sub-1");
+      await choose(user, assigneeTrigger("p2"), "Lin");
       await user.click(screen.getByRole("button", { name: "Assign" }));
       await waitFor(() => expect(screen.getByText("Only the owner can assign")).toBeTruthy());
       expect(screen.getByTestId("peer-p2")).toBeTruthy();
@@ -848,7 +860,7 @@ describe("BackendChannelsPage", () => {
       expect(mine.getByTestId("peer-p9").textContent).toContain("Sales bot");
       expect(screen.getByTestId("assignee-text-p9").textContent).toBe("Assigned to Lin");
       expect(row.queryByRole("button")).toBeNull();
-      expect(screen.queryByTestId("assignee-p9")).toBeNull();
+      expect(within(screen.getByTestId("peer-p9")).queryByRole("button", { name: "Assigned to" })).toBeNull();
       expect(api.assignees).not.toHaveBeenCalled();
       unmount();
     });
@@ -868,7 +880,7 @@ describe("BackendChannelsPage", () => {
       expect(within(screen.getByTestId("assigned-to-me")).getByText("No contacts are assigned to you yet.")).toBeTruthy();
       // The member manages this account, so renaming is offered; assigning is not.
       expect(within(screen.getByTestId("account-f1")).getAllByRole("button", { name: /Rename/ }).length).toBeGreaterThan(0);
-      expect(screen.queryByTestId("assignee-p2")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Assigned to" })).toBeNull();
       unmount();
     });
   });

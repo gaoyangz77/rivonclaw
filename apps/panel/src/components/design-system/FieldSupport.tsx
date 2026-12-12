@@ -4,7 +4,7 @@ import "./tk-v1.css";
  * The support rows under a field's control (README 6.2): the error first, in the danger tone, and
  * the hint under it in its usual tone. When both are given both show, so the seller keeps the
  * format or the limit at the moment they got it wrong. Internal to the Design System: `TkField`,
- * `TkSelect`, `TkChoiceSelect` and `TkTextArea` share it so their contract cannot drift apart.
+ * `TkChoiceSelect` and `TkTextArea` share it so their contract cannot drift apart.
  */
 export function fieldSupportIds(baseId: string, error?: string, hint?: string) {
   return {

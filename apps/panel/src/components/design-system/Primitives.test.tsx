@@ -26,7 +26,6 @@ import {
   TkPanelHeader,
   TkSection,
   TkSegmented,
-  TkSelect,
   TkSwitch,
   TkSwitchControl,
   TkTableFrame,
@@ -512,23 +511,6 @@ describe("design-system primitives", () => {
     expect(track().hasAttribute("data-signal")).toBe(true);
   });
 
-  it("wraps native select with a styled chevron shell while preserving combobox semantics", () => {
-    const onChange = vi.fn();
-    render(
-      <TkSelect label="Timezone" value="utc" onChange={(event) => onChange(event.target.value)}>
-        <option value="utc">UTC</option>
-        <option value="shanghai">Asia/Shanghai</option>
-      </TkSelect>,
-    );
-
-    const select = screen.getByRole("combobox", { name: "Timezone" });
-    expect(
-      select.closest(".tk-v1-select-shell")?.querySelector(".tk-v1-select-chevron"),
-    ).toBeTruthy();
-    fireEvent.change(select, { target: { value: "shanghai" } });
-    expect(onChange).toHaveBeenCalledWith("shanghai");
-  });
-
   it("locks disabled switches without losing their accessible label", () => {
     render(
       <TkSwitch
@@ -699,20 +681,6 @@ describe("design-system primitives", () => {
       "Whole numbers.",
     );
     expect(input.getAttribute("aria-invalid")).toBeNull();
-  });
-
-  it("gives TkSelect an error that shows with its hint", () => {
-    render(
-      <TkSelect label="Region" error="Pick a region." hint="Where orders ship from.">
-        <option value="">-</option>
-      </TkSelect>,
-    );
-    const select = screen.getByRole("combobox", { name: "Region" });
-    expect(select.getAttribute("aria-invalid")).toBe("true");
-    const described = (select.getAttribute("aria-describedby") ?? "")
-      .split(" ")
-      .map((id) => document.getElementById(id)?.textContent);
-    expect(described).toEqual(["Pick a region.", "Where orders ship from."]);
   });
 
   it("gives TkChoiceSelect an error that shows with its hint", () => {

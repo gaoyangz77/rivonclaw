@@ -402,20 +402,19 @@ Variants are Primary, Secondary, Ghost, and Danger.
 Every field has a programmatic label. Hint, error, and unit occupy a stable support row. Focus uses
 both border and focus ring. Error uses icon or text in addition to color.
 
-**Hint and error show together.** `TkField`, `TkSelect` (which takes `error`), `TkChoiceSelect` and
-`TkTextArea` print the error first, in the danger tone, and the hint under it in its usual tone, so
+**Hint and error show together.** `TkField`, `TkChoiceSelect` and `TkTextArea` print the error first, in the danger tone, and the hint under it in its usual tone, so
 the seller keeps the format or the limit at the moment they got it wrong. `aria-describedby` names
 both (and the counter of a text area). A read-only `TkField` or `TkTextArea` (`readOnly`) reads as
 one: the subtle fill and no hover cue; its text stays selectable. `TkChoiceSelect` shows the error
 and names it in its description, but the custom trigger has no `aria-invalid`.
 
 A required field shows a mark after its label. The mark comes from the control itself (`required`
-on `TkField`, `TkSelect` and `TkTextArea`; the `required` prop of `TkChoiceSelect`), so it can never
+on `TkField` and `TkTextArea`; the `required` prop of `TkChoiceSelect`), so it can never
 disagree with what the form enforces. Product code never types an asterisk into a label.
 
 **A control is as wide as what it holds, never as wide as its card.** A form stack is a grid, so a
 control without a width fills the row, and on a wide screen a two-digit number sits in a box a
-metre long. `TkField` and `TkSelect` take `width`: `xs` (96px) for a count of a few digits, `sm`
+metre long. `TkField` takes `width`: `xs` (96px) for a count of a few digits, `sm`
 (160px) for a number with a unit or a date, `md` (280px) for a name or a choice, `lg` (440px) for
 one line of text such as a title or an address, and `xl` (560px) for a long single line such as a name
 template, and `full` (the default) for a search bar or a control whose width a surrounding grid
@@ -436,7 +435,13 @@ variant="ghost"`). `TkChoiceSelect` takes `hideLabel` like `TkField`: the label 
 accessible name, for a filter row whose controls explain themselves. It also takes `labelInfo`: a
 `TkInfoTip` right after the label, for a filter whose options need explaining (one line per option;
 the tooltip keeps line breaks). The tip sits in a row one label line tall, so the control stays level
-with its neighbours. `TkField` and `TkSelect` do not take it yet.
+with its neighbours. `TkField` does not take it yet.
+
+**Every choice from a list is `TkChoiceSelect` (or `Select`), never a `<select>`.** A native select
+opens a list the operating system draws (grey on macOS, a system sheet on a phone) that no style
+reaches, so the Design System has no native-select part and `native-control` in
+`scripts/check-panel-architecture.mjs` rejects `<select>` everywhere, the Design System included.
+A list longer than about ten choices (people, time zones, customers) is `searchable`.
 
 `Select` owns `default` / `ghost` appearance and `default` / `compact` density. A page chooses a
 variant through props; it never restyles `.custom-select-trigger`. The `custom-select*` class names are its structure hooks and `styles/controls.css` owns all of their rules (geometry, look, states); there is no legacy bridge for them. `TkComposer` owns the combined

@@ -14,7 +14,7 @@ import {
   TkPanel,
   TkPanelBody,
   TkPanelFooter,
-  TkSelect,
+  TkChoiceSelect,
   TkTableFrame,
 } from "../../../components/design-system/index.js";
 import { filterBarLabels, paginationLabels, paginationSummary } from "../../../lib/pattern-labels.js";
@@ -68,33 +68,33 @@ export function CustomersPanel({
         }
         filters={
           <>
-            <TkSelect
+            <TkChoiceSelect
               label={t("partner.customers.progressFilter")}
               width="sm"
               value={customers.progress}
-              onChange={(event) => customers.setProgress(event.target.value as ProgressFilter)}
-            >
-              <option value="ALL">{t("partner.customers.progressAll")}</option>
-              {PROGRESS_STEPS.map((step) => (
-                <option key={step} value={step}>
-                  {step === GQL.AgentCustomerProgress.SignedUp
-                    ? t("partner.customers.progressSignedUp")
-                    : t(`partner.progress.${PROGRESS_KEY[step]}`)}
-                </option>
-              ))}
-            </TkSelect>
-            <TkSelect
+              onChange={(value) => customers.setProgress(value as ProgressFilter)}
+              options={[
+                { value: "ALL", label: t("partner.customers.progressAll") },
+                ...PROGRESS_STEPS.map((step) => ({
+                  value: step,
+                  label:
+                    step === GQL.AgentCustomerProgress.SignedUp
+                      ? t("partner.customers.progressSignedUp")
+                      : t(`partner.progress.${PROGRESS_KEY[step]}`),
+                })),
+              ]}
+            />
+            <TkChoiceSelect
               label={t("partner.customers.endsFilter")}
               width="sm"
               value={customers.ends}
-              onChange={(event) => customers.setEnds(event.target.value as EndsFilter)}
-            >
-              <option value="ALL">{t("partner.customers.endsAll")}</option>
-              <option value={GQL.AgentCustomerEnds.Within_30Days}>
-                {t("partner.customers.endsSoon")}
-              </option>
-              <option value={GQL.AgentCustomerEnds.Ended}>{t("partner.customers.endsEnded")}</option>
-            </TkSelect>
+              onChange={(value) => customers.setEnds(value as EndsFilter)}
+              options={[
+                { value: "ALL", label: t("partner.customers.endsAll") },
+                { value: GQL.AgentCustomerEnds.Within_30Days, label: t("partner.customers.endsSoon") },
+                { value: GQL.AgentCustomerEnds.Ended, label: t("partner.customers.endsEnded") },
+              ]}
+            />
           </>
         }
         reset={{ label: filterLabels.reset, disabled: !customers.filtersSet, onClick: customers.reset }}

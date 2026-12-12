@@ -15,8 +15,8 @@ import {
   TkModalFooter,
   TkModalHeader,
   TkPanel,
-  TkSelect,
   TkText,
+  TkChoiceSelect,
 } from "../../../components/design-system/index.js";
 import { PlanRefusalAlert, isPlanRefusal } from "../../../components/billing/PlanNotices.js";
 import { useOptionalToast } from "../../../components/Toast.js";
@@ -299,19 +299,16 @@ export const FeishuConnectModal = observer(function FeishuConnectModal({
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
                 />
-                <TkSelect
+                <TkChoiceSelect
                   width="sm"
                   label={t("backendChannels.feishu.domain")}
                   value={domain}
-                  onChange={(event) => setDomain(event.target.value as GQL.FeishuDomain)}
-                >
-                  <option value={GQL.FeishuDomain.Feishu}>
-                    {t("backendChannels.feishu.domainFeishu")}
-                  </option>
-                  <option value={GQL.FeishuDomain.Lark}>
-                    {t("backendChannels.feishu.domainLark")}
-                  </option>
-                </TkSelect>
+                  onChange={(value) => setDomain(value as GQL.FeishuDomain)}
+                  options={[
+                    { value: GQL.FeishuDomain.Feishu, label: t("backendChannels.feishu.domainFeishu") },
+                    { value: GQL.FeishuDomain.Lark, label: t("backendChannels.feishu.domainLark") },
+                  ]}
+                />
               </TkFormRow>
               <TkText as="p" tone="secondary" data-testid="feishu-manual-check-note">
                 {t("backendChannels.feishu.manualCheckNote")}

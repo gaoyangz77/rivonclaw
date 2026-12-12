@@ -12,7 +12,7 @@ import {
   TkPanel,
   TkPanelBody,
   TkPanelFooter,
-  TkSelect,
+  TkChoiceSelect,
   TkTableFrame,
 } from "../../../components/design-system/index.js";
 import { UsageIcon } from "../../../components/icons.js";
@@ -79,35 +79,30 @@ export function CommissionPanel({
         label={filterLabels.label}
         filters={
           <>
-            <TkSelect
+            <TkChoiceSelect
               label={t("partner.commissions.customerFilter")}
               width="md"
               value={commissions.customerUserId ?? "ALL"}
-              onChange={(event) =>
-                commissions.setCustomer(event.target.value === "ALL" ? null : event.target.value)
-              }
-            >
-              <option value="ALL">{t("partner.commissions.allCustomers")}</option>
-              {directory.map((customer) => (
-                <option key={customer.customerUserId} value={customer.customerUserId}>
-                  {customerLabel(customer)}
-                </option>
-              ))}
-            </TkSelect>
-            <TkSelect
+              onChange={(value) => commissions.setCustomer(value === "ALL" ? null : value)}
+              options={[
+                { value: "ALL", label: t("partner.commissions.allCustomers") },
+                ...directory.map((customer) => ({
+                  value: customer.customerUserId,
+                  label: customerLabel(customer),
+                })),
+              ]}
+            />
+            <TkChoiceSelect
               label={t("partner.commissions.kindFilter")}
               width="sm"
               value={commissions.kind}
-              onChange={(event) => commissions.setKind(event.target.value as KindFilter)}
-            >
-              <option value="ALL">{t("partner.commissions.kindAll")}</option>
-              <option value={GQL.AgentCommissionKind.Earned}>
-                {t("partner.commissions.kindEarned")}
-              </option>
-              <option value={GQL.AgentCommissionKind.Reversed}>
-                {t("partner.commissions.kindReversed")}
-              </option>
-            </TkSelect>
+              onChange={(value) => commissions.setKind(value as KindFilter)}
+              options={[
+                { value: "ALL", label: t("partner.commissions.kindAll") },
+                { value: GQL.AgentCommissionKind.Earned, label: t("partner.commissions.kindEarned") },
+                { value: GQL.AgentCommissionKind.Reversed, label: t("partner.commissions.kindReversed") },
+              ]}
+            />
           </>
         }
         reset={{
