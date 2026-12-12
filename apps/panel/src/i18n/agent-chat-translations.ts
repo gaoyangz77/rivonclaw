@@ -112,13 +112,6 @@ export const agentChatTranslations = {
       exportCsv: "Export CSV",
       rows: "{{count}} rows",
     },
-    action: {
-      riskWrite: "Action preview",
-      approve: "Approve & run",
-      cancel: "Cancel",
-      approvedReceipt: "Approved & queued",
-      cancelledReceipt: "Cancelled",
-    },
     slash: {
       heading: "Playbooks",
       trigger: "Playbooks",
@@ -296,13 +289,6 @@ export const agentChatTranslations = {
       copy: "复制表格",
       exportCsv: "导出 CSV",
       rows: "{{count}} 行",
-    },
-    action: {
-      riskWrite: "写入确认",
-      approve: "确认执行",
-      cancel: "取消",
-      approvedReceipt: "已确认执行",
-      cancelledReceipt: "已取消操作",
     },
     slash: {
       heading: "快捷运营指令",
@@ -482,13 +468,6 @@ export const agentChatTranslations = {
       exportCsv: "CSV exportieren",
       rows: "{{count}} Zeilen",
     },
-    action: {
-      riskWrite: "Aktionsvorschau",
-      approve: "Bestätigen",
-      cancel: "Abbrechen",
-      approvedReceipt: "Bestätigt",
-      cancelledReceipt: "Abgebrochen",
-    },
     slash: {
       heading: "Vorlagen",
       trigger: "Vorlagen",
@@ -666,13 +645,6 @@ export const agentChatTranslations = {
       copy: "Copiar tabla",
       exportCsv: "Exportar CSV",
       rows: "{{count}} filas",
-    },
-    action: {
-      riskWrite: "Vista previa",
-      approve: "Confirmar",
-      cancel: "Cancelar",
-      approvedReceipt: "Confirmado",
-      cancelledReceipt: "Cancelado",
     },
     slash: {
       heading: "Flujos rápidos",
@@ -852,13 +824,6 @@ export const agentChatTranslations = {
       exportCsv: "Exporter CSV",
       rows: "{{count}} lignes",
     },
-    action: {
-      riskWrite: "Validation requise",
-      approve: "Confirmer",
-      cancel: "Annuler",
-      approvedReceipt: "Confirmé",
-      cancelledReceipt: "Annulé",
-    },
     slash: {
       heading: "Actions rapides",
       trigger: "Actions",
@@ -1036,13 +1001,6 @@ export const agentChatTranslations = {
       copy: "Salin tabel",
       exportCsv: "Ekspor CSV",
       rows: "{{count}} baris",
-    },
-    action: {
-      riskWrite: "Pratinjau aksi",
-      approve: "Setujui & jalankan",
-      cancel: "Batal",
-      approvedReceipt: "Disetujui",
-      cancelledReceipt: "Dibatalkan",
     },
     slash: {
       heading: "Alur cepat",
@@ -1222,13 +1180,6 @@ export const agentChatTranslations = {
       exportCsv: "Esporta CSV",
       rows: "{{count}} righe",
     },
-    action: {
-      riskWrite: "Anteprima azione",
-      approve: "Approva ed esegui",
-      cancel: "Annulla",
-      approvedReceipt: "Approvato",
-      cancelledReceipt: "Annullato",
-    },
     slash: {
       heading: "Flussi rapidi",
       trigger: "Flussi",
@@ -1406,13 +1357,6 @@ export const agentChatTranslations = {
       copy: "คัดลอกตาราง",
       exportCsv: "ส่งออก CSV",
       rows: "{{count}} แถว",
-    },
-    action: {
-      riskWrite: "ยืนยันการดำเนินการ",
-      approve: "ยืนยันและทำรายการ",
-      cancel: "ยกเลิก",
-      approvedReceipt: "ยืนยันเรียบร้อย",
-      cancelledReceipt: "ยกเลิกแล้ว",
     },
     slash: {
       heading: "คำสั่งลัดปฏิบัติการ",

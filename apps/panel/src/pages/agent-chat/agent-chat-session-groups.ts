@@ -1,3 +1,5 @@
+import { formatLocalizedDate, formatLocalizedTime } from "../../lib/format-datetime.js";
+
 /** Where a chat sits in the list by when it was last active, in the person's own calendar. */
 export type SessionTimeGroup = "today" | "yesterday" | "week" | "month" | "older";
 
@@ -33,13 +35,13 @@ export function sessionTimeLabel(iso: string, now: Date, locale: string, yesterd
   const then = new Date(iso);
   if (Number.isNaN(then.getTime())) return "";
   const group = sessionTimeGroup(iso, now);
-  if (group === "today") return then.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  if (group === "today") return formatLocalizedTime(then, locale, { hour: "2-digit", minute: "2-digit" });
   if (group === "yesterday") return yesterday;
-  if (group === "week") return then.toLocaleDateString(locale, { weekday: "short" });
+  if (group === "week") return formatLocalizedDate(then, locale, { weekday: "short" });
   if (then.getFullYear() === now.getFullYear()) {
-    return then.toLocaleDateString(locale, { month: "numeric", day: "numeric" });
+    return formatLocalizedDate(then, locale, { month: "numeric", day: "numeric" });
   }
-  return then.toLocaleDateString(locale, { year: "numeric", month: "numeric", day: "numeric" });
+  return formatLocalizedDate(then, locale, { year: "numeric", month: "numeric", day: "numeric" });
 }
 
 /** Case- and width-insensitive title match for the list's quick filter. */

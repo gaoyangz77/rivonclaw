@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Check, Copy, Download } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { TkButton, TkChatActionCard, TkChatTableCard, TkCodeBlock, type TkChatActionRow } from "../design-system/index.js";
+import { TkButton, TkChatTableCard, TkCodeBlock } from "../design-system/index.js";
 import { MediaPreview } from "../media/MediaGallery.js";
 
 /** Extract plain text from React children (recursively). */
@@ -16,47 +16,6 @@ function extractChildText(node: ReactNode): string {
     return extractChildText((node as ReactElement<{ children?: ReactNode }>).props.children);
   }
   return "";
-}
-
-interface ParsedActionPayload {
-  title: string;
-  riskLabel?: string;
-  riskTone?: "warning" | "info" | "danger";
-  scope?: string;
-  rows: TkChatActionRow[];
-  approveLabel?: string;
-  cancelLabel?: string;
-}
-
-function tryParseActionBlock(children: ReactNode): ParsedActionPayload | null {
-  const child = Array.isArray(children) ? children[0] : children;
-  if (!child || typeof child !== "object" || !("props" in child)) return null;
-  const props = (child as ReactElement<{ className?: string; children?: ReactNode }>).props;
-  if (!props.className || !/\blanguage-tk-action\b/.test(props.className)) return null;
-  const raw = extractChildText(props.children).trim();
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as Partial<ParsedActionPayload>;
-    if (!parsed || typeof parsed.title !== "string" || !Array.isArray(parsed.rows)) return null;
-    const rows = parsed.rows.filter(
-      (r): r is TkChatActionRow =>
-        Boolean(r) && typeof r.label === "string" && typeof r.value === "string",
-    );
-    return {
-      title: parsed.title,
-      riskLabel: typeof parsed.riskLabel === "string" ? parsed.riskLabel : undefined,
-      riskTone:
-        parsed.riskTone === "danger" || parsed.riskTone === "info" || parsed.riskTone === "warning"
-          ? parsed.riskTone
-          : "warning",
-      scope: typeof parsed.scope === "string" ? parsed.scope : undefined,
-      rows,
-      approveLabel: typeof parsed.approveLabel === "string" ? parsed.approveLabel : undefined,
-      cancelLabel: typeof parsed.cancelLabel === "string" ? parsed.cancelLabel : undefined,
-    };
-  } catch {
-    return null;
-  }
 }
 
 function readTableMatrix(tableEl: HTMLTableElement): string[][] {
@@ -145,27 +104,6 @@ function ActionableMarkdownTable({ children }: { children?: ReactNode }) {
   );
 }
 
-function ActionProposalPre({ children }: { children?: ReactNode }) {
-  const { t } = useTranslation();
-  const payload = tryParseActionBlock(children);
-  if (payload) {
-    return (
-      <TkChatActionCard
-        title={payload.title}
-        riskLabel={payload.riskLabel ?? t("agentChat.action.riskWrite")}
-        riskTone={payload.riskTone}
-        scope={payload.scope}
-        rows={payload.rows}
-        approveLabel={payload.approveLabel ?? t("agentChat.action.approve")}
-        cancelLabel={payload.cancelLabel ?? t("agentChat.action.cancel")}
-        approvedLabel={t("agentChat.action.approvedReceipt")}
-        cancelledLabel={t("agentChat.action.cancelledReceipt")}
-      />
-    );
-  }
-  return <MarkdownCodeBlock>{children}</MarkdownCodeBlock>;
-}
-
 function MarkdownCodeBlock({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
   return (
@@ -204,7 +142,7 @@ export interface MarkdownMessageProps {
   text: string;
   /** Lets a page take over a link click (it may call `event.preventDefault()`). Absent: links behave as before. */
   onLinkClick?: MarkdownLinkClick;
-  /** Enables actionable data table tools (Copy TSV / Export CSV) and structured tk-action proposal cards. */
+  /** Enables the data table tools (copy as TSV, export CSV). */
   enableActionableBlocks?: boolean;
 }
 
@@ -242,9 +180,6 @@ export function MarkdownMessage({
         ? {
             table: ({ children }: { children?: ReactNode }) => (
               <ActionableMarkdownTable>{children}</ActionableMarkdownTable>
-            ),
-            pre: ({ children }: { children?: ReactNode }) => (
-              <ActionProposalPre>{children}</ActionProposalPre>
             ),
           }
         : {}),

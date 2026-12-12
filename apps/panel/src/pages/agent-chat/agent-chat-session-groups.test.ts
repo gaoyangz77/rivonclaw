@@ -23,12 +23,12 @@ describe("sessionTimeGroup", () => {
 
 describe("sessionTimeLabel", () => {
   it("shows the clock today, a word for yesterday, and a date further back", () => {
-    expect(sessionTimeLabel(at(2026, 11, 9, 9), NOW, "en-GB", "Yesterday")).toBe("09:00");
-    expect(sessionTimeLabel(at(2026, 11, 8), NOW, "en-GB", "Yesterday")).toBe("Yesterday");
-    expect(sessionTimeLabel(at(2026, 11, 7), NOW, "en-GB", "Yesterday")).toBe("Mon");
-    expect(sessionTimeLabel(at(2026, 10, 2), NOW, "en-GB", "Yesterday")).toBe("02/11");
-    expect(sessionTimeLabel(at(2025, 10, 2), NOW, "en-GB", "Yesterday")).toBe("02/11/2025");
-    expect(sessionTimeLabel("nope", NOW, "en-GB", "Yesterday")).toBe("");
+    expect(sessionTimeLabel(at(2026, 11, 9, 9), NOW, "en", "Yesterday")).toBe("09:00 AM");
+    expect(sessionTimeLabel(at(2026, 11, 8), NOW, "en", "Yesterday")).toBe("Yesterday");
+    expect(sessionTimeLabel(at(2026, 11, 7), NOW, "en", "Yesterday")).toBe("Mon");
+    expect(sessionTimeLabel(at(2026, 10, 2), NOW, "en", "Yesterday")).toBe("11/2");
+    expect(sessionTimeLabel(at(2025, 10, 2), NOW, "en", "Yesterday")).toBe("11/2/2025");
+    expect(sessionTimeLabel("nope", NOW, "en", "Yesterday")).toBe("");
   });
 });
 

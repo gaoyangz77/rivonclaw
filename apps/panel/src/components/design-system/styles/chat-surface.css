@@ -1179,159 +1179,6 @@
   gap: 8px;
 }
 
-/* ===== B2B Action Proposal Card & Immutable Execution Receipt (Flat 2-level Hairline Card) ===== */
-
-.tk-v1-chat-action-card {
-  margin: 20px 0;
-  border: 1px solid var(--tk-chat-hairline-strong);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-surface);
-  overflow: hidden;
-  transition: border-color 150ms var(--tk-chat-ease), opacity 150ms var(--tk-chat-ease);
-}
-
-.tk-v1-chat-action-card.is-approved {
-  border-color: color-mix(in srgb, var(--tk-v1-success) 42%, var(--tk-chat-hairline));
-}
-
-.tk-v1-chat-action-card.is-cancelled {
-  opacity: 0.72;
-}
-
-.tk-v1-chat-action-head {
-  padding: 16px 20px 14px;
-  border-bottom: 1px solid var(--tk-chat-hairline);
-  background: var(--tk-v1-bg-surface);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.tk-v1-chat-action-title-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.tk-v1-chat-action-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--tk-v1-warning);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.tk-v1-chat-action-sep {
-  color: var(--tk-v1-fg-muted);
-  font-size: 12.5px;
-}
-
-.tk-v1-chat-action-card.tone-info .tk-v1-chat-action-badge {
-  color: var(--tk-v1-accent-text);
-}
-
-.tk-v1-chat-action-card.tone-danger .tk-v1-chat-action-badge {
-  color: var(--tk-v1-danger);
-}
-
-.tk-v1-chat-action-scope {
-  font-size: 12.5px;
-  color: var(--tk-v1-fg-secondary);
-}
-
-.tk-v1-chat-action-title,
-.tk-v1-chat-prose .tk-v1-chat-action-title {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.4;
-  color: var(--tk-v1-fg-default);
-}
-
-.tk-v1-chat-action-grid,
-.tk-v1-chat-prose .tk-v1-chat-action-grid {
-  margin: 0;
-  padding: 14px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.tk-v1-chat-action-row {
-  display: grid;
-  grid-template-columns: minmax(96px, 140px) minmax(0, 1fr);
-  gap: 12px;
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-
-.tk-v1-chat-action-row dt {
-  color: var(--tk-v1-fg-secondary);
-  font-weight: 500;
-}
-
-.tk-v1-chat-action-row dd {
-  margin: 0;
-  color: var(--tk-v1-fg-default);
-  font-variant-numeric: tabular-nums;
-}
-
-.tk-v1-chat-action-row.is-highlight dd {
-  color: var(--tk-v1-fg-default);
-  font-weight: 600;
-}
-
-.tk-v1-chat-action-foot {
-  padding: 14px 20px;
-  border-top: 1px solid var(--tk-chat-hairline);
-  background: var(--tk-chat-tint-subtle);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.tk-v1-chat-action-cta.tk-v1-button {
-  min-height: 32px;
-  transition:
-    background-color 150ms var(--tk-chat-ease),
-    border-color 150ms var(--tk-chat-ease),
-    transform 90ms var(--tk-chat-ease);
-}
-
-.tk-v1-chat-action-cta.tk-v1-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.tk-v1-chat-action-cta.tk-v1-button:active:not(:disabled) {
-  transform: scale(0.985);
-}
-
-.tk-v1-chat-action-receipt {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.tk-v1-chat-action-receipt.is-approved {
-  color: var(--tk-v1-success);
-}
-
-.tk-v1-chat-action-receipt.is-cancelled {
-  color: var(--tk-v1-fg-muted);
-}
-
-.tk-v1-chat-action-time {
-  font-family: var(--tk-v1-font-mono);
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--tk-v1-fg-muted);
-}
-
 /* ===== Deliverable File Artifact Cards ===== */
 
 .tk-v1-chat-file-card {
@@ -2154,7 +2001,7 @@
     z-index: calc(var(--tk-v1-z-sticky) + 1);
     padding: 0;
     border: 0;
-    background: color-mix(in srgb, #0b1220 32%, transparent);
+    background: var(--tk-v1-overlay-backdrop);
     cursor: default;
     animation: tk-v1-chat-fade-in 200ms ease-out both;
   }
@@ -2210,11 +2057,6 @@
     padding-inline-start: 34px;
   }
 
-  .tk-v1-chat-action-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-  }
-
   .tk-v1-chat-starter-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2245,10 +2087,6 @@
 
   .tk-v1-chat-session-open {
     min-height: 44px;
-  }
-
-  .tk-v1-chat-action-cta.tk-v1-button {
-    min-height: 40px;
   }
 
   .tk-v1-chat-file-card .tk-v1-button {
