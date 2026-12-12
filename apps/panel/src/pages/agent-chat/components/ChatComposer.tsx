@@ -9,6 +9,7 @@ import {
   TkComposer,
   TkIconButton,
   TkMenu,
+  TkTooltip,
   type TkChatSlashItem,
 } from "../../../components/design-system/index.js";
 import { recordChatOnboardingInteraction } from "../../../lib/onboarding-state.js";
@@ -340,14 +341,24 @@ export const ChatComposer = observer(function ChatComposer() {
                 event.target.value = "";
               }}
             />
-            <TkIconButton
-              label={t("agentChat.attach.label")}
-              variant="ghost"
-              size="sm"
-              onClick={() => fileInput.current?.click()}
-            >
-              <Paperclip size={16} aria-hidden="true" />
-            </TkIconButton>
+            {/* Dropping or pasting files is said once, on the attach button; dragging over the page
+                shows its own drop zone. */}
+            <TkTooltip
+              label={t("agentChat.attach.hint")}
+              trigger={(tipProps) => (
+                <TkIconButton
+                  {...tipProps}
+                  label={t("agentChat.attach.label")}
+                  // The design-system tooltip replaces the browser's title tooltip.
+                  title=""
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <Paperclip size={16} aria-hidden="true" />
+                </TkIconButton>
+              )}
+            />
             <button
               type="button"
               className={`tk-v1-chat-slash-trigger${slashOpen ? " is-active" : ""}`}
@@ -358,7 +369,6 @@ export const ChatComposer = observer(function ChatComposer() {
               <kbd className="tk-v1-chat-kbd" aria-hidden="true">/</kbd>
               <span>{t("agentChat.slash.trigger")}</span>
             </button>
-            <span className="tk-v1-chat-composer-hint">{t("agentChat.attach.hint")}</span>
           </>
         }
         secondaryActions={

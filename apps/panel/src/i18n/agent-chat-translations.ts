@@ -83,7 +83,7 @@ export const agentChatTranslations = {
     runStopped: "Stopped before the reply finished.",
     attach: {
       label: "Attach files",
-      hint: "Drop or paste files",
+      hint: "Attach files. You can also drop or paste them here.",
       uploading: "Uploading…",
       failed: "Upload failed: {{reason}}",
       tooLarge: "Larger than 25 MB",
@@ -261,7 +261,7 @@ export const agentChatTranslations = {
     runStopped: "回复未完成就被停止了。",
     attach: {
       label: "添加附件",
-      hint: "支持拖入或粘贴文件",
+      hint: "添加附件，也可以直接拖入或粘贴文件",
       uploading: "上传中…",
       failed: "上传失败：{{reason}}",
       tooLarge: "超过 25 MB",
@@ -439,7 +439,7 @@ export const agentChatTranslations = {
     runStopped: "Gestoppt, bevor die Antwort fertig war.",
     attach: {
       label: "Dateien anhängen",
-      hint: "Dateien ablegen oder einfügen",
+      hint: "Dateien anhängen. Sie können sie auch hier ablegen oder einfügen.",
       uploading: "Wird hochgeladen…",
       failed: "Upload fehlgeschlagen: {{reason}}",
       tooLarge: "Größer als 25 MB",
@@ -617,7 +617,7 @@ export const agentChatTranslations = {
     runStopped: "Se detuvo antes de terminar la respuesta.",
     attach: {
       label: "Adjuntar archivos",
-      hint: "Arrastra o pega archivos",
+      hint: "Adjunta archivos. También puedes soltarlos o pegarlos aquí.",
       uploading: "Subiendo…",
       failed: "Error al subir: {{reason}}",
       tooLarge: "Supera los 25 MB",
@@ -795,7 +795,7 @@ export const agentChatTranslations = {
     runStopped: "Arrêtée avant la fin de la réponse.",
     attach: {
       label: "Joindre des fichiers",
-      hint: "Déposez ou collez des fichiers",
+      hint: "Joindre des fichiers. Vous pouvez aussi les déposer ou les coller ici.",
       uploading: "Envoi en cours…",
       failed: "Échec de l’envoi : {{reason}}",
       tooLarge: "Plus de 25 Mo",
@@ -973,7 +973,7 @@ export const agentChatTranslations = {
     runStopped: "Dihentikan sebelum balasan selesai.",
     attach: {
       label: "Lampirkan file",
-      hint: "Seret atau tempel file",
+      hint: "Lampirkan file. Anda juga bisa menyeret atau menempelkannya di sini.",
       uploading: "Mengunggah…",
       failed: "Gagal mengunggah: {{reason}}",
       tooLarge: "Lebih dari 25 MB",
@@ -1151,7 +1151,7 @@ export const agentChatTranslations = {
     runStopped: "Interrotta prima di completare la risposta.",
     attach: {
       label: "Allega file",
-      hint: "Trascina o incolla file",
+      hint: "Allega file. Puoi anche trascinarli o incollarli qui.",
       uploading: "Caricamento…",
       failed: "Caricamento non riuscito: {{reason}}",
       tooLarge: "Oltre 25 MB",
@@ -1329,7 +1329,7 @@ export const agentChatTranslations = {
     runStopped: "หยุดก่อนที่คำตอบจะเสร็จ",
     attach: {
       label: "แนบไฟล์",
-      hint: "ลากหรือวางไฟล์เพื่อแนบ",
+      hint: "แนบไฟล์ หรือจะลากมาวางหรือวางจากคลิปบอร์ดที่นี่ก็ได้",
       uploading: "กำลังอัปโหลด…",
       failed: "อัปโหลดไม่สำเร็จ: {{reason}}",
       tooLarge: "ใหญ่กว่า 25 MB",
