@@ -26,8 +26,10 @@
   min-width: 104px;
 }
 
+/* The expiry text is the pinned column's content: it never shrinks below its own length, so the
+   whole sentence stays on one line and the row keeps its height. */
 .affiliate-workbench-samples-table .affiliate-workbench-cell-expiry {
-  min-width: 196px;
+  min-width: max-content;
 }
 
 .affiliate-workbench-samples-table .affiliate-workbench-cell-badges {

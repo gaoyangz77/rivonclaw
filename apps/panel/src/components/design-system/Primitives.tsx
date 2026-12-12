@@ -407,6 +407,14 @@ export interface TkTableFrameProps extends HTMLAttributes<HTMLDivElement> {
    * from the page's own layout class) for it to have something to scroll.
    */
   stickyHeader?: boolean;
+  /**
+   * The table's last column stays at the frame's right edge while the other columns scroll sideways
+   * (README 6.6): header cell and body cells of that column, with an opaque ground and a hairline on
+   * their left edge. For a wide table whose one trailing column (a deadline, a status, the row
+   * actions) must never be scrolled out of sight. Do not use it on a table that fits its frame, or
+   * on one with spanning rows.
+   */
+  stickyEnd?: boolean;
   variant?: "standalone" | "embedded";
   /**
    * The table is refreshing and its rows are about to change (README 6.6): the body rows dim, a thin
@@ -422,6 +430,7 @@ export const TkTableFrame = forwardRef<HTMLDivElement, TkTableFrameProps>(functi
     dense = false,
     nowrap = false,
     stickyHeader = false,
+    stickyEnd = false,
     variant = "standalone",
     busy = false,
     className,
@@ -440,6 +449,7 @@ export const TkTableFrame = forwardRef<HTMLDivElement, TkTableFrameProps>(functi
         dense && "tk-v1-table-dense",
         nowrap && "tk-v1-table-nowrap",
         stickyHeader && "tk-v1-table-sticky-header",
+        stickyEnd && "tk-v1-table-sticky-end",
         busy && "tk-v1-table-frame-busy",
         className,
       )}

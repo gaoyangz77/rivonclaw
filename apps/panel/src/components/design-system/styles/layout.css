@@ -638,6 +638,59 @@
   z-index: 1;
 }
 
+/*
+ * The last column stays at the frame's right edge (TkTableFrame stickyEnd; README 6.6).
+ * - `border-collapse: separate`: a collapsed border belongs to the table grid and would stay behind
+ *   when the cell sticks, so the row dividers live on the cells instead.
+ * - The ground is opaque in every row state: the surface colour with the row's tint layered on top as
+ *   an image, so the columns scrolling underneath never show through (the tints are translucent in
+ *   the dark theme). The row states only set `--tk-v1-table-pin-tint`; the cell reads it.
+ * - The left hairline is an inset shadow, because a border would be drawn on the cell's own box and
+ *   move the text. Spanning cells (group and detail rows) are left alone.
+ * - Header cell above body cells above the other cells; with `stickyHeader` the ordinary header cells
+ *   step up one level so a pinned body cell never paints over them.
+ */
+.tk-v1-table-sticky-end table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.tk-v1-table-sticky-end tbody tr {
+  --tk-v1-table-pin-tint: transparent;
+}
+
+.tk-v1-table-sticky-end tbody tr:hover,
+.tk-v1-table-sticky-end tbody tr[data-highlighted="true"],
+.tk-v1-table-sticky-end tbody tr.tk-v1-table-row-action:focus-visible {
+  --tk-v1-table-pin-tint: var(--tk-v1-selected-row);
+}
+
+.tk-v1-table-sticky-end tbody tr.tk-v1-table-row-action:active,
+.tk-v1-table-sticky-end tbody tr.tk-v1-row-keyboard-focus,
+.tk-v1-table-sticky-end tbody tr.tk-v1-plan-row-current {
+  --tk-v1-table-pin-tint: var(--tk-v1-accent-soft);
+}
+
+.tk-v1-table-frame.tk-v1-table-sticky-end :is(th, td):last-child:not([colspan]) {
+  position: sticky;
+  right: 0;
+  box-shadow: inset 1px 0 0 var(--tk-v1-border-default);
+}
+
+.tk-v1-table-frame.tk-v1-table-sticky-end td:last-child:not([colspan]) {
+  z-index: 1;
+  background-color: var(--tk-v1-bg-surface);
+  background-image: linear-gradient(var(--tk-v1-table-pin-tint), var(--tk-v1-table-pin-tint));
+}
+
+.tk-v1-table-frame.tk-v1-table-sticky-end th:last-child:not([colspan]) {
+  z-index: 3;
+}
+
+.tk-v1-table-sticky-end.tk-v1-table-sticky-header thead th {
+  z-index: 2;
+}
+
 .tk-v1-table-compact td {
   height: var(--tk-v1-row-compact);
   padding-block: var(--tk-v1-space-2);

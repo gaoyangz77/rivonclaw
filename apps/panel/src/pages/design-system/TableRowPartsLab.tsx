@@ -58,6 +58,47 @@ function TableRowSpecimen() {
   );
 }
 
+/** A wide table whose last column (deadline and row action) stays at the frame's right edge. */
+function PinnedEndSpecimen() {
+  const rows = [
+    ["Maya Morning Routine", "Brightloom Home", "Sunrise Wake-Up Lamp", "Expires in 2 days"],
+    ["The Rowan House", "Brightloom Home", "Glow Desk Bar", "Deadline passed, waiting for TikTok"],
+    ["Nina Home Edit", "Brightloom Home", "Sunrise Wake-Up Lamp", "—"],
+  ];
+  return (
+    <TkTableFrame nowrap stickyEnd stickyHeader data-specimen="table-sticky-end">
+      <table className="tk-design-lab-pinned-table">
+        <thead>
+          <tr>
+            <th>Creator</th>
+            <th>Shop</th>
+            <th>Product</th>
+            <th>Source</th>
+            <th>Orders</th>
+            <th>Expiry</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([creator, shop, product, expiry]) => (
+            <tr key={creator}>
+              <td>{creator}</td>
+              <td>{shop}</td>
+              <td>{product}</td>
+              <td>Creator list</td>
+              <td>12</td>
+              <td>
+                <TkText tone="secondary" size="micro" strong>
+                  {expiry}
+                </TkText>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TkTableFrame>
+  );
+}
+
 export function TableRowPartsLab() {
   return (
     <section id="table-row-parts" className="tk-design-lab-block">
@@ -67,13 +108,15 @@ export function TableRowPartsLab() {
           <h2>Table rows, product lines, image slots, chart cards and steps</h2>
           <p>
             The group row with its tree-guided children, the product identity line, the image slot,
-            the chart key and tooltip, and the numbered hand-off steps (README 6.73).
+            the chart key and tooltip, the numbered hand-off steps (README 6.73), and a wide table
+            whose last column stays at the right edge (README 6.6).
           </p>
         </div>
       </div>
 
       <div className="tk-design-lab-patterns">
         <TableRowSpecimen />
+        <PinnedEndSpecimen />
 
         <div>
           <TkProductLine

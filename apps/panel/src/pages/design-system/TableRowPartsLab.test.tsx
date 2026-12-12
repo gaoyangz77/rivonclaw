@@ -10,6 +10,7 @@ describe("TableRowPartsLab (Design System page, section 30)", () => {
   it("shows a specimen of every part", () => {
     const { container } = render(<TableRowPartsLab />);
     expect(container.querySelector(".tk-v1-table-sticky-header")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-table-sticky-end")).not.toBeNull();
     expect(container.querySelectorAll(".tk-v1-table-child-row")).toHaveLength(2);
     expect(container.querySelector(".tk-v1-table-detail-row")).not.toBeNull();
     expect(container.querySelector(".tk-v1-table-more-row")).not.toBeNull();

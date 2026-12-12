@@ -592,6 +592,12 @@
   width: 100%;
 }
 
+/* A table wider than its frame, so the pinned last column has something to stay in front of. */
+.tk-design-lab-pinned-table {
+  width: max-content;
+  min-width: 1440px;
+}
+
 .tk-design-lab-table th {
   height: 34px;
   padding: 0 14px;

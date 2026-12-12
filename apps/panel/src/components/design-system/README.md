@@ -610,6 +610,18 @@ just applied, a page just turned): `aria-busy`, the body rows dim, and a thin ba
 frame's top edge (static under `prefers-reduced-motion`). The rows stay in place, readable and
 clickable. The first load is `TkLoadingState`, not this.
 
+`TkTableFrame stickyEnd` pins the table's last column to the frame's right edge while the other
+columns scroll sideways: the header cell and every body cell of that column, with an opaque ground
+that matches the row (rest, hover, highlighted, pressed, keyboard-focused) and a hairline on the left
+edge. Use it on a wide table, such as the workbench's sample queue, whose one trailing column — a
+deadline, a status, the row actions — must stay in view without scrolling; put that column last and
+let it hold everything that belongs at the edge (the deadline and the row's actions share one cell).
+It combines with `stickyHeader`. The hairline is always drawn, not only while content scrolls under
+the column. Do not use it on a table that fits its frame, to pin more than one column (only the last
+column is pinned), or on a table with spanning rows: a cell with `colSpan` is left unpinned. The
+table switches to separated borders so the row dividers move with the pinned cell. Design Lab
+section 30.
+
 Long secondary cell text — a list of regions, a path — stays on one line with `.tk-v1-table-truncate`
 and carries the full value in `title`; it never wraps a row taller than its neighbours. Status cells
 use `TkBadge`, whose label never wraps.

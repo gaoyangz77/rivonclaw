@@ -707,7 +707,9 @@ function AffiliateWorkbenchSampleList({
           />
         </TkPanelBody>
       ) : (
-        <TkTableFrame compact dense variant="embedded">
+        // The expiry column (with the row actions) is pinned to the right edge, so a seller never
+        // has to scroll sideways to see when a request runs out.
+        <TkTableFrame compact dense stickyEnd variant="embedded">
           <table className="affiliate-workbench-samples-table">
             <thead>
               <tr>
@@ -727,23 +729,14 @@ function AffiliateWorkbenchSampleList({
                 {ignoredView ? (
                   <>
                     <th>{t("ecommerce.affiliateWorkspace.workbench.colHandler")}</th>
-                    <th className="tk-v1-table-cell-shrink">
-                      {t("ecommerce.affiliateWorkspace.workbench.colPlatformExpiry")}
-                    </th>
+                    <th>{t("ecommerce.affiliateWorkspace.workbench.colPlatformExpiry")}</th>
                   </>
                 ) : (
                   <>
-                    <th className="tk-v1-table-cell-shrink">
-                      {t("ecommerce.affiliateWorkspace.workbench.colExpiry")}
-                    </th>
                     <th>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</th>
+                    <th>{t("ecommerce.affiliateWorkspace.workbench.colExpiry")}</th>
                   </>
                 )}
-                <th className="tk-v1-table-cell-end">
-                  <TkVisuallyHidden>
-                    {t("common.actions", { defaultValue: "Actions" })}
-                  </TkVisuallyHidden>
-                </th>
               </tr>
             </thead>
             <tbody>
@@ -800,29 +793,27 @@ function AffiliateWorkbenchSampleList({
                       <td>
                         <SoftRejectHandlerCell sampleApplication={row.sampleApplication} />
                       </td>
-                      <td className="tk-v1-table-cell-shrink">
-                        <TkText
-                          as="div"
-                          tone="secondary"
-                          size="micro"
-                          strong
-                          className="affiliate-workbench-cell-expiry"
-                        >
-                          {awaitingPlatformExpiry(row.sampleApplication, nowMs)
-                            ? t("ecommerce.affiliateWorkspace.workbench.awaitingPlatformExpiry")
-                            : row.sampleApplication.approveExpirationAt
-                              ? t("ecommerce.affiliateWorkspace.workbench.expiresAt", {
-                                  value: formatLocalizedRelativeTime(
-                                    new Date(row.sampleApplication.approveExpirationAt).getTime(),
-                                    nowMs,
-                                    panelI18n.language,
-                                  ),
-                                })
-                              : "—"}
-                        </TkText>
-                      </td>
-                      <td className="tk-v1-table-cell-end">
-                        <TkCluster justify="end" nowrap>
+                      <td>
+                        <TkCluster justify="between" nowrap>
+                          <TkText
+                            as="div"
+                            tone="secondary"
+                            size="micro"
+                            strong
+                            className="affiliate-workbench-cell-expiry"
+                          >
+                            {awaitingPlatformExpiry(row.sampleApplication, nowMs)
+                              ? t("ecommerce.affiliateWorkspace.workbench.awaitingPlatformExpiry")
+                              : row.sampleApplication.approveExpirationAt
+                                ? t("ecommerce.affiliateWorkspace.workbench.expiresAt", {
+                                    value: formatLocalizedRelativeTime(
+                                      new Date(row.sampleApplication.approveExpirationAt).getTime(),
+                                      nowMs,
+                                      panelI18n.language,
+                                    ),
+                                  })
+                                : "—"}
+                          </TkText>
                           {row.sampleApplication.sampleWorkStatus ===
                             GQL.SampleWorkStatus.RequestPendingReview && canOperate ? (
                             <TkButton
@@ -847,13 +838,6 @@ function AffiliateWorkbenchSampleList({
                     </>
                   ) : (
                     <>
-                      <td className="tk-v1-table-cell-shrink">
-                        <ExpiryCell
-                          approveExpirationAt={row.sampleApplication.approveExpirationAt}
-                          awaitingPlatform={awaitingPlatformExpiry(row.sampleApplication, nowMs)}
-                          nowMs={nowMs}
-                        />
-                      </td>
                       <td>
                         <TkCluster gap="sm" className="affiliate-workbench-cell-badges">
                           {/* The badges stay on one row so the row keeps its height; only the
@@ -880,12 +864,19 @@ function AffiliateWorkbenchSampleList({
                           />
                         </TkCluster>
                       </td>
-                      <td className="tk-v1-table-cell-end">
-                        <TkCluster justify="end" nowrap>
-                          <AffiliateSampleOrderCopyButton
-                            orderId={row.sampleApplication.order?.platformOrderId}
+                      <td>
+                        <TkCluster justify="between" nowrap>
+                          <ExpiryCell
+                            approveExpirationAt={row.sampleApplication.approveExpirationAt}
+                            awaitingPlatform={awaitingPlatformExpiry(row.sampleApplication, nowMs)}
+                            nowMs={nowMs}
                           />
-                          <RowChevron />
+                          <TkCluster nowrap>
+                            <AffiliateSampleOrderCopyButton
+                              orderId={row.sampleApplication.order?.platformOrderId}
+                            />
+                            <RowChevron />
+                          </TkCluster>
                         </TkCluster>
                       </td>
                     </>

@@ -120,6 +120,23 @@ describe("design-system primitives", () => {
     expect(screen.getByTestId("plain").className).not.toContain("tk-v1-table-dense");
   });
 
+  it("pins the last column of a table frame only on request, and composes with the sticky header", () => {
+    render(
+      <>
+        <TkTableFrame stickyEnd stickyHeader data-testid="pinned">
+          <table />
+        </TkTableFrame>
+        <TkTableFrame data-testid="plain">
+          <table />
+        </TkTableFrame>
+      </>,
+    );
+    const pinned = screen.getByTestId("pinned").className;
+    expect(pinned).toContain("tk-v1-table-sticky-end");
+    expect(pinned).toContain("tk-v1-table-sticky-header");
+    expect(screen.getByTestId("plain").className).not.toContain("tk-v1-table-sticky-end");
+  });
+
   it("marks exactly the scrolling panel body, so the inset stays inside the scroll box", () => {
     const { container } = render(
       <TkPanel padding="none">
