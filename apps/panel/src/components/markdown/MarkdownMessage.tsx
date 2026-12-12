@@ -1,9 +1,9 @@
-import { useCallback, useMemo, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { useMemo, useRef, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { TkCodeBlock } from "../design-system/index.js";
 import { MediaPreview } from "../media/MediaGallery.js";
-import "./MarkdownMessage.css";
 
 /** Extract plain text from React children (recursively). */
 function extractChildText(node: ReactNode): string {
@@ -15,6 +15,19 @@ function extractChildText(node: ReactNode): string {
     return extractChildText((node as ReactElement<{ children?: ReactNode }>).props.children);
   }
   return "";
+}
+
+function MarkdownCodeBlock({ children }: { children?: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <TkCodeBlock
+      copyText={extractChildText(children)}
+      copyLabel={t("common.copy")}
+      copiedLabel={t("common.copied")}
+    >
+      {children}
+    </TkCodeBlock>
+  );
 }
 
 /** Module-level constants to avoid re-creation on every render. */
@@ -33,15 +46,7 @@ const mdComponents = {
       {children}
     </a>
   ),
-  pre: ({ children }: { children?: ReactNode }) => {
-    const code = extractChildText(children);
-    return (
-      <pre className="chat-code-block-wrap">
-        {children}
-        <CodeBlockCopyButton text={code} />
-      </pre>
-    );
-  },
+  pre: MarkdownCodeBlock,
 };
 
 export type MarkdownLinkClick = (href: string, event: MouseEvent<HTMLAnchorElement>) => void;
@@ -83,52 +88,5 @@ export function MarkdownMessage({ text, onLinkClick }: MarkdownMessageProps) {
     <ReactMarkdown remarkPlugins={mdRemarkPlugins} components={components}>
       {text}
     </ReactMarkdown>
-  );
-}
-
-function CodeBlockCopyButton({ text }: { text: string }) {
-  const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
-  const handleCopy = useCallback(() => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    });
-  }, [text]);
-  return (
-    <button
-      className={`chat-code-copy${copied ? " chat-code-copy-done" : ""}`}
-      onClick={handleCopy}
-      title={copied ? t("common.copied") : t("common.copy")}
-    >
-      {copied ? (
-        <svg
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      ) : (
-        <svg
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-        </svg>
-      )}
-    </button>
   );
 }

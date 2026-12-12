@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TkLineThumb } from "../../../../components/design-system/index.js";
 import { ModuleIcon } from "../../../../components/icons.js";
 import { RemoteMediaImage } from "../../../../components/images/RemoteMediaImage.js";
 
@@ -6,11 +7,11 @@ import { RemoteMediaImage } from "../../../../components/images/RemoteMediaImage
 export function AfterSaleThumb({
   sourceUrl,
   iconSize,
-  className,
+  size,
 }: {
   sourceUrl?: string | null;
   iconSize: number;
-  className?: string;
+  size: "sm" | "lg";
 }) {
   const trimmedUrl = sourceUrl?.trim() || null;
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -21,7 +22,7 @@ export function AfterSaleThumb({
 
   const showImage = Boolean(trimmedUrl && failedUrl !== trimmedUrl);
   return (
-    <span className={className} aria-hidden="true">
+    <TkLineThumb size={size} aria-hidden="true">
       {showImage && trimmedUrl ? (
         <RemoteMediaImage
           alt=""
@@ -33,6 +34,6 @@ export function AfterSaleThumb({
       ) : (
         <ModuleIcon size={iconSize} />
       )}
-    </span>
+    </TkLineThumb>
   );
 }

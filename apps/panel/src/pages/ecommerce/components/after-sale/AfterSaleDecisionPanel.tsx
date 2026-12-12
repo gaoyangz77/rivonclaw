@@ -212,11 +212,11 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
                   </span>
                 </div>
                 {evidenceTooLarge ? (
-                  <p className="after-sale-evidence-error" role="alert">
+                  <TkText as="p" tone="danger" role="alert">
                     {t("ecommerce.afterSale.decision.evidenceImagesTooLarge", {
                       totalMb: AFTER_SALE_REJECT_IMAGES_MAX_TOTAL_BYTES / MB,
                     })}
-                  </p>
+                  </TkText>
                 ) : null}
                 <input
                   ref={fileInput}

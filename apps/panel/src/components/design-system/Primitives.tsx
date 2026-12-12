@@ -383,6 +383,8 @@ export const TkToolbar = forwardRef<HTMLDivElement, TkToolbarProps>(function TkT
 
 export interface TkTableFrameProps extends HTMLAttributes<HTMLDivElement> {
   compact?: boolean;
+  /** Keep every cell on one line; the frame scrolls sideways instead (a spreadsheet preview). */
+  nowrap?: boolean;
   variant?: "standalone" | "embedded";
   /**
    * The table is refreshing and its rows are about to change (README 6.6): the body rows dim, a thin
@@ -393,7 +395,7 @@ export interface TkTableFrameProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const TkTableFrame = forwardRef<HTMLDivElement, TkTableFrameProps>(function TkTableFrame(
-  { compact = false, variant = "standalone", busy = false, className, children, ...props },
+  { compact = false, nowrap = false, variant = "standalone", busy = false, className, children, ...props },
   ref,
 ) {
   return (
@@ -403,6 +405,7 @@ export const TkTableFrame = forwardRef<HTMLDivElement, TkTableFrameProps>(functi
         "tk-v1-table-frame",
         `tk-v1-table-frame-${variant}`,
         compact && "tk-v1-table-compact",
+        nowrap && "tk-v1-table-nowrap",
         busy && "tk-v1-table-frame-busy",
         className,
       )}
@@ -769,10 +772,22 @@ export type TkBadgeTone = "neutral" | "info" | "success" | "warning" | "danger" 
 
 export interface TkBadgeProps extends Pick<
   ButtonHTMLAttributes<HTMLButtonElement>,
-  "aria-controls" | "aria-expanded" | "aria-haspopup" | "aria-pressed" | "disabled" | "title"
+  | "aria-controls"
+  | "aria-expanded"
+  | "aria-haspopup"
+  | "aria-label"
+  | "aria-pressed"
+  | "disabled"
+  | "title"
 > {
   tone?: TkBadgeTone;
   dot?: boolean;
+  /** `lg` is a taller badge for the head of a record, where it also carries `aside` and `count`. */
+  size?: "md" | "lg";
+  /** A second phrase after the label, set off by a rule ("Hand-off | View"): what pressing does. */
+  aside?: ReactNode;
+  /** A number in a small pill after the label ("2" reviews); give it only when it is more than one. */
+  count?: number;
   /** A dashed outline: the badge stands for several that did not fit ("+3"). */
   dashed?: boolean;
   children: ReactNode;
@@ -789,6 +804,9 @@ export function TkBadge({
   tone = "neutral",
   dot = false,
   dashed = false,
+  size = "md",
+  aside,
+  count,
   children,
   onClick,
   title,
@@ -798,12 +816,15 @@ export function TkBadge({
     "tk-v1-badge",
     `tk-v1-badge-${tone}`,
     dashed && "tk-v1-badge-dashed",
+    size === "lg" && "tk-v1-badge-lg",
     onClick && "tk-v1-badge-action",
   );
   const content = (
     <>
       {dot && <span className="tk-v1-badge-dot" aria-hidden="true" />}
       {children}
+      {aside ? <span className="tk-v1-badge-aside">{aside}</span> : null}
+      {count !== undefined ? <span className="tk-v1-badge-count">{count}</span> : null}
     </>
   );
   if (onClick) {
@@ -1513,6 +1534,7 @@ export function TkMetric({
   value,
   valueTone,
   highlight = false,
+  tone,
   size = "md",
   delta,
   deltaTone = "success",
@@ -1529,6 +1551,8 @@ export function TkMetric({
   valueTone?: "success";
   /** Marks the one card of a row the verdict rests on: an accent border and tint. */
   highlight?: boolean;
+  /** `danger` tints the card and the figure red: the count of what went wrong. */
+  tone?: "danger";
   /** `sm` sets the number in supporting-size semibold, for a row of facts inside a list row. */
   size?: "md" | "sm";
   /** A change ("+12% vs last week"); in the success tone unless `deltaTone` says otherwise. */
@@ -1547,6 +1571,7 @@ export function TkMetric({
       className={cx(
         "tk-v1-metric",
         highlight && "tk-v1-metric-highlight",
+        tone && `tk-v1-metric-${tone}`,
         size === "sm" && "tk-v1-metric-sm",
       )}
     >

@@ -56,6 +56,8 @@ import { OnboardingSpecimens } from "./OnboardingSpecimens.js";
 import { ControlPartsLab } from "./ControlPartsLab.js";
 import { TreeFilePartsLab } from "./TreeFilePartsLab.js";
 import { IntelligencePartsLab } from "./IntelligencePartsLab.js";
+import { ChatPartsLab } from "./ChatPartsLab.js";
+import { WorkspacePartsLab } from "./WorkspacePartsLab.js";
 import "./DesignSystemPage.css";
 
 const TAB_ITEMS = [
@@ -345,6 +347,8 @@ export function DesignSystemPage() {
         <a href="#data-parts">13 Funnel, slide panes and table cells</a>
         <a href="#tree-file-parts">16 Trees, file drops and option grids</a>
         <a href="#intelligence-parts">17 Tags, comparisons, charts and pairing</a>
+        <a href="#chat-parts">24 AI chat, file rows and media cards</a>
+        <a href="#workspace-parts">26 Conversation workspace</a>
       </nav>
 
       <div className="tk-design-lab-layout">
@@ -1001,6 +1005,8 @@ export function DesignSystemPage() {
           <CardPartsLab />
           <DataPartsLab />
           <RecordPartsLab />
+          <ChatPartsLab />
+          <WorkspacePartsLab />
         </div>
       </div>
 

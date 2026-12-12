@@ -18,6 +18,8 @@ export interface TkProductSummaryProps extends Omit<HTMLAttributes<HTMLElement>,
   interactive?: boolean;
   /** No product is known yet: a dashed card that says so. */
   missing?: boolean;
+  /** No frame of its own: the product sits inside a card that already has one (a chat card). */
+  bare?: boolean;
   as?: "article" | "div";
   /** A hook for the parent's layout rules on the column that holds the product's lines. */
   bodyClassName?: string;
@@ -36,6 +38,7 @@ export function TkProductSummary({
   cover,
   interactive = false,
   missing = false,
+  bare = false,
   as: Element = "article",
   bodyClassName,
   className,
@@ -49,6 +52,7 @@ export function TkProductSummary({
         label ? "tk-v1-product-summary-labelled" : false,
         interactive && "tk-v1-product-summary-interactive",
         missing && "tk-v1-product-summary-missing",
+        bare && "tk-v1-product-summary-bare",
         className,
       )}
       {...props}

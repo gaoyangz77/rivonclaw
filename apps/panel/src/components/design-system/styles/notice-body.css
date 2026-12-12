@@ -1,0 +1,43 @@
+/* CSS ownership: Design System confirmation body (TkNoticeBody; README 6.70). */
+
+.tk-v1-notice-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--tk-v1-space-3);
+  align-items: start;
+  padding: 2px 0 12px;
+}
+
+.tk-v1-notice-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--_tk-notice) 24%, var(--tk-v1-border-subtle));
+  border-radius: var(--tk-v1-radius-full);
+  background: color-mix(in srgb, var(--_tk-notice) 10%, var(--tk-v1-bg-surface));
+  color: var(--_tk-notice);
+}
+
+.tk-v1-notice-icon-warning {
+  --_tk-notice: var(--tk-v1-warning);
+}
+
+.tk-v1-notice-icon-danger {
+  --_tk-notice: var(--tk-v1-danger);
+}
+
+.tk-v1-notice-title {
+  margin: 0 0 6px;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tk-v1-notice-hint {
+  margin: 0;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.45;
+}

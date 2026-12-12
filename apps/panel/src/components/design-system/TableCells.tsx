@@ -14,6 +14,8 @@ export interface TkCellStackProps {
   tertiary?: ReactNode;
   /** The full text of `secondary`, when it is cut short. */
   secondaryTitle?: string;
+  /** Keeps each line on one row, for a short value (a time, a count) in a column that shrinks to fit. */
+  nowrap?: boolean;
   className?: string;
 }
 
@@ -27,10 +29,11 @@ export function TkCellStack({
   secondary,
   tertiary,
   secondaryTitle,
+  nowrap,
   className,
 }: TkCellStackProps) {
   return (
-    <span className={cx("tk-v1-cell-stack", className)}>
+    <span className={cx("tk-v1-cell-stack", nowrap && "tk-v1-cell-stack-nowrap", className)}>
       <span className="tk-v1-cell-stack-primary">{primary}</span>
       {secondary ? (
         <span className="tk-v1-cell-stack-secondary" title={secondaryTitle}>
@@ -49,41 +52,62 @@ export interface TkPersonCellProps {
   detail?: string;
   /** A picture of the person; the first letter of `name` shows when it is missing or fails to load. */
   avatarSrc?: string | null;
+  /**
+   * The picture as an element, for a caller that loads it its own way (a cached remote image, a
+   * `TkRoundAvatar`). It replaces the 36px avatar; `avatarSrc` is then ignored.
+   */
+  avatar?: ReactNode;
   /** With `onOpen`, the whole cell is a button named by this text. */
   openLabel?: string;
   onOpen?: () => void;
+  /** Keeps the look of the opening button and opens nothing (the viewer may not open this person). */
+  disabled?: boolean;
+  /** For the parent's placement of the cell (a width cap in a column); never for its look. */
+  className?: string;
 }
 
 /** A person in a table row: avatar, name and a detail line, optionally one button that opens them. */
-export function TkPersonCell({ name, detail, avatarSrc, openLabel, onOpen }: TkPersonCellProps) {
+export function TkPersonCell({
+  name,
+  detail,
+  avatarSrc,
+  avatar,
+  openLabel,
+  onOpen,
+  disabled = false,
+  className,
+}: TkPersonCellProps) {
   const [avatarFailed, setAvatarFailed] = useState(false);
   useEffect(() => {
     setAvatarFailed(false);
   }, [avatarSrc]);
   const content = (
     <>
-      <span className="tk-v1-person-avatar" aria-hidden="true">
-        {avatarSrc && !avatarFailed ? (
-          <img src={avatarSrc} alt="" onError={() => setAvatarFailed(true)} />
-        ) : (
-          <span>{name.slice(0, 1).toUpperCase()}</span>
-        )}
-      </span>
+      {avatar ?? (
+        <span className="tk-v1-person-avatar" aria-hidden="true">
+          {avatarSrc && !avatarFailed ? (
+            <img src={avatarSrc} alt="" onError={() => setAvatarFailed(true)} />
+          ) : (
+            <span>{(Array.from(name)[0] ?? "?").toUpperCase()}</span>
+          )}
+        </span>
+      )}
       <TkCellStack primary={name} secondary={detail} />
     </>
   );
   return onOpen ? (
     <button
       type="button"
-      className="tk-v1-person-cell"
+      className={cx("tk-v1-person-cell", className)}
       title={openLabel}
       aria-label={openLabel}
+      disabled={disabled}
       onClick={onOpen}
     >
       {content}
     </button>
   ) : (
-    <span className="tk-v1-person-cell">{content}</span>
+    <span className={cx("tk-v1-person-cell", className)}>{content}</span>
   );
 }
 

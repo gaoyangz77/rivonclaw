@@ -65,3 +65,67 @@
     transition: none;
   }
 }
+
+/* TkDisclosureCard: one request in a list, summary line and details. */
+.tk-v1-disclosure-card {
+  display: grid;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 60%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-disclosure-card-summary {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2);
+  border: 0;
+  border-radius: var(--tk-v1-radius-3);
+  background: transparent;
+  color: var(--tk-v1-fg-default);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--tk-v1-type-supporting);
+  text-align: left;
+}
+
+.tk-v1-disclosure-card-summary:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-disclosure-card-summary > strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--tk-v1-type-supporting);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-disclosure-card-summary[aria-expanded="true"] .tk-v1-disclosure-chevron {
+  transform: rotate(90deg);
+}
+
+.tk-v1-disclosure-card-figure {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tk-v1-disclosure-card-meta {
+  flex: none;
+  color: var(--tk-v1-fg-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tk-v1-disclosure-card-body {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+  padding: 0 var(--tk-v1-space-2) var(--tk-v1-space-2);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.45;
+}

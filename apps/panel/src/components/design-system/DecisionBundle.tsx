@@ -111,3 +111,35 @@ export function TkDecisionReason({ title, children }: { title?: ReactNode; child
     </>
   );
 }
+
+export interface TkDecisionLeadItem {
+  /** Stable key. */
+  id: string;
+  label: ReactNode;
+  value: ReactNode;
+}
+
+export interface TkDecisionLeadProps extends Omit<HTMLAttributes<HTMLDListElement>, "title"> {
+  /** What the strip is about ("Creator performance"). */
+  title: ReactNode;
+  items: readonly TkDecisionLeadItem[];
+}
+
+/**
+ * The strip under a bundle's head for facts that hold for every row (the creator's figures), as
+ * pass-through `lead` of `TkDecisionBundle`: a title, then each label beside its figure on one
+ * wrapping line. Give it an `aria-label` that names the strip.
+ */
+export function TkDecisionLead({ title, items, className, ...props }: TkDecisionLeadProps) {
+  return (
+    <dl className={cx("tk-v1-decision-lead", className)} {...props}>
+      <span className="tk-v1-decision-lead-title">{title}</span>
+      {items.map((item) => (
+        <div key={item.id}>
+          <dt>{item.label}</dt>
+          <dd>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

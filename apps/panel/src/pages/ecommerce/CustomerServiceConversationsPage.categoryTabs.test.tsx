@@ -70,7 +70,7 @@ describe("CS conversation category tabs", () => {
     const { container } = render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     // The first-run banner is also a status region, so pick the loading one by its text.
     expect((await screen.findByText("common.loading")).closest('[role="status"]')).not.toBeNull();
-    expect(container.querySelector(".cs-conversation-list")?.getAttribute("aria-busy")).toBe("true");
+    expect(container.querySelector(".tk-v1-split-list")?.getAttribute("aria-busy")).toBe("true");
   });
 
   it("says so when the counts fail to load", async () => {

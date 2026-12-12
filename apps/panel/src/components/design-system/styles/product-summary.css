@@ -17,6 +17,12 @@
   padding-top: 28px;
 }
 
+.tk-v1-product-summary-bare {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
 .tk-v1-product-summary-missing {
   border-style: dashed;
 }

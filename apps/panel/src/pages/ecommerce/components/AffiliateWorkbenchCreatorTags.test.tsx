@@ -264,15 +264,15 @@ describe.each(["SAMPLES", "MESSAGES"] as const)("%s creator tag column", (tab) =
 
     // All three kinds: one tier chip, one system chip, one manual chip.
     const [allKinds, none, overflow] = cells as [HTMLElement, HTMLElement, HTMLElement];
-    expect(allKinds.querySelector(".affiliate-workbench-tag-tier")?.textContent).toBe(
+    // The tier and the manual tags are accent tags, the system tags warning tags; the tier is first.
+    const [tierTag, ...manualTags] = allKinds.querySelectorAll(".tk-v1-tag-accent");
+    expect(tierTag?.textContent).toBe(
       `🥇 ${i18n.t("ecommerce.affiliateWorkspace.sampleTiers.SAMPLE_FULFILLED")}`,
     );
-    expect(allKinds.querySelector(".affiliate-workbench-tag-system")?.textContent).toBe(
+    expect(allKinds.querySelector(".tk-v1-tag-warning")?.textContent).toBe(
       i18n.t("ecommerce.affiliateWorkspace.systemTags.values.NO_CAMPAIGN_DISTURB.label"),
     );
-    expect(
-      [...allKinds.querySelectorAll(".affiliate-workbench-tag-manual")].map((c) => c.textContent),
-    ).toEqual(["高潜"]);
+    expect(manualTags.map((c) => c.textContent)).toEqual(["高潜"]);
 
     // No tier and no tags is an em dash, not three empty slots and not the
     // lowest rung.
@@ -281,9 +281,9 @@ describe.each(["SAMPLES", "MESSAGES"] as const)("%s creator tag column", (tab) =
 
     // Past the budget, the remainder collapses into one +N chip whose title
     // carries the full set.
-    const manualChips = [...overflow.querySelectorAll(".affiliate-workbench-tag-manual")];
+    const manualChips = [...overflow.querySelectorAll(".tk-v1-tag-accent")];
     expect(manualChips.map((chip) => chip.textContent)).toEqual(["高潜", "美妆", "北美", "+2"]);
-    const overflowChip = overflow.querySelector(".affiliate-workbench-tag-overflow")!;
+    const overflowChip = overflow.querySelector(".tk-v1-tag-dashed")!;
     expect(overflowChip.textContent).toBe("+2");
     expect(overflowChip.getAttribute("title")).toBe(MANUAL_TAGS.map((tag) => tag.name).join(", "));
   });

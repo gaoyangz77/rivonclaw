@@ -111,3 +111,39 @@ export function TkSelectableListLabel({ className, children, ...props }: HTMLAtt
     </div>
   );
 }
+
+export interface TkSelectableRowProps {
+  /** The current row: it keeps the band and carries `aria-current`. */
+  selected: boolean;
+  onSelect: () => void;
+  /** Controls after the main button (a `TkMenu`): they stay outside it, so the row holds no button in a button. */
+  actions?: ReactNode;
+  className?: string;
+  /**
+   * The content of the main button: a `TkText truncate` for the title (it takes the spare width) and
+   * small marks after it (a `TkBadge`, a `TkStatusDot`), which keep their size.
+   */
+  children: ReactNode;
+}
+
+/**
+ * A row of a plain list that opens something and has its own actions, such as a chat in the chat
+ * list (README 6.67). Hover and the current row share one subtle band. Put rows in a
+ * `TkSelectableList`. Where the whole row is one button with a title and a status line, use
+ * `TkSelectableListItem`.
+ */
+export function TkSelectableRow({ selected, onSelect, actions, className, children }: TkSelectableRowProps) {
+  return (
+    <li className={cx("tk-v1-selectable-row", selected && "tk-v1-selectable-row-selected", className)}>
+      <button
+        type="button"
+        className="tk-v1-selectable-row-main"
+        aria-current={selected ? "true" : undefined}
+        onClick={onSelect}
+      >
+        {children}
+      </button>
+      {actions}
+    </li>
+  );
+}

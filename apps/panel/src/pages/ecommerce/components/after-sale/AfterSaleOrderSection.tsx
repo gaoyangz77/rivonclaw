@@ -11,6 +11,10 @@ import {
   TkPrivate,
   TkSection,
   TkText,
+  TkEventItem,
+  TkEventList,
+  TkLineItem,
+  TkLineItemList,
 } from "../../../../components/design-system/index.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
 import { orderTrackingNumbers } from "../../../../store/models/EcommerceAfterSaleModel.js";
@@ -52,18 +56,20 @@ const AfterSaleTrackingEvents = observer(function AfterSaleTrackingEvents() {
   const shown = expanded ? events : events.slice(0, 1);
   return (
     <div className="after-sale-tracking">
-      <ol className="after-sale-tracking-events">
+      <TkEventList>
         {shown.map((event, index) => (
-          <li key={`${event.updateTimeMillis ?? 0}:${index}`}>
-            <span>{event.description}</span>
-            <time>
-              {event.updateTimeMillis
+          <TkEventItem
+            key={`${event.updateTimeMillis ?? 0}:${index}`}
+            time={
+              event.updateTimeMillis
                 ? formatCompactDateTime(new Date(event.updateTimeMillis).toISOString())
-                : "-"}
-            </time>
-          </li>
+                : "-"
+            }
+          >
+            {event.description}
+          </TkEventItem>
         ))}
-      </ol>
+      </TkEventList>
       {events.length > 1 ? (
         <TkButton variant="ghost" size="sm" onClick={() => setExpanded((value) => !value)}>
           {expanded
@@ -220,36 +226,34 @@ export const AfterSaleOrderSection = observer(function AfterSaleOrderSection() {
 
       {items.length > 0 ? (
         <TkSection title={t(`${prefix}.items`, { count: items.length })}>
-          <ul className="after-sale-order-items">
+          <TkLineItemList>
             {items.map((item, index) => {
               const name = item.productName ?? item.skuName ?? null;
               return (
-                <li key={item.orderLineItemId ?? `${index}`}>
-                  <AfterSaleThumb
-                    className="after-sale-thumb after-sale-thumb-sm"
-                    iconSize={14}
-                    sourceUrl={item.skuImage}
-                  />
-                  <span className="after-sale-order-item-copy">
-                    <TkPrivate as="strong" sensitive={name !== null} title={name ?? undefined}>
-                      {name ?? "-"}
-                    </TkPrivate>
-                    {item.sellerSku || item.skuName ? (
-                      <TkPrivate as="small">{item.sellerSku || item.skuName}</TkPrivate>
-                    ) : null}
-                  </span>
-                  <span className="after-sale-order-item-price">
-                    {formatOrderMoney(
-                      item.salePrice,
-                      item.currency ?? order.currency,
-                      i18n.language,
-                    )}
-                    {item.quantity ? <small>×{item.quantity}</small> : null}
-                  </span>
-                </li>
+                <TkLineItem
+                  key={item.orderLineItemId ?? `${index}`}
+                  thumb={<AfterSaleThumb size="sm" iconSize={14} sourceUrl={item.skuImage} />}
+                  trailing={
+                    <>
+                      {formatOrderMoney(
+                        item.salePrice,
+                        item.currency ?? order.currency,
+                        i18n.language,
+                      )}
+                      {item.quantity ? <small>×{item.quantity}</small> : null}
+                    </>
+                  }
+                >
+                  <TkPrivate as="strong" sensitive={name !== null} title={name ?? undefined}>
+                    {name ?? "-"}
+                  </TkPrivate>
+                  {item.sellerSku || item.skuName ? (
+                    <TkPrivate as="small">{item.sellerSku || item.skuName}</TkPrivate>
+                  ) : null}
+                </TkLineItem>
               );
             })}
-          </ul>
+          </TkLineItemList>
         </TkSection>
       ) : null}
     </>

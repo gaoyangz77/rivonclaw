@@ -1,108 +1,5 @@
-/* Media blocks inside the Product Knowledge Markdown editor. */
-
-/* Media reads as one compact row: the Markdown stores a reference, so a
-   full-bleed picture would misrepresent it and bury the surrounding text. */
-.product-knowledge-media-card {
-  margin: var(--tk-v1-space-2) 0;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-subtle);
-  overflow: hidden;
-}
-
-.product-knowledge-media-card-row {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-v1-space-3);
-  width: 100%;
-  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
-  border: none;
-  background: none;
-  color: var(--tk-v1-fg-default);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--tk-v1-fast);
-}
-
-.product-knowledge-media-card-row:hover {
-  background: var(--tk-v1-bg-surface);
-}
-
-.product-knowledge-media-card-thumb {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-muted);
-  overflow: hidden;
-}
-
-.product-knowledge-media-card-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.product-knowledge-media-card-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.product-knowledge-media-card-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.product-knowledge-media-card-meta,
-.product-knowledge-media-card-action {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.product-knowledge-media-card-action {
-  flex: 0 0 auto;
-}
-
-.product-knowledge-media-card-pending {
-  margin: var(--tk-v1-space-2) 0;
-  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
-  border: 1px dashed var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.product-knowledge-media-card-preview {
-  padding: 0 var(--tk-v1-space-2) var(--tk-v1-space-2);
-}
-
-.product-knowledge-media-card-preview img,
-.product-knowledge-media-card-preview video {
-  display: block;
-  width: 100%;
-  max-width: 420px;
-  border-radius: var(--tk-v1-radius-3);
-}
-
-/* Markdown that still holds `![](media://…)` renders through MDXEditor's own
-   image node; cap it so legacy content stays as compact as the card. */
-.product-knowledge-rich-editor-content img {
-  max-height: 160px;
-  width: auto;
-}
+/* Layout of the Product Knowledge Markdown editor's own blocks. The editor skin and the media card
+   are Design System parts (TK_RICH_EDITOR_CLASS, TkMediaCard). */
 
 .product-knowledge-media-editor {
   display: flex;
@@ -110,18 +7,9 @@
   gap: var(--tk-v1-space-2);
 }
 
-.product-knowledge-media-status,
-.product-knowledge-media-error {
-  margin: 0;
-  font-size: 13px;
-}
-
-.product-knowledge-media-status {
-  color: var(--tk-v1-fg-muted);
-}
-
-.product-knowledge-media-error {
-  color: var(--tk-v1-danger);
+.product-knowledge-media-pending {
+  margin: var(--tk-v1-space-2) 0;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
 }
 
 .product-knowledge-unknown-directive {
@@ -129,10 +17,4 @@
   align-items: center;
   justify-content: center;
   min-height: 96px;
-  padding: var(--tk-v1-space-4);
-  border: 1px dashed var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
 }

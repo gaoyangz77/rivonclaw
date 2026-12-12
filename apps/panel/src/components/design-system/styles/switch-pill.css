@@ -1,0 +1,66 @@
+/* CSS ownership: Design System pill switch (TkSwitchPill; README 6.70). */
+
+.tk-v1-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 12px 4px 6px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+  font: inherit;
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--tk-v1-fast),
+    border-color var(--tk-v1-fast),
+    color var(--tk-v1-fast),
+    opacity var(--tk-v1-fast);
+}
+
+.tk-v1-switch-pill[data-state="checked"] {
+  border-color: color-mix(in srgb, var(--tk-v1-ai-teal) 30%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-ai-teal-soft);
+  color: var(--tk-v1-ai-teal);
+}
+
+.tk-v1-switch-pill:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-switch-pill:disabled {
+  cursor: wait;
+  opacity: 0.64;
+}
+
+.tk-v1-switch-pill-track {
+  display: inline-flex;
+  align-items: center;
+  width: 31px;
+  height: 18px;
+  padding: 2px;
+  border-radius: var(--tk-v1-radius-full);
+  background: color-mix(in srgb, var(--tk-v1-fg-muted) 28%, var(--tk-v1-bg-surface));
+  transition: background-color var(--tk-v1-fast);
+}
+
+.tk-v1-switch-pill[data-state="checked"] .tk-v1-switch-pill-track {
+  background: var(--tk-v1-ai-teal);
+}
+
+.tk-v1-switch-pill-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-1);
+  transition: transform var(--tk-v1-fast);
+}
+
+.tk-v1-switch-pill[data-state="checked"] .tk-v1-switch-pill-thumb {
+  transform: translateX(13px);
+}

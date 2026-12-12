@@ -1,0 +1,41 @@
+/* CSS ownership: Design System tag input (TkTagInput; README 6.69). */
+
+.tk-v1-tag-input {
+  display: flex;
+  min-height: var(--tk-v1-control-default);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 5px var(--tk-v1-space-2);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-raised);
+  cursor: text;
+  transition:
+    border-color var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast);
+}
+
+.tk-v1-tag-input:hover {
+  border-color: var(--tk-v1-border-strong);
+}
+
+.tk-v1-tag-input:focus-within {
+  border-color: var(--tk-v1-accent);
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-tag-input-field {
+  min-width: 100px;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--tk-v1-fg-default);
+  font: 400 var(--tk-v1-type-supporting) / 1.2 var(--tk-v1-font-sans);
+}
+
+.tk-v1-tag-input-field::placeholder {
+  color: var(--tk-v1-fg-muted);
+}

@@ -1,90 +1,5 @@
-/* CSS ownership: customer service conversation and escalation workspace. Imported in original cascade order. */
-
-.cs-conversation-shell {
-  display: grid;
-  grid-template-columns:
-    minmax(280px, var(--cs-conversation-list-width, clamp(300px, calc((100% - 7px) * 0.28), 440px)))
-    7px minmax(0, 1fr);
-  min-height: 0;
-  flex: 1;
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 42%, var(--tk-v1-bg-surface) 58%);
-  overflow: hidden;
-}
-
-.cs-conversation-list {
-  position: relative;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  min-width: 0;
-  min-height: 0;
-  border-right: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-surface);
-  overflow: hidden;
-}
-
-.cs-conversation-resizer {
-  position: relative;
-  z-index: 3;
-  cursor: col-resize;
-  background: linear-gradient(
-    90deg,
-    transparent 0,
-    transparent 3px,
-    var(--tk-v1-border-subtle) 3px,
-    var(--tk-v1-border-subtle) 4px,
-    transparent 4px
-  );
-  touch-action: none;
-}
-
-.cs-conversation-resizer::after {
-  content: "";
-  position: absolute;
-  inset: 0 -3px;
-}
-
-.cs-conversation-resizer:hover,
-.cs-conversation-resizer:active {
-  background: linear-gradient(
-    90deg,
-    transparent 0,
-    transparent 3px,
-    color-mix(in srgb, var(--tk-v1-accent) 55%, var(--tk-v1-border-subtle)) 3px,
-    color-mix(in srgb, var(--tk-v1-accent) 55%, var(--tk-v1-border-subtle)) 4px,
-    transparent 4px
-  );
-}
-
-/* Inbox category tabs and compact filter controls share one topbar above the list/detail split. */
-.cs-conversation-categories {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--tk-v1-space-1) var(--tk-v1-space-2);
-  min-height: 46px;
-  padding-inline: var(--tk-v1-space-3);
-  border-bottom: 1px solid var(--tk-v1-border-default);
-}
-
-.cs-conversation-categories .tk-v1-tabs {
-  flex: 0 1 auto;
-  min-width: 0;
-  align-self: flex-end;
-  border-bottom: 0;
-}
-
-.cs-conversation-topbar-controls {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  min-width: 0;
-  padding-block: 6px;
-}
+/* CSS ownership: customer service conversation workspace — layout only. The look (shell, list,
+ * rows, message bubbles, popovers, dialogs) lives in the Design System (README 6.67). */
 
 .cs-conversation-shop-select {
   flex: 0 1 116px;
@@ -99,253 +14,7 @@
   max-width: 220px;
 }
 
-.cs-conversation-categories > .tk-v1-alert {
-  align-self: center;
-}
-
-.cs-conversation-list-loading {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--tk-v1-bg-surface) 72%, transparent);
-}
-
-.cs-conversation-list-scroll {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-/* A list error or empty list keeps the rows' inset instead of touching the column edge. */
-.cs-conversation-list-scroll > .tk-v1-alert {
-  margin: var(--tk-v1-space-3);
-}
-
-.cs-conversation-list-scroll > .tk-v1-empty-state {
-  margin-inline: var(--tk-v1-space-4);
-}
-
-.cs-conversation-row {
-  display: flex;
-  width: 100%;
-  min-height: 76px;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-surface);
-  transition: background-color var(--tk-v1-fast);
-}
-
-.cs-conversation-row-draft {
-  border: 0;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.cs-conversation-row-select {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.cs-conversation-row:hover {
-  background: var(--tk-v1-bg-subtle);
-}
-
-.cs-conversation-row.active {
-  background: var(--tk-v1-selected-row);
-}
-
-.cs-conversation-row-head,
-.cs-conversation-meta,
-.cs-message-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-}
-
-.cs-conversation-row-head {
-  flex-wrap: wrap;
-}
-
-.cs-conversation-row-head strong {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-conversation-badges {
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 5px;
-}
-
-.cs-open-escalation-badge {
-  border: 1px solid color-mix(in srgb, var(--tk-v1-warning) 20%, transparent);
-  background: color-mix(in srgb, var(--tk-v1-warning) 11%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-warning);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.cs-open-escalation-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 24px;
-  padding: 3px 8px;
-  cursor: pointer;
-  position: relative;
-  z-index: 4;
-  transition:
-    background var(--tk-v1-fast),
-    border-color var(--tk-v1-fast),
-    box-shadow var(--tk-v1-fast),
-    transform var(--tk-v1-fast);
-}
-
-.cs-open-escalation-button:hover {
-  border-color: color-mix(in srgb, var(--tk-v1-warning) 46%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-warning) 17%, var(--tk-v1-bg-surface));
-  box-shadow: none;
-}
-
-.cs-open-escalation-button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--tk-v1-warning) 50%, transparent);
-  outline-offset: 2px;
-}
-
-.cs-open-escalation-button-detail {
-  min-height: 28px;
-  padding: 4px 10px;
-  border-color: color-mix(in srgb, var(--tk-v1-warning) 36%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-warning) 14%, var(--tk-v1-bg-surface));
-  box-shadow: none;
-}
-
-.cs-open-escalation-action-label {
-  display: inline-flex;
-  align-items: center;
-  min-height: 18px;
-  padding: 0 0 0 8px;
-  border-left: 1px solid color-mix(in srgb, var(--tk-v1-warning) 28%, transparent);
-  margin-left: 4px;
-  color: inherit;
-  font: inherit;
-  font-weight: inherit;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.cs-bad-review-badge {
-  border: 1px solid color-mix(in srgb, var(--tk-v1-danger) 24%, transparent);
-  background: color-mix(in srgb, var(--tk-v1-danger) 10%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-danger);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.cs-bad-review-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 24px;
-  padding: 3px 8px;
-  cursor: pointer;
-  position: relative;
-  z-index: 4;
-  transition:
-    background var(--tk-v1-fast),
-    border-color var(--tk-v1-fast),
-    box-shadow var(--tk-v1-fast),
-    transform var(--tk-v1-fast);
-}
-
-.cs-bad-review-button:hover {
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 46%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-danger) 15%, var(--tk-v1-bg-surface));
-  box-shadow: none;
-}
-
-.cs-bad-review-button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--tk-v1-danger) 50%, transparent);
-  outline-offset: 2px;
-}
-
-.cs-bad-review-button-detail {
-  min-height: 28px;
-  padding: 4px 10px;
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 34%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-danger) 12%, var(--tk-v1-bg-surface));
-  box-shadow: none;
-}
-
-.cs-bad-review-count {
-  display: inline-flex;
-  min-width: 18px;
-  height: 18px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 5px;
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--tk-v1-danger) 16%, var(--tk-v1-bg-surface));
-  color: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.cs-conversation-preview {
-  color: var(--tk-v1-fg-secondary);
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-conversation-meta {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-}
-
-.cs-conversation-meta span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-conversation-time,
-.cs-message-time {
-  flex: 0 0 auto;
-}
-
+/* The anchored popovers hang from the detail pane, so it is their positioned ancestor. */
 .cs-conversation-detail {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -364,8 +33,8 @@
   gap: 6px 8px;
   align-items: start;
   min-width: 0;
-  /* Not positioned on purpose: the order popover is anchored to the whole
-     detail pane. z-index still applies because this is a grid item. */
+  /* Not positioned on purpose: the popovers are anchored to the whole detail pane. z-index still
+     applies because this is a grid item. */
   z-index: 4;
 }
 
@@ -389,32 +58,20 @@
   gap: 8px;
 }
 
-.cs-conversation-detail-head h2 {
-  margin: 0;
-  color: var(--tk-v1-fg-default);
-  font-size: 17px;
-  line-height: 1.15;
-  word-break: break-word;
-}
-
-.cs-conversation-title-row h2 {
+.cs-conversation-title {
   min-width: 0;
+  margin: 0;
 }
 
-.cs-conversation-detail-head p {
+.cs-conversation-detail-head .cs-conversation-shop-line {
   margin: 4px 0 0;
-  color: var(--tk-v1-fg-muted);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .cs-conversation-facts {
   display: grid;
   grid-template-columns: 1fr;
   gap: 7px;
+  padding: var(--tk-v1-space-3);
 }
 
 .cs-conversation-tools {
@@ -426,291 +83,19 @@
   gap: 4px;
 }
 
-.cs-ai-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 4px 12px 4px 6px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-muted);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--tk-v1-fast),
-    border-color var(--tk-v1-fast),
-    color var(--tk-v1-fast),
-    opacity var(--tk-v1-fast);
+/* Nothing selected: the empty state sits in the middle of the whole detail pane. */
+.cs-conversation-detail-empty {
+  grid-row: 1 / -1;
+  place-self: center;
 }
 
-.cs-ai-switch.enabled {
-  border-color: color-mix(in srgb, var(--tk-v1-ai-teal) 30%, var(--tk-v1-border-subtle));
-  background: var(--tk-v1-ai-teal-soft);
-  color: var(--tk-v1-ai-teal);
-}
-
-.cs-ai-switch:disabled {
-  cursor: wait;
-  opacity: 0.64;
-}
-
-.cs-ai-switch-track {
-  display: inline-flex;
-  align-items: center;
-  width: 31px;
-  height: 18px;
-  padding: 2px;
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--tk-v1-fg-muted) 28%, var(--tk-v1-bg-surface));
-  transition: background-color var(--tk-v1-fast);
-}
-
-.cs-ai-switch.enabled .cs-ai-switch-track {
-  background: var(--tk-v1-ai-teal);
-}
-
-.cs-ai-switch-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-surface);
-  box-shadow: var(--tk-v1-elevation-1);
-  transform: translateX(0);
-  transition: transform var(--tk-v1-fast);
-}
-
-.cs-ai-switch.enabled .cs-ai-switch-thumb {
-  transform: translateX(13px);
-}
-
-.cs-conversation-more {
-  position: relative;
-}
-
-.cs-conversation-order-trigger {
-  anchor-name: --cs-conversation-order-trigger;
-}
-
-.cs-conversation-order-trigger.active {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 40%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-accent) 6%, var(--tk-v1-bg-surface));
-}
-
-/* The layer spans from just under the trigger to the bottom of the detail
-   pane, so the popover can never extend past the pane at any window height. */
-.cs-conversation-order-layer {
-  position: absolute;
-  position-anchor: --cs-conversation-order-trigger;
-  top: calc(anchor(bottom) + var(--tk-v1-space-2));
-  right: anchor(right);
-  bottom: var(--tk-v1-space-2);
-  z-index: 21;
-  display: flex;
-  flex-direction: column;
-  width: min(640px, calc(100% - 40px));
-  max-width: calc(100% - 40px);
-  pointer-events: none;
-}
-
-.cs-conversation-order-layer[hidden],
-.cs-conversation-coupon-layer[hidden],
-.cs-conversation-popover[hidden] {
-  display: none;
-}
-
-.cs-conversation-order-popover {
-  display: flex;
-  flex-direction: column;
-  max-height: 100%;
-  min-height: 0;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 8px;
-  background: var(--tk-v1-bg-surface);
-  box-shadow: var(--tk-v1-elevation-2);
-  opacity: 0;
-  overflow: hidden;
-  pointer-events: none;
-  transform: translateY(-3px);
-  transition:
-    opacity var(--tk-v1-fast),
-    transform var(--tk-v1-fast);
-}
-
-.cs-conversation-order.open .cs-conversation-order-popover {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-}
-
-.cs-order-accordion-item + .cs-order-accordion-item {
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.cs-order-accordion-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
-}
-
-.cs-order-accordion-trigger {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  gap: var(--tk-v1-space-2);
-  padding: var(--tk-v1-space-2) 0;
-  border: 0;
-  background: transparent;
-  color: var(--tk-v1-fg-default);
-  text-align: left;
-  cursor: pointer;
-}
-
-.cs-order-accordion-trigger code {
-  overflow-wrap: anywhere;
-}
-
-.cs-order-chevron {
-  display: inline-flex;
-  flex-shrink: 0;
-}
-
-.cs-order-chevron.expanded {
-  transform: rotate(90deg);
-}
-
-.cs-conversation-order-head {
-  display: flex;
-  flex: none;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-surface);
-}
-
-.cs-conversation-order-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.cs-conversation-order-head > div {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.cs-conversation-order-head span {
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.cs-conversation-order-head code {
-  overflow: hidden;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-order-context-state {
-  display: grid;
-  min-height: 116px;
-  place-items: center;
-  gap: 10px;
-  padding: 20px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  text-align: center;
-}
-
-.cs-order-context-state.error {
-  color: var(--tk-v1-danger);
-}
-
-.cs-order-context-section {
-  padding: 12px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-}
-
-.cs-order-context-section:last-child {
-  border-bottom: 0;
-}
-
-.cs-order-context-section h4 {
-  margin: 0 0 9px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.cs-order-context-section-head {
-  display: flex;
-  min-height: 24px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 9px;
-}
-
-.cs-order-context-section-head h4 {
-  margin-bottom: 0;
-}
-
-.cs-order-copy-all {
-  display: inline-flex;
-  min-height: 24px;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 6px;
-  border: 0;
-  background: transparent;
-  color: var(--tk-v1-fg-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.cs-order-copy-all:hover {
-  color: var(--tk-v1-accent);
-}
-
+/* Order popover content. */
 .cs-order-context-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 10px;
-}
-
-.cs-order-context-summary > strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-}
-
-.cs-order-status {
-  display: inline-flex;
-  min-height: 24px;
-  align-items: center;
-  padding: 3px 8px;
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--tk-v1-accent) 9%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-accent);
-  font-size: 13px;
-  font-weight: 600;
 }
 
 .cs-order-context-meta {
@@ -723,40 +108,6 @@
   grid-column: 1 / -1;
 }
 
-.cs-order-context-meta .cs-meta-copy {
-  display: grid;
-  grid-template-columns: minmax(68px, max-content) minmax(0, 1fr) 18px;
-  width: 100%;
-  max-width: none;
-  min-height: 32px;
-  gap: 7px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: var(--tk-v1-bg-subtle);
-  text-align: left;
-}
-
-.cs-order-context-meta > div:not(.cs-meta-copy) {
-  display: grid;
-  grid-template-columns: minmax(68px, max-content) minmax(0, 1fr);
-  gap: 7px;
-  padding: 0 8px;
-  font-size: 13px;
-}
-
-.cs-order-context-meta span {
-  color: var(--tk-v1-fg-muted);
-}
-
-.cs-order-context-meta strong {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .cs-order-recipient-details,
 .cs-order-logistics-head {
   display: grid;
@@ -764,122 +115,17 @@
   gap: var(--tk-v1-space-2);
 }
 
-.cs-order-recipient-field.multiline {
+.cs-order-logistics-head {
+  margin-bottom: var(--tk-v1-space-2);
+}
+
+.cs-order-fact-wide {
   grid-column: 1 / -1;
 }
 
-.cs-order-recipient-field {
-  display: grid;
-  width: 100%;
-  min-height: 32px;
-  grid-template-columns: minmax(76px, max-content) minmax(0, 1fr) 18px;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-default);
-  font: inherit;
-  text-align: left;
-}
-
-.cs-order-recipient-field:not(.copyable) {
-  grid-template-columns: minmax(76px, max-content) minmax(0, 1fr);
-}
-
-.cs-order-recipient-field.copyable {
-  cursor: pointer;
-}
-
-.cs-order-recipient-field.copyable:hover {
-  border-color: var(--tk-v1-border-default);
-  background: color-mix(in srgb, var(--tk-v1-accent) 4%, var(--tk-v1-bg-subtle));
-}
-
-.cs-order-recipient-field > span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.cs-order-recipient-field > strong {
+.cs-order-section-summary {
   min-width: 0;
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-order-recipient-field.multiline {
-  align-items: start;
-}
-
-.cs-order-recipient-field.multiline > strong {
-  overflow: visible;
-  line-height: 1.45;
-  text-overflow: clip;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.cs-order-recipient-field > svg {
-  align-self: center;
-  color: var(--tk-v1-fg-muted);
-}
-
-.cs-order-items,
-.cs-order-returns {
-  display: grid;
-  gap: 8px;
-}
-
-.cs-order-item {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
-  min-height: 46px;
-  align-items: center;
-  gap: 9px;
-}
-
-.cs-order-item-image {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 6px;
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-muted);
-  overflow: hidden;
-}
-
-.cs-order-item-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.cs-order-item-copy {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-}
-
-.cs-order-item-copy strong {
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-order-item-copy span,
-.cs-order-item > small {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
+  flex: 1;
 }
 
 .cs-order-item-foot {
@@ -889,344 +135,77 @@
   gap: 7px;
 }
 
-.cs-order-item-sku {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--tk-v1-fg-muted);
-  cursor: pointer;
-  font: inherit;
-}
-
-.cs-order-item-sku:hover {
-  color: var(--tk-v1-accent);
-}
-
-.cs-order-item-sku code {
-  max-width: 100%;
-  overflow: hidden;
-  color: inherit;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-order-item > small {
-  white-space: nowrap;
-}
-
-.cs-order-empty {
-  margin: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.cs-order-return {
+.cs-order-returns {
   display: grid;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 60%, var(--tk-v1-bg-surface));
-}
-
-.cs-order-return-summary {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  padding: var(--tk-v1-space-2);
-  border: 0;
-  background: transparent;
-  color: var(--tk-v1-fg-default);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-}
-
-.cs-order-return-summary strong {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-order-return-refund {
-  color: var(--tk-v1-fg-default);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.cs-order-return-summary time {
-  flex: none;
-  color: var(--tk-v1-fg-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.cs-order-return-body {
-  display: grid;
-  gap: var(--tk-v1-space-2);
-  padding: 0 var(--tk-v1-space-2) var(--tk-v1-space-2);
-}
-
-.cs-order-return-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 8px;
 }
 
-.cs-order-disclosure {
-  display: inline-flex;
-  min-height: 24px;
-  align-items: center;
-  gap: var(--tk-v1-space-1);
-  padding: 2px 6px 2px 0;
-  border: 0;
-  background: transparent;
-  color: var(--tk-v1-accent);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+.cs-order-return-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-1) var(--tk-v1-space-3);
+}
+
+.cs-order-history-toggle {
+  justify-self: start;
 }
 
 .cs-order-latest-event {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: var(--tk-v1-space-2);
-  margin: var(--tk-v1-space-2) 0 0;
-  font-size: 13px;
-  line-height: 1.45;
+  margin-top: var(--tk-v1-space-2);
 }
 
-.cs-order-latest-event time {
-  color: var(--tk-v1-fg-muted);
-}
-
-.cs-order-latest-event span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-order-section-summary {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-order-return p {
-  margin: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.cs-order-return-meta {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.cs-order-return-meta code {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.cs-order-return-meta strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-}
-
-.cs-conversation-popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 20;
-  width: min(300px, calc(100vw - 56px));
-  max-height: min(420px, calc(100vh - 190px));
-  padding: 10px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 8px;
-  background: var(--tk-v1-bg-surface);
-  box-shadow: var(--tk-v1-elevation-2);
-  opacity: 0;
-  overflow-y: auto;
-  pointer-events: none;
-  transform: translateY(-3px);
-  transition:
-    opacity var(--tk-v1-fast),
-    transform var(--tk-v1-fast);
-}
-
-.cs-conversation-more.open .cs-conversation-popover {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-}
-
-.cs-conversation-popover-head {
+.cs-order-evidence {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 8px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  font-weight: 600;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-1);
+  margin-top: var(--tk-v1-space-1);
 }
 
-.cs-conversation-popover .cs-meta-copy {
-  display: grid;
-  grid-template-columns: 68px minmax(0, 1fr) 18px;
-  width: 100%;
-  max-width: none;
-  min-height: 32px;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 72%, var(--tk-v1-bg-surface) 28%);
-  text-align: left;
-}
-
-.cs-conversation-popover .cs-meta-copy span {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-conversation-popover .cs-meta-copy code {
-  justify-self: start;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-}
-
-.cs-conversation-popover .cs-meta-copy svg {
-  justify-self: end;
-}
-
+/* The message panel: the thread scrolls, the reply box stays at the bottom. */
 .cs-message-panel {
   position: relative;
   display: flex;
   min-height: 0;
   flex-direction: column;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 6px;
-  background: var(--tk-v1-bg-surface);
-  overflow: hidden;
 }
 
-.cs-message-panel > .tk-v1-alert {
+.cs-message-panel-note {
   flex: 0 0 auto;
   margin: var(--tk-v1-space-3) var(--tk-v1-space-3) 0;
 }
 
 /* No messages yet, or loading: centred in the room above the reply box. */
-.cs-message-panel > :is(.tk-v1-empty-state, .tk-v1-loading-state) {
+.cs-message-panel-state {
   align-self: center;
   margin-block: auto;
 }
 
-.cs-dismiss-escalation-modal {
+.cs-message-loading-older {
+  align-self: center;
+}
+
+.cs-manual-reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  flex: 0 0 auto;
+  margin: 12px 16px 14px;
+}
+
+.cs-message-card-body {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  padding: 2px 0 12px;
+  gap: 8px;
 }
 
-.cs-dismiss-escalation-icon {
+.cs-message-card-ids {
   display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-warning) 24%, var(--tk-v1-border-subtle));
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--tk-v1-warning) 10%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-warning);
+  gap: 6px;
 }
 
-.cs-dismiss-escalation-copy {
-  margin: 0 0 6px;
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.cs-dismiss-escalation-hint {
-  margin: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
+/* Bad-review dialog. */
 .cs-bad-review-modal {
   display: grid;
   gap: 16px;
-}
-
-.cs-bad-review-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.cs-bad-review-summary-item {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.cs-bad-review-summary-item span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0;
-  line-height: 1.3;
-}
-
-.cs-bad-review-summary-item strong {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-size: 18px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-bad-review-summary-item.danger {
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 24%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-danger) 7%, var(--tk-v1-bg-surface));
-}
-
-.cs-bad-review-summary-item.danger strong {
-  color: var(--tk-v1-danger);
 }
 
 /* The review list lives in a padded modal, whose body is the one vertical scroll
@@ -1240,9 +219,6 @@
   display: grid;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-surface);
 }
 
 .cs-bad-review-card-head {
@@ -1260,115 +236,10 @@
   gap: var(--tk-v1-space-2);
 }
 
-.cs-bad-review-rating-block {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  width: 54px;
-  min-height: 54px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-danger) 24%, var(--tk-v1-border-subtle));
-  border-radius: var(--tk-v1-radius-4);
-  background: color-mix(in srgb, var(--tk-v1-danger) 9%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-danger);
-}
-
-.cs-bad-review-rating-number {
-  font-size: 22px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.cs-bad-review-rating-block span:last-child {
-  margin-top: 3px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-}
-
 .cs-bad-review-card-title {
   display: grid;
   gap: 4px;
   min-width: 0;
-}
-
-.cs-bad-review-card-title strong {
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-bad-review-card-title span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-}
-
-.cs-bad-review-status {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.cs-bad-review-status.pending {
-  border-color: color-mix(in srgb, var(--tk-v1-warning) 28%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-warning) 10%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-warning);
-}
-
-.cs-bad-review-status.attached {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 24%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-accent-text);
-}
-
-.cs-bad-review-status.failed {
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 26%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-danger) 10%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-danger);
-}
-
-.cs-bad-review-status.resolved {
-  border-color: color-mix(in srgb, var(--tk-v1-success) 24%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-success) 10%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-success);
-}
-
-.cs-bad-review-status.muted {
-  color: var(--tk-v1-fg-muted);
-}
-
-.cs-bad-review-content {
-  margin: 0;
-  padding: 12px 16px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-}
-
-.cs-bad-review-content.empty {
-  border-style: dashed;
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-muted);
 }
 
 .cs-bad-review-meta-grid {
@@ -1381,32 +252,9 @@
   display: grid;
   gap: 4px;
   min-width: 0;
-  padding: 10px 12px;
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.cs-bad-review-meta-item span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.25;
-}
-
-.cs-bad-review-meta-item code {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--tk-v1-fg-secondary);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 @media (max-width: 760px) {
-  .cs-bad-review-summary,
   .cs-bad-review-meta-grid {
     grid-template-columns: 1fr;
   }
@@ -1416,44 +264,10 @@
     align-items: stretch;
   }
 
-  .cs-bad-review-status {
+  .cs-bad-review-card-actions {
     grid-column: 1 / -1;
-    justify-self: start;
+    justify-content: flex-start;
   }
-}
-
-.cs-end-session-modal {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  padding: 2px 0 12px;
-}
-
-.cs-end-session-icon {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-danger) 22%, var(--tk-v1-border-subtle));
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--tk-v1-danger) 8%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-danger);
-}
-
-.cs-end-session-copy {
-  margin: 0 0 6px;
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.cs-end-session-hint {
-  margin: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.45;
 }
 
 .cs-end-session-target {
@@ -1461,667 +275,10 @@
   align-items: center;
   max-width: 100%;
   gap: 8px;
-  padding: 5px 8px;
   margin-top: 10px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 70%, var(--tk-v1-bg-surface) 30%);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.cs-end-session-target code {
-  min-width: 0;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-}
-
-.cs-message-working-overlay {
-  position: absolute;
-  z-index: 8;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: color-mix(in srgb, var(--tk-v1-bg-surface) 62%, transparent);
-  backdrop-filter: blur(2px);
-}
-
-.cs-message-working-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-  width: min(360px, 88%);
-  padding: 13px 14px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 22%, var(--tk-v1-border-subtle));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--tk-v1-bg-surface) 94%, var(--tk-v1-accent) 6%);
-  box-shadow: var(--tk-v1-elevation-2);
-}
-
-.cs-message-working-card strong {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.cs-message-working-card p {
-  margin: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.cs-message-working-spinner {
-  width: 22px;
-  height: 22px;
-  border: 2px solid color-mix(in srgb, var(--tk-v1-accent) 18%, var(--tk-v1-border-subtle));
-  border-top-color: var(--tk-v1-accent);
-  border-radius: 50%;
-  animation: cs-message-working-spin 0.8s linear infinite;
-}
-
-@keyframes cs-message-working-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.cs-message-list {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px 20px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.cs-message-loading-older {
-  align-self: center;
-  padding: 4px 12px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.cs-manual-reply-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-2);
-  flex: 0 0 auto;
-  margin: 12px 16px 14px;
-}
-
-.cs-message {
-  flex: 0 0 auto;
-  max-width: min(65ch, 88%);
-  padding: 12px 16px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.cs-message.service {
-  align-self: flex-end;
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 20%, var(--tk-v1-border-subtle));
-  background: var(--tk-v1-bubble-user);
-}
-
-.cs-message.routine {
-  max-width: min(62ch, 84%);
-  padding: 10px 14px;
-  background: var(--tk-v1-bg-subtle);
-  opacity: 0.84;
-}
-
-.cs-message.rich {
-  max-width: min(360px, 76%);
-  padding: 8px;
-}
-
-.cs-message.media {
-  width: fit-content;
-  max-width: min(340px, 76%);
-  padding: 4px;
-  overflow: hidden;
-}
-
-.cs-message.media .cs-message-meta {
-  padding: 1px 3px 0;
-}
-
-.cs-message-translation {
-  display: grid;
-  gap: var(--tk-v1-space-1);
-  margin-top: var(--tk-v1-space-1);
-  padding-top: var(--tk-v1-space-1);
-  border-top: 1px dashed var(--tk-v1-border-subtle);
-  color: var(--tk-v1-fg-muted);
-}
-
-.cs-message-translation p {
-  font-size: 13px;
-}
-
-.cs-message-translation-label {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.cs-message-card-body {
-  display: grid;
-  gap: 8px;
-}
-
-.cs-message-card-title {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.cs-message-card-ids {
-  display: grid;
-  gap: 6px;
-}
-
-.cs-message-card-id {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 7px;
-  align-items: center;
-  width: 100%;
-  padding: 7px 8px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tk-v1-bg-surface) 72%, var(--tk-v1-bg-subtle) 28%);
-  color: var(--tk-v1-fg-default);
-  cursor: pointer;
-  text-align: left;
-}
-
-.cs-message-card-id:hover {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 42%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
-}
-
-.cs-message-card-id span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.cs-message-card-id code {
-  overflow: hidden;
-  color: var(--tk-v1-fg-default);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-message-card-id svg {
-  color: var(--tk-v1-fg-muted);
-}
-
-.cs-message-image-link {
-  display: inline-block;
-  width: fit-content;
-  max-width: 100%;
-  overflow: hidden;
-  border-radius: 6px;
-  vertical-align: top;
-}
-
-.cs-message-media-frame {
-  display: block;
-  width: 220px;
-  height: 220px;
-  max-width: min(320px, 100%);
-  min-width: 96px;
-  min-height: 96px;
-  overflow: hidden;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 70%, var(--tk-v1-bg-surface) 30%);
-  line-height: 0;
-}
-
-.cs-message-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.cs-message-video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--tk-v1-bg-subtle);
-}
-
-.cs-message.system {
-  align-self: center;
-  max-width: min(560px, 86%);
-  padding: 6px 10px;
-  border-color: color-mix(in srgb, var(--tk-v1-border-subtle) 70%, transparent);
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 86%, var(--tk-v1-bg-surface) 14%);
-  color: var(--tk-v1-fg-muted);
-  text-align: center;
-}
-
-.cs-message.summary {
-  width: min(65ch, 88%);
-  max-width: min(65ch, 88%);
-  padding: 12px 16px;
-  border-color: color-mix(in srgb, var(--tk-v1-ai-teal) 24%, var(--tk-v1-border-subtle));
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bubble-assistant);
-  color: var(--tk-v1-fg-default);
-  text-align: left;
-}
-
-.cs-summary-message-title,
-.cs-summary-message-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: var(--tk-v1-ai-teal);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.cs-summary-message-title {
-  margin-bottom: 8px;
-}
-
-.cs-summary-message-title small {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.cs-summary-message-foot {
-  justify-content: flex-start;
-  margin-top: 8px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.cs-message-meta {
-  margin-bottom: 6px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.cs-message p {
-  margin: 0;
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.cs-message.routine p {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.cs-message.system p {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.cs-message.summary p {
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-.cs-summary-markdown {
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.cs-summary-markdown p {
-  margin: 0 0 7px;
-}
-
-.cs-summary-markdown p:last-child {
-  margin-bottom: 0;
-}
-
-.cs-summary-markdown ul,
-.cs-summary-markdown ol {
-  margin: 4px 0 8px;
-  padding-left: 18px;
-}
-
-.cs-summary-markdown li {
-  margin-bottom: 2px;
-}
-
-.cs-summary-markdown h1,
-.cs-summary-markdown h2,
-.cs-summary-markdown h3 {
-  margin: 10px 0 4px;
-  font-weight: 600;
-  line-height: 1.28;
-}
-
-.cs-summary-markdown h1 {
-  font-size: 1.18em;
-}
-
-.cs-summary-markdown h2 {
-  font-size: 1.1em;
-}
-
-.cs-summary-markdown h3 {
-  font-size: 1.04em;
-}
-
-.cs-summary-markdown blockquote {
-  margin: 6px 0;
-  padding: 4px 10px;
-  border-left: 3px solid color-mix(in srgb, var(--tk-v1-signal) 45%, var(--tk-v1-border-default));
-  color: var(--tk-v1-fg-muted);
-}
-
-.cs-summary-markdown pre {
-  position: relative;
-  max-width: 100%;
-  margin: 6px 0;
-  padding: 9px 11px;
-  overflow-x: auto;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 6px;
-  background: var(--tk-v1-bg-subtle);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.cs-summary-markdown code {
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: var(--tk-v1-bg-subtle);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-}
-
-.cs-summary-markdown pre code {
-  padding: 0;
-  background: transparent;
-}
-
-.cs-summary-markdown table {
-  width: 100%;
-  margin: 7px 0;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.cs-summary-markdown th,
-.cs-summary-markdown td {
-  padding: 4px 6px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  text-align: left;
-  vertical-align: top;
-}
-
-.cs-summary-markdown th {
-  background: var(--tk-v1-bg-subtle);
-  font-weight: 600;
-}
-
-.cs-summary-markdown a {
-  color: var(--tk-v1-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-/* Nothing selected: the empty state sits in the middle of the whole detail pane. */
-.cs-conversation-detail-empty {
-  grid-row: 1 / -1;
-  place-self: center;
-}
-
-.cs-meta-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 190px;
-  min-height: 30px;
-  padding: 5px 8px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-muted);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition:
-    border-color var(--tk-v1-fast),
-    color var(--tk-v1-fast),
-    background var(--tk-v1-fast);
-}
-
-.cs-meta-copy:hover {
-  border-color: var(--tk-v1-accent);
-  color: var(--tk-v1-accent);
-  background: var(--tk-v1-bg-surface);
-}
-
-/* The label never breaks one character per line; the id gives way with an ellipsis instead. */
-.cs-meta-copy > span {
-  flex: none;
-  white-space: nowrap;
-}
-
-.cs-meta-copy code {
-  min-width: 0;
-  overflow: hidden;
-  color: inherit;
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cs-meta-copy-copied {
-  border-color: var(--tk-v1-success);
-  color: var(--tk-v1-success);
-  background: color-mix(in srgb, var(--tk-v1-success) 8%, var(--tk-v1-bg-surface));
-}
-
-/* The hand-off reason and context keep the line breaks the AI wrote. */
-.cs-escalation-text {
-  margin: 0;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.cs-order-logistics-head {
-  margin-bottom: var(--tk-v1-space-2);
-}
-
-.cs-order-logistics-head .cs-order-recipient-field {
-  grid-template-columns: minmax(68px, max-content) minmax(0, 1fr) 18px;
-}
-
-.cs-order-logistics-head .cs-order-recipient-field:not(.copyable) {
-  grid-template-columns: minmax(68px, max-content) minmax(0, 1fr);
-}
-
-.cs-order-inline-error {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--tk-v1-space-2);
-  color: var(--tk-v1-danger);
-  font-size: 13px;
-}
-
-.cs-order-timeline {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  gap: var(--tk-v1-space-2);
-  list-style: none;
-}
-
-.cs-order-timeline li {
-  display: grid;
-  grid-template-columns: minmax(84px, max-content) minmax(0, 1fr);
-  gap: var(--tk-v1-space-2);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.cs-order-timeline time {
-  color: var(--tk-v1-fg-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.cs-order-timeline li > span {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-  color: var(--tk-v1-fg-default);
-  overflow-wrap: anywhere;
-}
-
-.cs-order-timeline-line {
-  color: var(--tk-v1-fg-muted);
-}
-
-.cs-order-evidence {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tk-v1-space-1);
-  margin-top: var(--tk-v1-space-1);
-}
-
-.cs-order-evidence-thumb,
-.cs-order-evidence-placeholder {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 6px;
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-muted);
-  cursor: pointer;
-  line-height: 0;
-}
-
-.cs-order-evidence-placeholder {
-  cursor: default;
-  font-size: 14px;
-  line-height: 1;
-}
-
-.cs-order-evidence-thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.cs-order-evidence-play {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-  line-height: 1;
-}
-
-.cs-order-evidence-duration {
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  padding: 0 var(--tk-v1-space-1);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--tk-v1-bg-surface) 80%, transparent);
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  line-height: 14px;
-}
-
-.cs-order-evidence-player {
-  display: block;
-  width: 100%;
-  max-height: 70vh;
-  border-radius: 6px;
-  background: var(--tk-v1-bg-subtle);
-}
-
-.cs-order-return-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tk-v1-space-1) var(--tk-v1-space-3);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.cs-order-history-toggle {
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--tk-v1-accent);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
 }
 
 @media (max-width: 960px) {
-  .cs-conversation-shell {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .cs-conversation-resizer {
-    display: none;
-  }
-
-  .cs-conversation-list {
-    max-height: 420px;
-  }
-
   .cs-conversation-detail-head {
     align-items: stretch;
     flex-direction: column;

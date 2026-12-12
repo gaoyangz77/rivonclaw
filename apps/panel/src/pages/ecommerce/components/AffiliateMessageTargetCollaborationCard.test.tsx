@@ -95,15 +95,14 @@ it("renders the existing collaboration/product card and invitation details with 
   expect(within(card).getByText("定邀卡片").tagName).toBe("STRONG");
   expect(within(card).getByText("October invitation")).toBeTruthy();
   expect(card.querySelector(".affiliate-card-section-primary")).toBeNull();
-  const disclosure = document.querySelector<HTMLDetailsElement>(
-    ".affiliate-message-target-config",
-  )!;
-  expect(disclosure.open).toBe(false);
-  fireEvent.click(within(disclosure).getByText("当前配置"));
-  expect(disclosure.open).toBe(true);
+  const disclosure = document.querySelector<HTMLElement>(".affiliate-message-target-config")!;
+  const trigger = within(disclosure).getByRole("button", { name: "当前配置" });
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(trigger);
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
   expect(screen.getByText("We would love to work with you")).toBeTruthy();
-  fireEvent.click(within(disclosure).getByText("当前配置"));
-  expect(disclosure.open).toBe(false);
+  fireEvent.click(trigger);
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
   const collabCard = document.querySelector<HTMLElement>(".affiliate-collaboration-card")!;
   expect(collabCard).toBeTruthy();
   expect(collabCard.getAttribute("role")).toBeNull();

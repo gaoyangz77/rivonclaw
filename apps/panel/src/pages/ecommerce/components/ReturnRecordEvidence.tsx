@@ -3,7 +3,12 @@ import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import type { GQL } from "@rivonclaw/core";
-import { TkModal as Modal } from "../../../components/design-system/index.js";
+import {
+  TkMediaThumb,
+  TkModal as Modal,
+  TkText,
+  tkMediaPlayerClass,
+} from "../../../components/design-system/index.js";
 import { usePrivacyMode } from "../../../components/design-system/Privacy.js";
 
 type EvidenceImage = Pick<GQL.EcomImage, "url" | "width" | "height">;
@@ -22,9 +27,9 @@ function formatDuration(durationMillis: number | null | undefined): string | nul
 
 function Placeholder({ label }: { label: string }) {
   return (
-    <span className="cs-order-evidence-placeholder" role="img" aria-label={label}>
+    <TkMediaThumb placeholder role="img" aria-label={label}>
       <span aria-hidden="true">?</span>
-    </span>
+    </TkMediaThumb>
   );
 }
 
@@ -40,20 +45,14 @@ const EvidenceImageThumb = observer(function EvidenceImageThumb({
   const unavailable = useUnavailableLabel();
   if (!image.url || failed || privacyMode) return <Placeholder label={unavailable} />;
   return (
-    <a
-      className="cs-order-evidence-thumb"
-      href={image.url}
-      rel="noreferrer"
-      target="_blank"
-      aria-label={label}
-    >
+    <TkMediaThumb as="a" href={image.url} rel="noreferrer" target="_blank" aria-label={label}>
       <img
         alt={label}
         loading="lazy"
         onError={() => setFailed(true)}
         src={resolveWebMediaSrc(image.url)}
       />
-    </a>
+    </TkMediaThumb>
   );
 });
 
@@ -74,9 +73,11 @@ const EvidenceVideoThumb = observer(function EvidenceVideoThumb({
   if (!video.url || privacyMode) return <Placeholder label={unavailable} />;
   return (
     <>
-      <button
-        className="cs-order-evidence-thumb"
+      <TkMediaThumb
+        as="button"
         type="button"
+        play
+        duration={duration ?? undefined}
         aria-label={duration ? `${label} (${duration})` : label}
         onClick={() => {
           setPlaybackFailed(false);
@@ -91,11 +92,7 @@ const EvidenceVideoThumb = observer(function EvidenceVideoThumb({
             src={resolveWebMediaSrc(video.coverUrl)}
           />
         )}
-        <span className="cs-order-evidence-play" aria-hidden="true">
-          &#9654;
-        </span>
-        {duration && <span className="cs-order-evidence-duration">{duration}</span>}
-      </button>
+      </TkMediaThumb>
       <Modal
         isOpen={playerOpen}
         onClose={() => setPlayerOpen(false)}
@@ -104,10 +101,12 @@ const EvidenceVideoThumb = observer(function EvidenceVideoThumb({
         size="sm"
       >
         {playbackFailed ? (
-          <p className="cs-order-empty">{unavailable}</p>
+          <TkText as="p" tone="muted" size="supporting">
+            {unavailable}
+          </TkText>
         ) : (
           <video
-            className="cs-order-evidence-player"
+            className={tkMediaPlayerClass}
             controls
             playsInline
             poster={video.coverUrl ?? undefined}

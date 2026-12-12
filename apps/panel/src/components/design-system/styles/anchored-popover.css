@@ -1,0 +1,202 @@
+/* CSS ownership: Design System anchored popover (TkAnchoredPopover and its parts; README 6.70).
+ * The trigger carries the anchor name and the wrapper scopes it, so several popovers share one
+ * name without meeting each other. The wrapper must stay unpositioned: the layer's `bottom`
+ * resolves against the pane, and a positioned wrapper would become its containing block. */
+
+.tk-v1-anchored {
+  anchor-scope: --tk-v1-anchored-trigger;
+}
+
+.tk-v1-anchored-trigger {
+  display: inline-flex;
+  anchor-name: --tk-v1-anchored-trigger;
+}
+
+.tk-v1-anchored-layer {
+  position: absolute;
+  position-anchor: --tk-v1-anchored-trigger;
+  top: calc(anchor(bottom) + var(--tk-v1-space-2));
+  right: anchor(right);
+  bottom: var(--tk-v1-space-2);
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100% - 40px));
+  max-width: calc(100% - 40px);
+  pointer-events: none;
+}
+
+.tk-v1-anchored-layer[data-width="sm"] {
+  width: min(300px, calc(100% - 40px));
+}
+
+.tk-v1-anchored-layer[data-width="lg"] {
+  width: min(640px, calc(100% - 40px));
+}
+
+.tk-v1-anchored-layer[hidden] {
+  display: none;
+}
+
+.tk-v1-anchored-card {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  min-height: 0;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-3);
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateY(-3px);
+  transition:
+    opacity var(--tk-v1-fast),
+    transform var(--tk-v1-fast);
+}
+
+.tk-v1-anchored[data-open="true"] .tk-v1-anchored-card {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* The trigger shows it is open. */
+.tk-v1-anchored[data-open="true"] .tk-v1-anchored-trigger > .tk-v1-button {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 40%, var(--tk-v1-border-default));
+  background: color-mix(in srgb, var(--tk-v1-accent) 6%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-anchored-head {
+  display: flex;
+  flex: none;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-anchored-head > span {
+  min-width: 0;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+}
+
+.tk-v1-anchored-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tk-v1-anchored-bar {
+  flex: none;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-anchored-note {
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-anchored-state {
+  display: grid;
+  min-height: 116px;
+  place-items: center;
+  gap: 10px;
+  padding: 20px;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  text-align: center;
+}
+
+.tk-v1-anchored-state-error {
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-anchored-section {
+  padding: 12px;
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-anchored-section:last-child {
+  border-bottom: 0;
+}
+
+.tk-v1-anchored-section > h3,
+.tk-v1-anchored-section-head > h3 {
+  margin: 0 0 9px;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-control);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.tk-v1-anchored-section-head {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.tk-v1-anchored-section-head > h3 {
+  margin-bottom: 0;
+}
+
+.tk-v1-anchored-accordion + .tk-v1-anchored-accordion {
+  border-top: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-anchored-accordion-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+}
+
+.tk-v1-anchored-accordion-trigger {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2) 0;
+  border: 0;
+  background: transparent;
+  color: var(--tk-v1-fg-default);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tk-v1-anchored-accordion-trigger:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-anchored-accordion-trigger code {
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-anchored-accordion-chevron {
+  flex: none;
+  transition: transform var(--tk-v1-fast);
+}
+
+.tk-v1-anchored-accordion-trigger[aria-expanded="true"] .tk-v1-anchored-accordion-chevron {
+  transform: rotate(90deg);
+}
+
+.tk-v1-anchored-list > * + * {
+  border-top: 1px solid var(--tk-v1-border-subtle);
+}

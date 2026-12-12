@@ -1,0 +1,91 @@
+/* CSS ownership: Design System line items (TkLineItemList, TkLineItem, TkLineThumb; README 6.70). */
+
+.tk-v1-line-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-v1-line-item {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+}
+
+.tk-v1-line-thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-line-thumb-sm {
+  width: var(--tk-v1-space-8);
+  height: var(--tk-v1-space-8);
+}
+
+.tk-v1-line-thumb-md {
+  width: 42px;
+  height: 42px;
+}
+
+.tk-v1-line-thumb-lg {
+  width: var(--tk-v1-space-12);
+  height: var(--tk-v1-space-12);
+}
+
+.tk-v1-line-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-v1-line-item-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+}
+
+.tk-v1-line-item-body > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-line-item-body > small,
+.tk-v1-line-item-body > span {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-line-item-trailing {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: var(--tk-v1-type-supporting);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tk-v1-line-item-trailing small {
+  color: var(--tk-v1-fg-muted);
+}

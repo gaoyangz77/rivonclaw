@@ -70,3 +70,88 @@ export function TkDisclosure({
     </div>
   );
 }
+
+export interface TkDisclosureTriggerProps {
+  expanded: boolean;
+  onToggle: () => void;
+  /** The trigger's text, worded by the caller. */
+  label: string;
+  /** The id of the region the trigger opens, when it has one. */
+  controls?: string;
+  className?: string;
+}
+
+/**
+ * Only the button of `TkDisclosure` (README 6.33): a chevron that turns and a label. For a place
+ * where the content it opens is laid out somewhere else (a section whose head holds the trigger and
+ * whose body holds what opens).
+ */
+export function TkDisclosureTrigger({
+  expanded,
+  onToggle,
+  label,
+  controls,
+  className,
+}: TkDisclosureTriggerProps) {
+  return (
+    <button
+      type="button"
+      className={cx("tk-v1-disclosure-trigger", className)}
+      aria-expanded={expanded}
+      aria-controls={controls}
+      onClick={onToggle}
+    >
+      <ChevronRight size={14} className="tk-v1-disclosure-chevron" aria-hidden="true" />
+      <span>{label}</span>
+    </button>
+  );
+}
+
+export interface TkDisclosureCardProps {
+  expanded: boolean;
+  onToggle: () => void;
+  /** What the card is about, one line. */
+  title: ReactNode;
+  /** A status badge after the title. */
+  badge?: ReactNode;
+  /** A figure that matters at a glance (a refund amount). */
+  figure?: ReactNode;
+  /** The quiet text at the end of the summary: a time, a count. */
+  meta?: ReactNode;
+  className?: string;
+  /** The details; shown while expanded. */
+  children: ReactNode;
+}
+
+/**
+ * A bordered card whose one-line summary opens its details (README 6.33): a return or a
+ * cancellation in a list of them. The whole summary is the button; open one or several.
+ */
+export function TkDisclosureCard({
+  expanded,
+  onToggle,
+  title,
+  badge,
+  figure,
+  meta,
+  className,
+  children,
+}: TkDisclosureCardProps) {
+  return (
+    <article className={cx("tk-v1-disclosure-card", className)}>
+      <button
+        type="button"
+        className="tk-v1-disclosure-card-summary"
+        aria-expanded={expanded}
+        onClick={onToggle}
+      >
+        <ChevronRight size={12} className="tk-v1-disclosure-chevron" aria-hidden="true" />
+        <strong>{title}</strong>
+        {badge}
+        {figure ? <span className="tk-v1-disclosure-card-figure">{figure}</span> : null}
+        {meta ? <time className="tk-v1-disclosure-card-meta">{meta}</time> : null}
+      </button>
+      {expanded ? <div className="tk-v1-disclosure-card-body">{children}</div> : null}
+    </article>
+  );
+}

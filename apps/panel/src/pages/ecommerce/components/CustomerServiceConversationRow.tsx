@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkBadge, TkPrivate } from "../../../components/design-system/index.js";
+import { TkBadge, TkInboxRow, TkInboxRowButton, TkPrivate } from "../../../components/design-system/index.js";
 import type { ShopDisplayLabel } from "../../../lib/shop-display.js";
 import { conversationPreviewText } from "./conversation-preview.js";
 
@@ -33,47 +33,36 @@ export function CustomerServiceConversationRow({
 }) {
   const { t } = useTranslation();
   return (
-    <div className={active ? "cs-conversation-row active" : "cs-conversation-row"}>
-      <button
-        className="cs-conversation-row-select"
-        type="button"
-        aria-pressed={active}
-        onClick={onSelect}
-      >
-        <span className="cs-conversation-meta">
-          <TkPrivate as="span" sensitive={shopLabel.sensitive} title={shopLabel.text}>
-            {shopLabel.text}
-          </TkPrivate>
-          <time
-            className="cs-conversation-time"
-            dateTime={
-              typeof item.latestMessageTime === "number" && Number.isFinite(item.latestMessageTime)
-                ? new Date(item.latestMessageTime * 1000).toISOString()
-                : undefined
-            }
-          >
-            {timeLabel}
-          </time>
-        </span>
-        <span className="cs-conversation-row-head">
-          <strong title={buyerName}>{buyerName}</strong>
-        </span>
-        <span className="cs-conversation-preview">
-          {conversationPreviewText(item.latestMessageType, item.latestMessagePreview, t)}
-        </span>
-      </button>
-      <span className="cs-conversation-badges">
-        {item.openEscalationCount > 0 && <EscalationStateBadge conversation={item} />}
-        <BadReviewBadge conversation={item} onClick={onOpenBadReviews} />
-        <AfterSaleBadge conversation={item} onClick={onOpenAfterSales} />
-        {/* Only a conversation still waiting for a reply is marked; handled is the normal state. */}
-        {item.status === GQL.CustomerServiceConversationStatus.Pending && (
-          <TkBadge tone="danger">
-            {t("ecommerce.customerServiceWorkspace.conversationStatusPending")}
-          </TkBadge>
-        )}
-      </span>
-    </div>
+    <TkInboxRow
+      active={active}
+      onSelect={onSelect}
+      meta={
+        <TkPrivate as="span" sensitive={shopLabel.sensitive} title={shopLabel.text}>
+          {shopLabel.text}
+        </TkPrivate>
+      }
+      time={timeLabel}
+      dateTime={
+        typeof item.latestMessageTime === "number" && Number.isFinite(item.latestMessageTime)
+          ? new Date(item.latestMessageTime * 1000).toISOString()
+          : undefined
+      }
+      title={buyerName}
+      preview={conversationPreviewText(item.latestMessageType, item.latestMessagePreview, t)}
+      badges={
+        <>
+          {item.openEscalationCount > 0 && <EscalationStateBadge conversation={item} />}
+          <BadReviewBadge conversation={item} onClick={onOpenBadReviews} />
+          <AfterSaleBadge conversation={item} onClick={onOpenAfterSales} />
+          {/* Only a conversation still waiting for a reply is marked; handled is the normal state. */}
+          {item.status === GQL.CustomerServiceConversationStatus.Pending && (
+            <TkBadge tone="danger">
+              {t("ecommerce.customerServiceWorkspace.conversationStatusPending")}
+            </TkBadge>
+          )}
+        </>
+      }
+    />
   );
 }
 
@@ -104,41 +93,27 @@ export function CustomerServiceOrderDraftRow({
 }) {
   const { t } = useTranslation();
   return (
-    <button
-      className={
-        active
-          ? "cs-conversation-row cs-conversation-row-draft active"
-          : "cs-conversation-row cs-conversation-row-draft"
-      }
-      type="button"
-      aria-busy={pending}
-      onClick={onSelect}
-    >
-      <span className="cs-conversation-meta">
+    <TkInboxRowButton
+      active={active}
+      busy={pending}
+      onSelect={onSelect}
+      meta={
         <TkPrivate as="span" sensitive={shopLabel.sensitive} title={shopLabel.text}>
           {shopLabel.text}
         </TkPrivate>
-        <time className="cs-conversation-time">{timeLabel}</time>
-      </span>
-      <span className="cs-conversation-row-head">
-        <strong title={orderId}>{orderId}</strong>
-        <span className="cs-conversation-badges">
-          {statusLabel && <TkBadge tone="info">{statusLabel}</TkBadge>}
-        </span>
-      </span>
-      <span className="cs-conversation-preview">
-        {pending
+      }
+      time={timeLabel}
+      title={orderId}
+      titleBadges={statusLabel ? <TkBadge tone="info">{statusLabel}</TkBadge> : undefined}
+      preview={
+        pending
           ? t("common.loading")
           : [t("ecommerce.customerServiceWorkspace.noMessagesYet"), amountLabel]
               .filter(Boolean)
-              .join(" · ")}
-      </span>
-      {error && (
-        <span className="form-error" role="alert">
-          {error}
-        </span>
-      )}
-    </button>
+              .join(" · ")
+      }
+      error={error}
+    />
   );
 }
 
@@ -154,19 +129,12 @@ export function EscalationStateBadge({
   const { t } = useTranslation();
   if (!(conversation.openEscalationCount > 0)) return null;
   const label = t("ecommerce.customerServiceWorkspace.escalationBadge");
-  if (!onClick) {
-    return (
-      <span className="tk-v1-badge tk-v1-badge-warning cs-open-escalation-badge">{label}</span>
-    );
-  }
-  const className =
-    variant === "detail"
-      ? "tk-v1-badge tk-v1-badge-warning tk-v1-badge-action cs-open-escalation-badge cs-open-escalation-button cs-open-escalation-button-detail"
-      : "tk-v1-badge tk-v1-badge-warning tk-v1-badge-action cs-open-escalation-badge cs-open-escalation-button";
+  if (!onClick) return <TkBadge tone="warning">{label}</TkBadge>;
   return (
-    <button
-      className={className}
-      type="button"
+    <TkBadge
+      tone="warning"
+      size={variant === "detail" ? "lg" : "md"}
+      aside={variant === "detail" ? t("ecommerce.customerServiceWorkspace.viewEscalationDetails") : undefined}
       aria-label={t("ecommerce.customerServiceWorkspace.openEscalationDetails")}
       title={t("ecommerce.customerServiceWorkspace.openEscalationDetails")}
       onClick={(event) => {
@@ -175,12 +143,7 @@ export function EscalationStateBadge({
       }}
     >
       {label}
-      {variant === "detail" && (
-        <span className="cs-open-escalation-action-label">
-          {t("ecommerce.customerServiceWorkspace.viewEscalationDetails")}
-        </span>
-      )}
-    </button>
+    </TkBadge>
   );
 }
 
@@ -196,14 +159,11 @@ export function BadReviewBadge({
   const { t } = useTranslation();
   const count = conversation.recentBadReviews?.length ?? 0;
   if (count <= 0) return null;
-  const className =
-    variant === "detail"
-      ? "tk-v1-badge tk-v1-badge-danger tk-v1-badge-action cs-bad-review-badge cs-bad-review-button cs-bad-review-button-detail"
-      : "tk-v1-badge tk-v1-badge-danger tk-v1-badge-action cs-bad-review-badge cs-bad-review-button";
   return (
-    <button
-      className={className}
-      type="button"
+    <TkBadge
+      tone="danger"
+      size={variant === "detail" ? "lg" : "md"}
+      count={variant === "detail" && count > 1 ? count : undefined}
       aria-label={t("ecommerce.customerServiceWorkspace.openBadReviewDetails")}
       title={t("ecommerce.customerServiceWorkspace.openBadReviewDetails")}
       onClick={(event) => {
@@ -212,8 +172,7 @@ export function BadReviewBadge({
       }}
     >
       {t("ecommerce.customerServiceWorkspace.badReviewBadge")}
-      {variant === "detail" && count > 1 && <span className="cs-bad-review-count">{count}</span>}
-    </button>
+    </TkBadge>
   );
 }
 

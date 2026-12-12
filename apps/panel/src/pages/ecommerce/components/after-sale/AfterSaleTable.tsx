@@ -311,7 +311,7 @@ export const AfterSaleTable = observer(function AfterSaleTable({
           </TkAlert>
         </TkPanelBody>
       ) : null}
-      <TkTableFrame variant="embedded">
+      <TkTableFrame variant="embedded" nowrap>
         <table className="after-sale-table">
           <thead>
             <tr>

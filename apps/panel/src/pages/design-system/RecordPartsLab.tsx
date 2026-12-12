@@ -6,10 +6,13 @@ import {
   TkChatRefCard,
   TkChatRefStack,
   TkChatThread,
+  TkCellStack,
   TkCopyChip,
+  TkDecisionLead,
   TkImagePreview,
   TkInset,
   TkPanel,
+  TkPersonCell,
   TkProductGallery,
   TkProductSummary,
   TkProductSummaryCover,
@@ -30,7 +33,7 @@ import {
 const PICTURE =
   "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Crect width='88' height='88' fill='%23c9d6e8'/%3E%3C/svg%3E";
 
-/** Design Lab section 20: records shown inside records (README 6.64 to 6.66). */
+/** Design Lab section 20: records shown inside records (README 6.64 to 6.67). */
 export function RecordPartsLab() {
   const [selected, setSelected] = useState("front");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -43,7 +46,7 @@ export function RecordPartsLab() {
           <p>
             The parts a record page is built from: the card with its head and decision bar, the tinted
             inset, the id chip, the round avatar, the timeline, the conversation and the product
-            shown inside another record (README 6.64 to 6.66).
+            shown inside another record (README 6.64 to 6.67).
           </p>
         </div>
       </div>
@@ -149,6 +152,23 @@ export function RecordPartsLab() {
           </TkStack>
         </TkPanel>
       </div>
+
+      <TkPanel variant="subtle" padding="md">
+        <TkStack gap="md">
+          <TkDecisionLead
+            aria-label="Creator figures"
+            title="Creator performance"
+            items={[
+              { id: "followers", label: "Followers", value: "8.4万" },
+              { id: "views", label: "Average views", value: "3.1万" },
+            ]}
+          />
+          <TkPersonCell name="Maya · Morning Routine" detail="@maya.routine" />
+          <TkCellStack nowrap primary="01:00" secondary="Dec 1" />
+          <TkText tone="warning">Waiting 11 days</TkText>
+          <TkText tone="accent">Open collaboration</TkText>
+        </TkStack>
+      </TkPanel>
 
       {previewOpen ? (
         <TkImagePreview onClose={() => setPreviewOpen(false)} label="Product picture" closeLabel="Close">

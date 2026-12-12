@@ -3,7 +3,12 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { cloudRestPath } from "@rivonclaw/core/api-contract";
 import { getHost } from "../../../host/index.js";
-import { TkButton, TkPrivate, usePrivacyMode } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkPrivate,
+  tkMediaFitClass,
+  usePrivacyMode,
+} from "../../../components/design-system/index.js";
 import { MediaPreview } from "../../../components/media/MediaGallery.js";
 
 /** Formats the browser draws itself; anything else (HTML, SVG) is never embedded in the application document. */
@@ -104,10 +109,10 @@ export function AffiliateMessageAttachmentCard({
             }}
           >
             {preview.kind === "image" ? (
-              <img className="affiliate-message-image-preview" src={preview.url} alt={typeLabel} />
+              <img className={`${tkMediaFitClass} affiliate-message-image-preview`} src={preview.url} alt={typeLabel} />
             ) : (
               <video
-                className="affiliate-message-image-preview"
+                className={`${tkMediaFitClass} affiliate-message-image-preview`}
                 src={preview.url}
                 aria-label={typeLabel}
                 muted

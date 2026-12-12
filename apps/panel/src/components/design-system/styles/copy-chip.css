@@ -54,3 +54,34 @@
 .tk-v1-copy-chip-accent {
   color: color-mix(in srgb, var(--tk-v1-accent) 82%, var(--tk-v1-fg-secondary));
 }
+
+/* An id as text: mono, no pill, the icon after it (a table cell, a line of a record). */
+.tk-v1-copy-chip-plain {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--tk-v1-font-mono);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-copy-chip-plain:hover {
+  background: none;
+  color: inherit;
+}
+
+.tk-v1-copy-chip-plain > svg {
+  color: var(--tk-v1-fg-muted);
+  opacity: 0.72;
+}
+
+.tk-v1-copy-chip-plain:hover > svg,
+.tk-v1-copy-chip-plain:focus-visible > svg {
+  opacity: 1;
+}
+
+.tk-v1-copy-chip-plain:hover > span {
+  text-decoration: underline dotted;
+}

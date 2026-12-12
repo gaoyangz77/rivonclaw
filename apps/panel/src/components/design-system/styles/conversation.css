@@ -1,0 +1,277 @@
+/* CSS ownership: Design System AI chat parts (TkAiBubble, TkProse, TkCodeBlock, TkStatusDot,
+   TkFileRow, TkEmbedFrame; README 6.67). */
+
+.tk-v1-ai-bubble {
+  max-width: min(75%, 720px);
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-ai-bubble-user {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 20%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-bubble-user);
+}
+
+.tk-v1-ai-bubble-assistant {
+  border-color: color-mix(in srgb, var(--tk-v1-ai-teal) 18%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-bubble-assistant);
+}
+
+[data-theme="dark"] .tk-v1-ai-bubble-user,
+[data-tk-v1-theme="dark"] .tk-v1-ai-bubble-user {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 32%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 18%, var(--tk-v1-bg-surface));
+}
+
+[data-theme="dark"] .tk-v1-ai-bubble-assistant,
+[data-tk-v1-theme="dark"] .tk-v1-ai-bubble-assistant {
+  border-color: color-mix(in srgb, var(--tk-v1-signal) 24%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-signal) 12%, var(--tk-v1-bg-surface));
+}
+
+/* Prose: rendered Markdown. */
+
+.tk-v1-prose {
+  line-height: 1.6;
+}
+
+.tk-v1-prose p {
+  margin: 0 0 var(--tk-v1-space-2);
+}
+
+.tk-v1-prose > :last-child {
+  margin-bottom: 0;
+}
+
+.tk-v1-prose ul,
+.tk-v1-prose ol {
+  margin: var(--tk-v1-space-1) 0 var(--tk-v1-space-2);
+  padding-left: var(--tk-v1-space-5);
+}
+
+.tk-v1-prose pre {
+  max-width: 100%;
+  margin: var(--tk-v1-space-2) 0;
+  padding: var(--tk-v1-space-3);
+  overflow-x: auto;
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+  font-family: var(--tk-v1-font-mono);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-prose code {
+  padding: 1px var(--tk-v1-space-1);
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-bg-subtle);
+  font-family: var(--tk-v1-font-mono);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.tk-v1-prose table {
+  margin: var(--tk-v1-space-2) 0;
+  border-collapse: collapse;
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-prose th,
+.tk-v1-prose td {
+  padding: var(--tk-v1-space-1) var(--tk-v1-space-2);
+  border: 1px solid var(--tk-v1-border-default);
+  text-align: left;
+}
+
+.tk-v1-prose blockquote {
+  margin: var(--tk-v1-space-2) 0;
+  padding-left: var(--tk-v1-space-3);
+  border-left: 3px solid var(--tk-v1-border-strong);
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-prose a {
+  color: var(--tk-v1-accent-text);
+}
+
+.tk-v1-prose img {
+  max-width: 100%;
+}
+
+.tk-v1-prose-streaming > :last-child::after {
+  display: inline-block;
+  width: 7px;
+  height: 14px;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--tk-v1-fg-muted);
+  content: "";
+  animation: tk-v1-prose-caret 1s steps(2) infinite;
+}
+
+@keyframes tk-v1-prose-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Code block with a copy button. */
+
+.tk-v1-code-block {
+  position: relative;
+}
+
+.tk-v1-code-block-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-secondary);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--tk-v1-fast),
+    background-color var(--tk-v1-fast);
+}
+
+.tk-v1-code-block:hover .tk-v1-code-block-copy {
+  opacity: 0.7;
+}
+
+.tk-v1-code-block .tk-v1-code-block-copy:hover,
+.tk-v1-code-block .tk-v1-code-block-copy:focus-visible {
+  background: var(--tk-v1-bg-subtle);
+  opacity: 1;
+}
+
+.tk-v1-code-block-copy:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-code-block-copy-done {
+  color: var(--tk-v1-success);
+}
+
+/* Status dot. */
+
+.tk-v1-status-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-status-dot-success {
+  background: var(--tk-v1-success);
+}
+
+.tk-v1-status-dot-danger {
+  background: var(--tk-v1-danger);
+}
+
+.tk-v1-status-dot-accent {
+  background: var(--tk-v1-accent);
+}
+
+/* File row. */
+
+.tk-v1-file-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  border: 1px solid var(--tk-v1-border-default);
+}
+
+.tk-v1-file-row-card {
+  max-width: min(100%, 560px);
+  flex-wrap: wrap;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-raised);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-file-row-chip {
+  padding: var(--tk-v1-space-1) var(--tk-v1-space-2);
+  border-radius: var(--tk-v1-radius-4);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-file-row-tile {
+  max-width: 100%;
+  padding: var(--tk-v1-space-2);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-file-row-danger {
+  border-color: var(--tk-v1-danger);
+}
+
+.tk-v1-file-row-name {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-file-row-meta {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-file-row-caption {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-file-row-actions {
+  display: inline-flex;
+  gap: var(--tk-v1-space-1);
+}
+
+.tk-v1-file-row :is(img, video) {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-bg-raised);
+  object-fit: contain;
+}
+
+/* Embedded document. */
+
+.tk-v1-embed-frame {
+  width: 100%;
+  height: 65vh;
+  border: 0;
+}

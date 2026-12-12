@@ -47,6 +47,7 @@
 }
 
 .tk-v1-chat-message-text {
+  overflow-wrap: break-word;
   color: var(--tk-v1-fg-default);
   font-size: var(--tk-v1-type-body);
   line-height: 1.55;
@@ -147,4 +148,142 @@
 .tk-v1-chat-thread:focus-visible {
   outline: 2px solid var(--tk-v1-accent);
   outline-offset: -2px;
+}
+
+/* A conversation inside a framed panel: the panel owns the frame, the thread only scrolls. */
+.tk-v1-chat-thread-bare {
+  flex: 1;
+  min-height: 0;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-4) var(--tk-v1-space-5);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overscroll-behavior: contain;
+}
+
+.tk-v1-chat-message-fit-content,
+.tk-v1-chat-message-fit-card,
+.tk-v1-chat-message-fit-media,
+.tk-v1-chat-message-note {
+  flex: 0 0 auto;
+}
+
+.tk-v1-chat-message-fit-content {
+  width: auto;
+  max-width: min(65ch, 88%);
+}
+
+.tk-v1-chat-message-fit-content .tk-v1-chat-message-meta,
+.tk-v1-chat-message-fit-card .tk-v1-chat-message-meta,
+.tk-v1-chat-message-fit-media .tk-v1-chat-message-meta,
+.tk-v1-chat-message-routine .tk-v1-chat-message-meta {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+
+.tk-v1-chat-message-fit-content.tk-v1-chat-message-start {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-chat-message-fit-card {
+  width: auto;
+  max-width: min(360px, 76%);
+  padding: 8px;
+}
+
+.tk-v1-chat-message-fit-media {
+  width: fit-content;
+  max-width: min(340px, 76%);
+  padding: 4px;
+  overflow: hidden;
+}
+
+.tk-v1-chat-message-fit-media .tk-v1-chat-message-meta {
+  padding: 1px 3px 0;
+}
+
+.tk-v1-chat-message-routine {
+  width: auto;
+  max-width: min(62ch, 84%);
+  padding: 10px 14px;
+  background: var(--tk-v1-bg-subtle);
+  opacity: 0.84;
+}
+
+.tk-v1-chat-message-routine .tk-v1-chat-message-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.tk-v1-chat-message-note {
+  width: auto;
+  max-width: min(560px, 86%);
+  padding: 6px 10px;
+  border-color: color-mix(in srgb, var(--tk-v1-border-subtle) 70%, transparent);
+  border-radius: var(--tk-v1-radius-full);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 86%, var(--tk-v1-bg-surface) 14%);
+  color: var(--tk-v1-fg-muted);
+  text-align: center;
+}
+
+.tk-v1-chat-message-note .tk-v1-chat-message-text {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.4;
+}
+
+.tk-v1-chat-message-summary {
+  width: min(65ch, 88%);
+  max-width: min(65ch, 88%);
+  border-color: color-mix(in srgb, var(--tk-v1-ai-teal) 24%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-bubble-assistant);
+  text-align: left;
+}
+
+.tk-v1-chat-message-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: var(--tk-v1-space-2);
+  color: var(--tk-v1-ai-teal);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+}
+
+.tk-v1-chat-message-heading small {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tk-v1-chat-message-foot {
+  margin-top: var(--tk-v1-space-2);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-chat-translation {
+  display: grid;
+  gap: var(--tk-v1-space-1);
+  margin-top: var(--tk-v1-space-1);
+  padding-top: var(--tk-v1-space-1);
+  border-top: 1px dashed var(--tk-v1-border-subtle);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.tk-v1-chat-translation-label {
+  font-weight: 600;
+  line-height: 1.2;
 }

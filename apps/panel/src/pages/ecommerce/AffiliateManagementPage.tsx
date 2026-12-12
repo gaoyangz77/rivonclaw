@@ -100,6 +100,7 @@ import {
   TkPanelBody,
   TkPanelFooter,
   TkPanelHeader,
+  TkPersonCell,
   TkPrivate,
   TkProgress,
   TkRecordCard,
@@ -146,13 +147,16 @@ import { TkModal as Modal } from "../../components/design-system/index.js";
 import {
   TK_CHART_TONE,
   TkBarRow,
+  TkCellStack,
   TkChartHistogram,
   TkChartLegend,
   TkDecisionBundle,
   TkDecisionCell,
   TkDecisionFacts,
+  TkDecisionLead,
   TkDecisionReason,
   TkDecisionRow,
+  TkDisclosure,
   TkFigureBadge,
   TkIconTile,
   TkSelectableList,
@@ -1725,7 +1729,7 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
 
   return (
     <AffiliatePageFrame
-      className={`affiliate-workbench tk-v1-workbench affiliate-${kind.toLowerCase()}-workbench`}
+      className={`affiliate-workbench affiliate-workbench-queues affiliate-${kind.toLowerCase()}-workbench`}
     >
       <AffiliatePageHeader
         className="affiliate-workbench-header"
@@ -2179,36 +2183,37 @@ function AffiliateEscalationQueue({
                   onActivate={() => onOpen(item)}
                 >
                   <td>
-                    <div className="affiliate-escalation-table-creator">
-                      <CreatorAvatarImage
-                        avatarUrl={item.creatorAvatarUrl}
-                        className="affiliate-escalation-table-avatar"
-                        fallbackClassName="affiliate-escalation-table-avatar-fallback"
-                        name={creatorName}
-                      />
-                      <span>
-                        <strong title={creatorName}>{creatorName}</strong>
-                        <small>
-                          {item.businessDeveloperName ||
-                            t("ecommerce.affiliateWorkspace.escalations.unassignedBd")}
-                        </small>
-                      </span>
-                    </div>
+                    <TkPersonCell
+                      name={creatorName}
+                      detail={
+                        item.businessDeveloperName ||
+                        t("ecommerce.affiliateWorkspace.escalations.unassignedBd")
+                      }
+                      avatar={
+                        <CreatorAvatarImage
+                          avatarUrl={item.creatorAvatarUrl}
+                          round="sm"
+                          name={creatorName}
+                        />
+                      }
+                    />
                   </td>
                   <td>
-                    <div className="affiliate-escalation-table-request">
-                      <strong title={item.question}>{item.question}</strong>
-                      <span title={item.reason}>{item.reason}</span>
-                      <small>
-                        {snapshot.latestRequiredAction
+                    <TkCellStack
+                      className="affiliate-escalation-table-request"
+                      primary={<span title={item.question}>{item.question}</span>}
+                      secondary={item.reason}
+                      secondaryTitle={item.reason}
+                      tertiary={
+                        snapshot.latestRequiredAction
                           ? affiliateWorkspaceEnumLabel(
                               t,
                               "requiredActions",
                               snapshot.latestRequiredAction,
                             )
-                          : t("ecommerce.affiliateWorkspace.escalations.noAgendaPreview")}
-                      </small>
-                    </div>
+                          : t("ecommerce.affiliateWorkspace.escalations.noAgendaPreview")
+                      }
+                    />
                   </td>
                   <td className="tk-v1-table-cell-shrink">
                     <time dateTime={item.createdAt} title={waitingLabel}>
@@ -2216,7 +2221,7 @@ function AffiliateEscalationQueue({
                     </time>
                   </td>
                   <td className="tk-v1-table-cell-shrink">
-                    <div className="affiliate-escalation-table-status">
+                    <TkCluster justify="between" nowrap>
                       <TkBadge
                         dot
                         tone={affiliateEscalationNotificationTone(item.notificationStatus)}
@@ -2225,10 +2230,10 @@ function AffiliateEscalationQueue({
                           `ecommerce.affiliateWorkspace.escalations.notification.${item.notificationStatus}`,
                         )}
                       </TkBadge>
-                      <span className="affiliate-escalation-table-chevron" aria-hidden="true">
+                      <TkText tone="muted" size="lead" aria-hidden="true">
                         ›
-                      </span>
-                    </div>
+                      </TkText>
+                    </TkCluster>
                   </td>
                 </TkInteractiveTableRow>
               );
@@ -4501,7 +4506,7 @@ export function AffiliateCollaborationCard({
                     {t("ecommerce.affiliateWorkspace.conversation.targetCollaborationCardLabel")}
                   </strong>
                   {collaboration.name ? (
-                    <TkPrivate className="affiliate-chat-invitation-name">
+                    <TkPrivate className={`${tkTextClass({ tone: "muted", truncate: true })} affiliate-chat-invitation-name`}>
                       {collaboration.name}
                     </TkPrivate>
                   ) : null}
@@ -4521,7 +4526,7 @@ export function AffiliateCollaborationCard({
                     {t("ecommerce.affiliateWorkspace.conversation.targetCollaborationCardLabel")}
                   </strong>
                   {collaboration.name ? (
-                    <TkPrivate className="affiliate-chat-invitation-name">
+                    <TkPrivate className={`${tkTextClass({ tone: "muted", truncate: true })} affiliate-chat-invitation-name`}>
                       {collaboration.name}
                     </TkPrivate>
                   ) : null}
@@ -4585,6 +4590,7 @@ export function AffiliateCollaborationCard({
               allowInlineLoad={false}
               allowDetailOpen={variant !== "listing"}
               variant={compact || variant === "listing" ? "compact" : "embedded"}
+              bare={compact}
             />
           ))
         ) : (
@@ -4596,6 +4602,7 @@ export function AffiliateCollaborationCard({
             allowInlineLoad={false}
             allowDetailOpen={variant !== "listing"}
             variant={compact || variant === "listing" ? "compact" : "embedded"}
+            bare={compact}
           />
         )}
 
@@ -7118,11 +7125,13 @@ export function AffiliateMessageTargetCollaborationCard({ part, creatorRelations
       {collaboration ? <>
         <AffiliateCollaborationCard collaboration={collaboration} shopLabel={shopLabel}
           productSummaries={products} variant="embedded" compact onOpen={() => setDetailOpen(true)} />
-        <details className="affiliate-message-target-config">
-          <summary>{t("ecommerce.affiliateWorkspace.collaborationOperations.currentConfiguration")}</summary>
+        <TkDisclosure
+          className="affiliate-message-target-config"
+          label={t("ecommerce.affiliateWorkspace.collaborationOperations.currentConfiguration")}
+        >
           <AffiliateCollaborationConfigurationSnapshot collaboration={collaboration} showHeading={false} />
           {collaboration.message ? <TkText as="div" preserveBreaks className="affiliate-conversation-message-text"><TkPrivate>{collaboration.message}</TkPrivate></TkText> : null}
-        </details>
+        </TkDisclosure>
       </> : <TkChatRefCard
         tone="collaboration"
         className="affiliate-conversation-card affiliate-conversation-target-card"
@@ -7742,51 +7751,54 @@ export const AgentWorkBundleTable = observer(function AgentWorkBundleTable({
                 onActivate={() => onOpen(bundle)}
               >
                 <td className="affiliate-agent-work-table-time tk-v1-table-cell-shrink">
-                  <time dateTime={proposal.createdAt}>
-                    <strong>{formatProposalTableTime(proposal.createdAt)}</strong>
-                    <span>{formatProposalTableDate(proposal.createdAt)}</span>
-                  </time>
+                  <TkCellStack
+                    nowrap
+                    primary={
+                      <TkText as="time" numeric dateTime={proposal.createdAt}>
+                        {formatProposalTableTime(proposal.createdAt)}
+                      </TkText>
+                    }
+                    secondary={formatProposalTableDate(proposal.createdAt)}
+                  />
                 </td>
                 <td className="affiliate-agent-work-table-shop">
-                  {/* The tooltip lists every shop, so it carries the same
-                      sensitivity as the label it belongs to. */}
-                  <TkPrivate
-                    as="strong"
-                    sensitive={shopLabels.some((label) => label.sensitive)}
-                    title={shopLabels.map((label) => label.text).join(" · ")}
-                  >
-                    {primaryShopLabel.text}
-                  </TkPrivate>
-                  {additionalShopCount > 0 ? (
-                    <span>
-                      {t("ecommerce.affiliateWorkspace.agentWorkTable.moreShops", {
-                        count: additionalShopCount,
-                      })}
-                    </span>
-                  ) : null}
+                  <TkCluster gap="sm" nowrap>
+                    {/* The tooltip lists every shop, so it carries the same
+                        sensitivity as the label it belongs to. */}
+                    <TkPrivate
+                      as="strong"
+                      className={`${tkTextClass({ strong: true, truncate: true })} affiliate-agent-work-table-shop-name`}
+                      sensitive={shopLabels.some((label) => label.sensitive)}
+                      title={shopLabels.map((label) => label.text).join(" · ")}
+                    >
+                      {primaryShopLabel.text}
+                    </TkPrivate>
+                    {additionalShopCount > 0 ? (
+                      <TkText tone="muted" strong>
+                        {t("ecommerce.affiliateWorkspace.agentWorkTable.moreShops", {
+                          count: additionalShopCount,
+                        })}
+                      </TkText>
+                    ) : null}
+                  </TkCluster>
                 </td>
                 <td className="affiliate-agent-work-table-creator">
-                  <button
+                  <TkPersonCell
                     className="affiliate-agent-work-table-creator-button"
-                    type="button"
-                    title={t("ecommerce.affiliateWorkspace.openCreatorDetail")}
+                    name={creatorUsername ? `@${creatorUsername}` : creatorName}
+                    detail={creatorSecondaryName ?? undefined}
+                    openLabel={`${t("ecommerce.affiliateWorkspace.openCreatorDetail")}: ${creatorName}`}
                     disabled={proposal.viewerCanAccessCurrentCreator === false}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onOpenCreator(bundle);
-                    }}
-                  >
-                    <CreatorAvatarImage
-                      avatarUrl={proposal.creatorProfile?.avatarUrl}
-                      round="sm"
-                      className="affiliate-agent-work-table-avatar affiliate-remote-avatar-image"
-                      name={creatorName}
-                    />
-                    <span className="affiliate-agent-work-table-creator-copy">
-                      <strong>{creatorUsername ? `@${creatorUsername}` : creatorName}</strong>
-                      {creatorSecondaryName ? <small>{creatorSecondaryName}</small> : null}
-                    </span>
-                  </button>
+                    onOpen={() => onOpenCreator(bundle)}
+                    avatar={
+                      <CreatorAvatarImage
+                        avatarUrl={proposal.creatorProfile?.avatarUrl}
+                        round="sm"
+                        className="affiliate-remote-avatar-image"
+                        name={creatorName}
+                      />
+                    }
+                  />
                 </td>
                 <td className="affiliate-agent-work-table-type tk-v1-table-cell-shrink">
                   <TkBadge tone={AGENT_WORK_TYPE_BADGE_TONE[proposal.type] ?? "neutral"}>
@@ -9372,20 +9384,15 @@ function ProposalSampleCreatorMetrics({ proposal }: { proposal: GQL.ActionPropos
     },
   ];
   return (
-    <dl
-      className="affiliate-sample-decision-creator-metrics"
+    <TkDecisionLead
       aria-label={t("ecommerce.affiliateWorkspace.sampleDecisionBundle.creatorMetrics.title")}
-    >
-      <span className="affiliate-sample-decision-creator-metrics-title">
-        {t("ecommerce.affiliateWorkspace.sampleDecisionBundle.creatorMetrics.title")}
-      </span>
-      {metrics.map((metric) => (
-        <div key={metric.key}>
-          <dt>{metric.label}</dt>
-          <dd>{metric.value ?? "—"}</dd>
-        </div>
-      ))}
-    </dl>
+      title={t("ecommerce.affiliateWorkspace.sampleDecisionBundle.creatorMetrics.title")}
+      items={metrics.map((metric) => ({
+        id: metric.key,
+        label: metric.label,
+        value: metric.value ?? "—",
+      }))}
+    />
   );
 }
 
@@ -9484,9 +9491,9 @@ export const ProposalSampleDecisionBundle = observer(function ProposalSampleDeci
                       emptyTitle={productLabel}
                     />
                     {productPrice ? (
-                      <div className="affiliate-sample-decision-product-facts">
-                        <span className="affiliate-sample-decision-product-price">{productPrice}</span>
-                      </div>
+                      <TkText as="div" tone="secondary" size="supporting" strong>
+                        {productPrice}
+                      </TkText>
                     ) : null}
                   </div>
                   <TkDecisionFacts>
@@ -9874,8 +9881,10 @@ export function SampleApplicationSummaryCard({
     {sampleApplication.commissionRate != null ? <span>
       {t("ecommerce.affiliateWorkspace.collaborationOperations.commissionPercent")}: {formatPercent(sampleApplication.commissionRate)}
     </span> : null}
-    <details className="affiliate-message-target-config">
-      <summary>{t("ecommerce.affiliateWorkspace.sampleApplication.showDetails")}</summary>
+    <TkDisclosure
+      className="affiliate-message-target-config"
+      label={t("ecommerce.affiliateWorkspace.sampleApplication.showDetails")}
+    >
       <TkKeyValueList
         labelWidth="sm"
         items={[
@@ -9885,7 +9894,7 @@ export function SampleApplicationSummaryCard({
         ]}
       />
       <AffiliateSampleShipment sample={sampleApplication} />
-    </details>
+    </TkDisclosure>
   </article>;
 
   return (
@@ -12757,14 +12766,21 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                         }
                       />
                       {sample.merchantReviewNote ? (
-                        <div className="affiliate-workbench-review-note">
-                          <strong>
-                            {t("ecommerce.affiliateWorkspace.workbench.reviewNoteRecorded")}
-                          </strong>
-                          <TkPrivate as="p">{sample.merchantReviewNote}</TkPrivate>
-                        </div>
+                        <TkInset padding="sm">
+                          <TkText as="div" tone="secondary" size="supporting">
+                            <TkText strong tone="default">
+                              {t("ecommerce.affiliateWorkspace.workbench.reviewNoteRecorded")}
+                            </TkText>
+                            <TkPrivate
+                              as="p"
+                              className={`${tkTextClass({ tone: "secondary", size: "supporting", preserveBreaks: true })} affiliate-workbench-review-note-text`}
+                            >
+                              {sample.merchantReviewNote}
+                            </TkPrivate>
+                          </TkText>
+                        </TkInset>
                       ) : null}
-                      {canPerformDailyOperations ? <div className="affiliate-workbench-sample-review-actions">
+                      {canPerformDailyOperations ? <TkCluster justify="end" className="affiliate-workbench-sample-review-actions">
                         {sample.reviewDisposition ===
                         GQL.AffiliateSampleReviewDisposition.SoftRejected ? (
                           canPlatformReview ? (
@@ -12810,11 +12826,11 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                         )}
                         {sample.sampleWorkStatus === GQL.SampleWorkStatus.PlatformStatusUnknown &&
                         sample.reviewDisposition === GQL.AffiliateSampleReviewDisposition.Open ? (
-                          <span className="affiliate-workbench-sample-sync-warning">
+                          <TkText tone="warning" size="supporting">
                             {t("ecommerce.affiliateWorkspace.workbench.sampleSyncUnknown")}
-                          </span>
+                          </TkText>
                         ) : null}
-                      </div> : null}
+                      </TkCluster> : null}
                     </TkPanel>
                   );
                 })}

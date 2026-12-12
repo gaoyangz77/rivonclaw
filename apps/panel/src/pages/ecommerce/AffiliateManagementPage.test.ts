@@ -1404,7 +1404,7 @@ describe("Affiliate canonical UI contract", () => {
     expect(table).toContain("formatProposalTableTime(proposal.createdAt)");
     expect(table).toContain("formatProposalTableDate(proposal.createdAt)");
     expect(table).toContain("affiliate-agent-work-table-creator-button");
-    expect(table).toContain("event.stopPropagation()");
+    expect(table).toContain("<TkPersonCell");
     expect(table).toContain("proposal.creatorProfile.username");
     expect(table).toContain('<th scope="col" className="tk-v1-table-cell-numeric">');
     expect(table).not.toContain("affiliate-agent-work-table-creator-metrics");

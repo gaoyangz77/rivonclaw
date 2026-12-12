@@ -3,12 +3,12 @@ import { GQL } from "@rivonclaw/core";
 import {
   TkAlert,
   TkButton,
+  TkChoiceSelect,
   TkModal,
   TkModalBody,
   TkModalFooter,
   TkTextArea,
 } from "../../../components/design-system/index.js";
-import { Select } from "../../../components/inputs/Select.js";
 import "./AffiliateSampleReview.css";
 
 const NOTE_MAX_LENGTH = 1_000;
@@ -76,18 +76,17 @@ export function AffiliateSampleReviewDialog({
         <p>{t(`${prefix}.reviewDescriptions.${kind}`)}</p>
         {rejecting ? (
           <>
-            <label className="affiliate-filter-field">
-              <span>{t(`${prefix}.rejectReason`)}</span>
-              <Select
-                value={rejectReason}
-                disabled={locked}
-                onChange={(value) => onRejectReason(value as GQL.AffiliateSampleRejectReason)}
-                options={Object.values(GQL.AffiliateSampleRejectReason).map((reason) => ({
-                  value: reason,
-                  label: t(`ecommerce.affiliateWorkspace.rejectReasons.${reason}`),
-                }))}
-              />
-            </label>
+            <TkChoiceSelect
+              label={t(`${prefix}.rejectReason`)}
+              value={rejectReason}
+              disabled={locked}
+              onChange={(value) => onRejectReason(value as GQL.AffiliateSampleRejectReason)}
+              options={Object.values(GQL.AffiliateSampleRejectReason).map((reason) => ({
+                value: reason,
+                label: t(`ecommerce.affiliateWorkspace.rejectReasons.${reason}`),
+              }))}
+              width="md"
+            />
             {rejectReason === GQL.AffiliateSampleRejectReason.Other ? (
               <TkTextArea
                 label={t(`${prefix}.rejectExplanation`)}

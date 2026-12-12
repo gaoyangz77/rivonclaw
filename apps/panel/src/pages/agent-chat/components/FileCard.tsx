@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { TkButton } from "../../../components/design-system/index.js";
+import { TkButton, TkFileRow } from "../../../components/design-system/index.js";
 import { formatBytes } from "../agent-chat-format.js";
 
 export interface FileCardProps {
@@ -15,19 +15,20 @@ export function FileCard({ path, name, sizeBytes, onPreview, onDownload }: FileC
   const { t } = useTranslation();
   const size = formatBytes(sizeBytes);
   return (
-    <div className="agent-chat-file">
-      <span className="agent-chat-file-name" title={path}>
-        {name}
-      </span>
-      {size && <span className="agent-chat-file-size">{size}</span>}
-      <span className="agent-chat-file-actions">
-        <TkButton size="sm" variant="ghost" onClick={() => onPreview(path, name)}>
-          {t("agentChat.file.preview")}
-        </TkButton>
-        <TkButton size="sm" variant="ghost" onClick={() => onDownload(path, name)}>
-          {t("agentChat.file.download")}
-        </TkButton>
-      </span>
-    </div>
+    <TkFileRow
+      name={name}
+      nameTitle={path}
+      meta={size || undefined}
+      actions={
+        <>
+          <TkButton size="sm" variant="ghost" onClick={() => onPreview(path, name)}>
+            {t("agentChat.file.preview")}
+          </TkButton>
+          <TkButton size="sm" variant="ghost" onClick={() => onDownload(path, name)}>
+            {t("agentChat.file.download")}
+          </TkButton>
+        </>
+      }
+    />
   );
 }

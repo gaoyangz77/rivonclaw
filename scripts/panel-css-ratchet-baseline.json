@@ -3,15 +3,10 @@
   "rules": {
     "feature-css-ds-selector": {
       "components/ecommerce/AffiliateStaffGate.css": 1,
-      "pages/agent-chat/AgentChatPage.css": 3,
       "pages/design-system/DesignSystemPage.css": 1,
       "pages/ecommerce/AdsManagementPage.css": 2,
       "pages/ecommerce/AffiliateAnalyticsPage.css": 3,
-      "pages/ecommerce/AffiliateWorkbenchPage.css": 58,
-      "pages/ecommerce/AfterSaleReview.css": 1,
-      "pages/ecommerce/components/AffiliateSampleShipment.css": 1,
       "pages/ecommerce/components/AffiliateUi.css": 43,
-      "pages/ecommerce/CustomerServiceWorkspace.css": 6,
       "pages/ecommerce/InventoryManagementPage.css": 1,
       "pages/ecommerce/ShopAnalyticsPage.css": 3,
       "pages/partner/partner.css": 3,
@@ -23,8 +18,6 @@
       "components/modals/ModalLegacy.css": 260,
       "pages/account/AccountProfileLegacy.css": 1,
       "pages/channels/ChannelsLegacy.css": 80,
-      "pages/ecommerce/AffiliateWorkbenchLegacy.css": 283,
-      "pages/ecommerce/ProductKnowledgeLegacy.css": 35,
       "styles/legacy-dark.css": 121,
       "styles/legacy-shared.css": 322,
       "styles/legacy-utilities.css": 42

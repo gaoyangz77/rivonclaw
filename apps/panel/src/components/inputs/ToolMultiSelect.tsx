@@ -4,7 +4,14 @@ import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useToolDisplayLabel } from "../../lib/tool-display.js";
 import type { AvailableTool } from "@rivonclaw/core/models";
-import { TkPanel, TkPanelBody } from "../design-system/index.js";
+import {
+  TkCheckGroup,
+  TkCheckGroupItem,
+  TkPanel,
+  TkPanelBody,
+  TkText,
+} from "../design-system/index.js";
+import "./ToolSelector.css";
 
 interface ToolMultiSelectProps {
   /** Currently selected tool IDs */
@@ -126,7 +133,11 @@ export const ToolMultiSelect = observer(function ToolMultiSelect({
   }
 
   if (tools.length === 0) {
-    return <div className="tool-ms-empty">{t("tools.selector.noTools")}</div>;
+    return (
+      <TkText as="div" size="supporting" tone="muted" className="tool-ms-empty">
+        {t("tools.selector.noTools")}
+      </TkText>
+    );
   }
 
   // The list is one field inside a longer form, so it keeps a bounded height and
@@ -141,51 +152,28 @@ export const ToolMultiSelect = observer(function ToolMultiSelect({
           const someSelected = !allSelected && catTools.some((tool) => selected.has(tool.id));
           const isCollapsed = collapsed.has(category);
           return (
-            <div key={category} className="tool-ms-group">
-              <div className="tool-ms-group-header">
-                <input
-                  type="checkbox"
-                  className="tool-ms-checkbox"
-                  checked={allSelected}
-                  ref={(el) => {
-                    if (el) el.indeterminate = someSelected;
-                  }}
-                  onChange={() => toggleCategory(catTools)}
+            <TkCheckGroup
+              key={category}
+              label={categoryLabel(category)}
+              count={`${catTools.filter((tool) => selected.has(tool.id)).length}/${catTools.length}`}
+              checked={allSelected}
+              indeterminate={someSelected}
+              onCheckedChange={() => toggleCategory(catTools)}
+              checkboxLabel={categoryLabel(category)}
+              expanded={!isCollapsed}
+              onExpandedChange={() => toggleCollapse(category)}
+            >
+              {catTools.map((tool) => (
+                <TkCheckGroupItem
+                  key={tool.id}
+                  label={toolLabel(tool.id)}
+                  title={tool.description}
+                  unavailable={tool.unavailable}
+                  checked={selected.has(tool.id)}
+                  onChange={() => toggle(tool.id)}
                 />
-                <span className="tool-ms-group-name" onClick={() => toggleCollapse(category)}>
-                  <span className={`tool-ms-chevron${isCollapsed ? "" : " tool-ms-chevron-open"}`}>
-                    &#9656;
-                  </span>
-                  {categoryLabel(category)}
-                </span>
-                <span className="tool-ms-group-count">
-                  {catTools.filter((tool) => selected.has(tool.id)).length}/{catTools.length}
-                </span>
-              </div>
-              {!isCollapsed && (
-                <div className="tool-ms-items">
-                  {catTools.map((tool) => (
-                    <label
-                      key={tool.id}
-                      className={`tool-ms-item${tool.unavailable ? " tool-ms-item-unavailable" : ""}`}
-                      title={tool.description}
-                    >
-                      <input
-                        type="checkbox"
-                        className="tool-ms-checkbox"
-                        checked={selected.has(tool.id)}
-                        onChange={() => toggle(tool.id)}
-                      />
-                      <span
-                        className={`tool-ms-item-name${tool.unavailable ? " tool-ms-item-name-unavailable" : ""}`}
-                      >
-                        {toolLabel(tool.id)}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
+              ))}
+            </TkCheckGroup>
           );
         })}
       </TkPanelBody>

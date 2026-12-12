@@ -265,6 +265,17 @@
   background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
 }
 
+/* A card that counts what went wrong. */
+.tk-v1-metric.tk-v1-metric-danger,
+.tk-v1-stat-grid > .tk-v1-metric.tk-v1-metric-danger {
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 24%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-danger) 7%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-metric.tk-v1-metric-danger > strong {
+  color: var(--tk-v1-danger);
+}
+
 .tk-v1-empty-state {
   display: grid;
   justify-items: start;

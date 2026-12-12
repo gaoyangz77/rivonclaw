@@ -269,3 +269,8 @@
   color: var(--tk-v1-media-on-scrim);
   transform: translate(-50%, -50%);
 }
+
+/* A thumbnail that shows the whole picture instead of cropping it (tkMediaFitClass). */
+.tk-v1-media-fit {
+  object-fit: contain;
+}

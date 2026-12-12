@@ -72,10 +72,10 @@ it("renders a compact Sample with Product/SKU/current state and folded details w
   expect(screen.getByText("Product name")).toBeTruthy();
   expect(screen.getByText("Small")).toBeTruthy();
   expect(screen.getByText(/当前状态：/)).toBeTruthy();
-  const details = document.querySelector("details")!;
-  expect(details.open).toBe(false);
-  fireEvent.click(screen.getByText("查看详情"));
-  expect(details.open).toBe(true);
+  const trigger = screen.getByRole("button", { name: "查看详情" });
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(trigger);
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
   expect(operations).toEqual([]);
 });
 it("keeps Product cards local and fills missing data only after an explicit click", async () => {

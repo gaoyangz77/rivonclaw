@@ -5,7 +5,7 @@ function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
 }
 
-export type TkIconTileTone = "neutral" | "accent" | "success";
+export type TkIconTileTone = "neutral" | "accent" | "success" | "info" | "whatsapp";
 
 export interface TkIconTileProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: TkIconTileTone;

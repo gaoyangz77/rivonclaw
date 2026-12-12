@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { CheckIcon, CopyIcon } from "../../../../components/icons.js";
+import { TkCopyChip } from "../../../../components/design-system/index.js";
 import { useToast } from "../../../../components/Toast.js";
 
 /**
@@ -27,16 +27,15 @@ export function AfterSaleCopyValue({ value, label }: { value: string; label: str
   }
 
   return (
-    <button
-      type="button"
-      className="after-sale-copy"
+    <TkCopyChip
+      tone="plain"
+      copied={copied}
       title={`${label}: ${value}`}
       aria-label={`${label}: ${value}`}
       onClick={(event) => void copy(event)}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <span title={`${label}: ${value}`}>{value}</span>
-      {copied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
-    </button>
+      {value}
+    </TkCopyChip>
   );
 }

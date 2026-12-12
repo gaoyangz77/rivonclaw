@@ -1,3 +1,4 @@
+/* CSS ownership: layout of a sample's shipment facts (AffiliateSampleShipment.tsx). */
 .affiliate-sample-shipment {
   display: grid;
   grid-column: 1 / -1;
@@ -16,27 +17,22 @@
   grid-column: 1 / -1;
 }
 
-.affiliate-sample-shipment-latest dd {
+.affiliate-sample-shipment .affiliate-sample-shipment-value {
+  margin: var(--tk-v1-space-1) 0 0;
+}
+
+.affiliate-sample-shipment .affiliate-sample-shipment-latest-body {
   display: grid;
   gap: var(--tk-v1-space-2);
 }
 
 .affiliate-sample-shipment-latest-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--tk-v1-space-2);
+  width: 100%;
 }
 
 .affiliate-sample-shipment-latest-copy {
   flex: 1 1 16rem;
   min-width: 0;
-}
-
-.affiliate-sample-shipment-latest-copy p {
-  margin: 0;
-  color: var(--tk-v1-fg-default);
 }
 
 .affiliate-sample-shipment-warning {
@@ -45,50 +41,13 @@
   max-width: 100%;
 }
 
-.affiliate-sample-shipment-warning .tk-v1-badge {
-  max-width: 100%;
-}
-
-.affiliate-sample-shipment-warning-text {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: var(--tk-v1-line-micro);
-}
-
-.affiliate-sample-shipment dt,
-.affiliate-sample-shipment small {
-  color: var(--tk-v1-fg-muted);
-  font-size: 12px;
-}
-
-.affiliate-sample-shipment dd {
-  margin: var(--tk-v1-space-1) 0 0;
-  color: var(--tk-v1-fg-default);
-  font-size: var(--tk-v1-type-body);
-  font-weight: 600;
-  line-height: var(--tk-v1-line-body);
-  overflow-wrap: anywhere;
-}
-
-.affiliate-sample-shipment small {
-  display: block;
-}
-
 .affiliate-sample-shipment-events {
-  display: grid;
-  gap: var(--tk-v1-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  flex-direction: column;
+  align-items: stretch;
 }
 
-.affiliate-sample-shipment-events p {
-  margin: 0 0 var(--tk-v1-space-1);
-  color: var(--tk-v1-fg-default);
-  font-size: var(--tk-v1-type-body);
-  font-weight: normal;
-  line-height: var(--tk-v1-line-body);
-  overflow-wrap: anywhere;
+.affiliate-sample-shipment .affiliate-sample-shipment-event-text {
+  margin-bottom: var(--tk-v1-space-1);
 }
 
 @media (max-width: 720px) {

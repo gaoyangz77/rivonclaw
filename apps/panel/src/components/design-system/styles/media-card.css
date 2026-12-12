@@ -1,0 +1,167 @@
+/* CSS ownership: Design System media card (TkMediaCard; README 6.68) and the rich-text editor skin
+   (`tk-v1-rich-editor`, for MDXEditor). */
+
+.tk-v1-media-card {
+  margin: var(--tk-v1-space-2) 0;
+  overflow: hidden;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-media-card-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 0;
+  background: none;
+  color: var(--tk-v1-fg-default);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--tk-v1-fast);
+}
+
+.tk-v1-media-card-row:hover {
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-media-card-row:focus-visible {
+  outline: 0;
+  box-shadow: inset var(--tk-v1-focus);
+}
+
+.tk-v1-media-card-thumb {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-media-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-v1-media-card-text {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tk-v1-media-card-name {
+  overflow: hidden;
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-media-card-meta,
+.tk-v1-media-card-action {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-media-card-action {
+  flex: 0 0 auto;
+}
+
+.tk-v1-media-card-preview {
+  padding: 0 var(--tk-v1-space-2) var(--tk-v1-space-2);
+}
+
+.tk-v1-media-card-preview :is(img, video) {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  border-radius: var(--tk-v1-radius-3);
+}
+
+/* Rich-text editor skin: MDXEditor takes `className` and `contentEditableClassName`. */
+
+.tk-v1-rich-editor {
+  --basePageBg: var(--tk-v1-bg-surface);
+  --baseText: var(--tk-v1-fg-default);
+  --accentSolid: var(--tk-v1-accent);
+  --accentText: var(--tk-v1-accent);
+  /* The editing area scrolls inside itself past this height instead of stretching the dialog: a long
+     section would otherwise push what is below it off screen and scroll the toolbar away. */
+  --tk-v1-rich-editor-max-height: min(56vh, 560px);
+  min-height: 360px;
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-rich-editor .mdxeditor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex-wrap: wrap;
+  gap: 3px;
+  border: 0;
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  border-radius: 0;
+  background: var(--tk-v1-bg-subtle);
+  box-shadow: none;
+}
+
+.tk-v1-rich-editor .mdxeditor-root-contenteditable,
+.tk-v1-rich-editor .mdxeditor-source-editor {
+  min-height: 300px;
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-rich-editor .mdxeditor-root-contenteditable {
+  max-height: var(--tk-v1-rich-editor-max-height);
+  overflow-y: auto;
+}
+
+/* Markdown source mode is CodeMirror: bound its editor and let its own scroller scroll, so it keeps
+   rendering only the visible lines. */
+.tk-v1-rich-editor .mdxeditor-source-editor .cm-editor {
+  max-height: var(--tk-v1-rich-editor-max-height);
+}
+
+.tk-v1-rich-editor .mdxeditor-source-editor .cm-scroller {
+  overflow-y: auto;
+}
+
+.tk-v1-rich-editor-content {
+  min-height: 300px;
+  padding: 22px 28px 38px;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  line-height: 1.75;
+}
+
+.tk-v1-rich-editor-content :is(h2, h3, h4) {
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-rich-editor-content blockquote {
+  margin-inline: 0;
+  padding-left: 14px;
+  border-left: 3px solid color-mix(in srgb, var(--tk-v1-accent) 25%, transparent);
+  color: var(--tk-v1-fg-secondary);
+}
+
+/* Markdown that still holds an image node renders through MDXEditor's own image; cap it so old
+   content stays as compact as a media card. */
+.tk-v1-rich-editor-content img {
+  width: auto;
+  max-height: 160px;
+}

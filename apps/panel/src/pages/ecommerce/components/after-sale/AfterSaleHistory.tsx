@@ -5,6 +5,8 @@ import {
   TkLoadingState,
   TkPrivate,
   TkText,
+  TkTimeline,
+  TkTimelineItem,
 } from "../../../../components/design-system/index.js";
 import { formatCompactDateTime, platformValueLabel } from "../../customer-service-order-utils.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
@@ -33,24 +35,31 @@ export const AfterSaleHistory = observer(function AfterSaleHistory() {
     );
   }
   return (
-    <ol className="after-sale-history">
+    <TkTimeline>
       {detail.records.map((record, index) => (
-        <li key={index} className="after-sale-history-item">
-          <div className="after-sale-history-head">
-            <strong>{platformValueLabel(t, "recordEvent", record.event) || "-"}</strong>
-            <span>{platformValueLabel(t, "recordRole", record.role)}</span>
-            <time>{formatCompactDateTime(record.createTime)}</time>
+        <TkTimelineItem
+          key={index}
+          meta={
+            <>
+              {[platformValueLabel(t, "recordRole", record.role), formatCompactDateTime(record.createTime)]
+                .filter(Boolean)
+                .join(" · ")}
+            </>
+          }
+        >
+          <div className="after-sale-history-item">
+            <TkText as="strong">{platformValueLabel(t, "recordEvent", record.event) || "-"}</TkText>
+            {record.description ? <TkText as="p">{record.description}</TkText> : null}
+            {record.reasonText ? <TkText as="p">{record.reasonText}</TkText> : null}
+            {record.note ? (
+              <TkText as="p">
+                <TkPrivate>{record.note}</TkPrivate>
+              </TkText>
+            ) : null}
+            <ReturnRecordEvidence images={record.images} videos={record.videos} />
           </div>
-          {record.description ? <p>{record.description}</p> : null}
-          {record.reasonText ? <p>{record.reasonText}</p> : null}
-          {record.note ? (
-            <p>
-              <TkPrivate>{record.note}</TkPrivate>
-            </p>
-          ) : null}
-          <ReturnRecordEvidence images={record.images} videos={record.videos} />
-        </li>
+        </TkTimelineItem>
       ))}
-    </ol>
+    </TkTimeline>
   );
 });

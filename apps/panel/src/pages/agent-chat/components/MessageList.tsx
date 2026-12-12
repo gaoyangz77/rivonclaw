@@ -2,7 +2,15 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { GQL } from "@rivonclaw/core";
-import { TkButton, TkEmptyState, TkLoadingState } from "../../../components/design-system/index.js";
+import {
+  TkAiBubble,
+  TkButton,
+  TkEmptyState,
+  TkLoadingState,
+  TkProse,
+  TkStatusDot,
+  TkText,
+} from "../../../components/design-system/index.js";
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
 import { MediaGallery } from "../../../components/media/MediaGallery.js";
 import {
@@ -38,10 +46,19 @@ interface RowProps {
   onDownload: (path: string, name: string) => void;
 }
 
-const MessageRow = observer(function MessageRow({ message, toolDisplay, onPreview, onDownload }: RowProps) {
+const MessageRow = observer(function MessageRow({
+  message,
+  toolDisplay,
+  onPreview,
+  onDownload,
+}: RowProps) {
   const { t } = useTranslation();
   const { role, text, status, toolName, errorClass } = message;
-  const files = message.files.map((file) => ({ path: file.path, name: file.name, sizeBytes: file.sizeBytes }));
+  const files = message.files.map((file) => ({
+    path: file.path,
+    name: file.name,
+    sizeBytes: file.sizeBytes,
+  }));
   const fileCards = files.length > 0 && (
     <div className="agent-chat-files">
       {files.map((file) => (
@@ -63,10 +80,14 @@ const MessageRow = observer(function MessageRow({ message, toolDisplay, onPrevie
     const stateKey = status === "RUNNING" ? "running" : status === "FAILED" ? "failed" : "done";
     return (
       <div className={`agent-chat-tool agent-chat-tool-${stateKey}`} data-testid="agent-chat-tool">
-        <span className="agent-chat-tool-line">
-          {status === "RUNNING" ? <span className="tk-v1-spinner" aria-hidden="true" /> : <span className="agent-chat-tool-dot" aria-hidden="true" />}
+        <TkText size="supporting" tone="secondary" className="agent-chat-tool-line">
+          {status === "RUNNING" ? (
+            <span className="tk-v1-spinner" aria-hidden="true" />
+          ) : (
+            <TkStatusDot tone={status === "FAILED" ? "danger" : "success"} aria-hidden="true" />
+          )}
           <span>{t(`agentChat.tool.${stateKey}`, { tool: toolName ?? "" })}</span>
-        </span>
+        </TkText>
         {fileCards}
       </div>
     );
@@ -75,10 +96,14 @@ const MessageRow = observer(function MessageRow({ message, toolDisplay, onPrevie
   if (role === "USER") {
     return (
       <div className="agent-chat-row agent-chat-row-user">
-        <div className="agent-chat-bubble agent-chat-bubble-user">
-          {text && <div className="agent-chat-user-text">{text}</div>}
+        <TkAiBubble role="user">
+          {text && (
+            <TkText as="div" preserveBreaks>
+              {text}
+            </TkText>
+          )}
           {fileCards}
-        </div>
+        </TkAiBubble>
       </div>
     );
   }
@@ -86,9 +111,9 @@ const MessageRow = observer(function MessageRow({ message, toolDisplay, onPrevie
   const problem = status === "FAILED" || status === "ABORTED";
   return (
     <div className="agent-chat-row agent-chat-row-assistant">
-      <div className={`agent-chat-bubble agent-chat-bubble-assistant${status === "RUNNING" ? " agent-chat-streaming" : ""}`}>
+      <TkAiBubble role="assistant">
         {text && (
-          <div className="agent-chat-markdown">
+          <TkProse streaming={status === "RUNNING"}>
             <MarkdownMessage
               text={text}
               onLinkClick={(href, event) => {
@@ -98,15 +123,22 @@ const MessageRow = observer(function MessageRow({ message, toolDisplay, onPrevie
                 onDownload(file.path, file.name);
               }}
             />
-          </div>
+          </TkProse>
         )}
         {fileCards}
         {problem && (
-          <p className={`agent-chat-run-note agent-chat-run-note-${status === "FAILED" ? "failed" : "aborted"}`}>
-            {status === "ABORTED" ? t("agentChat.runStopped") : t(`agentChat.runError.${errorKey(errorClass)}`)}
-          </p>
+          <TkText
+            as="p"
+            size="supporting"
+            tone={status === "FAILED" ? "danger" : "secondary"}
+            className="agent-chat-run-note"
+          >
+            {status === "ABORTED"
+              ? t("agentChat.runStopped")
+              : t(`agentChat.runError.${errorKey(errorClass)}`)}
+          </TkText>
         )}
-      </div>
+      </TkAiBubble>
     </div>
   );
 });
@@ -145,7 +177,8 @@ export const MessageList = observer(function MessageList({
     const scroller = end?.closest<HTMLElement>(".tk-v1-panel-body-scroll");
     if (!end || !scroller) return;
     const onScroll = () => {
-      followRef.current = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < STICK_THRESHOLD_PX;
+      followRef.current =
+        scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < STICK_THRESHOLD_PX;
     };
     scroller.addEventListener("scroll", onScroll);
     return () => scroller.removeEventListener("scroll", onScroll);
@@ -162,10 +195,15 @@ export const MessageList = observer(function MessageList({
   }, [growth, sessionId]);
 
   const channel = store.activeChannel;
-  const toolShown = (message: Message) => toolRowDisplay(message.status, message.files.length, toolDisplay) !== "hidden";
-  const replyRows = run ? messages.filter((message) => message.runId === run.runId && message.role !== "USER") : [];
+  const toolShown = (message: Message) =>
+    toolRowDisplay(message.status, message.files.length, toolDisplay) !== "hidden";
+  const replyRows = run
+    ? messages.filter((message) => message.runId === run.runId && message.role !== "USER")
+    : [];
   // A tool call that is running but not shown would leave a working run looking idle.
-  const hiddenToolRunning = replyRows.some((message) => message.role === "TOOL" && message.status === "RUNNING" && !toolShown(message));
+  const hiddenToolRunning = replyRows.some(
+    (message) => message.role === "TOOL" && message.status === "RUNNING" && !toolShown(message),
+  );
   const replyVisible = replyRows.some((message) => message.role !== "TOOL" || toolShown(message));
   const waiting = run !== null && (run.state === "QUEUED" || !replyVisible || hiddenToolRunning);
 
@@ -188,7 +226,10 @@ export const MessageList = observer(function MessageList({
           <ChannelEmptyState channel={channel} />
         ) : (
           <>
-            <TkEmptyState title={t("agentChat.empty.title")} description={t("agentChat.empty.description")} />
+            <TkEmptyState
+              title={t("agentChat.empty.title")}
+              description={t("agentChat.empty.description")}
+            />
             {storeDiagnosis.shopName && storeDiagnosis.prompts.length > 0 ? (
               <StoreDiagnosticPromptStrip
                 shopName={storeDiagnosis.shopName}
@@ -204,27 +245,41 @@ export const MessageList = observer(function MessageList({
     );
   }
 
-  const onDownload = (path: string, name: string) => void controller.download(sessionId, path, name);
+  const onDownload = (path: string, name: string) =>
+    void controller.download(sessionId, path, name);
   const onPreviewFile = (path: string, name: string) => onPreview(sessionId, path, name);
   return (
     <MediaGallery>
       <div className="agent-chat-thread">
         {store.hasMore && (
           <div className="agent-chat-older">
-            <TkButton size="sm" variant="ghost" loading={store.historyLoading} onClick={() => void controller.loadOlder()}>
+            <TkButton
+              size="sm"
+              variant="ghost"
+              loading={store.historyLoading}
+              onClick={() => void controller.loadOlder()}
+            >
               {t("agentChat.loadOlder")}
             </TkButton>
           </div>
         )}
-        {!store.historyLoaded && store.historyLoading && <TkLoadingState size="inline" label={t("agentChat.loading")} />}
+        {!store.historyLoaded && store.historyLoading && (
+          <TkLoadingState size="inline" label={t("agentChat.loading")} />
+        )}
         {messages.map((message) => (
-          <MessageRow key={message.id} message={message} toolDisplay={toolDisplay} onPreview={onPreviewFile} onDownload={onDownload} />
+          <MessageRow
+            key={message.id}
+            message={message}
+            toolDisplay={toolDisplay}
+            onPreview={onPreviewFile}
+            onDownload={onDownload}
+          />
         ))}
         {waiting && (
-          <div className="agent-chat-working" role="status">
+          <TkText size="supporting" tone="secondary" className="agent-chat-working" role="status">
             <span className="tk-v1-spinner" aria-hidden="true" />
             <span>{run?.state === "QUEUED" ? t("agentChat.queued") : t("agentChat.working")}</span>
-          </div>
+          </TkText>
         )}
         <div ref={endRef} />
       </div>

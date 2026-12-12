@@ -230,7 +230,8 @@ describe("workbench Sample source column", () => {
       return {
         campaign:
           cell?.querySelector(".affiliate-workbench-cell-source-campaign")?.textContent ?? null,
-        bd: cell?.querySelector(".affiliate-workbench-badge")?.textContent ?? null,
+        // The BD, when there is one, is the last badge of the cell (the kind badge comes first).
+        bd: cell ? ([...cell.querySelectorAll(".tk-v1-badge")].at(-1)?.textContent ?? null) : null,
         dash: row.querySelector(".affiliate-workbench-cell-source-empty")?.textContent ?? null,
       };
     });

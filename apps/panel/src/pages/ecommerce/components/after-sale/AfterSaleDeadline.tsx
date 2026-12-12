@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { TkText } from "../../../../components/design-system/index.js";
 import { afterSaleDeadlineState, type AfterSaleDuration } from "../../../../lib/after-sale.js";
 
 export function formatAfterSaleDuration(t: TFunction, duration: AfterSaleDuration): string {
@@ -24,30 +25,26 @@ export function AfterSaleDeadline({
   const state = afterSaleDeadlineState({ sellerActionDeadline, createTime }, nowMs);
   if (state.state === "overdue") {
     return (
-      <span className="after-sale-deadline after-sale-deadline-urgent">
+      <TkText tone="danger" strong numeric>
         {t("ecommerce.afterSale.timeLeft.overdue")}
-      </span>
+      </TkText>
     );
   }
   if (state.state === "left") {
     return (
-      <span
-        className={
-          state.urgent ? "after-sale-deadline after-sale-deadline-urgent" : "after-sale-deadline"
-        }
-      >
+      <TkText tone={state.urgent ? "danger" : "default"} strong={state.urgent} numeric>
         {formatAfterSaleDuration(t, state.duration)}
-      </span>
+      </TkText>
     );
   }
   return (
-    <span className="after-sale-deadline after-sale-deadline-none">
-      <span>{t("ecommerce.afterSale.timeLeft.noDeadline")}</span>
-      <small>
+    <span className="after-sale-deadline-none">
+      <TkText tone="muted">{t("ecommerce.afterSale.timeLeft.noDeadline")}</TkText>
+      <TkText as="small" tone="muted" size="supporting" numeric>
         {t("ecommerce.afterSale.timeLeft.waiting", {
           duration: formatAfterSaleDuration(t, state.age),
         })}
-      </small>
+      </TkText>
     </span>
   );
 }

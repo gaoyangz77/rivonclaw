@@ -1,6 +1,12 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton, TkInset } from "../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkButton,
+  TkCluster,
+  TkInset,
+  TkText,
+} from "../../../components/design-system/index.js";
 import { formatShortDateTime } from "../../../lib/format-datetime.js";
 import { sampleShipmentWarning, type SampleShipment } from "../affiliate-sample-shipment.js";
 import "./AffiliateSampleShipment.css";
@@ -18,9 +24,7 @@ export function AffiliateSampleShipmentWarning({
   const warning = sampleShipmentWarning(sample, nowMs);
   return warning ? (
     <span className="affiliate-sample-shipment-warning">
-      <TkBadge tone="warning">
-        <span className="affiliate-sample-shipment-warning-text">{t(`${prefix}${warning}`)}</span>
-      </TkBadge>
+      <TkBadge tone="warning">{t(`${prefix}${warning}`)}</TkBadge>
     </span>
   ) : null;
 }
@@ -40,27 +44,39 @@ export function AffiliateSampleShipment({ sample }: { sample: SampleShipment }) 
     <section className="affiliate-sample-shipment" aria-label={t(`${prefix}shipmentStatus`)}>
       <dl className="affiliate-sample-shipment-summary">
         <TkInset padding="sm" className="affiliate-entity-fact">
-          <dt>{t(`${prefix}shipmentStatus`)}</dt>
-          <dd>
+          <TkText as="dt" tone="muted" size="micro">
+            {t(`${prefix}shipmentStatus`)}
+          </TkText>
+          <TkText as="dd" strong size="body" breakAnywhere className="affiliate-sample-shipment-value">
             {status
               ? t(`${prefix}shipmentStatusLabels.${status}`, {
                   defaultValue: status.replaceAll("_", " "),
                 })
               : t(`${prefix}shipmentUnknown`)}
-          </dd>
+          </TkText>
         </TkInset>
         <TkInset padding="sm" className="affiliate-entity-fact">
-          <dt>{t(`${prefix}shipmentCheckedAt`)}</dt>
-          <dd>{formatShortDateTime(order.trackingSyncedAt, i18n.language)}</dd>
+          <TkText as="dt" tone="muted" size="micro">
+            {t(`${prefix}shipmentCheckedAt`)}
+          </TkText>
+          <TkText as="dd" strong size="body" breakAnywhere className="affiliate-sample-shipment-value">
+            {formatShortDateTime(order.trackingSyncedAt, i18n.language)}
+          </TkText>
         </TkInset>
         <TkInset padding="sm" className="affiliate-entity-fact affiliate-sample-shipment-latest">
-          <dt>{t(`${prefix}shipmentLatestEvent`)}</dt>
-          <dd>
-            <div className="affiliate-sample-shipment-latest-summary">
+          <TkText as="dt" tone="muted" size="micro">
+            {t(`${prefix}shipmentLatestEvent`)}
+          </TkText>
+          <TkText as="dd" size="body" breakAnywhere className="affiliate-sample-shipment-value affiliate-sample-shipment-latest-body">
+            <TkCluster justify="between" className="affiliate-sample-shipment-latest-summary">
               <div className="affiliate-sample-shipment-latest-copy">
-                <p>{order.latestTrackingEventDescription || t(`${prefix}shipmentNoEvents`)}</p>
+                <TkText as="p" size="body" strong breakAnywhere>
+                  {order.latestTrackingEventDescription || t(`${prefix}shipmentNoEvents`)}
+                </TkText>
                 {order.latestTrackingEventAt ? (
-                  <small>{formatShortDateTime(order.latestTrackingEventAt, i18n.language)}</small>
+                  <TkText as="div" tone="muted" size="micro">
+                    {formatShortDateTime(order.latestTrackingEventAt, i18n.language)}
+                  </TkText>
                 ) : null}
               </div>
               {events.length ? (
@@ -74,10 +90,10 @@ export function AffiliateSampleShipment({ sample }: { sample: SampleShipment }) 
                   {t(`${prefix}${showEvents ? "shipmentHideEvents" : "shipmentShowEvents"}`)}
                 </TkButton>
               ) : null}
-            </div>
+            </TkCluster>
             <AffiliateSampleShipmentWarning sample={sample} />
             {showEvents ? (
-              <ol id={eventsId} className="affiliate-sample-shipment-events">
+              <TkCluster as="ul" id={eventsId} className="affiliate-sample-shipment-events">
                 {events.map((event, i) => (
                   <TkInset
                     as="li"
@@ -85,20 +101,22 @@ export function AffiliateSampleShipment({ sample }: { sample: SampleShipment }) 
                     className="affiliate-entity-fact"
                     key={`${event.updateTimeMillis}:${event.actionCode}:${i}`}
                   >
-                    <p>{event.description || event.actionCode || "—"}</p>
-                    <small>
+                    <TkText as="p" size="body" breakAnywhere className="affiliate-sample-shipment-event-text">
+                      {event.description || event.actionCode || "—"}
+                    </TkText>
+                    <TkText as="div" tone="muted" size="micro">
                       {event.updateTimeMillis
                         ? formatShortDateTime(
                             new Date(event.updateTimeMillis).toISOString(),
                             i18n.language,
                           )
                         : "—"}
-                    </small>
+                    </TkText>
                   </TkInset>
                 ))}
-              </ol>
+              </TkCluster>
             ) : null}
-          </dd>
+          </TkText>
         </TkInset>
       </dl>
     </section>

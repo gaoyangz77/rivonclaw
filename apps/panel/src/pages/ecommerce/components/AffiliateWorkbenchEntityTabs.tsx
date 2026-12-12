@@ -7,7 +7,7 @@ import {
 import { resolveWebMediaSrc } from "../../../lib/tk-media-url.js";
 import { LoadedListBackToTop } from "../../../components/navigation/LoadedListBackToTop.js";
 import { AffiliateSampleShipmentWarning } from "./AffiliateSampleShipment.js";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   AffiliateWorkbenchCreatorMetricCells,
   AffiliateWorkbenchCreatorMetricHeaders,
@@ -27,6 +27,7 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkCellStack,
   TkCluster,
   TkEmptyState,
   TkInfoTip,
@@ -37,10 +38,14 @@ import {
   TkPanelBody,
   TkPanelFooter,
   TkInteractiveTableRow,
+  TkPersonCell,
   TkPrivate,
   TkSegmented,
   TkTableFrame,
+  TkTag,
   TkText,
+  TkIconTile,
+  tkTextClass,
 } from "../../../components/design-system/index.js";
 import { filterBarLabels } from "../../../lib/pattern-labels.js";
 import { useToast } from "../../../components/Toast.js";
@@ -770,7 +775,7 @@ function AffiliateWorkbenchSampleList({
                   <td>
                     <TkPrivate
                       as="div"
-                      className="affiliate-workbench-cell-shop"
+                      className={`${tkTextClass({ tone: "secondary", size: "micro", truncate: true })} affiliate-workbench-cell-shop`}
                       title={row.shopName || undefined}
                       sensitive={Boolean(row.shopName)}
                     >
@@ -795,7 +800,13 @@ function AffiliateWorkbenchSampleList({
                         <SoftRejectHandlerCell sampleApplication={row.sampleApplication} />
                       </td>
                       <td className="tk-v1-table-cell-shrink">
-                        <div className="affiliate-workbench-cell-expiry">
+                        <TkText
+                          as="div"
+                          tone="secondary"
+                          size="micro"
+                          strong
+                          className="affiliate-workbench-cell-expiry"
+                        >
                           {awaitingPlatformExpiry(row.sampleApplication, nowMs)
                             ? t("ecommerce.affiliateWorkspace.workbench.awaitingPlatformExpiry")
                             : row.sampleApplication.approveExpirationAt
@@ -807,10 +818,10 @@ function AffiliateWorkbenchSampleList({
                                   ),
                                 })
                               : "—"}
-                        </div>
+                        </TkText>
                       </td>
                       <td className="tk-v1-table-cell-end">
-                        <div className="affiliate-workbench-cell-actions">
+                        <TkCluster justify="end" nowrap>
                           {row.sampleApplication.sampleWorkStatus ===
                             GQL.SampleWorkStatus.RequestPendingReview && canOperate ? (
                             <TkButton
@@ -828,11 +839,9 @@ function AffiliateWorkbenchSampleList({
                                 : t("ecommerce.affiliateWorkspace.workbench.reopen")}
                             </TkButton>
                           ) : (
-                            <span className="affiliate-workbench-cell-chevron" aria-hidden="true">
-                              ›
-                            </span>
+                            <RowChevron />
                           )}
-                        </div>
+                        </TkCluster>
                       </td>
                     </>
                   ) : (
@@ -845,7 +854,7 @@ function AffiliateWorkbenchSampleList({
                         />
                       </td>
                       <td>
-                        <div className="affiliate-workbench-cell-badges">
+                        <TkCluster gap="sm" className="affiliate-workbench-cell-badges">
                           <SampleStateBadge sampleApplication={row.sampleApplication} />
                           <AffiliateSampleShipmentWarning
                             sample={row.sampleApplication}
@@ -858,25 +867,21 @@ function AffiliateWorkbenchSampleList({
                             hasPendingAgentProposal={row.hasPendingAgentProposal}
                           />
                           {row.businessDeveloperName ? (
-                            <span className="affiliate-workbench-badge">
-                              {row.businessDeveloperName}
-                            </span>
+                            <TkBadge>{row.businessDeveloperName}</TkBadge>
                           ) : null}
                           <SampleReviewerLine
                             className="affiliate-workbench-cell-reviewer"
                             sampleApplication={row.sampleApplication}
                           />
-                        </div>
+                        </TkCluster>
                       </td>
                       <td className="tk-v1-table-cell-end">
-                        <div className="affiliate-workbench-sample-actions">
+                        <TkCluster justify="end" nowrap>
                           <AffiliateSampleOrderCopyButton
                             orderId={row.sampleApplication.order?.platformOrderId}
                           />
-                          <span className="affiliate-workbench-cell-chevron" aria-hidden="true">
-                            ›
-                          </span>
-                        </div>
+                          <RowChevron />
+                        </TkCluster>
                       </td>
                     </>
                   )}
@@ -939,21 +944,28 @@ function SampleSourceCell({ row }: { row: GQL.AffiliateWorkbenchSampleRow }) {
   const { t } = useTranslation();
   const kind = row.sampleApplication.source?.kind;
   if (!row.sourceCampaignName && !kind) {
-    return <span className="affiliate-workbench-cell-source-empty">—</span>;
+    return (
+      <TkText tone="muted" className="affiliate-workbench-cell-source-empty">
+        —
+      </TkText>
+    );
   }
   return (
     <div className="affiliate-workbench-cell-source">
       {kind ? <TkBadge>{affiliateSampleSourceKindLabel(t, kind)}</TkBadge> : null}
       {row.sourceCampaignName ? (
-        <span
-          className="affiliate-workbench-cell-source-campaign tk-v1-table-truncate"
+        <TkText
+          tone="secondary"
+          size="supporting"
+          truncate
+          className="affiliate-workbench-cell-source-campaign"
           title={row.sourceCampaignName}
         >
           {row.sourceCampaignName}
-        </span>
+        </TkText>
       ) : null}
       {row.sourceBusinessDeveloperName ? (
-        <span className="affiliate-workbench-badge">{row.sourceBusinessDeveloperName}</span>
+        <TkBadge>{row.sourceBusinessDeveloperName}</TkBadge>
       ) : null}
     </div>
   );
@@ -1353,17 +1365,15 @@ function AffiliateWorkbenchMessageList({
                       <ChannelSourceCell channel={row.channel} sourceLabel={row.sourceLabel} />
                     </td>
                     <td className="tk-v1-table-cell-shrink">
-                      <div className="affiliate-workbench-cell-badges">
+                      <TkCluster gap="sm" className="affiliate-workbench-cell-badges">
                         {row.businessDeveloperName ? (
-                          <span className="affiliate-workbench-badge">
-                            {row.businessDeveloperName}
-                          </span>
+                          <TkBadge>{row.businessDeveloperName}</TkBadge>
                         ) : null}
-                      </div>
+                      </TkCluster>
                     </td>
                     <td>
-                      <div className="affiliate-workbench-cell-badges">
-                        <span className="affiliate-workbench-badge">
+                      <TkCluster gap="sm" className="affiliate-workbench-cell-badges">
+                        <TkBadge>
                           {t(
                             row.conversationStatus ===
                               GQL.AffiliateChannelConversationStatus.Resolved
@@ -1373,19 +1383,17 @@ function AffiliateWorkbenchMessageList({
                                 ? "ecommerce.affiliateWorkspace.workbench.messageStatusUnactionable"
                                 : "ecommerce.affiliateWorkspace.workbench.messageStatusPending",
                           )}
-                        </span>
+                        </TkBadge>
                         <StatusBadges
                           protectedCreator={row.protected}
                           humanOnly={row.humanOnly}
                           proposal={row.proposal}
                           hasPendingAgentProposal={row.hasPendingAgentProposal}
                         />
-                      </div>
+                      </TkCluster>
                     </td>
                     <td className="tk-v1-table-cell-end">
-                      <div className="affiliate-workbench-cell-chevron" aria-hidden="true">
-                        ›
-                      </div>
+                      <RowChevron />
                     </td>
                   </TkInteractiveTableRow>
                 );
@@ -1421,24 +1429,37 @@ function AffiliateWorkbenchMessageList({
   );
 }
 
+/** The "opens this row" arrow at the end of a table row. */
+function RowChevron() {
+  return (
+    <TkText tone="muted" size="lead" aria-hidden="true">
+      ›
+    </TkText>
+  );
+}
+
 function TimeCell({ value, marker }: { value: string; marker?: SampleAppliedAtMarker | null }) {
   const { t } = useTranslation();
   return (
-    <div className="affiliate-workbench-cell-time">
-      <strong>{formatLocalizedTime(value, panelI18n.language)}</strong>
-      <span>
-        {formatLocalizedMonthDay(value, panelI18n.language)}
-        {marker ? (
-          <abbr
-            className="affiliate-workbench-cell-time-basis"
-            title={t(marker.hintKey)}
-            aria-label={t(marker.hintKey)}
-          >
-            {t(marker.labelKey)}
-          </abbr>
-        ) : null}
-      </span>
-    </div>
+    <TkCellStack
+      nowrap
+      primary={formatLocalizedTime(value, panelI18n.language)}
+      secondary={
+        <>
+          {formatLocalizedMonthDay(value, panelI18n.language)}
+          {marker ? (
+            <TkTag
+              tone="neutral"
+              dashed
+              className="affiliate-workbench-cell-time-basis"
+              title={t(marker.hintKey)}
+            >
+              {t(marker.labelKey)}
+            </TkTag>
+          ) : null}
+        </>
+      }
+    />
   );
 }
 
@@ -1471,28 +1492,26 @@ function ExpiryCell({
   const { t } = useTranslation();
   if (awaitingPlatform) {
     return (
-      <div className="affiliate-workbench-cell-expiry affiliate-workbench-cell-expiry-danger">
+      <TkText as="div" tone="danger" size="micro" strong className="affiliate-workbench-cell-expiry">
         {t("ecommerce.affiliateWorkspace.workbench.awaitingPlatformExpiry")}
-      </div>
+      </TkText>
     );
   }
   if (!approveExpirationAt) {
     return (
-      <div className="affiliate-workbench-cell-expiry affiliate-workbench-cell-expiry-muted">—</div>
+      <TkText as="div" tone="muted" size="micro" className="affiliate-workbench-cell-expiry">
+        —
+      </TkText>
     );
   }
   const expiryMs = new Date(approveExpirationAt).getTime();
   const remaining = expiryMs - nowMs;
   const tone =
-    remaining < 12 * HOUR_MS
-      ? " affiliate-workbench-cell-expiry-danger"
-      : remaining < DAY_MS
-        ? " affiliate-workbench-cell-expiry-warning"
-        : "";
+    remaining < 12 * HOUR_MS ? "danger" : remaining < DAY_MS ? "warning" : "secondary";
   return (
-    <div className={`affiliate-workbench-cell-expiry${tone}`}>
+    <TkText as="div" tone={tone} size="micro" strong className="affiliate-workbench-cell-expiry">
       {formatLocalizedRelativeTime(expiryMs, nowMs, panelI18n.language)}
-    </div>
+    </TkText>
   );
 }
 
@@ -1500,12 +1519,16 @@ function WaitingCell({ lastPendingAt, nowMs }: { lastPendingAt: string; nowMs: n
   const pendingMs = new Date(lastPendingAt).getTime();
   const overdue = nowMs - pendingMs > DAY_MS;
   return (
-    <div
-      className={`affiliate-workbench-cell-waiting${overdue ? " affiliate-workbench-cell-waiting-warning" : ""}`}
-    >
-      <strong>{formatWaitingDuration(nowMs - pendingMs)}</strong>
-      <small>{formatShortDateTime(lastPendingAt, panelI18n.language)}</small>
-    </div>
+    <TkCellStack
+      nowrap
+      className="affiliate-workbench-cell-waiting"
+      primary={
+        <TkText tone={overdue ? "warning" : "default"} strong className="affiliate-workbench-cell-waiting-value">
+          {formatWaitingDuration(nowMs - pendingMs)}
+        </TkText>
+      }
+      secondary={formatShortDateTime(lastPendingAt, panelI18n.language)}
+    />
   );
 }
 
@@ -1550,7 +1573,7 @@ function CreatorTagsCell({
 }) {
   const { t } = useTranslation();
   if (!sampleTier && systemTags.length === 0 && manualTags.length === 0) {
-    return <div className="affiliate-workbench-cell-tags">—</div>;
+    return <TkText tone="muted" className="affiliate-workbench-cell-tags">—</TkText>;
   }
   const visibleSystemTags = systemTags.slice(0, WORKBENCH_SYSTEM_TAG_CHIP_LIMIT);
   const hiddenSystemTagCount = systemTags.length - visibleSystemTags.length;
@@ -1559,47 +1582,51 @@ function CreatorTagsCell({
   return (
     <div className="affiliate-workbench-cell-tags">
       {sampleTier ? (
-        <span
-          className="affiliate-workbench-tag affiliate-workbench-tag-tier"
+        <TkTag
+          className="affiliate-workbench-tag"
           title={t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")}
         >
           {creatorSampleTierLabel(t, sampleTier)}
-        </span>
+        </TkTag>
       ) : null}
       {visibleSystemTags.map((tag) => (
-        <span
-          className="affiliate-workbench-tag affiliate-workbench-tag-system"
+        <TkTag
+          tone="warning"
+          className="affiliate-workbench-tag"
           key={tag}
           title={t("ecommerce.affiliateWorkspace.systemTagFilterLabel")}
         >
           {creatorSystemTagLabel(t, tag)}
-        </span>
+        </TkTag>
       ))}
       {hiddenSystemTagCount > 0 ? (
-        <span
-          className="affiliate-workbench-tag affiliate-workbench-tag-system affiliate-workbench-tag-overflow"
+        <TkTag
+          tone="warning"
+          dashed
+          className="affiliate-workbench-tag"
           title={systemTags.map((tag) => creatorSystemTagLabel(t, tag)).join(", ")}
         >
           +{hiddenSystemTagCount}
-        </span>
+        </TkTag>
       ) : null}
       {visibleManualTags.map((tag) => (
-        <span
-          className="affiliate-workbench-tag affiliate-workbench-tag-manual"
+        <TkTag
+          className="affiliate-workbench-tag"
           key={tag.id}
           // The chip truncates a long tag; its title carries the whole name.
           title={`${t("ecommerce.affiliateWorkspace.manualTagFilterLabel")}: ${tag.name}`}
         >
           {tag.name}
-        </span>
+        </TkTag>
       ))}
       {hiddenManualTagCount > 0 ? (
-        <span
-          className="affiliate-workbench-tag affiliate-workbench-tag-manual affiliate-workbench-tag-overflow"
+        <TkTag
+          dashed
+          className="affiliate-workbench-tag"
           title={manualTags.map((tag) => tag.name).join(", ")}
         >
           +{hiddenManualTagCount}
-        </span>
+        </TkTag>
       ) : null}
     </div>
   );
@@ -1621,21 +1648,19 @@ function SoftRejectHandlerCell({
     : null;
   return (
     <div className="affiliate-workbench-cell-handler">
-      <span
-        className={`affiliate-workbench-badge${agentActor ? " affiliate-workbench-badge-proposal" : ""}`}
-      >
+      <TkBadge tone={agentActor ? "accent" : "neutral"}>
         {t(
           agentActor
             ? "ecommerce.affiliateWorkspace.workbench.softRejectedByAgent"
             : "ecommerce.affiliateWorkspace.workbench.softRejectedByStaff",
         )}
-      </span>
-      <small>
+      </TkBadge>
+      <TkText as="small" tone="muted" size="micro" truncate>
         {sampleApplication.merchantReviewDecidedAt
           ? formatShortDateTime(sampleApplication.merchantReviewDecidedAt, panelI18n.language)
           : "—"}
         {reasonLabel ? ` · ${reasonLabel}` : ""}
-      </small>
+      </TkText>
       <SampleReviewerLine sampleApplication={sampleApplication} />
     </div>
   );
@@ -1656,9 +1681,9 @@ function SampleReviewerLine({
     actor: formatAffiliateActor(actor, t),
   });
   return (
-    <small className={className} title={text}>
+    <TkText as="small" tone="muted" size="micro" truncate className={className} title={text}>
       {text}
-    </small>
+    </TkText>
   );
 }
 
@@ -1670,21 +1695,21 @@ function ChannelSourceCell({
   sourceLabel: string;
 }) {
   const { t } = useTranslation();
-  const tileVariant =
+  const tileTone =
     channel === GQL.AffiliateMessageChannel.Whatsapp
-      ? " affiliate-workbench-channel-tile-whatsapp"
+      ? "whatsapp"
       : channel === GQL.AffiliateMessageChannel.Email
-        ? " affiliate-workbench-channel-tile-email"
-        : "";
+        ? "info"
+        : "accent";
   return (
     <div className="affiliate-workbench-cell-channel">
-      <span className={`affiliate-workbench-channel-tile${tileVariant}`} aria-hidden="true">
+      <TkIconTile tone={tileTone} size="sm">
         <ChannelIcon channel={channel} />
-      </span>
-      <span className="affiliate-workbench-cell-channel-copy">
-        <strong>{channelDisplayName(channel, t)}</strong>
-        <span>{sourceLabel}</span>
-      </span>
+      </TkIconTile>
+      <TkCellStack
+        primary={<TkText truncate>{channelDisplayName(channel, t)}</TkText>}
+        secondary={sourceLabel}
+      />
     </div>
   );
 }
@@ -1735,31 +1760,15 @@ function EntityIdentity(props: {
   avatarUrl?: string | null;
 }) {
   const { t } = useTranslation();
-  const [avatarFailed, setAvatarFailed] = useState(false);
-  useEffect(() => {
-    setAvatarFailed(false);
-  }, [props.avatarUrl]);
   const name = props.name || props.username || t("ecommerce.affiliateWorkspace.unknownCreator");
-  const handleText = props.username ? `@${props.username.replace(/^@/u, "")}` : null;
+  const handleText = props.username ? `@${props.username.replace(/^@/u, "")}` : undefined;
   return (
-    <div className="affiliate-workbench-entity-identity">
-      {props.avatarUrl && !avatarFailed ? (
-        <img
-          src={resolveWebMediaSrc(props.avatarUrl)}
-          alt=""
-          className="affiliate-workbench-entity-avatar"
-          onError={() => setAvatarFailed(true)}
-        />
-      ) : (
-        <span className="affiliate-workbench-entity-avatar affiliate-workbench-entity-avatar-fallback">
-          {(Array.from(name)[0] ?? "?").toUpperCase()}
-        </span>
-      )}
-      <span>
-        <strong title={name}>{name}</strong>
-        {handleText ? <small title={handleText}>{handleText}</small> : null}
-      </span>
-    </div>
+    <TkPersonCell
+      className="affiliate-workbench-entity-identity"
+      name={name}
+      detail={handleText}
+      avatarSrc={props.avatarUrl ? resolveWebMediaSrc(props.avatarUrl) : null}
+    />
   );
 }
 
@@ -1778,17 +1787,11 @@ function SampleStateBadge({
   return (
     <>
       <AffiliateSampleOriginBadge sampleApplication={sampleApplication} />
-      <span
-        className={
-          isSyncIssue
-            ? "affiliate-workbench-badge affiliate-workbench-badge-sync"
-            : "affiliate-workbench-badge"
-        }
-      >
+      <TkBadge tone={isSyncIssue ? "warning" : "neutral"}>
         {isSyncIssue
           ? t("ecommerce.affiliateWorkspace.workbench.sampleSyncIssue")
           : affiliateSampleStatusLabel(sampleApplication, t)}
-      </span>
+      </TkBadge>
     </>
   );
 }
@@ -1803,19 +1806,13 @@ function StatusBadges(props: {
   return (
     <>
       {props.proposal || props.hasPendingAgentProposal ? (
-        <span className="affiliate-workbench-badge affiliate-workbench-badge-proposal">
-          {t("ecommerce.affiliateWorkspace.workbench.agentProposal")}
-        </span>
+        <TkBadge tone="accent">{t("ecommerce.affiliateWorkspace.workbench.agentProposal")}</TkBadge>
       ) : null}
       {props.protectedCreator ? (
-        <span className="affiliate-workbench-badge affiliate-workbench-badge-protected">
-          {t("ecommerce.affiliateWorkspace.workbench.protected")}
-        </span>
+        <TkBadge tone="warning">{t("ecommerce.affiliateWorkspace.workbench.protected")}</TkBadge>
       ) : null}
       {props.humanOnly ? (
-        <span className="affiliate-workbench-badge affiliate-workbench-badge-human">
-          {t("ecommerce.affiliateWorkspace.workbench.humanOnly")}
-        </span>
+        <TkBadge tone="danger">{t("ecommerce.affiliateWorkspace.workbench.humanOnly")}</TkBadge>
       ) : null}
     </>
   );

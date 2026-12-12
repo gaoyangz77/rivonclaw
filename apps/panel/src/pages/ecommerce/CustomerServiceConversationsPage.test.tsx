@@ -184,7 +184,7 @@ describe("CS compact topbar and detail menu", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: key("details") }));
 
     const detailsHeading = screen.getByText(key("conversationDetails"));
-    const popover = detailsHeading.closest(".cs-conversation-popover") as HTMLElement;
+    const popover = detailsHeading.closest(".tk-v1-anchored-layer") as HTMLElement;
     expect(popover.hidden).toBe(false);
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(popover.hidden).toBe(true));

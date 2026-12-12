@@ -16,6 +16,10 @@ import {
   TkPanelBody,
   TkPanelHeader,
   TkSegmented,
+  TkSelectableList,
+  TkSelectableRow,
+  TkStatusDot,
+  TkText,
   type TkMenuItem,
 } from "../../../components/design-system/index.js";
 import { ChannelBadge } from "./ChannelBadge.js";
@@ -114,48 +118,36 @@ export const SessionList = observer(function SessionList({ onOpened }: { onOpene
             }
           />
         )}
-        <ul className="agent-chat-session-list">
+        <TkSelectableList className="agent-chat-session-list">
           {sessions.map((session) => (
-            <li
+            <TkSelectableRow
               key={session.id}
-              className={`agent-chat-session${session.id === activeId ? " agent-chat-session-active" : ""}`}
+              selected={session.id === activeId}
+              onSelect={() => {
+                void controller.openSession(session.id);
+                onOpened();
+              }}
+              actions={
+                <TkMenu
+                  label={t("agentChat.menu.label")}
+                  triggerLabel="…"
+                  triggerAriaLabel={t("agentChat.menu.label")}
+                  triggerVariant="ghost"
+                  triggerSize="sm"
+                  placement="bottom-end"
+                  items={menuItems(session)}
+                />
+              }
             >
-              <button
-                type="button"
-                className="agent-chat-session-open"
-                aria-current={session.id === activeId ? "true" : undefined}
-                onClick={() => {
-                  void controller.openSession(session.id);
-                  onOpened();
-                }}
-              >
-                {session.pinned && (
-                  <span className="agent-chat-session-pin" aria-label={t("agentChat.pinned")} />
-                )}
-                <span className="agent-chat-session-title">
-                  {session.title || t("agentChat.untitled")}
-                </span>
-                {session.channel && <ChannelBadge channel={session.channel} />}
-                {running.has(session.id) && (
-                  <span
-                    className="agent-chat-session-running"
-                    role="status"
-                    aria-label={t("agentChat.working")}
-                  />
-                )}
-              </button>
-              <TkMenu
-                label={t("agentChat.menu.label")}
-                triggerLabel="…"
-                triggerAriaLabel={t("agentChat.menu.label")}
-                triggerVariant="ghost"
-                triggerSize="sm"
-                placement="bottom-end"
-                items={menuItems(session)}
-              />
-            </li>
+              {session.pinned && <TkStatusDot tone="muted" aria-label={t("agentChat.pinned")} />}
+              <TkText truncate>{session.title || t("agentChat.untitled")}</TkText>
+              {session.channel && <ChannelBadge channel={session.channel} />}
+              {running.has(session.id) && (
+                <TkStatusDot tone="accent" role="status" aria-label={t("agentChat.working")} />
+              )}
+            </TkSelectableRow>
           ))}
-        </ul>
+        </TkSelectableList>
         {store.sessionsNextCursor && (
           <TkButton
             size="sm"

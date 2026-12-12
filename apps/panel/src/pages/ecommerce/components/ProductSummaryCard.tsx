@@ -71,6 +71,7 @@ export const ProductSummaryCard = observer(function ProductSummaryCard({
   allowInlineLoad = true,
   allowDetailOpen = true,
   variant = "embedded",
+  bare = false,
 }: {
   product?: GQL.EcomProductSummary | null;
   productId?: string | null;
@@ -80,6 +81,8 @@ export const ProductSummaryCard = observer(function ProductSummaryCard({
   allowInlineLoad?: boolean;
   allowDetailOpen?: boolean;
   variant?: AffiliateEntityCardVariant;
+  /** No frame of its own: the product sits inside a card that already has one (a chat card). */
+  bare?: boolean;
 }) {
   const { t } = useTranslation();
   const privacyMode = usePrivacyMode();
@@ -123,6 +126,7 @@ export const ProductSummaryCard = observer(function ProductSummaryCard({
       <TkProductSummary
         as="div"
         missing
+        bare={bare}
         label={label}
         cover={<TkProductSummaryCover className="affiliate-product-thumb affiliate-product-thumb-empty" />}
         className={affiliateEntityCardClassName(variant, false, "affiliate-product-summary")}
@@ -155,6 +159,7 @@ export const ProductSummaryCard = observer(function ProductSummaryCard({
     <>
       <TkProductSummary
         label={label}
+        bare={bare}
         bodyClassName="affiliate-product-body"
         interactive={canOpenDetail}
         className={affiliateEntityCardClassName(

@@ -1143,3 +1143,38 @@
 .tk-design-lab-card-grid + .tk-design-lab-card-grid {
   margin-top: var(--tk-v1-space-3);
 }
+
+/* Section 26: a conversation workspace specimen with a bounded height. */
+.tk-design-lab-workspace {
+  height: 420px;
+}
+
+.tk-design-lab-workspace-footer {
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+}
+
+.tk-design-lab-workspace-detail {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-4);
+}
+
+.tk-design-lab-workspace-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tk-v1-space-1);
+}
+
+.tk-design-lab-workspace-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-3);
+  margin-top: var(--tk-v1-space-4);
+}

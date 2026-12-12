@@ -1,0 +1,41 @@
+/* CSS ownership: Design System event list (TkEventList, TkEventItem, TkEventLine; README 6.70). */
+
+.tk-v1-event-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--tk-v1-space-2);
+  list-style: none;
+}
+
+.tk-v1-event-item {
+  display: grid;
+  grid-template-columns: minmax(84px, max-content) minmax(0, 1fr);
+  gap: var(--tk-v1-space-2);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.45;
+}
+
+.tk-v1-event-time {
+  color: var(--tk-v1-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-event-body {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  color: var(--tk-v1-fg-default);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-event-item-truncate .tk-v1-event-body {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-event-line {
+  color: var(--tk-v1-fg-muted);
+}

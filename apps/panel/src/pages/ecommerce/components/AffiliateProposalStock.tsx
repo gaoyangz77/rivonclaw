@@ -1,5 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { TkPrivate, TkTableFrame } from "../../../components/design-system/index.js";
+import {
+  TkPrivate,
+  TkTableFrame,
+  TkText,
+  tkTextClass,
+} from "../../../components/design-system/index.js";
 import "./AffiliateProposalStock.css";
 
 export interface AffiliateProposalStockItem {
@@ -14,10 +19,10 @@ export function AffiliateProposalStock({ items }: { items: AffiliateProposalStoc
   const { t, i18n } = useTranslation();
   const format = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 0 });
 
-  if (!items.length) return <span className="affiliate-proposal-stock-empty">—</span>;
+  if (!items.length) return <TkText tone="muted">—</TkText>;
 
   return (
-    <TkTableFrame variant="embedded">
+    <TkTableFrame compact variant="embedded">
       <table
         className="affiliate-proposal-stock-table"
         aria-label={t("ecommerce.affiliateWorkspace.stockSummary.title")}
@@ -25,7 +30,7 @@ export function AffiliateProposalStock({ items }: { items: AffiliateProposalStoc
         <thead>
           <tr>
             <th scope="col">{t("ecommerce.affiliateWorkspace.stockSummary.item")}</th>
-            <th scope="col" className="affiliate-proposal-stock-quantity">
+            <th scope="col" className="tk-v1-table-cell-numeric affiliate-proposal-stock-quantity">
               {t("ecommerce.affiliateWorkspace.sampleDecisionBundle.stock")}
             </th>
           </tr>
@@ -35,14 +40,16 @@ export function AffiliateProposalStock({ items }: { items: AffiliateProposalStoc
             <tr key={item.id}>
               <td>
                 <TkPrivate
-                  className="affiliate-proposal-stock-label"
+                  className={tkTextClass({ tone: "secondary", breakAnywhere: true })}
                   sensitive={Boolean(item.label)}
                 >
                   {item.label ?? "—"}
                 </TkPrivate>
               </td>
-              <td className="affiliate-proposal-stock-quantity affiliate-proposal-stock-value">
-                {item.quantity == null ? "—" : format.format(item.quantity)}
+              <td className="tk-v1-table-cell-numeric affiliate-proposal-stock-quantity">
+                <TkText strong numeric>
+                  {item.quantity == null ? "—" : format.format(item.quantity)}
+                </TkText>
               </td>
             </tr>
           ))}

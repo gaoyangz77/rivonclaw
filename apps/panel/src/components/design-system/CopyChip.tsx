@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import "./tk-v1.css";
 
 function cx(...values: Array<string | false | null | undefined>) {
@@ -7,8 +7,13 @@ function cx(...values: Array<string | false | null | undefined>) {
 }
 
 export interface TkCopyChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
-  /** `neutral` for a value to copy, `muted` for a system id, `accent` for the id the platform knows. */
-  tone?: "neutral" | "muted" | "accent";
+  /**
+   * `neutral` for a value to copy, `muted` for a system id, `accent` for the id the platform knows;
+   * `plain` is the id as text in a table cell or a line, with the icon after it and no pill.
+   */
+  tone?: "neutral" | "muted" | "accent" | "plain";
+  /** The value was just copied: the icon becomes a check. */
+  copied?: boolean;
   /** What the chip says (the value, or "Copy ID"); it is cut with an ellipsis when the row is narrow. */
   children: ReactNode;
 }
@@ -18,15 +23,32 @@ export interface TkCopyChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
  * handle. The caller owns the clipboard call and the toast; the chip is the look and the icon. Give
  * it an `aria-label` naming what is copied and a `title` for the state ("Copied").
  */
-export function TkCopyChip({ tone = "neutral", className, children, ...props }: TkCopyChipProps) {
+export function TkCopyChip({
+  tone = "neutral",
+  copied = false,
+  className,
+  children,
+  ...props
+}: TkCopyChipProps) {
   return (
     <button
       type="button"
       className={cx("tk-v1-copy-chip", `tk-v1-copy-chip-${tone}`, className)}
       {...props}
     >
-      <Copy size={13} aria-hidden="true" />
+      {tone === "plain" ? null : copied ? (
+        <Check size={13} aria-hidden="true" />
+      ) : (
+        <Copy size={13} aria-hidden="true" />
+      )}
       <span>{children}</span>
+      {tone === "plain" ? (
+        copied ? (
+          <Check size={12} aria-hidden="true" />
+        ) : (
+          <Copy size={12} aria-hidden="true" />
+        )
+      ) : null}
     </button>
   );
 }

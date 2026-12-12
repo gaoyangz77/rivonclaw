@@ -3,8 +3,21 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import type { Instance } from "mobx-state-tree";
 import type { GQL } from "@rivonclaw/core";
-import { CheckIcon, ChevronRightIcon, CopyIcon } from "../../../components/icons.js";
-import { TkBadge, type TkBadgeTone, TkButton } from "../../../components/design-system/index.js";
+import { CheckIcon, CopyIcon } from "../../../components/icons.js";
+import {
+  TkAlert,
+  TkAnchoredPopoverSection,
+  TkBadge,
+  type TkBadgeTone,
+  TkButton,
+  TkDisclosureCard,
+  TkDisclosureTrigger,
+  TkEventItem,
+  TkEventLine,
+  TkEventList,
+  TkFactRow,
+  TkText,
+} from "../../../components/design-system/index.js";
 import {
   conversationOrderDetailKey,
   type CustomerServiceWorkspaceModel,
@@ -33,16 +46,13 @@ function CopyValueRow({
   onCopy: CopyHandler;
 }) {
   return (
-    <button
-      className="cs-order-recipient-field copyable tk-v1-transition-surface"
-      type="button"
+    <TkFactRow
+      label={label}
+      value={value}
       title={`${label}: ${value}`}
-      onClick={() => void onCopy(label, value)}
-    >
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {copiedMeta === `${label}:${value}` ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-    </button>
+      copied={copiedMeta === `${label}:${value}`}
+      onCopy={() => void onCopy(label, value)}
+    />
   );
 }
 
@@ -60,19 +70,23 @@ function DetailState({
   const { t } = useTranslation();
   if (loading) {
     return (
-      <p className="cs-order-empty" role="status">
+      <TkText as="p" tone="muted" size="supporting" role="status">
         {t("common.loading")}
-      </p>
+      </TkText>
     );
   }
   if (error) {
     return (
-      <div className="cs-order-inline-error" role="alert">
-        <span>{errorLabel}</span>
-        <TkButton variant="secondary" size="sm" type="button" onClick={onRetry}>
-          {t("ecommerce.customerServiceWorkspace.orderRetry")}
-        </TkButton>
-      </div>
+      <TkAlert
+        tone="danger"
+        actions={
+          <TkButton variant="secondary" size="sm" type="button" onClick={onRetry}>
+            {t("ecommerce.customerServiceWorkspace.orderRetry")}
+          </TkButton>
+        }
+      >
+        {errorLabel}
+      </TkAlert>
     );
   }
   return null;
@@ -84,30 +98,6 @@ type PackageInfo = {
   shippingProviderName?: string | null;
 };
 type TrackingEvent = { description?: string | null; updateTimeMillis?: number | null };
-
-function DisclosureToggle({
-  expanded,
-  label,
-  onToggle,
-}: {
-  expanded: boolean;
-  label: string;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      className="cs-order-disclosure"
-      type="button"
-      aria-expanded={expanded}
-      onClick={onToggle}
-    >
-      <span className={expanded ? "cs-order-chevron expanded" : "cs-order-chevron"}>
-        <ChevronRightIcon size={12} />
-      </span>
-      <span>{label}</span>
-    </button>
-  );
-}
 
 type OrderLogisticsSectionProps = {
   workspace: Workspace;
@@ -187,11 +177,11 @@ const OrderLogisticsSectionBody = observer(function OrderLogisticsSectionBody({
   const latestEvent = events[0];
 
   return (
-    <section className="cs-order-context-section">
-      <div className="cs-order-context-section-head">
-        <h3>{t("ecommerce.customerServiceWorkspace.shipping")}</h3>
-        {events.length > 0 && (
-          <DisclosureToggle
+    <TkAnchoredPopoverSection
+      title={t("ecommerce.customerServiceWorkspace.shipping")}
+      actions={
+        events.length > 0 ? (
+          <TkDisclosureTrigger
             expanded={timelineOpen}
             label={
               timelineOpen
@@ -200,15 +190,13 @@ const OrderLogisticsSectionBody = observer(function OrderLogisticsSectionBody({
             }
             onToggle={() => setTimelineOpen((open) => !open)}
           />
-        )}
-      </div>
+        ) : undefined
+      }
+    >
       {(provider || numbers.length > 0) && (
         <div className="cs-order-logistics-head">
           {provider && (
-            <div className="cs-order-recipient-field">
-              <span>{t("ecommerce.customerServiceWorkspace.carrier")}</span>
-              <strong>{provider}</strong>
-            </div>
+            <TkFactRow label={t("ecommerce.customerServiceWorkspace.carrier")} value={provider} />
           )}
           {numbers.map((number) => (
             <CopyValueRow
@@ -231,33 +219,42 @@ const OrderLogisticsSectionBody = observer(function OrderLogisticsSectionBody({
         }}
       />
       {tracking && events.length === 0 && (
-        <p className="cs-order-empty">{t("ecommerce.customerServiceWorkspace.noTrackingEvents")}</p>
+        <TkText as="p" tone="muted" size="supporting">
+          {t("ecommerce.customerServiceWorkspace.noTrackingEvents")}
+        </TkText>
       )}
       {latestEvent && !timelineOpen && (
-        <p className="cs-order-latest-event">
-          <time>
-            {latestEvent.updateTimeMillis
-              ? formatCompactDateTime(latestEvent.updateTimeMillis / 1000)
-              : "-"}
-          </time>
-          <span title={latestEvent.description ?? undefined}>{latestEvent.description || "-"}</span>
-        </p>
+        <TkEventList as="div" className="cs-order-latest-event">
+          <TkEventItem
+            as="div"
+            truncate
+            time={
+              latestEvent.updateTimeMillis
+                ? formatCompactDateTime(latestEvent.updateTimeMillis / 1000)
+                : "-"
+            }
+          >
+            <span title={latestEvent.description ?? undefined}>
+              {latestEvent.description || "-"}
+            </span>
+          </TkEventItem>
+        </TkEventList>
       )}
       {events.length > 0 && timelineOpen && (
-        <ol className="cs-order-timeline">
+        <TkEventList>
           {events.map((event, index) => (
-            <li key={`${event.updateTimeMillis ?? "event"}:${index}`}>
-              <time>
-                {event.updateTimeMillis
-                  ? formatCompactDateTime(event.updateTimeMillis / 1000)
-                  : "-"}
-              </time>
-              <span>{event.description || "-"}</span>
-            </li>
+            <TkEventItem
+              key={`${event.updateTimeMillis ?? "event"}:${index}`}
+              time={
+                event.updateTimeMillis ? formatCompactDateTime(event.updateTimeMillis / 1000) : "-"
+              }
+            >
+              {event.description || "-"}
+            </TkEventItem>
           ))}
-        </ol>
+        </TkEventList>
       )}
-    </section>
+    </TkAnchoredPopoverSection>
   );
 });
 
@@ -295,23 +292,16 @@ function AfterSaleCard({
   const [expanded, setExpanded] = useState(false);
   const tone: TkBadgeTone = open ? "warning" : "neutral";
   return (
-    <article className="cs-order-return">
-      <button
-        className="cs-order-return-summary"
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((value) => !value)}
-      >
-        <span className={expanded ? "cs-order-chevron expanded" : "cs-order-chevron"}>
-          <ChevronRightIcon size={12} />
-        </span>
-        <strong>{title}</strong>
-        <TkBadge tone={tone}>{statusLabel}</TkBadge>
-        {refund && <span className="cs-order-return-refund">{refund}</span>}
-        <time>{formatCompactDateTime(createTime)}</time>
-      </button>
-      {expanded && <div className="cs-order-return-body">{children}</div>}
-    </article>
+    <TkDisclosureCard
+      expanded={expanded}
+      onToggle={() => setExpanded((value) => !value)}
+      title={title}
+      badge={<TkBadge tone={tone}>{statusLabel}</TkBadge>}
+      figure={refund}
+      meta={formatCompactDateTime(createTime)}
+    >
+      {children}
+    </TkDisclosureCard>
   );
 }
 
@@ -362,11 +352,13 @@ const ReturnCard = observer(function ReturnCard({
       createTime={item.createTime}
     >
       {(item.returnReasonText || item.returnReason) && (
-        <p>{item.returnReasonText || humanizePlatformValue(item.returnReason)}</p>
+        <TkText as="p" tone="muted" size="supporting">
+          {item.returnReasonText || humanizePlatformValue(item.returnReason)}
+        </TkText>
       )}
-      <div className="cs-order-return-meta">
-        <code>{item.returnId}</code>
-      </div>
+      <TkText as="div" tone="muted" size="supporting" mono>
+        {item.returnId}
+      </TkText>
       <div className="cs-order-return-facts">
         {item.returnMethod && (
           <span>
@@ -384,18 +376,16 @@ const ReturnCard = observer(function ReturnCard({
           {formatCompactDateTime(item.updateTime)}
         </span>
       </div>
-      <button
+      <TkDisclosureTrigger
         className="cs-order-history-toggle"
-        type="button"
-        aria-expanded={historyOpen}
-        onClick={() => {
+        expanded={historyOpen}
+        label={t("ecommerce.customerServiceWorkspace.returnRecords")}
+        onToggle={() => {
           const next = !historyOpen;
           setHistoryOpen(next);
           if (next) void workspace.fetchSelectedConversationReturnRecords(item.returnId);
         }}
-      >
-        {t("ecommerce.customerServiceWorkspace.returnRecords")}
-      </button>
+      />
       {historyOpen && (
         <>
           <DetailState
@@ -407,36 +397,34 @@ const ReturnCard = observer(function ReturnCard({
             }
           />
           {detail && records.length === 0 && (
-            <p className="cs-order-empty">
+            <TkText as="p" tone="muted" size="supporting">
               {t("ecommerce.customerServiceWorkspace.returnRecordsEmpty")}
-            </p>
+            </TkText>
           )}
           {records.length > 0 && (
-            <ol className="cs-order-timeline">
+            <TkEventList>
               {records.map((record, index) => (
-                <li key={`${record.createTime ?? "record"}:${index}`}>
-                  <time>{formatCompactDateTime(record.createTime)}</time>
-                  <span>
-                    <strong>
-                      {[
-                        platformValueLabel(t, "recordRole", record.role),
-                        platformValueLabel(t, "recordEvent", record.event),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </strong>
-                    {[...new Set([record.description, record.reasonText, record.note])]
+                <TkEventItem
+                  key={`${record.createTime ?? "record"}:${index}`}
+                  time={formatCompactDateTime(record.createTime)}
+                >
+                  <strong>
+                    {[
+                      platformValueLabel(t, "recordRole", record.role),
+                      platformValueLabel(t, "recordEvent", record.event),
+                    ]
                       .filter(Boolean)
-                      .map((line, lineIndex) => (
-                        <span className="cs-order-timeline-line" key={lineIndex}>
-                          {line}
-                        </span>
-                      ))}
-                    <ReturnRecordEvidence images={record.images} videos={record.videos} />
-                  </span>
-                </li>
+                      .join(" · ")}
+                  </strong>
+                  {[...new Set([record.description, record.reasonText, record.note])]
+                    .filter(Boolean)
+                    .map((line, lineIndex) => (
+                      <TkEventLine key={lineIndex}>{line}</TkEventLine>
+                    ))}
+                  <ReturnRecordEvidence images={record.images} videos={record.videos} />
+                </TkEventItem>
               ))}
-            </ol>
+            </TkEventList>
           )}
         </>
       )}
@@ -483,15 +471,16 @@ const OrderAfterSalesSectionBody = observer(function OrderAfterSalesSectionBody(
     returns.filter((item) => isOpenAfterSaleStatus(item.returnStatus)).length +
     cancellations.filter((item) => isOpenAfterSaleStatus(item.cancelStatus)).length;
   return (
-    <section className="cs-order-context-section">
-      <div className="cs-order-context-section-head">
-        <h3>{t("ecommerce.customerServiceWorkspace.afterSales", { count: total })}</h3>
-        {openCount > 0 && (
+    <TkAnchoredPopoverSection
+      title={t("ecommerce.customerServiceWorkspace.afterSales", { count: total })}
+      actions={
+        openCount > 0 ? (
           <TkBadge tone="warning">
             {t("ecommerce.customerServiceWorkspace.afterSalesOpen", { count: openCount })}
           </TkBadge>
-        )}
-      </div>
+        ) : undefined
+      }
+    >
       <DetailState
         loading={workspace.orderDetailLoading(cancellationsKey) && !cancellationsDetail}
         error={workspace.orderDetailError(cancellationsKey)}
@@ -499,7 +488,9 @@ const OrderAfterSalesSectionBody = observer(function OrderAfterSalesSectionBody(
         onRetry={() => void workspace.fetchSelectedConversationOrderCancellations(true)}
       />
       {total === 0 && !cancellationsDetail ? null : total === 0 ? (
-        <p className="cs-order-empty">{t("ecommerce.customerServiceWorkspace.noAfterSales")}</p>
+        <TkText as="p" tone="muted" size="supporting">
+          {t("ecommerce.customerServiceWorkspace.noAfterSales")}
+        </TkText>
       ) : (
         <div className="cs-order-returns">
           {returns.map((item) => (
@@ -534,11 +525,13 @@ const OrderAfterSalesSectionBody = observer(function OrderAfterSalesSectionBody(
               createTime={item.createTime}
             >
               {(item.cancelReasonText || item.cancelReason) && (
-                <p>{item.cancelReasonText || humanizePlatformValue(item.cancelReason)}</p>
+                <TkText as="p" tone="muted" size="supporting">
+                  {item.cancelReasonText || humanizePlatformValue(item.cancelReason)}
+                </TkText>
               )}
-              <div className="cs-order-return-meta">
-                <code>{item.cancelId}</code>
-              </div>
+              <TkText as="div" tone="muted" size="supporting" mono>
+                {item.cancelId}
+              </TkText>
               <div className="cs-order-return-facts">
                 <span>
                   {t("ecommerce.customerServiceWorkspace.updatedAt")}:{" "}
@@ -549,7 +542,7 @@ const OrderAfterSalesSectionBody = observer(function OrderAfterSalesSectionBody(
           ))}
         </div>
       )}
-    </section>
+    </TkAnchoredPopoverSection>
   );
 });
 
@@ -571,24 +564,25 @@ function CopyOrderField({
 
   if (!normalizedValue) {
     return (
-      <div className={`cs-order-recipient-field${multiline ? " multiline" : ""}`}>
-        <span>{label}</span>
-        <strong>—</strong>
-      </div>
+      <TkFactRow
+        className={multiline ? "cs-order-fact-wide" : undefined}
+        label={label}
+        value="—"
+        multiline={multiline}
+      />
     );
   }
 
   return (
-    <button
-      className={`cs-order-recipient-field copyable tk-v1-transition-surface${multiline ? " multiline" : ""}`}
-      type="button"
+    <TkFactRow
+      className={multiline ? "cs-order-fact-wide" : undefined}
+      label={label}
+      value={normalizedValue}
       title={`${label}: ${normalizedValue}`}
-      onClick={() => void onCopy(label, normalizedValue)}
-    >
-      <span>{label}</span>
-      <strong>{normalizedValue}</strong>
-      {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-    </button>
+      multiline={multiline}
+      copied={copied}
+      onCopy={() => void onCopy(label, normalizedValue)}
+    />
   );
 }
 
@@ -647,24 +641,34 @@ function OrderRecipientSectionBody({
     .join(" · ");
 
   return (
-    <section className="cs-order-context-section">
-      <div className="cs-order-context-section-head">
-        <DisclosureToggle
-          expanded={expanded}
-          label={t("ecommerce.customerServiceWorkspace.recipientDetails")}
-          onToggle={() => setExpanded((open) => !open)}
-        />
-        {!expanded && summary && <span className="cs-order-section-summary">{summary}</span>}
-        <button
-          className="cs-order-copy-all"
+    <TkAnchoredPopoverSection
+      head={
+        <>
+          <TkDisclosureTrigger
+            expanded={expanded}
+            label={t("ecommerce.customerServiceWorkspace.recipientDetails")}
+            onToggle={() => setExpanded((open) => !open)}
+          />
+          {!expanded && summary && (
+            <TkText tone="muted" size="supporting" truncate className="cs-order-section-summary">
+              {summary}
+            </TkText>
+          )}
+        </>
+      }
+      actions={
+        <TkButton
+          variant="ghost"
+          size="sm"
           type="button"
           title={copyAllLabel}
+          leadingIcon={recipientCopied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
           onClick={() => void onCopy(copyAllLabel, recipientCopyValue)}
         >
-          {recipientCopied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-          <span>{copyAllLabel}</span>
-        </button>
-      </div>
+          {copyAllLabel}
+        </TkButton>
+      }
+    >
       {expanded && (
         <div className="cs-order-recipient-details">
           <CopyOrderField
@@ -694,6 +698,6 @@ function OrderRecipientSectionBody({
           />
         </div>
       )}
-    </section>
+    </TkAnchoredPopoverSection>
   );
 }

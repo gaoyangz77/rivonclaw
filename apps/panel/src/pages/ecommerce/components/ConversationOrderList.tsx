@@ -1,7 +1,14 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRightIcon, RefreshIcon } from "../../../components/icons.js";
-import { TkButton, TkIconButton } from "../../../components/design-system/index.js";
+import { RefreshIcon } from "../../../components/icons.js";
+import {
+  TkAnchoredPopoverAccordionItem,
+  TkAnchoredPopoverBody,
+  TkAnchoredPopoverHead,
+  TkAnchoredPopoverState,
+  TkButton,
+  TkIconButton,
+} from "../../../components/design-system/index.js";
 
 export function ConversationOrderList({
   orderIds,
@@ -32,87 +39,74 @@ export function ConversationOrderList({
   const { t } = useTranslation();
   return (
     <>
-      <div className="cs-conversation-order-head">
-        <span>
-          {t("ecommerce.customerServiceWorkspace.orderListTitle", { count: orderIds.length })}
-        </span>
-      </div>
-      <div className="cs-conversation-order-body">
+      <TkAnchoredPopoverHead
+        title={t("ecommerce.customerServiceWorkspace.orderListTitle", { count: orderIds.length })}
+      />
+      <TkAnchoredPopoverBody>
         {loadingIds && (
-          <div className="cs-order-context-state" role="status">
-            {t("common.loading")}
-          </div>
+          <TkAnchoredPopoverState>{t("common.loading")}</TkAnchoredPopoverState>
         )}
         {idsError && (
-          <div className="cs-order-context-state error" role="alert">
+          <TkAnchoredPopoverState tone="error">
             <span>{t("ecommerce.customerServiceWorkspace.ordersLoadFailed")}</span>
             <TkButton variant="secondary" size="sm" type="button" onClick={onRetryIds}>
               {t("ecommerce.customerServiceWorkspace.orderRetry")}
             </TkButton>
-          </div>
+          </TkAnchoredPopoverState>
         )}
         {!loadingIds && !idsError && orderIds.length === 0 && (
-          <div className="cs-order-context-state">
+          <TkAnchoredPopoverState>
             {t("ecommerce.customerServiceWorkspace.ordersEmpty")}
-          </div>
+          </TkAnchoredPopoverState>
         )}
         {orderIds.map((orderId) => {
           const expanded = orderId === expandedOrderId;
-          const contentId = `cs-order-${orderId}`;
           return (
-            <div className="cs-order-accordion-item" key={orderId}>
-              <div className="cs-order-accordion-heading">
-                <button
-                  type="button"
-                  className="cs-order-accordion-trigger"
-                  aria-expanded={expanded}
-                  aria-controls={contentId}
-                  onClick={() => onToggle(orderId)}
-                >
-                  <span className={expanded ? "cs-order-chevron expanded" : "cs-order-chevron"}>
-                    <ChevronRightIcon size={14} />
-                  </span>
-                  <code>{orderId}</code>
-                </button>
-                {expanded && headerActions}
-                {expanded && (
-                  <TkIconButton
-                    size="sm"
-                    label={t("common.refresh")}
-                    onClick={onRefresh}
-                    disabled={loadingDetail}
-                  >
-                    <RefreshIcon size={14} />
-                  </TkIconButton>
-                )}
-              </div>
-              <div id={contentId} hidden={!expanded}>
-                {expanded &&
-                  (loadingDetail && !children ? (
-                    <div className="cs-order-context-state" role="status">
-                      {t("common.loading")}
-                    </div>
-                  ) : detailError ? (
-                    <div className="cs-order-context-state error" role="alert">
-                      <span>{t("ecommerce.customerServiceWorkspace.orderLoadFailed")}</span>
-                      <TkButton
-                        variant="secondary"
-                        size="sm"
-                        type="button"
-                        onClick={onRefresh}
-                        disabled={loadingDetail}
-                      >
-                        {t("ecommerce.customerServiceWorkspace.orderRetry")}
-                      </TkButton>
-                    </div>
-                  ) : (
-                    children
-                  ))}
-              </div>
-            </div>
+            <TkAnchoredPopoverAccordionItem
+              key={orderId}
+              expanded={expanded}
+              regionId={`cs-order-${orderId}`}
+              label={<code>{orderId}</code>}
+              onToggle={() => onToggle(orderId)}
+              actions={
+                expanded ? (
+                  <>
+                    {headerActions}
+                    <TkIconButton
+                      size="sm"
+                      label={t("common.refresh")}
+                      onClick={onRefresh}
+                      disabled={loadingDetail}
+                    >
+                      <RefreshIcon size={14} />
+                    </TkIconButton>
+                  </>
+                ) : undefined
+              }
+            >
+              {expanded &&
+                (loadingDetail && !children ? (
+                  <TkAnchoredPopoverState>{t("common.loading")}</TkAnchoredPopoverState>
+                ) : detailError ? (
+                  <TkAnchoredPopoverState tone="error">
+                    <span>{t("ecommerce.customerServiceWorkspace.orderLoadFailed")}</span>
+                    <TkButton
+                      variant="secondary"
+                      size="sm"
+                      type="button"
+                      onClick={onRefresh}
+                      disabled={loadingDetail}
+                    >
+                      {t("ecommerce.customerServiceWorkspace.orderRetry")}
+                    </TkButton>
+                  </TkAnchoredPopoverState>
+                ) : (
+                  children
+                ))}
+            </TkAnchoredPopoverAccordionItem>
           );
         })}
-      </div>
+      </TkAnchoredPopoverBody>
     </>
   );
 }

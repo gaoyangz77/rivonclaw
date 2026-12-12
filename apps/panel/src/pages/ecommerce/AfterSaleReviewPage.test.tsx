@@ -181,7 +181,7 @@ describe("AfterSaleReviewPage", () => {
       "order-1",
     ]);
     expect(within(bodyRows[0]).getByText("5h 12m").className).toContain(
-      "after-sale-deadline-urgent",
+      "tk-v1-text-danger",
     );
     // The product is the dense work-queue field: seller SKU first, the other lines counted.
     expect(within(bodyRows[0]).getByText("MUG-01")).toBeTruthy();
@@ -192,11 +192,11 @@ describe("AfterSaleReviewPage", () => {
     expect(within(bodyRows[2]).queryByRole("button", { name: /Approve/ })).toBeNull();
     expect(within(bodyRows[3]).getByRole("button", { name: "Approve cancellation" })).toBeTruthy();
     expect(within(bodyRows[1]).getByText("Overdue").className).toContain(
-      "after-sale-deadline-urgent",
+      "tk-v1-text-danger",
     );
     expect(within(bodyRows[2]).getByText("No TikTok deadline")).toBeTruthy();
     expect(within(bodyRows[2]).getByText("Waiting 2d 0h")).toBeTruthy();
-    expect(within(bodyRows[3]).getByText("2d 0h").className).not.toContain("urgent");
+    expect(within(bodyRows[3]).getByText("2d 0h").className).not.toContain("tk-v1-text-danger");
     expect(screen.getByText("4 requests")).toBeTruthy();
     // The request-type filter is offered in "To review" too, as the shared choice select.
     expect(screen.getByRole("button", { name: "Request type" }).textContent).toContain("All types");

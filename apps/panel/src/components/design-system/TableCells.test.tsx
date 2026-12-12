@@ -60,3 +60,34 @@ describe("TkInteractiveTableRow highlighted", () => {
     expect(screen.getByLabelText("New").getAttribute("data-highlighted")).toBe("true");
   });
 });
+
+describe("TkCellStack nowrap", () => {
+  it("keeps each line on one row only on request", () => {
+    const { container } = render(
+      <>
+        <TkCellStack nowrap primary="01:00" secondary="Dec 1" />
+        <TkCellStack primary="x" />
+      </>,
+    );
+    expect(container.querySelectorAll(".tk-v1-cell-stack-nowrap")).toHaveLength(1);
+  });
+});
+
+describe("TkPersonCell avatar slot and disabled", () => {
+  it("shows the given avatar in place of the picture and the letter", () => {
+    const { container } = render(
+      <TkPersonCell name="Bo" avatar={<i data-testid="mine" />} />,
+    );
+    expect(screen.getByTestId("mine")).toBeTruthy();
+    expect(container.querySelector(".tk-v1-person-avatar")).toBeNull();
+  });
+
+  it("keeps the button look and opens nothing when disabled", () => {
+    const onOpen = vi.fn();
+    render(<TkPersonCell name="Bo" openLabel="Open Bo" onOpen={onOpen} disabled />);
+    const button = screen.getByRole("button", { name: "Open Bo" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+});

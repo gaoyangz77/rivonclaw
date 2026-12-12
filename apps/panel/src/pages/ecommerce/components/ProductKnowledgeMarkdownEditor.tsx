@@ -38,6 +38,13 @@ import {
   toolbarPlugin,
 } from "@mdxeditor/editor";
 import "@mdxeditor/editor/style.css";
+import {
+  TK_RICH_EDITOR_CLASS,
+  TK_RICH_EDITOR_CONTENT_CLASS,
+  TkInset,
+  TkMediaCard,
+  TkText,
+} from "../../../components/design-system/index.js";
 import { ImageIcon, VideoIcon } from "../../../components/icons.js";
 import {
   MEDIA_IMAGE_MIME_TYPES,
@@ -55,7 +62,7 @@ import "./ProductKnowledgeMarkdownEditor.css";
 import { looksLikeMarkdown } from "../product-knowledge-markdown-paste.js";
 import { createEditorTranslation } from "../product-knowledge-editor-translation.js";
 
-const ROOT_CONTENT_CLASS = "product-knowledge-rich-editor-content";
+const ROOT_CONTENT_CLASS = TK_RICH_EDITOR_CONTENT_CLASS;
 
 /**
  * Markdown-aware paste applies only to the top-level rich-text surface. Source
@@ -155,57 +162,44 @@ function MediaCard({ src, name }: { src?: string; name: string }) {
 
   if (state !== "ready" || !asset) {
     return (
-      <div className="product-knowledge-media-card product-knowledge-media-card-pending">
-        {state === "resolving"
-          ? t("ecommerce.productKnowledge.mediaResolving")
-          : t("ecommerce.productKnowledge.mediaUnavailable")}
-      </div>
+      <TkInset dashed padding="none" className="product-knowledge-media-pending">
+        <TkText size="supporting" tone="muted">
+          {state === "resolving"
+            ? t("ecommerce.productKnowledge.mediaResolving")
+            : t("ecommerce.productKnowledge.mediaUnavailable")}
+        </TkText>
+      </TkInset>
     );
   }
 
   return (
-    <figure className="product-knowledge-media-card" data-kind={asset.kind}>
-      <button
-        aria-expanded={expanded}
-        className="product-knowledge-media-card-row"
-        onClick={() => setExpanded((open) => !open)}
-        type="button"
-      >
-        <span className="product-knowledge-media-card-thumb">
-          {isVideo ? (
-            <VideoIcon aria-hidden="true" />
-          ) : (
-            <img alt="" loading="lazy" src={asset.url} />
-          )}
-        </span>
-        <span className="product-knowledge-media-card-text">
-          <span className="product-knowledge-media-card-name">{label}</span>
-          <span className="product-knowledge-media-card-meta">
-            {isVideo
-              ? t("ecommerce.productKnowledge.mediaKindVideo")
-              : t("ecommerce.productKnowledge.mediaKindImage")}
-            {" · "}
-            {formatFileSize(asset.sizeBytes)}
-          </span>
-        </span>
-        <span className="product-knowledge-media-card-action">
-          {expanded
-            ? t("ecommerce.productKnowledge.mediaCollapse")
-            : t("ecommerce.productKnowledge.mediaExpand")}
-        </span>
-      </button>
-      {expanded ? (
-        <div className="product-knowledge-media-card-preview">
-          {isVideo ? (
-            <video controls preload="metadata" src={asset.url}>
-              {t("ecommerce.productKnowledge.mediaVideoUnsupported")}
-            </video>
-          ) : (
-            <img alt={label} src={asset.url} />
-          )}
-        </div>
-      ) : null}
-    </figure>
+    <TkMediaCard
+      kind={asset.kind}
+      expanded={expanded}
+      onToggle={() => setExpanded((open) => !open)}
+      thumb={
+        isVideo ? <VideoIcon aria-hidden="true" /> : <img alt="" loading="lazy" src={asset.url} />
+      }
+      name={label}
+      meta={`${
+        isVideo
+          ? t("ecommerce.productKnowledge.mediaKindVideo")
+          : t("ecommerce.productKnowledge.mediaKindImage")
+      } · ${formatFileSize(asset.sizeBytes)}`}
+      actionLabel={
+        expanded
+          ? t("ecommerce.productKnowledge.mediaCollapse")
+          : t("ecommerce.productKnowledge.mediaExpand")
+      }
+    >
+      {isVideo ? (
+        <video controls preload="metadata" src={asset.url}>
+          {t("ecommerce.productKnowledge.mediaVideoUnsupported")}
+        </video>
+      ) : (
+        <img alt={label} src={asset.url} />
+      )}
+    </TkMediaCard>
   );
 }
 
@@ -230,9 +224,11 @@ function MediaDirectiveEditor({ mdastNode }: DirectiveEditorProps) {
 function UnknownDirectiveEditor({ mdastNode }: DirectiveEditorProps) {
   const { t } = useTranslation();
   return (
-    <div className="product-knowledge-unknown-directive">
-      {t("ecommerce.productKnowledge.mediaUnknownBlock", { name: mdastNode.name })}
-    </div>
+    <TkInset dashed padding="lg" className="product-knowledge-unknown-directive">
+      <TkText size="supporting" tone="muted">
+        {t("ecommerce.productKnowledge.mediaUnknownBlock", { name: mdastNode.name })}
+      </TkText>
+    </TkInset>
   );
 }
 
@@ -546,7 +542,7 @@ export function ProductKnowledgeMarkdownEditor({
       <div className="product-knowledge-media-editor" ref={containerRef}>
         <MDXEditor
           ref={editorRef}
-          className="product-knowledge-rich-editor"
+          className={TK_RICH_EDITOR_CLASS}
           contentEditableClassName={ROOT_CONTENT_CLASS}
           markdown={value}
           onChange={(markdown, initialMarkdownNormalize) => {
@@ -561,14 +557,14 @@ export function ProductKnowledgeMarkdownEditor({
           translation={translation}
         />
         {uploading ? (
-          <p className="product-knowledge-media-status" role="status">
+          <TkText as="p" size="supporting" tone="muted" role="status">
             {t("ecommerce.productKnowledge.mediaUploading")}
-          </p>
+          </TkText>
         ) : null}
         {uploadError ? (
-          <p className="product-knowledge-media-error" role="alert">
+          <TkText as="p" size="supporting" tone="danger" role="alert">
             {uploadError}
-          </p>
+          </TkText>
         ) : null}
       </div>
     </MediaEditorContext.Provider>

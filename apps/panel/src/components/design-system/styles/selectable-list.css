@@ -2,6 +2,7 @@
 
 .tk-v1-selectable-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--tk-v1-space-1);
   margin: 0;
   padding: 0;
@@ -117,4 +118,47 @@
 .tk-v1-selectable-list-item-rich > svg {
   width: 14px;
   height: 14px;
+}
+
+/* Selectable row: a main button plus trailing actions (TkSelectableRow; README 6.67). */
+.tk-v1-selectable-row {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  border-radius: var(--tk-v1-radius-4);
+}
+
+.tk-v1-selectable-row:hover,
+.tk-v1-selectable-row-selected {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-selectable-row-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 0;
+  border-radius: var(--tk-v1-radius-4);
+  background: none;
+  color: var(--tk-v1-fg-default);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tk-v1-selectable-row-main:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-selectable-row-main > * {
+  flex: none;
+}
+
+.tk-v1-selectable-row-main > .tk-v1-text-truncate {
+  min-width: 0;
+  flex: 1;
 }

@@ -17,15 +17,12 @@
 @import "./styles/legacy-dark.css";
 @import "./pages/skills/SkillsPage.css";
 @import "./pages/extras/ExtrasPage.css";
-@import "./components/inputs/TagInput.css";
 @import "./components/modals/AuthModal.css";
-@import "./pages/ecommerce/ProductKnowledgeLegacy.css";
 @import "./components/UserMenu.css";
 @import "./pages/account/AccountProfileLegacy.css";
 @import "./components/billing/BillingAndQuota.css";
 @import "./pages/account/AccountSections.css";
 @import "./providers/GraphQLLoading.css";
-@import "./components/inputs/ToolSelector.css";
 @import "./pages/tiktok-shops/TikTokShopsPage.css";
 @import "./pages/ecommerce/InventoryManagementPage.css";
 @import "./pages/ecommerce/components/ShopDrawer.css";
@@ -36,7 +33,6 @@
 @import "./pages/ecommerce/CustomerServiceExperimentsPage.css";
 @import "./pages/ecommerce/CustomerServiceWorkspace.css";
 @import "./pages/ecommerce/components/AffiliateIntelligence.css";
-@import "./pages/ecommerce/AffiliateWorkbenchLegacy.css";
 @import "./pages/ecommerce/components/AffiliateRelationships.css";
 @import "./pages/ecommerce/AffiliateTeamPage.css";
 @import "./pages/ecommerce/AffiliateCampaignPage.css";

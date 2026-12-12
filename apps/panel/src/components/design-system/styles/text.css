@@ -20,6 +20,14 @@
   color: var(--tk-v1-danger);
 }
 
+.tk-v1-text-warning {
+  color: var(--tk-v1-warning);
+}
+
+.tk-v1-text-accent {
+  color: var(--tk-v1-accent-text);
+}
+
 .tk-v1-text-micro {
   font-size: var(--tk-v1-type-micro);
   line-height: var(--tk-v1-line-micro);

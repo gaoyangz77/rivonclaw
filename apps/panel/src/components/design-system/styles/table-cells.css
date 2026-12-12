@@ -22,6 +22,15 @@
   line-height: var(--tk-v1-line-supporting);
 }
 
+.tk-v1-cell-stack-nowrap {
+  width: max-content;
+}
+
+.tk-v1-cell-stack-nowrap > * {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
 .tk-v1-person-cell {
   display: inline-flex;
   min-width: 0;
@@ -43,6 +52,14 @@ button.tk-v1-person-cell {
 
 button.tk-v1-person-cell:hover .tk-v1-cell-stack-primary {
   color: var(--tk-v1-accent);
+}
+
+button.tk-v1-person-cell:disabled {
+  cursor: default;
+}
+
+button.tk-v1-person-cell:disabled:hover .tk-v1-cell-stack-primary {
+  color: var(--tk-v1-fg-default);
 }
 
 button.tk-v1-person-cell:focus-visible {

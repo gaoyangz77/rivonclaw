@@ -1,7 +1,13 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
-import { TkButton, TkComposer, TkIconButton } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkCluster,
+  TkComposer,
+  TkFileRow,
+  TkIconButton,
+} from "../../../components/design-system/index.js";
 import { recordChatOnboardingInteraction } from "../../../lib/onboarding-state.js";
 import { formatBytes } from "../agent-chat-format.js";
 import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
@@ -24,7 +30,10 @@ export const ChatComposer = observer(function ChatComposer() {
     sizeBytes: attachment.sizeBytes,
     error: attachment.error,
   }));
-  const canSend = (draft.trim() !== "" || store.readyAttachmentPaths.length > 0) && !store.hasUploadsInFlight && run === null;
+  const canSend =
+    (draft.trim() !== "" || store.readyAttachmentPaths.length > 0) &&
+    !store.hasUploadsInFlight &&
+    run === null;
 
   async function submit() {
     if (!canSend || sending) return;
@@ -47,25 +56,35 @@ export const ChatComposer = observer(function ChatComposer() {
   return (
     <div className="agent-chat-composer">
       {attachments.length > 0 && (
-        <ul className="agent-chat-attachments">
+        <TkCluster as="ul">
           {attachments.map((attachment) => (
-            <li key={attachment.id} className={`agent-chat-attachment agent-chat-attachment-${attachment.status.toLowerCase()}`}>
-              <span className="agent-chat-attachment-name">{attachment.name}</span>
-              <span className="agent-chat-attachment-state">
-                {attachment.status === "UPLOADING"
+            <TkFileRow
+              key={attachment.id}
+              as="li"
+              variant="chip"
+              tone={attachment.status === "FAILED" ? "danger" : "default"}
+              name={attachment.name}
+              meta={
+                attachment.status === "UPLOADING"
                   ? t("agentChat.attach.uploading")
                   : attachment.status === "FAILED"
                     ? attachment.error === "TOO_LARGE"
                       ? t("agentChat.attach.tooLarge")
                       : t("agentChat.attach.failed", { reason: attachment.error ?? "" })
-                    : formatBytes(attachment.sizeBytes)}
-              </span>
-              <TkButton size="sm" variant="ghost" onClick={() => controller.removeAttachment(attachment.id)}>
-                {t("agentChat.attach.remove")}
-              </TkButton>
-            </li>
+                    : formatBytes(attachment.sizeBytes)
+              }
+              actions={
+                <TkButton
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => controller.removeAttachment(attachment.id)}
+                >
+                  {t("agentChat.attach.remove")}
+                </TkButton>
+              }
+            />
           ))}
-        </ul>
+        </TkCluster>
       )}
       <TkComposer
         value={draft}
@@ -104,8 +123,23 @@ export const ChatComposer = observer(function ChatComposer() {
                 event.target.value = "";
               }}
             />
-            <TkIconButton label={t("agentChat.attach.label")} variant="ghost" size="sm" onClick={() => fileInput.current?.click()}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <TkIconButton
+              label={t("agentChat.attach.label")}
+              variant="ghost"
+              size="sm"
+              onClick={() => fileInput.current?.click()}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
               </svg>
             </TkIconButton>
@@ -113,7 +147,12 @@ export const ChatComposer = observer(function ChatComposer() {
         }
         secondaryActions={
           run && (
-            <TkButton variant="danger" size="sm" disabled={run.aborting} onClick={() => void controller.abort()}>
+            <TkButton
+              variant="danger"
+              size="sm"
+              disabled={run.aborting}
+              onClick={() => void controller.abort()}
+            >
               {run.aborting ? t("agentChat.stopping") : t("agentChat.stop")}
             </TkButton>
           )

@@ -1,0 +1,30 @@
+/* CSS ownership: Design System badge extensions for the head of a record (TkBadge size="lg",
+ * aside, count; README 6.70). */
+
+.tk-v1-badge-lg {
+  min-height: 28px;
+  padding: 4px 10px;
+}
+
+.tk-v1-badge-aside {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  margin-left: 4px;
+  padding: 0 0 0 8px;
+  border-left: 1px solid color-mix(in srgb, var(--_tk-badge-color) 28%, transparent);
+  font-weight: inherit;
+}
+
+.tk-v1-badge-count {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: var(--tk-v1-radius-full);
+  background: color-mix(in srgb, var(--_tk-badge-color) 16%, var(--tk-v1-bg-surface));
+  font-weight: 600;
+  line-height: 1;
+}

@@ -31,6 +31,16 @@
   --_tk-tile-bg: color-mix(in srgb, var(--tk-v1-success) 13%, var(--tk-v1-bg-surface));
 }
 
+.tk-v1-icon-tile-info {
+  --_tk-tile-color: var(--tk-v1-info);
+  --_tk-tile-bg: var(--tk-v1-info-soft);
+}
+
+.tk-v1-icon-tile-whatsapp {
+  --_tk-tile-color: color-mix(in srgb, var(--tk-v1-brand-whatsapp-shade) 80%, var(--tk-v1-fg-default));
+  --_tk-tile-bg: color-mix(in srgb, var(--tk-v1-brand-whatsapp) 12%, var(--tk-v1-bg-surface));
+}
+
 .tk-v1-icon-tile svg {
   width: 60%;
   height: 60%;

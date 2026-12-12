@@ -1,0 +1,180 @@
+/* CSS ownership: Design System workspace shell (TkSplitWorkspace, TkSplitWorkspaceList, TkSplitResizer,
+ * TkWorkspaceBar, TkBusyOverlay; README 6.70). */
+
+.tk-v1-split-workspace {
+  display: grid;
+  grid-template-columns:
+    minmax(
+      280px,
+      var(--tk-v1-split-list-width, clamp(300px, calc((100% - 7px) * 0.28), 440px))
+    )
+    7px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 42%, var(--tk-v1-bg-surface) 58%);
+  overflow: hidden;
+}
+
+.tk-v1-split-list {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-surface);
+  overflow: hidden;
+}
+
+.tk-v1-split-list-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A list error or empty list keeps the rows' inset instead of touching the column edge. */
+.tk-v1-split-list-scroll > .tk-v1-alert {
+  margin: var(--tk-v1-space-3);
+}
+
+.tk-v1-split-list-scroll > .tk-v1-empty-state {
+  margin-inline: var(--tk-v1-space-4);
+}
+
+.tk-v1-split-list-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--tk-v1-bg-surface) 72%, transparent);
+}
+
+.tk-v1-split-resizer {
+  position: relative;
+  z-index: 3;
+  cursor: col-resize;
+  touch-action: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 3px,
+    var(--tk-v1-border-subtle) 3px,
+    var(--tk-v1-border-subtle) 4px,
+    transparent 4px
+  );
+}
+
+.tk-v1-split-resizer::after {
+  content: "";
+  position: absolute;
+  inset: 0 -3px;
+}
+
+.tk-v1-split-resizer:hover,
+.tk-v1-split-resizer:active {
+  background: linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 3px,
+    color-mix(in srgb, var(--tk-v1-accent) 55%, var(--tk-v1-border-subtle)) 3px,
+    color-mix(in srgb, var(--tk-v1-accent) 55%, var(--tk-v1-border-subtle)) 4px,
+    transparent 4px
+  );
+}
+
+.tk-v1-split-resizer:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+@media (max-width: 960px) {
+  .tk-v1-split-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tk-v1-split-resizer {
+    display: none;
+  }
+
+  .tk-v1-split-list {
+    max-height: 420px;
+  }
+}
+
+/* The band above the workspace: tabs and compact controls share one rule. */
+.tk-v1-workspace-bar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-1) var(--tk-v1-space-2);
+  min-height: 46px;
+  padding-inline: var(--tk-v1-space-3);
+  border-bottom: 1px solid var(--tk-v1-border-default);
+}
+
+.tk-v1-workspace-bar > .tk-v1-tabs {
+  flex: 0 1 auto;
+  min-width: 0;
+  align-self: flex-end;
+  border-bottom: 0;
+}
+
+.tk-v1-workspace-bar > .tk-v1-alert {
+  align-self: center;
+}
+
+.tk-v1-workspace-bar-controls {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  padding-block: 6px;
+}
+
+/* A card over a dimmed pane: the AI is working on what is underneath. */
+.tk-v1-busy-overlay {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--tk-v1-space-4);
+  background: color-mix(in srgb, var(--tk-v1-bg-surface) 62%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.tk-v1-busy-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--tk-v1-space-3);
+  align-items: center;
+  width: min(360px, 88%);
+  padding: 13px 14px;
+  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 22%, var(--tk-v1-border-subtle));
+  border-radius: var(--tk-v1-radius-4);
+  background: color-mix(in srgb, var(--tk-v1-bg-surface) 94%, var(--tk-v1-accent) 6%);
+  box-shadow: var(--tk-v1-elevation-2);
+}
+
+.tk-v1-busy-card strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tk-v1-busy-card p {
+  margin: 0;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 1.35;
+}

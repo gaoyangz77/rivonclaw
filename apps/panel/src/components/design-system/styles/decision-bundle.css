@@ -187,3 +187,43 @@
     border-left: 0;
   }
 }
+
+/* The strip of facts that hold for every row of a bundle (TkDecisionLead). */
+.tk-v1-decision-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  margin: 0;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 58%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-decision-lead-title {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.tk-v1-decision-lead > div {
+  display: inline-flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: var(--tk-v1-space-1);
+}
+
+.tk-v1-decision-lead dt {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.tk-v1-decision-lead dd {
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-mono);
+  font-size: var(--tk-v1-type-supporting);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

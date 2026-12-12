@@ -58,7 +58,11 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   const onboarding = useOnboardingState();
   const storeDiagnosis = useStoreDiagnosticPrompts();
   // UI-only state: which file is open, and whether the chat list covers the page on a narrow screen.
-  const [previewing, setPreviewing] = useState<{ sessionId: string; path: string; name: string } | null>(null);
+  const [previewing, setPreviewing] = useState<{
+    sessionId: string;
+    path: string;
+    name: string;
+  } | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [guidedChatHighlight, setGuidedChatHighlight] = useState(false);
 
@@ -139,7 +143,10 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
     !onboarding.milestones.chatDiagnosisDone;
 
   return (
-    <TkPageFrame layout="workspace" className={`agent-chat${listOpen ? " agent-chat-list-open" : ""}`}>
+    <TkPageFrame
+      layout="workspace"
+      className={`agent-chat agent-chat-page${listOpen ? " agent-chat-list-open" : ""}`}
+    >
       <SessionList onOpened={() => setListOpen(false)} />
       <TkPanel padding="none" className="agent-chat-main">
         <TkPanelHeader

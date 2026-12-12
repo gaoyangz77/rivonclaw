@@ -1,14 +1,6 @@
-/* CSS ownership: tool selector. Imported in original cascade order. */
-
-/* ===== Tool Selector ===== */
-
-/* Dropdown mode for tool selector */
-
-/* ── ToolMultiSelect (per-tool checkboxes grouped by category) ── */
-
-/* A bounded, scrolling field inside a form. The frame is a subtle TkPanel and
-   the list is its TkPanelBody scroll, so the inset and the scrollbar both belong
-   to the field itself. Only the height cap is local. */
+/* A bounded, scrolling field inside a form. The frame is a subtle TkPanel and the list is its
+   TkPanelBody scroll, so the inset and the scrollbar both belong to the field itself. Only the
+   height cap is local. */
 .tool-ms-frame {
   max-height: 320px;
 }
@@ -20,97 +12,5 @@
 }
 
 .tool-ms-empty {
-  font-size: 13px;
-  color: var(--color-text-muted);
   padding: 12px 0;
-}
-
-.tool-ms-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-/* Collapsible group row inside the tool multiselect. Local geometry: it is a
-   clickable list affordance, not a panel header. 6px snapped to the 8px step. */
-.tool-ms-group-header {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  padding: var(--tk-v1-space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-alt);
-  cursor: pointer;
-  user-select: none;
-}
-
-.tool-ms-group-header:hover {
-  background: var(--brand-tint-06);
-}
-
-.tool-ms-group-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  flex: 1;
-}
-
-.tool-ms-chevron {
-  display: inline-block;
-  font-size: 12px;
-  margin-right: 4px;
-  transition: transform var(--transition-fast);
-}
-
-.tool-ms-chevron-open {
-  transform: rotate(90deg);
-}
-
-.tool-ms-group-count {
-  font-size: 12px;
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.tool-ms-items {
-  display: flex;
-  flex-direction: column;
-  padding-left: 12px;
-}
-
-.tool-ms-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  user-select: none;
-  transition: background var(--transition-fast);
-}
-
-.tool-ms-item:hover {
-  background: var(--brand-tint-04);
-}
-
-.tool-ms-item-unavailable {
-  opacity: 0.78;
-}
-
-.tool-ms-item-name {
-  font-size: 13px;
-  color: var(--color-text);
-}
-
-.tool-ms-item-name-unavailable {
-  text-decoration: line-through;
-  color: var(--color-text-muted);
-}
-
-.tool-ms-checkbox {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--color-primary);
-  flex-shrink: 0;
-  cursor: pointer;
 }

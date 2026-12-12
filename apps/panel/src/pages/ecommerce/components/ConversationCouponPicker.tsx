@@ -6,10 +6,18 @@ import type { Instance } from "mobx-state-tree";
 import { GQL } from "@rivonclaw/core";
 import { CloseIcon, RefreshIcon } from "../../../components/icons.js";
 import {
+  TkAnchoredPopoverBar,
+  TkAnchoredPopoverBody,
+  TkAnchoredPopoverHead,
+  TkAnchoredPopoverList,
+  TkAnchoredPopoverNote,
+  TkAnchoredPopoverState,
   TkBadge,
   TkButton,
+  TkCluster,
   TkField,
   TkIconButton,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
@@ -130,18 +138,20 @@ export const ConversationCouponPicker = observer(function ConversationCouponPick
 
   return (
     <>
-      <div className="cs-conversation-order-head">
-        <span>{t(`${PREFIX}.couponListTitle`, { count: list?.coupons.length ?? 0 })}</span>
-        <TkIconButton
-          size="sm"
-          label={t("common.refresh")}
-          onClick={() => void workspace.fetchCoupons(shopId, true)}
-          disabled={loading}
-        >
-          <RefreshIcon size={14} />
-        </TkIconButton>
-      </div>
-      <div className="cs-coupon-search">
+      <TkAnchoredPopoverHead
+        title={t(`${PREFIX}.couponListTitle`, { count: list?.coupons.length ?? 0 })}
+        actions={
+          <TkIconButton
+            size="sm"
+            label={t("common.refresh")}
+            onClick={() => void workspace.fetchCoupons(shopId, true)}
+            disabled={loading}
+          >
+            <RefreshIcon size={14} />
+          </TkIconButton>
+        }
+      />
+      <TkAnchoredPopoverBar>
         <TkField
           label={t(`${PREFIX}.couponSearchLabel`)}
           hideLabel
@@ -161,15 +171,13 @@ export const ConversationCouponPicker = observer(function ConversationCouponPick
             ) : undefined
           }
         />
-      </div>
-      <div className="cs-conversation-order-body">
+      </TkAnchoredPopoverBar>
+      <TkAnchoredPopoverBody>
         {loading && !list && (
-          <div className="cs-order-context-state" role="status">
-            {t("common.loading")}
-          </div>
+          <TkAnchoredPopoverState>{t("common.loading")}</TkAnchoredPopoverState>
         )}
         {error && (
-          <div className="cs-order-context-state error" role="alert">
+          <TkAnchoredPopoverState tone="error">
             <span>{t(`${PREFIX}.couponsLoadFailed`)}</span>
             <TkButton
               variant="secondary"
@@ -180,72 +188,90 @@ export const ConversationCouponPicker = observer(function ConversationCouponPick
             >
               {t(`${PREFIX}.orderRetry`)}
             </TkButton>
-          </div>
+          </TkAnchoredPopoverState>
         )}
         {list && list.truncated && (
-          <div className="cs-coupon-truncated" role="note">
+          <TkAnchoredPopoverNote>
             {t(`${PREFIX}.couponsTruncated`, { count: list.coupons.length })}
-          </div>
+          </TkAnchoredPopoverNote>
         )}
         {list && list.coupons.length === 0 && (
-          <div className="cs-order-context-state">{t(`${PREFIX}.couponsEmpty`)}</div>
+          <TkAnchoredPopoverState>{t(`${PREFIX}.couponsEmpty`)}</TkAnchoredPopoverState>
         )}
         {list && list.coupons.length > 0 && coupons.length === 0 && (
-          <div className="cs-order-context-state">{t(`${PREFIX}.couponsNoMatch`)}</div>
+          <TkAnchoredPopoverState>{t(`${PREFIX}.couponsNoMatch`)}</TkAnchoredPopoverState>
         )}
-        {coupons.map((coupon) => {
-          const displayTypeKey = DISPLAY_TYPE_KEYS[coupon.displayType];
-          const reasonKey = coupon.notSendableReason
-            ? NOT_SENDABLE_REASON_KEYS[coupon.notSendableReason]
-            : null;
-          return (
-            <div className="cs-coupon-row" key={coupon.id}>
-              <div className="cs-coupon-main">
-                <div className="cs-coupon-title">
-                  <strong>{coupon.title}</strong>
-                  <code>{coupon.id}</code>
-                </div>
-                <div className="cs-coupon-terms">
-                  <span className="cs-coupon-discount">{discountSummary(coupon, t)}</span>
-                  <span>{thresholdSummary(coupon, t)}</span>
-                  {coupon.claimEndTime && (
-                    <span>
-                      {t(`${PREFIX}.couponClaimEnds`, {
-                        date: formatLocalizedDate(coupon.claimEndTime, i18n.language),
-                      })}
-                    </span>
+        <TkAnchoredPopoverList>
+          {coupons.map((coupon) => {
+            const displayTypeKey = DISPLAY_TYPE_KEYS[coupon.displayType];
+            const reasonKey = coupon.notSendableReason
+              ? NOT_SENDABLE_REASON_KEYS[coupon.notSendableReason]
+              : null;
+            return (
+              <div className="cs-coupon-row" key={coupon.id}>
+                <div className="cs-coupon-main">
+                  <div className="cs-coupon-title">
+                    <TkText as="strong" size="body" breakAnywhere>
+                      {coupon.title}
+                    </TkText>
+                    <TkText tone="muted" size="micro" mono>
+                      {coupon.id}
+                    </TkText>
+                  </div>
+                  <div className="cs-coupon-terms">
+                    <TkText size="supporting" strong>
+                      {discountSummary(coupon, t)}
+                    </TkText>
+                    <TkText tone="muted" size="supporting">
+                      {thresholdSummary(coupon, t)}
+                    </TkText>
+                    {coupon.claimEndTime && (
+                      <TkText tone="muted" size="supporting">
+                        {t(`${PREFIX}.couponClaimEnds`, {
+                          date: formatLocalizedDate(coupon.claimEndTime, i18n.language),
+                        })}
+                      </TkText>
+                    )}
+                    {coupon.singleBuyerClaimLimit != null && (
+                      <TkText tone="muted" size="supporting">
+                        {t(`${PREFIX}.couponPerBuyerLimit`, {
+                          count: coupon.singleBuyerClaimLimit,
+                        })}
+                      </TkText>
+                    )}
+                  </div>
+                  <TkCluster>
+                    <TkBadge tone={displayTypeKey ? "info" : "neutral"}>
+                      {displayTypeKey ? t(`${PREFIX}.${displayTypeKey}`) : UNKNOWN_VALUE}
+                    </TkBadge>
+                    {coupon.targetBuyerSegment === GQL.CouponTargetBuyerSegment.New && (
+                      <TkBadge tone="accent">{t(`${PREFIX}.couponNewCustomersOnly`)}</TkBadge>
+                    )}
+                  </TkCluster>
+                  {!coupon.sendable && reasonKey && (
+                    <TkText tone="danger" size="supporting">
+                      {t(`${PREFIX}.${reasonKey}`)}
+                    </TkText>
                   )}
-                  {coupon.singleBuyerClaimLimit != null && (
-                    <span>
-                      {t(`${PREFIX}.couponPerBuyerLimit`, { count: coupon.singleBuyerClaimLimit })}
-                    </span>
-                  )}
                 </div>
-                <div className="cs-coupon-badges">
-                  <TkBadge tone={displayTypeKey ? "info" : "neutral"}>
-                    {displayTypeKey ? t(`${PREFIX}.${displayTypeKey}`) : UNKNOWN_VALUE}
-                  </TkBadge>
-                  {coupon.targetBuyerSegment === GQL.CouponTargetBuyerSegment.New && (
-                    <TkBadge tone="accent">{t(`${PREFIX}.couponNewCustomersOnly`)}</TkBadge>
-                  )}
-                </div>
-                {!coupon.sendable && reasonKey && (
-                  <div className="cs-coupon-reason">{t(`${PREFIX}.${reasonKey}`)}</div>
-                )}
+                <TkButton
+                  size="sm"
+                  variant="primary"
+                  disabled={!coupon.sendable}
+                  loading={workspace.isCouponSending({
+                    shopId,
+                    conversationId,
+                    couponId: coupon.id,
+                  })}
+                  onClick={() => void send(coupon.id)}
+                >
+                  {t(`${PREFIX}.couponSend`)}
+                </TkButton>
               </div>
-              <TkButton
-                size="sm"
-                variant="primary"
-                disabled={!coupon.sendable}
-                loading={workspace.isCouponSending({ shopId, conversationId, couponId: coupon.id })}
-                onClick={() => void send(coupon.id)}
-              >
-                {t(`${PREFIX}.couponSend`)}
-              </TkButton>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </TkAnchoredPopoverList>
+      </TkAnchoredPopoverBody>
     </>
   );
 });

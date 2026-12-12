@@ -1,0 +1,92 @@
+/* CSS ownership: Design System check group (TkCheckGroup, TkCheckGroupItem; README 6.69). */
+
+.tk-v1-check-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tk-v1-check-group-header {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+  transition: background-color var(--tk-v1-fast);
+}
+
+.tk-v1-check-group-header:hover {
+  background: color-mix(in srgb, var(--tk-v1-accent) 6%, var(--tk-v1-bg-subtle));
+}
+
+.tk-v1-check-group-toggle {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--tk-v1-radius-2);
+  background: none;
+  color: var(--tk-v1-fg-secondary);
+  font: inherit;
+  font-size: var(--tk-v1-type-micro);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tk-v1-check-group-toggle:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-check-group-chevron {
+  flex: none;
+  transition: transform var(--tk-v1-fast);
+}
+
+.tk-v1-check-group-toggle[aria-expanded="true"] .tk-v1-check-group-chevron {
+  transform: rotate(90deg);
+}
+
+.tk-v1-check-group-count {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-check-group-items {
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--tk-v1-space-3);
+}
+
+.tk-v1-check-group-item {
+  padding: 6px var(--tk-v1-space-2);
+  border-radius: var(--tk-v1-radius-3);
+  transition: background-color var(--tk-v1-fast);
+}
+
+.tk-v1-check-group-item:hover {
+  background: color-mix(in srgb, var(--tk-v1-accent) 4%, transparent);
+}
+
+.tk-v1-check-group-item .tk-v1-checkbox {
+  display: flex;
+  width: 100%;
+  font-size: var(--tk-v1-type-supporting);
+  user-select: none;
+}
+
+.tk-v1-check-group-item-unavailable {
+  opacity: 0.78;
+}
+
+.tk-v1-check-group-item-unavailable .tk-v1-checkbox-label {
+  color: var(--tk-v1-fg-muted);
+  text-decoration: line-through;
+}

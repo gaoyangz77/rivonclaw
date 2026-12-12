@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { TkIconButton, TkPopover } from "../design-system/index.js";
+import { TkIconButton, TkPopover, TkText } from "../design-system/index.js";
 import "./MessageEmojiButton.css";
 
 const MessageEmojiPicker = lazy(() => import("./MessageEmojiPicker.js"));
@@ -111,9 +111,9 @@ export function MessageEmojiButton({
     >
       <Suspense
         fallback={
-          <div className="message-emoji-loading" role="status">
+          <TkText as="div" tone="muted" className="message-emoji-loading" role="status">
             {t("common.loading")}
-          </div>
+          </TkText>
         }
       >
         <MessageEmojiPicker onSelect={insertEmoji} />

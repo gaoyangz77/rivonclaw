@@ -9,6 +9,9 @@ import {
   TkPrivate,
   TkSection,
   TkText,
+  TkLineItem,
+  TkLineItemList,
+  tkTextClass,
   type TkKeyValueItem,
 } from "../../../../components/design-system/index.js";
 import { shopDisplayLabel } from "../../../../lib/shop-display.js";
@@ -87,43 +90,39 @@ const AfterSaleDetailLines = observer(function AfterSaleDetailLines({
   if (request.lines.length === 0) return null;
   return (
     <TkSection title={t(`${PREFIX}.detail.linesSection`)}>
-      <ul className="after-sale-lines">
+      <TkLineItemList>
         {request.lines.map((line) => {
           const name = line.productName ?? line.skuName ?? null;
           return (
-            <li key={line.lineItemId}>
-              <AfterSaleThumb
-                className="after-sale-thumb"
-                iconSize={18}
-                sourceUrl={line.productImageUrl}
-              />
-              <span className="after-sale-line-copy">
-                <TkPrivate as="strong" sensitive={name !== null} title={name ?? undefined}>
-                  {name ?? "-"}
-                </TkPrivate>
-                {line.skuName ? (
-                  <small>
-                    {t(`${PREFIX}.detail.lineSku`)}: <TkPrivate>{line.skuName}</TkPrivate>
-                  </small>
-                ) : null}
-                {line.sellerSku ? (
-                  <small>
-                    {t(`${PREFIX}.detail.lineSellerSku`)}:{" "}
-                    <TkPrivate className="after-sale-mono">{line.sellerSku}</TkPrivate>
-                  </small>
-                ) : null}
-              </span>
-              <span className="after-sale-order-item-price">
-                {formatOrderMoney(
-                  line.refundTotal,
-                  line.currency ?? request.currency,
-                  i18n.language,
-                )}
-              </span>
-            </li>
+            <TkLineItem
+              key={line.lineItemId}
+              thumb={<AfterSaleThumb size="lg" iconSize={18} sourceUrl={line.productImageUrl} />}
+              trailing={formatOrderMoney(
+                line.refundTotal,
+                line.currency ?? request.currency,
+                i18n.language,
+              )}
+            >
+              <TkPrivate as="strong" sensitive={name !== null} title={name ?? undefined}>
+                {name ?? "-"}
+              </TkPrivate>
+              {line.skuName ? (
+                <small>
+                  {t(`${PREFIX}.detail.lineSku`)}: <TkPrivate>{line.skuName}</TkPrivate>
+                </small>
+              ) : null}
+              {line.sellerSku ? (
+                <small>
+                  {t(`${PREFIX}.detail.lineSellerSku`)}:{" "}
+                  <TkPrivate className={tkTextClass({ mono: true, numeric: true })}>
+                    {line.sellerSku}
+                  </TkPrivate>
+                </small>
+              ) : null}
+            </TkLineItem>
           );
         })}
-      </ul>
+      </TkLineItemList>
     </TkSection>
   );
 });

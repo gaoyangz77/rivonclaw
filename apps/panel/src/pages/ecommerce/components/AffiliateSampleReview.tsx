@@ -5,8 +5,11 @@ import { useTranslation } from "react-i18next";
 import {
   TkBadge,
   TkButton,
+  TkInset,
   TkPrivate,
+  TkText,
   TkTooltip,
+  tkTextClass,
 } from "../../../components/design-system/index.js";
 import { formatAffiliateActor } from "../../../lib/affiliate-actor.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
@@ -26,14 +29,28 @@ export const AffiliateSampleShopIdentity = observer(function AffiliateSampleShop
   const name = shop?.shopName?.trim();
   return (
     <div className="affiliate-sample-shop-identity">
-      <span>{t("ecommerce.affiliateWorkspace.workbench.colShop")}</span>
-      {alias ? <strong>{alias}</strong> : null}
+      <TkText tone="secondary" size="body" breakAnywhere>
+        {t("ecommerce.affiliateWorkspace.workbench.colShop")}
+      </TkText>
+      {alias ? (
+        <TkText strong size="body" breakAnywhere>
+          {alias}
+        </TkText>
+      ) : null}
       {name ? (
-        <TkPrivate className="affiliate-sample-shop-name" sensitive title={name}>
+        <TkPrivate
+          className={`${tkTextClass({ tone: "secondary", size: "body", breakAnywhere: true })} affiliate-sample-shop-name`}
+          sensitive
+          title={name}
+        >
           {name}
         </TkPrivate>
       ) : null}
-      {!alias && !name ? <span>{shopId || "—"}</span> : null}
+      {!alias && !name ? (
+        <TkText tone="secondary" size="body" breakAnywhere>
+          {shopId || "—"}
+        </TkText>
+      ) : null}
     </div>
   );
 });
@@ -242,18 +259,38 @@ export function SampleReviewResult({
       );
 
   return (
-    <section className="affiliate-sample-review-result" aria-label={t(`${prefix}.label`)}>
+    <TkInset
+      as="section"
+      padding="sm"
+      className="affiliate-sample-review-result"
+      aria-label={t(`${prefix}.label`)}
+    >
       {decidedAt ? (
-        <p className="affiliate-sample-review-result-line affiliate-sample-review-result-reviewer">
+        <TkText
+          as="p"
+          size="supporting"
+          breakAnywhere
+          className="affiliate-sample-review-result-line affiliate-sample-review-result-reviewer"
+        >
           {t("ecommerce.affiliateWorkspace.actor.reviewer", { actor })}
-          <time dateTime={decidedAt}>{formatLocalizedDateTime(decidedAt, i18n.language)}</time>
-        </p>
+          <TkText tone="muted" aria-hidden="true">
+            ·
+          </TkText>
+          <TkText as="time" tone="muted" dateTime={decidedAt}>
+            {formatLocalizedDateTime(decidedAt, i18n.language)}
+          </TkText>
+        </TkText>
       ) : null}
       {reasonText ? (
-        <p className="affiliate-sample-review-result-line">
+        <TkText
+          as="p"
+          size="supporting"
+          breakAnywhere
+          className="affiliate-sample-review-result-line"
+        >
           {t(`${prefix}.rejectReason`, { reason: reasonText })}
-        </p>
+        </TkText>
       ) : null}
-    </section>
+    </TkInset>
   );
 }

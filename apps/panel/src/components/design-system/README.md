@@ -1590,6 +1590,135 @@ waits for the phone (reduced motion stops it). Brand colours are the `--tk-v1-br
   (12px), `lead` (16px) and `title` (18px), `lines` (2, 3 or 4 lines then an ellipsis),
   `preserveBreaks` (keep the writer's line breaks), `numeric` (tabular figures) and `dateTime`.
 
+### 6.67 AI chat parts (`TkAiBubble`, `TkProse`, `TkCodeBlock`, `TkStatusDot`, `TkFileRow`, `TkEmbedFrame`, `TkSelectableRow`)
+
+The parts the Panel's AI chat page (`pages/agent-chat/`) and the Markdown it shows are built from;
+the page only places them. Design Lab section 24 (`ChatPartsLab`).
+
+- `TkAiBubble` (`role="user" | "assistant"`) is one message: a tinted bubble, up to 75% of the thread
+  (720px at most), 14px text, long words wrap. The page owns the row (which side). For the creator
+  conversation of a record use `TkChatMessage`.
+- `TkProse` (`streaming`) gives rendered Markdown one set of spacing, sizes, code, table, quote, link and
+  picture styles. `streaming` adds the blinking caret after the last line. Wrap the output of
+  `MarkdownMessage` in it.
+- `TkCodeBlock` (`copyText`, `copyLabel`, `copiedLabel`) is a `pre` with a copy button in its corner,
+  shown on hover and for keyboard focus. The labels come from the caller; `MarkdownMessage` uses it
+  for every fenced block.
+- `TkStatusDot` (`tone="success" | "danger" | "accent" | "muted"`) is an 8px round mark for a state
+  (tool call done or failed, chat pinned, chat running). Give it an `aria-label` or put the meaning in
+  the text beside it. A pulsing dot is `TkLiveDot`.
+- `TkFileRow` shows a file: `variant="card"` (a file a message carries: name, size, actions; up to
+  560px wide; a long name ends with an ellipsis), `"chip"` (a small row for a file about to be sent;
+  `tone="danger"` outlines a failed upload) or `"tile"` (a pending upload: any `img` or `video` in
+  `leading` takes 56px, `children` are the caption lines). `as="li"` inside a `TkCluster as="ul"`.
+- `TkEmbedFrame` (`title`) is a borderless frame, full width and 65% of the window tall, for a document
+  the browser draws itself (a PDF).
+- `TkSelectableRow` (`selected`, `onSelect`, `actions`) is a row of a `TkSelectableList` that opens
+  something and has its own controls (a chat and its menu). Its children go inside the main button:
+  a `TkText truncate` takes the spare width, marks after it keep their size. Hover and the current
+  row share one band. A whole-row button with a title and status line is `TkSelectableListItem`.
+- `TkSelectableList` is now a single `minmax(0, 1fr)` column, so a long title in a row ends with an
+  ellipsis instead of widening the list. `TkText` accepts `as="pre"`; `TkTableFrame` takes `nowrap`
+  (cells keep one line, the frame scrolls sideways: a spreadsheet preview).
+
+### 6.68 Media card and rich-text editor skin (`TkMediaCard`, `TK_RICH_EDITOR_CLASS`)
+
+- `TkMediaCard` (`kind`, `thumb`, `name`, `meta`, `actionLabel`, `expanded`, `onToggle`, `children`) is a
+  picture or video inside a rich-text document drawn as one compact row: a 40px thumbnail, the name,
+  kind and size, and a button that opens the full-size media below. A missing media is a
+  `TkInset dashed`, not a card.
+- `TK_RICH_EDITOR_CLASS` and `TK_RICH_EDITOR_CONTENT_CLASS` are the class names to hand to
+  `MDXEditor` (`className`, `contentEditableClassName`). They give it the Panel's colours, a sticky
+  toolbar, a bounded scrolling editing area (the longer of 56vh and 560px at most) and the article
+  type of the content. The Product Knowledge editor uses them.
+
+### 6.69 Tag input, check group and emoji picker skin (`TkTagInput`, `TkCheckGroup`, `TkEmojiPickerFrame`)
+
+- `TkTagInput` (`tags`, `onChange`, `placeholder`, `removeLabel(tag)`, `aria-label`) turns typed words into
+  `TkTag`s: Enter or a comma adds one, leaving the field adds what is typed, Backspace on an empty
+  field removes the last tag, a duplicate is ignored. To choose among known tags use `TkTagPicker`.
+- `TkCheckGroup` (`label`, `count`, `checked`, `indeterminate`, `onCheckedChange`, `checkboxLabel`,
+  `expanded`, `onExpandedChange`) with `TkCheckGroupItem` (`label`, `checked`, `onChange`, `title`,
+  `unavailable`) is a titled set of options: the header checkbox ticks every item, the header name (a
+  real button with `aria-expanded`) opens and closes the items, `count` reads "2/13". An
+  `unavailable` item is struck through and quiet but can still be cleared. The tool selector uses it.
+  For a flat set of options use `TkOptionGrid`.
+- `TkEmojiPickerFrame` wraps `emoji-picker-react` so its surface, text, search box, hover and highlight
+  read the design tokens and follow both themes. The popover around it sets the size.
+
+### 6.71 Extensions added in ADR-169 phase 3 (affiliate workbench)
+
+- `TkText`: tones `warning` and `accent`; elements `dt` and `dd` for a term list a stylesheet no
+  longer styles.
+- `TkIconTile`: tones `info` and `whatsapp` (the channel icon of a message source).
+- `TkCellStack` `nowrap` keeps each line on one row, for a time or a count in a column that shrinks
+  to fit (`tk-v1-table-cell-shrink`); without it the lines break anywhere.
+- `TkPersonCell`: `avatar` (the picture as an element, for a caller that loads it its own way),
+  `disabled` (the look of the opening button, opens nothing) and `className` (placement only).
+- `TkDecisionLead` (`title`, `items`) is the strip under a decision bundle's head for facts that hold
+  for every row (the creator's figures): a title, then each label beside its figure.
+- `TkProductSummary` `bare` drops the box (border, padding, background) when the summary sits inside
+  another card.
+- `tkMediaFitClass` fits a picture or video inside its box without cropping (message attachments).
+
+### 6.70 Conversation workspace parts (ADR-169 phase 3: customer service)
+
+The customer-service conversation page and the after-sale review are built from these parts. They
+follow the workspace pattern (6.19): a band of tabs and filters, a list and a detail side by side, and
+layers that hang from the detail's buttons.
+
+- `TkSplitWorkspace` is the shell: a list column, a draggable divider and a detail column.
+  `--tk-v1-split-list-width` (set by the page from the remembered width) sets the list width; below
+  960px the columns stack. `TkSplitWorkspaceList` (`footer`, `loadingLabel`) scrolls its rows and keeps
+  the pager under them; with `loadingLabel` it dims while it reloads. `TkSplitResizer` is the divider,
+  a keyboard-operable separator whose pointer and key handlers the page passes.
+- `TkWorkspaceBar` / `TkWorkspaceBarControls` is the band above the workspace: tabs on the left, the
+  filter controls on the right, an alert wrapping below. `TkBusyOverlay` (`title`, `description`) is a
+  card over a dimmed, blurred pane that says the AI is working on what is underneath.
+- `TkInboxRow` (`meta`, `time`, `dateTime`, `title`, `preview`, `active`, `onSelect`, `badges`) is one
+  conversation in the list: the select button holds the shop, the time, the name and the last message;
+  the badge strip sits beside it, so a badge that opens something is never nested in the button.
+  `TkInboxRowButton` is the whole-row button for a row that holds no badge action (an order that has no
+  conversation yet): `titleBadges`, `busy`, `error`.
+- `TkSwitchPill` (`checked`, `label`, button props) is a labelled on/off pill for a state of the AI. Its
+  on state is the AI teal.
+- `TkAnchoredPopover` (`trigger`, `open`, `width` sm 300 / md 560 / lg 640) is a card that hangs under
+  its trigger inside the detail pane and reaches to the bottom of the pane, so it never leaves it. The
+  page owns the open state and closing (outside click, Escape); the part owns the look and the
+  anchoring (`anchor-scope` gives each popover its own anchor). Put it in a `position: relative`
+  pane. Parts: `TkAnchoredPopoverHead` (`title`, `actions`), `TkAnchoredPopoverBody` (the one
+  scroll region), `TkAnchoredPopoverBar` (a control under the head), `TkAnchoredPopoverNote`,
+  `TkAnchoredPopoverState` (loading, empty, `tone="error"`), `TkAnchoredPopoverSection` (`title`, or
+  `head` and `actions`), `TkAnchoredPopoverAccordionItem` (`expanded`, `onToggle`, `label`,
+  `regionId`, `actions`) and `TkAnchoredPopoverList` (rows with a rule between). For a menu of
+  actions use `TkMenu`; for a short hint `TkPopover`.
+- `TkFactRow` (`label`, `value`, `onCopy`, `copied`, `mono`, `multiline`, `variant` tile / outline /
+  plain) is a label and its value in one row: the order id the seller copies, the phone, a tracking
+  number. With `onCopy` the row is a button with a copy icon. `outline` is for a value inside a
+  message bubble; `plain` for a fact that is only read. For the facts of one record use
+  `TkKeyValueList`.
+- `TkLineItemList`, `TkLineItem` (`thumb`, `trailing`, `as`) and `TkLineThumb` (`size` sm 32 / md 42 /
+  lg 48) are the lines of an order or a request: a picture, the name (two lines, then an ellipsis),
+  quiet lines under it (`small` / `span` children) and a price at the end.
+- `TkEventList`, `TkEventItem` (`time`, `truncate`) and `TkEventLine` are events as rows of a time and
+  what happened: carrier updates, a return's history. For a history with a rail use `TkTimeline`.
+- `TkMediaThumb` (`as` a / button / span, `play`, `duration`, `placeholder`) is the 48px thumbnail of a
+  photo or video a buyer sent. `TkMediaFrame` frames a picture or video inside a message (its size is
+  the media's own, passed as the runtime `style`); `tkMediaLinkClass` is the class of the link around
+  it and `tkMediaPlayerClass` the class of a `video` shown large in a dialog.
+- `TkNoticeBody` (`tone` warning / danger, `icon`, `title`, children, `extra`) is the body of a
+  confirmation dialog that needs more than one line: a round icon, the consequence in bold, the
+  supporting sentence. Put it in a `TkModalBody` with a `TkModalFooter`.
+- Extensions of existing parts. `TkBadge`: `size="lg"` (the head of a record), `aside` (a second
+  phrase after the label, set off by a rule), `count` (a number in a small pill after the label) and
+  `aria-label`. `TkCopyChip`: `tone="plain"` (an id as text with the icon after it, for a table cell)
+  and `copied` (the icon becomes a check). `TkMetric`: `tone="danger"` tints the card and the figure.
+  `TkDisclosureTrigger` is only the button of a disclosure; `TkDisclosureCard` (`expanded`,
+  `onToggle`, `title`, `badge`, `figure`, `meta`) is a bordered card whose summary line opens its
+  details. `TkChatThread` `bare` fills a framed panel; `TkChatMessage` takes `tone` (default, routine,
+  summary, note), `fit` (fill, content, card, media), `heading`, `headingMeta` and `foot`;
+  `TkChatTranslation` is the translation under a message.
+
 ## 7. AI interaction patterns
 
 AI state is expressed with a signal system rather than sparkles.

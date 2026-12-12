@@ -6,6 +6,7 @@ import {
   TkDecisionBundle,
   TkDecisionCell,
   TkDecisionFacts,
+  TkDecisionLead,
   TkDecisionReason,
   TkDecisionRow,
 } from "./DecisionBundle.js";
@@ -59,5 +60,24 @@ describe("TkDecisionBundle", () => {
     );
     expect(container.querySelector(".tk-v1-decision-reason")).toBeNull();
     expect(container.querySelector(".tk-v1-decision-bundle-note")).toBeNull();
+  });
+});
+
+describe("TkDecisionLead", () => {
+  it("lists each label beside its figure under a title", () => {
+    render(
+      <TkDecisionLead
+        aria-label="Creator figures"
+        title="Creator performance"
+        items={[
+          { id: "followers", label: "Followers", value: "8.4k" },
+          { id: "views", label: "Average views", value: "3.1k" },
+        ]}
+      />,
+    );
+    const lead = screen.getByLabelText("Creator figures");
+    expect(within(lead).getByText("Creator performance")).toBeTruthy();
+    expect(within(lead).getByText("Followers").tagName).toBe("DT");
+    expect(within(lead).getByText("3.1k").tagName).toBe("DD");
   });
 });

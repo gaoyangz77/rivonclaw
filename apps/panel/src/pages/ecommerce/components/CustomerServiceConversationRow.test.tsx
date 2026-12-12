@@ -20,12 +20,12 @@ const AFTER_SALE_BADGE = "ecommerce.customerServiceWorkspace.afterSaleBadge";
 
 /**
  * jsdom does not lay out, so the guard verifies the DOM/CSS contract:
- * `.cs-conversation-row-select` never nests interactive `<button>` badges,
- * `.cs-conversation-badges` stays left-aligned and wraps without squeezing
- * the buyer name, and `.cs-conversation-time` does not shrink.
+ * `.tk-v1-inbox-row-select` never nests interactive `<button>` badges,
+ * `.tk-v1-inbox-row-badges` stays left-aligned and wraps without squeezing
+ * the buyer name, and `.tk-v1-inbox-row-time` does not shrink.
  */
 const WORKSPACE_STYLESHEET = readFileSync(
-  resolve(process.cwd(), "src/pages/ecommerce/CustomerServiceWorkspace.css"),
+  resolve(process.cwd(), "src/components/design-system/styles/inbox-row.css"),
   "utf8",
 );
 
@@ -126,7 +126,7 @@ describe("CustomerServiceConversationRow", () => {
     const badge = screen.getByText(AFTER_SALE_BADGE);
     expect(badge.tagName).toBe("BUTTON");
     expect(badge.classList.contains("tk-v1-badge-warning")).toBe(true);
-    expect(container.querySelector(".cs-conversation-row-select button")).toBeNull();
+    expect(container.querySelector(".tk-v1-inbox-row-select button")).toBeNull();
     fireEvent.click(badge);
     expect(onOpenAfterSales).toHaveBeenCalledWith("576000000000000003");
     expect(onSelect).not.toHaveBeenCalled();
@@ -153,11 +153,11 @@ describe("CustomerServiceConversationRow", () => {
     const item = conversationWithThreeBadges();
     const { container } = renderRow(item);
 
-    const selectBtn = container.querySelector<HTMLButtonElement>(".cs-conversation-row-select");
-    const head = container.querySelector<HTMLElement>(".cs-conversation-row-head");
+    const selectBtn = container.querySelector<HTMLButtonElement>(".tk-v1-inbox-row-select");
+    const head = container.querySelector<HTMLElement>(".tk-v1-inbox-row-head");
     const name = head?.querySelector<HTMLElement>("strong");
-    const badges = container.querySelector<HTMLElement>(".cs-conversation-badges");
-    const time = container.querySelector<HTMLElement>(".cs-conversation-time");
+    const badges = container.querySelector<HTMLElement>(".tk-v1-inbox-row-badges");
+    const time = container.querySelector<HTMLElement>(".tk-v1-inbox-row-time");
     expect(selectBtn).not.toBeNull();
     expect(selectBtn?.querySelector("button")).toBeNull();
     expect(head).not.toBeNull();
@@ -167,10 +167,8 @@ describe("CustomerServiceConversationRow", () => {
 
     // All three badges are on the row at once without nesting inside the row button.
     expect(badges?.querySelectorAll(".tk-v1-badge")).toHaveLength(3);
-    expect(screen.getByText(ESCALATION_BADGE).classList.contains("cs-open-escalation-badge")).toBe(
-      true,
-    );
-    expect(screen.getByText(BAD_REVIEW_BADGE).classList.contains("cs-bad-review-badge")).toBe(true);
+    expect(screen.getByText(ESCALATION_BADGE).classList.contains("tk-v1-badge-warning")).toBe(true);
+    expect(screen.getByText(BAD_REVIEW_BADGE).classList.contains("tk-v1-badge-danger")).toBe(true);
     expect(screen.getByText(STATUS_PENDING).classList.contains("tk-v1-badge-danger")).toBe(true);
 
     // The name renders in full and keeps a tooltip for the day it does truncate.
@@ -189,7 +187,7 @@ describe("CustomerServiceConversationRow", () => {
   it("renders only the status badge when the conversation has no escalation or bad review", () => {
     const { container } = renderRow(conversation());
 
-    const badges = container.querySelector(".cs-conversation-badges");
+    const badges = container.querySelector(".tk-v1-inbox-row-badges");
     expect(badges?.querySelectorAll(".tk-v1-badge")).toHaveLength(1);
     expect(screen.queryByText(ESCALATION_BADGE)).toBeNull();
     expect(screen.queryByText(BAD_REVIEW_BADGE)).toBeNull();
@@ -201,7 +199,7 @@ describe("CustomerServiceConversationRow", () => {
       conversation({ status: GQL.CustomerServiceConversationStatus.Resolved }),
     );
 
-    expect(container.querySelectorAll(".cs-conversation-badges .tk-v1-badge")).toHaveLength(0);
+    expect(container.querySelectorAll(".tk-v1-inbox-row-badges .tk-v1-badge")).toHaveLength(0);
     expect(screen.queryByText(STATUS_PENDING)).toBeNull();
   });
 
@@ -236,7 +234,7 @@ describe("CustomerServiceOrderDraftRow", () => {
         onSelect={onSelect}
       />,
     );
-    const row = container.querySelector("button.cs-conversation-row.active");
+    const row = container.querySelector('button.tk-v1-inbox-row[data-active="true"]');
     expect(row).toBeTruthy();
     expect(screen.getByText("order-9")).toBeTruthy();
     expect(screen.getByText("Awaiting Shipment")).toBeTruthy();

@@ -24,6 +24,9 @@ describe("RecordPartsLab (Design System page, section 20)", () => {
     expect(container.querySelector(".tk-v1-chat-ref-card-product")).not.toBeNull();
     expect(container.querySelector(".tk-v1-product-summary")).not.toBeNull();
     expect(container.querySelector(".tk-v1-product-summary-missing")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-decision-lead")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-cell-stack-nowrap")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-person-cell")).not.toBeNull();
   });
 
   it("opens the big picture and picks a thumbnail", () => {

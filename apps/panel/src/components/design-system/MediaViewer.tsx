@@ -495,6 +495,12 @@ export const TkMediaViewer = observer(function TkMediaViewer({
   );
 });
 
+/**
+ * Class for the thumbnail inside a `TkMediaPreviewButton` that must show the whole picture
+ * (a message attachment) instead of cropping it to a box. The page still sets the size.
+ */
+export const tkMediaFitClass = "tk-v1-media-fit";
+
 export interface TkMediaPreviewButtonProps {
   /** The thumbnail as the page already draws it (an `<img>`, a muted `<video>`, `RemoteMediaImage`). */
   children: ReactNode;

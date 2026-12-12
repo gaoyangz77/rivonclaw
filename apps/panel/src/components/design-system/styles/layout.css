@@ -608,6 +608,10 @@
   background: var(--tk-v1-accent-soft);
 }
 
+.tk-v1-table-nowrap td {
+  white-space: nowrap;
+}
+
 .tk-v1-table-compact td {
   height: var(--tk-v1-row-compact);
   padding-block: var(--tk-v1-space-2);

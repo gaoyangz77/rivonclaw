@@ -1,87 +1,58 @@
-/* CSS ownership: the cells of the workbench samples and messages tables (AffiliateWorkbenchEntityTabs.tsx). */
+/* CSS ownership: layout of the cells of the workbench samples and messages tables
+   (AffiliateWorkbenchEntityTabs.tsx). Layout only (ADR-169). */
 
-.affiliate-workbench-cell-source {
+.affiliate-workbench-samples-table .affiliate-workbench-entity-identity {
+  min-width: 200px;
+  max-width: 32ch;
+}
+
+.affiliate-workbench-samples-table .affiliate-workbench-cell-shop {
+  min-width: 150px;
+  max-width: 26ch;
+}
+
+.affiliate-workbench-samples-table .affiliate-workbench-cell-source {
   display: grid;
-  min-width: 0;
+  min-width: 160px;
+  max-width: 28ch;
   justify-items: start;
   gap: var(--tk-v1-space-1);
 }
 
-.affiliate-workbench-cell-source-campaign {
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-supporting);
-  line-height: var(--tk-v1-line-supporting);
+.affiliate-workbench-samples-table .affiliate-workbench-metric-gmv {
+  min-width: 96px;
 }
 
-.affiliate-workbench-cell-source-empty {
-  color: var(--tk-v1-fg-muted);
+.affiliate-workbench-samples-table .affiliate-workbench-cell-waiting {
+  min-width: 104px;
 }
 
-.affiliate-workbench-cell-badges {
-  min-width: 0;
+.affiliate-workbench-samples-table .affiliate-workbench-cell-expiry {
+  min-width: 196px;
 }
 
-.affiliate-workbench-cell-badges > * {
+.affiliate-workbench-samples-table .affiliate-workbench-cell-badges {
+  min-width: 132px;
+}
+
+.affiliate-workbench-samples-table .affiliate-workbench-cell-badges > * {
   max-width: 100%;
 }
 
-/*
- * The Creator's three kinds of tag share one cell: sample rung, system tags,
- * then manual tags. They keep the pill vocabulary the Creators page uses so the
- * same Creator reads the same on both surfaces, but the classes are owned here
- * — this component imports only its own sheet.
- */
-.affiliate-workbench-cell-tags {
+/* One cell holds the sample rung, the system tags and the manual tags. */
+.affiliate-workbench-samples-table .affiliate-workbench-cell-tags {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--tk-v1-space-1);
-  min-width: 0;
-  color: var(--tk-v1-fg-muted);
+  min-width: 112px;
 }
 
-/* A long tag stops at a readable length with an ellipsis; its title carries the whole name. */
-.affiliate-workbench-tag {
-  display: inline-block;
-  overflow: hidden;
-  max-width: 16ch;
-  min-height: 20px;
-  padding: 2px 8px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 620;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* A long tag stops at a readable length; its title carries the whole name. */
+.affiliate-workbench-samples-table .affiliate-workbench-tag {
+  max-width: 20ch;
 }
 
-/* The rung the Creator currently holds, in the same accent pill the Creators page uses. */
-.affiliate-workbench-tag-tier {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-accent);
-}
-
-/* Backend-defined controls read as a caution, not as a seller's own label. */
-.affiliate-workbench-tag-system {
-  border-color: color-mix(in srgb, var(--tk-v1-warning) 45%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-warning) 12%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-fg-default);
-}
-
-.affiliate-workbench-tag-manual {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 24%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-accent);
-}
-
-/* Stands in for the tags of its own kind that the cell could not fit. */
-.affiliate-workbench-tag-overflow {
-  border-style: dashed;
-}
 .affiliate-workbench-product-controls {
   display: flex;
   align-items: center;
@@ -89,34 +60,28 @@
   gap: var(--tk-v1-space-2);
 }
 
-/*
- * The reviewer sits under the status badges. It takes a full row of the badge
- * container so it never competes with the badges for width.
- */
-.affiliate-workbench-cell-reviewer {
+/* The reviewer takes a full row of the badge container so it never competes with the badges. */
+.affiliate-workbench-samples-table .affiliate-workbench-cell-reviewer {
   flex-basis: 100%;
   min-width: 0;
-  overflow: hidden;
-  color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.affiliate-workbench-sample-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--tk-v1-space-2);
 }
 
 /* Marks an estimated or first-seen application time next to the date. */
-.affiliate-workbench-cell-time-basis {
+.affiliate-workbench-samples-table .affiliate-workbench-cell-time-basis {
   margin-inline-start: var(--tk-v1-space-1);
-  padding: 0 var(--tk-v1-space-1);
-  border: 1px dashed var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-2);
-  color: var(--color-text-muted);
-  font-size: var(--tk-v1-type-micro);
-  cursor: help;
+}
+
+.affiliate-workbench-samples-table .affiliate-workbench-cell-channel {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 160px;
+  max-width: 28ch;
+}
+
+.affiliate-workbench-samples-table .affiliate-workbench-cell-handler {
+  display: grid;
+  gap: var(--tk-v1-space-1);
+  justify-items: start;
+  min-width: 0;
 }

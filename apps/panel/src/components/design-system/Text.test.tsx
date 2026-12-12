@@ -184,3 +184,27 @@ describe("TkCluster as list", () => {
     expect(screen.getByTestId("free").className).not.toContain("tk-v1-cluster-nowrap");
   });
 });
+
+describe("TkText warning and accent tones, dt and dd", () => {
+  it("takes the warning and accent tones", () => {
+    render(
+      <>
+        <TkText tone="warning">late</TkText>
+        <TkText tone="accent">link</TkText>
+      </>,
+    );
+    expect(screen.getByText("late").className).toContain("tk-v1-text-warning");
+    expect(screen.getByText("link").className).toContain("tk-v1-text-accent");
+  });
+
+  it("renders as a term and its description", () => {
+    render(
+      <dl>
+        <TkText as="dt">Status</TkText>
+        <TkText as="dd">Open</TkText>
+      </dl>,
+    );
+    expect(screen.getByText("Status").tagName).toBe("DT");
+    expect(screen.getByText("Open").tagName).toBe("DD");
+  });
+});

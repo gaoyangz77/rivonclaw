@@ -43,3 +43,16 @@ describe("TkBarRow", () => {
     expect(container.querySelector(".tk-v1-icon-tile-neutral")).not.toBeNull();
   });
 });
+
+describe("TkIconTile info and whatsapp tones", () => {
+  it("takes the info and whatsapp tones", () => {
+    const { container } = render(
+      <>
+        <TkIconTile tone="info"><svg /></TkIconTile>
+        <TkIconTile tone="whatsapp"><svg /></TkIconTile>
+      </>,
+    );
+    expect(container.querySelector(".tk-v1-icon-tile-info")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-icon-tile-whatsapp")).not.toBeNull();
+  });
+});

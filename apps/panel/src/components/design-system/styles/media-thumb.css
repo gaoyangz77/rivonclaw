@@ -1,0 +1,90 @@
+/* CSS ownership: Design System media thumbnails and frames (TkMediaThumb, TkMediaFrame,
+ * tkMediaPlayerClass, tkMediaLinkClass; README 6.70). */
+
+.tk-v1-media-thumb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.tk-v1-media-thumb:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-media-thumb-placeholder {
+  cursor: default;
+  font-size: var(--tk-v1-type-body);
+  line-height: 1;
+}
+
+.tk-v1-media-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-v1-media-thumb-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  line-height: 1;
+}
+
+.tk-v1-media-thumb-duration {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 var(--tk-v1-space-1);
+  border-radius: var(--tk-v1-radius-2);
+  background: color-mix(in srgb, var(--tk-v1-bg-surface) 80%, transparent);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: 14px;
+}
+
+.tk-v1-media-player {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-media-link {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--tk-v1-radius-3);
+  vertical-align: top;
+}
+
+.tk-v1-media-frame {
+  display: block;
+  width: 220px;
+  height: 220px;
+  max-width: min(320px, 100%);
+  min-width: 96px;
+  min-height: 96px;
+  overflow: hidden;
+  border-radius: var(--tk-v1-radius-3);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 70%, var(--tk-v1-bg-surface) 30%);
+  line-height: 0;
+}

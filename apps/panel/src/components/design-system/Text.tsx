@@ -5,10 +5,21 @@ function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
 }
 
-export type TkTextTone = "default" | "secondary" | "muted" | "danger";
+export type TkTextTone = "default" | "secondary" | "muted" | "danger" | "warning" | "accent";
 
 /** Elements a text role can render as: the tag keeps its meaning (a title is a `strong`, a time a `time`). */
-export type TkTextElement = "span" | "p" | "div" | "small" | "strong" | "time" | "h3" | "h4";
+export type TkTextElement =
+  | "span"
+  | "p"
+  | "div"
+  | "small"
+  | "strong"
+  | "time"
+  | "h3"
+  | "h4"
+  | "dt"
+  | "dd"
+  | "pre";
 
 export interface TkTextProps extends HTMLAttributes<HTMLElement> {
   /** Element to render. Defaults to `span`. */

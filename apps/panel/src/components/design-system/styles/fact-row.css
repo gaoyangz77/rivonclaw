@@ -1,0 +1,106 @@
+/* CSS ownership: Design System fact row (TkFactRow; README 6.70). */
+
+.tk-v1-fact-row {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  grid-template-columns: minmax(68px, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
+  font: inherit;
+  font-size: var(--tk-v1-type-supporting);
+  text-align: left;
+}
+
+.tk-v1-fact-row-copy {
+  grid-template-columns: minmax(68px, max-content) minmax(0, 1fr) 18px;
+  cursor: pointer;
+}
+
+.tk-v1-fact-row-copy:hover {
+  border-color: var(--tk-v1-border-default);
+  background: color-mix(in srgb, var(--tk-v1-accent) 4%, var(--tk-v1-bg-subtle));
+}
+
+.tk-v1-fact-row-copy:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-fact-row-copy[data-copied="true"] {
+  border-color: var(--tk-v1-success);
+  background: color-mix(in srgb, var(--tk-v1-success) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-success);
+}
+
+.tk-v1-fact-row-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tk-v1-fg-muted);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-fact-row-value {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+code.tk-v1-fact-row-value {
+  font-family: var(--tk-v1-font-mono);
+  font-weight: 400;
+}
+
+.tk-v1-fact-row > svg {
+  align-self: center;
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-fact-row-multiline {
+  align-items: start;
+}
+
+.tk-v1-fact-row-multiline .tk-v1-fact-row-value {
+  overflow: visible;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+/* A value inside a message bubble: bordered, label then value then icon. */
+.tk-v1-fact-row-outline {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 7px;
+  padding: 7px 8px;
+  border-color: var(--tk-v1-border-subtle);
+  background: color-mix(in srgb, var(--tk-v1-bg-surface) 72%, var(--tk-v1-bg-subtle) 28%);
+}
+
+.tk-v1-fact-row-outline.tk-v1-fact-row-copy:hover {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 42%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
+}
+
+/* Facts that are only read: no fill, a little inset. */
+.tk-v1-fact-row-plain {
+  min-height: 0;
+  padding: 0 8px;
+  background: transparent;
+}
+
+.tk-v1-fact-row-plain .tk-v1-fact-row-label {
+  font-weight: 400;
+}

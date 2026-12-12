@@ -78,3 +78,17 @@ describe("TkImagePreview", () => {
     expect(onClose).toHaveBeenCalled();
   });
 });
+
+describe("TkProductSummary bare", () => {
+  it("drops its own box when it sits inside another card", () => {
+    const { container } = render(
+      <>
+        <TkProductSummary bare cover={<TkProductSummaryCover />}>
+          a
+        </TkProductSummary>
+        <TkProductSummary cover={<TkProductSummaryCover />}>b</TkProductSummary>
+      </>,
+    );
+    expect(container.querySelectorAll(".tk-v1-product-summary-bare")).toHaveLength(1);
+  });
+});

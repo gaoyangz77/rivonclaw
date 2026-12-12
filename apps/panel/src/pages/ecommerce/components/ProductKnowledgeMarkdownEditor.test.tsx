@@ -285,7 +285,7 @@ describe("product knowledge markdown editor", () => {
     );
 
     const content = await waitFor(() => {
-      const element = container.querySelector(".product-knowledge-rich-editor-content");
+      const element = container.querySelector(".tk-v1-rich-editor-content");
       expect(element).toBeTruthy();
       return element as HTMLElement;
     });

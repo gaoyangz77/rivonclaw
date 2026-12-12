@@ -1,0 +1,16 @@
+/* CSS ownership: Design System emoji picker skin (TkEmojiPickerFrame; README 6.69). */
+
+.tk-v1-emoji-picker .EmojiPickerReact {
+  --epr-bg-color: var(--tk-v1-bg-raised);
+  --epr-text-color: var(--tk-v1-fg-default);
+  --epr-category-label-bg-color: var(--tk-v1-bg-raised);
+  --epr-category-label-text-color: var(--tk-v1-fg-muted);
+  --epr-search-input-bg-color: var(--tk-v1-bg-canvas);
+  --epr-search-input-bg-color-active: var(--tk-v1-bg-raised);
+  --epr-search-input-text-color: var(--tk-v1-fg-default);
+  --epr-search-input-placeholder-color: var(--tk-v1-fg-muted);
+  --epr-hover-bg-color: var(--tk-v1-bg-subtle);
+  --epr-focus-bg-color: var(--tk-v1-bg-subtle);
+  --epr-highlight-color: var(--tk-v1-accent);
+  --epr-picker-border-color: transparent;
+}
