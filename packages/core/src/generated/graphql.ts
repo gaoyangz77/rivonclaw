@@ -69,6 +69,7 @@ export const AccountSystemRoleKey = {
   AffiliateTeamLead: "AFFILIATE_TEAM_LEAD",
   BusinessDeveloper: "BUSINESS_DEVELOPER",
   CustomerService: "CUSTOMER_SERVICE",
+  InventorySpecialist: "INVENTORY_SPECIALIST",
 } as const;
 
 export type AccountSystemRoleKey = (typeof AccountSystemRoleKey)[keyof typeof AccountSystemRoleKey];
@@ -6010,11 +6011,10 @@ export interface AffiliateSampleSourceCollaboration {
   type: AffiliateCollaborationType;
 }
 
-/** Where a Sample Application came from (ADR-157, ADR-163): PARTNER, REFUNDABLE, CAMPAIGN_CREATOR_LIST, CAMPAIGN_SEARCH, SELLER_TARGET (target collaboration created in TK Copilot outside a Campaign), OTHER_TARGET (target collaboration created elsewhere), OPEN_COLLABORATION or UNKNOWN (not established at ingest). NOT_TARGET is retired and only remains on records the rule version 3 backfill has not moved. */
+/** Where a Sample Application came from (ADR-157, ADR-163): PARTNER, REFUNDABLE, CAMPAIGN_CREATOR_LIST, CAMPAIGN_SEARCH, SELLER_TARGET (target collaboration created in TK Copilot outside a Campaign), OTHER_TARGET (target collaboration created elsewhere), OPEN_COLLABORATION or UNKNOWN (not established at ingest). */
 export const AffiliateSampleSourceKind = {
   CampaignCreatorList: "CAMPAIGN_CREATOR_LIST",
   CampaignSearch: "CAMPAIGN_SEARCH",
-  NotTarget: "NOT_TARGET",
   OpenCollaboration: "OPEN_COLLABORATION",
   OtherTarget: "OTHER_TARGET",
   Partner: "PARTNER",
@@ -9512,7 +9512,7 @@ export interface CsStartSessionItem {
   status: CsStartSessionItemStatus;
 }
 
-/** Outcome of one target in a batch CS start. STARTED means the signal was queued for the shop's assigned Desktop, not that the buyer was answered. */
+/** Outcome of one target in a batch CS start. STARTED means the customer-service run for the buyer was started, not that the buyer was answered. */
 export const CsStartSessionItemStatus = {
   Duplicate: "DUPLICATE",
   Failed: "FAILED",
@@ -9527,11 +9527,11 @@ export interface CsStartSessionTargetInput {
   buyerUserId?: InputMaybe<Scalars["String"]["input"]>;
   /** Optional TikTok Shop customer-service conversation ID; not a MongoDB document ID, order ID, buyer ID, or escalation ID */
   conversationId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Optional internal instruction for this buyer only; appended after the shared operatorInstruction. */
+  /** What to tell or ask this buyer only, such as their tracking number; appended after the shared operatorInstruction. */
   operatorInstruction?: InputMaybe<Scalars["String"]["input"]>;
   /** Optional TikTok Shop order ID; the backend resolves its platform buyer and conversation */
   orderId?: InputMaybe<Scalars["String"]["input"]>;
-  /** MongoDB Shop._id returned by ecommerce_list_shops; not a TikTok Shop platform shop ID */
+  /** MongoDB Shop._id returned by ecom_list_shops; not a TikTok Shop platform shop ID */
   shopId: Scalars["ID"]["input"];
 }
 
@@ -13372,6 +13372,30 @@ export interface EcomTargetCollaborationUpdateFailed {
   sellerContactInfo?: Maybe<EcomSellerContactInfo>;
 }
 
+/** One package found by its carrier tracking number */
+export interface EcomTrackedPackage {
+  carrier?: Maybe<Scalars["String"]["output"]>;
+  category: EcomTrackingStatusCategory;
+  /** Raw TikTok action code of the latest event */
+  latestEventActionCode?: Maybe<Scalars["Int"]["output"]>;
+  /** When the carrier's latest event happened, UTC ISO 8601 */
+  latestEventAt?: Maybe<Scalars["String"]["output"]>;
+  /** Carrier's description of the latest event */
+  latestEventDescription?: Maybe<Scalars["String"]["output"]>;
+  /** Set when statusSource is WAREHOUSE */
+  notLiveReason?: Maybe<EcomTrackingNotLiveReason>;
+  orderId: Scalars["String"]["output"];
+  /** TikTok order status (AWAITING_COLLECTION, IN_TRANSIT, DELIVERED, COMPLETED, CANCELLED, ...) */
+  orderStatus?: Maybe<Scalars["String"]["output"]>;
+  shopId: Scalars["String"]["output"];
+  shopName: Scalars["String"]["output"];
+  statusSource: EcomTrackingStatusSource;
+  /** The tracking number as the warehouse holds it */
+  trackingNumber: Scalars["String"]["output"];
+  /** Last successful warehouse sync of this order's tracking, UTC ISO 8601; set when statusSource is WAREHOUSE */
+  warehouseSyncedAt?: Maybe<Scalars["String"]["output"]>;
+}
+
 /** Tracking event */
 export interface EcomTrackingEvent {
   /** Raw platform logistics event code (TikTok action_code). */
@@ -13381,6 +13405,61 @@ export interface EcomTrackingEvent {
   updateTimeMillis?: Maybe<Scalars["Float"]["output"]>;
 }
 
+export const EcomTrackingNotLiveReason = {
+  LiveReadFailed: "LIVE_READ_FAILED",
+  OrderHasOtherTrackingNumber: "ORDER_HAS_OTHER_TRACKING_NUMBER",
+  OverLiveCap: "OVER_LIVE_CAP",
+  RateLimited: "RATE_LIMITED",
+} as const;
+
+export type EcomTrackingNotLiveReason =
+  (typeof EcomTrackingNotLiveReason)[keyof typeof EcomTrackingNotLiveReason];
+/** Packages found by carrier tracking number, grouped by status */
+export interface EcomTrackingNumberLookupResult {
+  /** Count and tracking numbers per status group, largest first */
+  groups: Array<EcomTrackingStatusGroup>;
+  /** Orders whose status was re-read live in this call */
+  liveReadCount: Scalars["Int"]["output"];
+  /** Numbers with no package in the shops searched */
+  notFound: Array<Scalars["String"]["output"]>;
+  /** One entry per matching order, in the order the numbers were given */
+  packages: Array<EcomTrackedPackage>;
+  /** Shops searched */
+  searchedShopCount: Scalars["Int"]["output"];
+}
+
+/** Status group from the latest carrier event's action code. DELIVERY_PROBLEM is a failed or delayed delivery attempt, AT_PICKUP_POINT a parcel waiting at a pickup location, UNRECOGNIZED a code outside the known ranges (read the event description). */
+export const EcomTrackingStatusCategory = {
+  AtPickupPoint: "AT_PICKUP_POINT",
+  AwaitingCarrierPickup: "AWAITING_CARRIER_PICKUP",
+  Delivered: "DELIVERED",
+  DeliveryCancelled: "DELIVERY_CANCELLED",
+  DeliveryProblem: "DELIVERY_PROBLEM",
+  InTransit: "IN_TRANSIT",
+  Lost: "LOST",
+  NoTrackingEvents: "NO_TRACKING_EVENTS",
+  OutForDelivery: "OUT_FOR_DELIVERY",
+  ReturnedToSender: "RETURNED_TO_SENDER",
+  ReturningToSender: "RETURNING_TO_SENDER",
+  Unrecognized: "UNRECOGNIZED",
+} as const;
+
+export type EcomTrackingStatusCategory =
+  (typeof EcomTrackingStatusCategory)[keyof typeof EcomTrackingStatusCategory];
+/** Tracking numbers of one status group */
+export interface EcomTrackingStatusGroup {
+  category: EcomTrackingStatusCategory;
+  count: Scalars["Int"]["output"];
+  trackingNumbers: Array<Scalars["String"]["output"]>;
+}
+
+export const EcomTrackingStatusSource = {
+  Live: "LIVE",
+  Warehouse: "WAREHOUSE",
+} as const;
+
+export type EcomTrackingStatusSource =
+  (typeof EcomTrackingStatusSource)[keyof typeof EcomTrackingStatusSource];
 /** Per-SKU inventory update failure returned by the platform */
 export interface EcomUpdateInventoryFailure {
   code?: Maybe<Scalars["Int"]["output"]>;
@@ -15086,6 +15165,8 @@ export interface Mutation {
   createPayment: Payment;
   createProductKnowledge: ProductKnowledge;
   createScheduledTask: ScheduledTaskInfo;
+  /** Create a task from the chat tool: a slimmer input than createScheduledTask (all the person's tools, enabled). Same limits and delivery rule. */
+  createScheduledTaskFromChat: ScheduledTaskInfo;
   /** Create a temporary Stripe Customer Portal session for the current user's active Stripe subscription. Use this for changing cards, viewing invoices, or Stripe-hosted subscription management. */
   createStripeBillingPortalSession: StripeBillingPortalSessionPayload;
   /** Create a new surface */
@@ -15116,9 +15197,9 @@ export interface Mutation {
   csGetOrCreateSession: CsSessionResult;
   /** Write a manager response to a CS escalation and queue a local CS-agent wake event */
   csRespond: CsRespondResult;
-  /** Publish a manual CS conversation signal that asks the assigned desktop to start a CS agent session */
+  /** Start a customer-service run for one buyer: the shop's customer-service AI contacts the buyer, following the optional operator instruction */
   csStartSession: CsConversationSignal;
-  /** Publish manual CS conversation signals for up to 30 buyers and report a per-target result */
+  /** Start customer-service runs for up to 30 buyers: the shop's customer-service AI contacts each buyer, following the operator instructions; reports a per-target result */
   csStartSessions: CsStartSessionsResult;
   /** Record a proposal decision. APPROVED executes the frozen intent; REJECTED applies sampleReviewOverride to exactly one pure Sample Application review (or the legacy opposite decision when omitted) and is unsupported for multi-action or mixed proposals; REVISION_REQUESTED requires a concrete note; IGNORED discards the proposal while acknowledging its boundary so the Agent will not re-propose for the same messages. */
   decideActionProposal: ActionProposal;
@@ -15776,6 +15857,10 @@ export interface MutationCreateProductKnowledgeArgs {
 
 export interface MutationCreateScheduledTaskArgs {
   input: CreateScheduledTaskInput;
+}
+
+export interface MutationCreateScheduledTaskFromChatArgs {
+  input: ScheduledTaskChatCreateInput;
 }
 
 export interface MutationCreateStripeBillingPortalSessionArgs {
@@ -17803,6 +17888,8 @@ export interface Query {
   ecommerceCheckListingPrerequisites: EcommercePassthroughResult;
   /** List the shop's ongoing coupons for a customer-service operator to pick from. Panel-only; each coupon carries a sendable flag and the reason when it is not sendable. */
   ecommerceCustomerServiceCoupons: CustomerServiceCouponList;
+  /** Find packages by carrier tracking number in the user's authorized shops through the warehouse, re-reading the latest tracking of a capped number of them live from TikTok. An explicitly requested shop that is unowned or not authorized fails the query. */
+  ecommerceFindPackagesByTrackingNumber: EcomTrackingNumberLookupResult;
   /** Get aftersale eligibility for an order */
   ecommerceGetAftersaleEligibility: EcomAftersaleEligibility;
   ecommerceGetCSExperimentDetail: CsExperimentDetailView;
@@ -18577,6 +18664,13 @@ export interface QueryEcommerceCheckListingPrerequisitesArgs {
 
 export interface QueryEcommerceCustomerServiceCouponsArgs {
   shopId: Scalars["String"]["input"];
+}
+
+export interface QueryEcommerceFindPackagesByTrackingNumberArgs {
+  region?: InputMaybe<ShopRegion>;
+  shopId?: InputMaybe<Scalars["String"]["input"]>;
+  shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  trackingNumbers: Array<Scalars["String"]["input"]>;
 }
 
 export interface QueryEcommerceGetAftersaleEligibilityArgs {
@@ -20009,6 +20103,21 @@ export const ScheduleKind = {
 } as const;
 
 export type ScheduleKind = (typeof ScheduleKind)[keyof typeof ScheduleKind];
+export interface ScheduledTaskChatCreateInput {
+  /** AT only: remove the task once its run succeeded. Fine to leave out. */
+  deleteAfterRun?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Also send every run's result to this messaging recipient. Pass it only with the ids your instructions name for this conversation; otherwise the result stays in the task's chat in the app. */
+  delivery?: InputMaybe<ScheduledTaskDeliveryInput>;
+  /** The complete instruction the AI receives on every run. Write it so it stands alone: the run is unattended and nobody answers questions, so include everything it needs (what to check or produce, which shop or period, what to report). */
+  message: Scalars["String"]["input"];
+  /** A short name for the task, at most 80 characters, in the person's language. */
+  name: Scalars["String"]["input"];
+  /** When the task runs. kind AT: once, at atTime (for "at 3pm" or "tomorrow morning"). kind EVERY: repeatedly, everyValue + everyUnit. kind CRON: a five-field cron expression. Use timeZone from the Date section of your instructions unless the person names another zone. The shortest interval between runs and the number of tasks per person are limited by the backend and reported as errors. */
+  schedule: ScheduledTaskScheduleInput;
+  /** Seconds a run may take before it is stopped. Leave out unless the person asks; the default fits most tasks. */
+  timeoutSeconds?: InputMaybe<Scalars["Int"]["input"]>;
+}
+
 /** Where a task's results are sent. */
 export interface ScheduledTaskDeliveryInfo {
   channelAccountId: Scalars["ID"]["output"];
@@ -20120,7 +20229,7 @@ export const ScheduledTaskRunStatus = {
 export type ScheduledTaskRunStatus =
   (typeof ScheduledTaskRunStatus)[keyof typeof ScheduledTaskRunStatus];
 export interface ScheduledTaskScheduleInput {
-  /** AT: the moment, an instant (the client converts the person's local time). */
+  /** AT: the moment, an instant (the client converts the person's local time). As text: ISO 8601 with a UTC offset, for example 2026-12-12T15:00:00+08:00. */
   atTime?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
   /** CRON: a five-field expression, for example `0 9 * * 1-5`. */
   cronExpr?: InputMaybe<Scalars["String"]["input"]>;
@@ -21748,6 +21857,7 @@ export const ToolId = {
   EcomDeleteProducts: "ECOM_DELETE_PRODUCTS",
   EcomDiagnoseAndOptimizeProduct: "ECOM_DIAGNOSE_AND_OPTIMIZE_PRODUCT",
   EcomEditProduct: "ECOM_EDIT_PRODUCT",
+  EcomFindPackagesByTrackingNumber: "ECOM_FIND_PACKAGES_BY_TRACKING_NUMBER",
   EcomGetAffiliateOutreachQuota: "ECOM_GET_AFFILIATE_OUTREACH_QUOTA",
   EcomGetAftersaleEligibility: "ECOM_GET_AFTERSALE_ELIGIBILITY",
   EcomGetBillingStatus: "ECOM_GET_BILLING_STATUS",
@@ -21814,6 +21924,9 @@ export const ToolId = {
   EcomUploadProductImage: "ECOM_UPLOAD_PRODUCT_IMAGE",
   EcomValidateTtsTracking: "ECOM_VALIDATE_TTS_TRACKING",
   EcomWriteAffiliateCampaign: "ECOM_WRITE_AFFILIATE_CAMPAIGN",
+  ScheduledTaskCreate: "SCHEDULED_TASK_CREATE",
+  ScheduledTaskList: "SCHEDULED_TASK_LIST",
+  ScheduledTaskRunNow: "SCHEDULED_TASK_RUN_NOW",
 } as const;
 
 export type ToolId = (typeof ToolId)[keyof typeof ToolId];
