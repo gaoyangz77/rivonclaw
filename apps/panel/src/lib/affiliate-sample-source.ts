@@ -14,11 +14,7 @@ export const AFFILIATE_SAMPLE_SOURCE_ALL_CAMPAIGNS = "CAMPAIGN_ALL";
 
 const CAMPAIGN_KINDS: readonly Kind[] = [K.CampaignCreatorList, K.CampaignSearch];
 
-/**
- * Kinds in display order after the campaign group (ADR-159, ADR-163: decided at ingest, never
- * pending). `NotTarget` is not offered: it is no longer produced and only old records carry it,
- * so it keeps its label in `affiliateSampleSourceKindLabel` but is not a filter choice.
- */
+/** Kinds in display order after the campaign group (ADR-159, ADR-163: decided at ingest, never pending). */
 const SINGLE_KINDS: readonly Kind[] = [
   K.CampaignCreatorList,
   K.CampaignSearch,

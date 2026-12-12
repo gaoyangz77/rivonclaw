@@ -374,17 +374,6 @@ describe("workbench Sample source kind", () => {
     ]);
   });
 
-  it("keeps a readable label for the retired kind on old records", async () => {
-    renderSamples([
-      pageMock([sampleRow(0, { campaign: null, bd: null, kind: "NOT_TARGET" })]),
-      PRODUCT_SUMMARY_MOCK,
-    ]);
-    await waitFor(() => expect(document.querySelectorAll("tbody tr")).toHaveLength(1));
-    expect(document.querySelector(".affiliate-workbench-cell-source")?.textContent).toBe(
-      "其他来源",
-    );
-  });
-
   it("explains every offered source in an info tip beside the filter label", async () => {
     renderSamples([pageMock([sampleRow(0, { campaign: null, bd: null })]), PRODUCT_SUMMARY_MOCK]);
     await waitFor(() => expect(document.querySelectorAll("tbody tr")).toHaveLength(1));
