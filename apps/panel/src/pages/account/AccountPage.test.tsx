@@ -5,19 +5,13 @@ import { AccountPage } from "./AccountPage.js";
 const mocks = vi.hoisted(() => ({
   store: {
     currentUser: { isOwner: true },
-    allSurfaces: [],
     refreshBilling: () => Promise.resolve(),
     refreshPlanDefinitions: () => Promise.resolve(),
   },
 }));
 vi.mock("../../store/EntityStoreProvider.js", () => ({ useEntityStore: () => mocks.store }));
-vi.mock("../../lib/tool-display.js", () => ({ useToolDisplayLabel: () => (id: string) => id }));
-vi.mock("./hooks/useSurfaceForm.js", () => ({ useSurfaceForm: () => ({}) }));
 vi.mock("./components/AccountProfileCard.js", () => ({ AccountProfileCard: () => null }));
 vi.mock("./components/AccountPreferencesSection.js", () => ({ AccountPreferencesSection: () => null }));
-vi.mock("./components/SurfacesSection.js", () => ({ SurfacesSection: () => null }));
-vi.mock("./components/SurfaceFormModal.js", () => ({ SurfaceFormModal: () => null }));
-vi.mock("./components/SurfacePresetModal.js", () => ({ SurfacePresetModal: () => null }));
 vi.mock("./components/SubAccountsSection.js", () => ({
   SubAccountsSection: () => <div data-testid="sub-accounts-section" />,
 }));
@@ -28,5 +22,10 @@ describe("AccountPage", () => {
   it("no longer carries sub-accounts and roles, even for the account owner (they live on Members & permissions)", async () => {
     render(<AccountPage onNavigate={() => {}} />);
     expect(screen.queryByTestId("sub-accounts-section")).toBeNull();
+  });
+
+  it("no longer shows the surfaces section (the backend agent runner picks tools by run profile, ADR-145/146)", () => {
+    render(<AccountPage onNavigate={() => {}} />);
+    expect(screen.queryByText(/surface/i)).toBeNull();
   });
 });
