@@ -103,7 +103,6 @@ const ROUTE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "/commerce/shops": ["shop", "shops", "store", "店铺", "授权", "tiktok shop"],
   "/account/billing": ["billing", "plan", "credits", "账单", "套餐", "额度", "订阅"],
   "/account/members": ["members", "team", "sub account", "成员", "子账号", "权限"],
-  "/account/usage": ["usage", "llm", "tokens", "用量"],
   "/connections/channels": ["channels", "feishu", "wechat", "渠道", "飞书", "微信"],
   "/account/settings": ["settings", "preferences", "设置", "偏好"],
   "/account/profile": ["account", "profile", "账号", "个人"],

@@ -105,52 +105,12 @@
   },
   "frozen": [
     {
-      "file": "pages/chat/ChatPage.css",
-      "reason": "Local OpenClaw chat; route '/' needs localGateway on the Desktop host (web serves pages/agent-chat). Imported only by pages/chat/ChatPage.tsx, listed DESKTOP_ONLY_PAGE."
-    },
-    {
-      "file": "pages/crons/CronsPage.css",
-      "reason": "Local cron manager; route '/automation/crons' needs localCron (web serves pages/backend-scheduled-tasks). Imported only by pages/crons/CronsPage.tsx, listed DESKTOP_ONLY_PAGE."
-    },
-    {
-      "file": "pages/skills/SkillsPage.css",
-      "reason": "Route '/automation/skills' requires localSkills, a Desktop-only capability; the browser host never lists it."
-    },
-    {
-      "file": "pages/extras/ExtrasPage.css",
-      "reason": "Route '/connections/extensions' requires stt, a Desktop-only capability."
-    },
-    {
-      "file": "pages/stt/SttPage.css",
-      "reason": "pages/stt/SttPage.tsx is listed DESKTOP_ONLY_PAGE and no route renders it (speech settings moved into the Desktop extras page)."
-    },
-    {
       "file": "components/modals/AuthModal.css",
-      "reason": "components/modals/AuthModal.tsx is registered GATED (desktopAuthFlows) in desktop-rest-consumers.test.ts: only the Desktop host dispatches rivonclaw:open-auth, the web host signs in on the server page. Frozen 2026-12-11 by the ADR-169 phase 1 review; deleted with Desktop."
-    },
-    {
-      "file": "pages/welcome/WelcomePage.css",
-      "reason": "Route '/welcome' requires desktopSettings (routes.tsx, internal: true); App.tsx only reaches it on the Desktop host or with VITE_FORCE_WELCOME=1. Frozen 2026-12-11 by the ADR-169 phase 1 review; deleted with Desktop."
-    },
-    {
-      "file": "pages/channels/ChannelsLegacy.css",
-      "reason": "Styles pages/channels/ChannelsPage.tsx, pages/channels/ChannelAccountsTable.tsx and components/modals/FeishuSetupModal.tsx, all listed DESKTOP_ONLY_PAGE in desktop-rest-consumers.test.ts; routes.tsx renders ChannelsPage only when hostSupports('channels') and the browser host lists only backendChannels (host/web/web-agent-features.ts). Frozen 2026-12-11 by the ADR-169 phase 5 review; deleted with Desktop."
+      "reason": "components/modals/AuthModal.tsx is the Desktop sign-in dialog. It is registered GATED (desktopAuthFlows) in desktop-rest-consumers.test.ts: only the Desktop host dispatches rivonclaw:open-auth, the web host signs in on the server page. It is not deleted with the other Desktop-only pages because components/closeout/DesktopCloseoutGate.tsx (hostSupports('desktopCloseout'), the blocking 'migrate to the web version' step of the Desktop closeout release, ADR-134) opens it as its only sign-in. It goes when the closeout gate drops its sign-in button or the dialog is rebuilt on design-system parts. Frozen 2026-12-11 by the ADR-169 phase 1 review."
     },
     {
       "file": "components/modals/ModalLegacy.css",
-      "reason": "What is left styles only Desktop-only code: the channels page family (pages/channels/ChannelAccountsTable.tsx, ChannelsPage.tsx; components/modals/AddChannelAccountModal.tsx, FeishuSetupModal.tsx, QrLoginModal.tsx, ManageAllowlistModal.tsx - all DESKTOP_ONLY_PAGE in desktop-rest-consumers.test.ts; routes.tsx renders ChannelsPage only when hostSupports('channels'), which the browser host never lists), WhatsNewModal and TelemetryConsentModal (App.tsx shows them only behind hostSupports('desktopUpdates') / ('desktopSettings')), and the crons forms. The web-reachable rules of this file (dialog shell, form hints, form labels) moved to design-system parts in ADR-169 phase 6. Frozen 2026-12-11 by the ADR-169 phase 6 review; deleted with Desktop."
-    },
-    {
-      "file": "styles/legacy-dark.css",
-      "reason": "What is left is the dark-theme variant of Desktop-only classes: skills page (SkillCard, pages/skills/SkillsPage.tsx; route needs localSkills), channels family, STT/Extras (stt), key usage (localLlmUsage), welcome page, UpdateBanner (desktopUpdates), permission switcher in ChannelAccountsTable. The dark rules of web-reachable classes (dialog shell, Select, shell sidebar, main content) were deleted or moved to design-system parts in ADR-169 phase 6. Frozen 2026-12-11 by the ADR-169 phase 6 review; deleted with Desktop."
-    },
-    {
-      "file": "styles/legacy-shared.css",
-      "reason": "What is left styles only Desktop-only code: .section-card/.table-hover-row/.table-scroll-wrap/.td-*/.empty-cell/.row-deleting/.badge* (SkillCard, FeishuSetupModal, QrLoginModal, ChannelAccountsTable, ChannelsPage, CronJobTable, CronRunHistory, UsageTable, UsageChart, KeyUsagePage, SttPage, ExtrasPage, AuthGate - none has a web route: routes.tsx requires localSkills / localCron / localLlmUsage / stt / channels, and AuthGate and ManageAllowlistModal have no importer at all), plus the old form classes of the crons/STT/extras forms. Frozen 2026-12-11 by the ADR-169 phase 6 review; deleted with Desktop."
-    },
-    {
-      "file": "styles/legacy-utilities.css",
-      "reason": "What is left is utility classes of Desktop-only code: .text-muted/.text-secondary/.font-medium/.text-right (pages/crons/CronJobTable.tsx, CronRunHistory.tsx, pages/skills/SkillsPage.tsx, pages/stt/SttPage.tsx, pages/extras/ExtrasPage.tsx, pages/channels/ChannelAccountsTable.tsx, ChannelsPage.tsx), .advanced-chevron* (ChannelAccountsTable), .sr-input (pages/chat/ChatInputArea.tsx, the Desktop chat; the web composer uses the hidden attribute), .welcome-* and .sidebar-bottom-actions (pages/welcome/WelcomePage.tsx and components/BottomActions.tsx, imported only by WelcomePage; route '/welcome' requires desktopSettings). All of them are behind routes whose capability the browser host never provides (routes.tsx: channels, localCron, localSkills, stt, localLlmUsage, desktopSettings; ChatRoute needs localGateway). The web utilities (.sr-only, .page-enter, .app-loading) moved to TkVisuallyHidden, TkPageEnter and TkLoadingScreen in ADR-169 phase 6. Frozen 2026-12-11 by the ADR-169 phase 6 review; deleted with Desktop."
+      "reason": "Only the two form rules (.form-label-block, .form-hint) components/modals/AuthModal.tsx still uses; the rest of the file styled deleted Desktop-only pages. Goes with AuthModal.css. Frozen 2026-12-11 by the ADR-169 phase 6 review."
     }
   ],
   "start": {

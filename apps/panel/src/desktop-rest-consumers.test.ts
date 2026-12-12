@@ -14,7 +14,7 @@ const GATED = "gated by hostSupports() or served through the host adapter";
 
 const ALLOWED: Record<string, string> = {
   // Shell
-  "App.tsx": GATED, // updates, changelog, welcome, settings: desktopUpdates / desktopSettings / host.settings
+  "App.tsx": GATED, // trackEvent is a no-op without desktopSettings
   "routes.tsx": GATED, // trackEvent is a no-op without desktopSettings
   "hooks/useLanguageChoice.ts": GATED, // trackEvent is a no-op without desktopSettings; updateSettings goes through host.settings
   "hooks/usePanelTheme.ts": GATED, // same
@@ -27,22 +27,7 @@ const ALLOWED: Record<string, string> = {
   "components/closeout/DesktopCloseoutGate.tsx": GATED, // desktopCloseout in App
   "components/images/RemoteMediaImage.tsx": GATED, // mediaCache
   "components/modals/AuthModal.tsx": GATED, // desktopAuthFlows: never opened on web
-  "components/modals/TelemetryConsentModal.tsx": GATED, // desktopSettings in App
-  "components/modals/AddChannelAccountModal.tsx": DESKTOP_ONLY_PAGE,
-  "components/modals/FeishuSetupModal.tsx": DESKTOP_ONLY_PAGE,
-  "components/modals/ManageAllowlistModal.tsx": DESKTOP_ONLY_PAGE,
-  "components/modals/QrLoginModal.tsx": DESKTOP_ONLY_PAGE,
   // Pages
-  "pages/channels/ChannelAccountsTable.tsx": DESKTOP_ONLY_PAGE,
-  "pages/channels/ChannelsPage.tsx": DESKTOP_ONLY_PAGE,
-  "pages/channels/poll-gateway.ts": DESKTOP_ONLY_PAGE,
-  "pages/chat/SessionTabBar.tsx": DESKTOP_ONLY_PAGE,
-  "pages/chat/controllers/ChatGatewayController.ts": DESKTOP_ONLY_PAGE,
-  "pages/chat/hooks/useChatExamples.ts": DESKTOP_ONLY_PAGE,
-  "pages/crons/CronsPage.tsx": DESKTOP_ONLY_PAGE,
-  "pages/crons/hooks/useCronForm.ts": DESKTOP_ONLY_PAGE,
-  "pages/crons/useCronManager.ts": DESKTOP_ONLY_PAGE,
-  "pages/extras/ExtrasPage.tsx": DESKTOP_ONLY_PAGE,
   // The Settings page is served on both hosts. On the web host it mounts the chat display section
   // only; the other four hooks live in DesktopSettingsSections, mounted behind `desktopSettings`.
   "pages/settings/hooks/useAppSettingsToggles.ts": GATED, // chat toggles go through host.settings; trackEvent is a no-op on web
@@ -50,10 +35,6 @@ const ALLOWED: Record<string, string> = {
   "pages/settings/hooks/useDoctorRunner.ts": GATED,
   "pages/settings/hooks/useLogUpload.ts": GATED,
   "pages/settings/hooks/useOpenClawStateDir.ts": GATED,
-  "pages/skills/SkillsPage.tsx": DESKTOP_ONLY_PAGE,
-  "pages/stt/SttPage.tsx": DESKTOP_ONLY_PAGE,
-  "pages/usage/KeyUsagePage.tsx": DESKTOP_ONLY_PAGE,
-  "pages/welcome/WelcomePage.tsx": DESKTOP_ONLY_PAGE,
   // Shared pages: the call sits behind the gate in the api layer or the hook
   "pages/ecommerce/hooks/useDeviceBinding.ts": GATED, // csBridge
   // Shared hooks

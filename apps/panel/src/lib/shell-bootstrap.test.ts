@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { shellBootstrapReady, shouldStartSignInForProtectedAddress } from "./shell-bootstrap.js";
 
-const settled = { showWelcome: false, workspaceTabsEnabled: false, snapshotReceived: true, authBootstrapLoading: false } as const;
+const settled = { workspaceTabsEnabled: false, snapshotReceived: true, authBootstrapLoading: false } as const;
 
 describe("shellBootstrapReady", () => {
   it("waits for the sign-in check even when the workspace tab strip is off", () => {
@@ -16,11 +16,6 @@ describe("shellBootstrapReady", () => {
     expect(shellBootstrapReady({ ...tabs, authBootstrapLoading: true })).toBe(false);
     expect(shellBootstrapReady({ ...tabs, snapshotReceived: false })).toBe(false);
     expect(shellBootstrapReady(tabs)).toBe(true);
-  });
-
-  it("is not ready while the welcome check runs or the welcome page shows", () => {
-    expect(shellBootstrapReady({ ...settled, showWelcome: null })).toBe(false);
-    expect(shellBootstrapReady({ ...settled, showWelcome: true })).toBe(false);
   });
 });
 

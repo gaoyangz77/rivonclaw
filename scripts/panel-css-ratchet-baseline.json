@@ -3,11 +3,7 @@
   "rules": {
     "feature-css-ds-selector": {},
     "legacy-bridge-css": {
-      "components/modals/ModalLegacy.css": 204,
-      "pages/channels/ChannelsLegacy.css": 80,
-      "styles/legacy-dark.css": 57,
-      "styles/legacy-shared.css": 130,
-      "styles/legacy-utilities.css": 22
+      "components/modals/ModalLegacy.css": 9
     }
   }
 }

@@ -4,30 +4,11 @@ import { observer } from "mobx-react-lite";
 import { LazyMotion, MotionConfig, domMax } from "motion/react";
 import { Layout } from "./layout/Layout.js";
 import { ROUTE_MAP, isRouteAvailableOnHost, isRoutableOnHost, shownPagePath } from "./routes.js";
-import { WhatsNewModal } from "./components/modals/WhatsNewModal.js";
-import { TelemetryConsentModal } from "./components/modals/TelemetryConsentModal.js";
-import {
-  AnnouncementModal,
-  type ActiveAnnouncement,
-  type ActiveAnnouncementAction,
-} from "./components/modals/AnnouncementModal.js";
 import { RecordingHighlightLayer } from "./components/recording/RecordingHighlightLayer.js";
-import {
-  fetchSettings,
-  fetchChangelog,
-  fetchUpdateInfo,
-  trackEvent,
-  updateSettings,
-} from "./api/index.js";
-import type { ChangelogEntry } from "./api/index.js";
+import { trackEvent } from "./api/index.js";
 import { getHost, hostSupports } from "./host/index.js";
 import { entityStore } from "./store/entity-store.js";
 import { useRuntimeStatus } from "./store/RuntimeStatusProvider.js";
-import { getClient } from "./api/apollo-client.js";
-import {
-  ACTIVE_ANNOUNCEMENTS_QUERY,
-  RECORD_ANNOUNCEMENT_EVENT_MUTATION,
-} from "./api/announcement-queries.js";
 import { normalizeLanguageCode } from "./i18n/meta.js";
 import { canSeeRoute } from "./lib/permission-scope.js";
 import { readAgentAccountKind } from "./lib/agent-account.js";
@@ -48,7 +29,6 @@ import { onboardingGuideStepKeys } from "./components/onboarding/OnboardingGuide
 import { useToast } from "./components/Toast.js";
 import { useProductCategoryWarmup } from "./hooks/useProductCategoryWarmup.js";
 import {
-  getOnboardingStateSnapshot,
   hydrateOnboardingState,
   openOnboardingCompletionModal,
   resolveEffectiveMilestones,
@@ -72,8 +52,6 @@ function pageNameFromRoute(path: string, view: Readonly<Record<string, string>> 
   return ROUTE_MAP.get(shownPagePath(path, view))?.pageKey ?? "chat";
 }
 
-const WELCOME_PAGE_COMPLETED_KEY = "welcome_page_completed";
-const LEGACY_ONBOARDING_ACCOUNT_ENTRY_COMPLETED_KEY = "onboarding_account_entry_completed";
 const EMPTY_TAB_VIEW: Readonly<Record<string, string>> = {};
 
 export const App = observer(function App() {
@@ -99,17 +77,9 @@ export const App = observer(function App() {
       i18n.changeLanguage(language);
     }
   }, [runtimeStatus.snapshotReceived, runtimeStatus.appSettings.locale, i18n]);
-  const [showWelcome, setShowWelcome] = useState<boolean | null>(null);
-  const [showWhatsNew, setShowWhatsNew] = useState(false);
-  const [showTelemetryConsent, setShowTelemetryConsent] = useState(false);
-  const [activeAnnouncement, setActiveAnnouncement] = useState<ActiveAnnouncement | null>(null);
-  const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>([]);
-  const [currentVersion, setCurrentVersion] = useState("");
   const [onboardingHydrated, setOnboardingHydrated] = useState(false);
   const [firstRunModalOpen, setFirstRunModalOpen] = useState(false);
-  const [welcomeDestination, setWelcomeDestination] = useState<string | null>(null);
   const onboardingState = useOnboardingState();
-  const impressedAnnouncementKeys = useRef(new Set<string>());
   const dirtyTabsRef = useRef<Set<string>>(new Set());
   const lostDraftsRef = useRef(0);
   const voluntaryLogoutRef = useRef(false);
@@ -147,7 +117,7 @@ export const App = observer(function App() {
     currentUserId,
     entityStore.categorySession,
     categoriesLocale,
-    showWelcome === false && !authBootstrapLoading,
+    !authBootstrapLoading,
   );
   // Navigation names follow the backend's credit-plan switch (unknown counts as off).
   const creditPlans = entityStore.copilotPlan.enabled === true;
@@ -161,7 +131,6 @@ export const App = observer(function App() {
     scopeSignature: currentUserScopes,
     agentAccount,
     bootstrapReady: shellBootstrapReady({
-      showWelcome,
       workspaceTabsEnabled,
       snapshotReceived: runtimeStatus.snapshotReceived,
       authBootstrapLoading,
@@ -257,13 +226,6 @@ export const App = observer(function App() {
     setAuthDestination(null);
   }, [workspaceController.ready, currentUserId, authDestination, navigate]);
 
-  useEffect(() => {
-    if (!workspaceController.ready || !welcomeDestination) return;
-    const destination = welcomeDestination;
-    setWelcomeDestination(null);
-    navigate(destination);
-  }, [workspaceController.ready, welcomeDestination, navigate]);
-
   const shopsLoaded = entityStore.shopLifecycle.status === "ready";
   const shopCount = entityStore.shops.length;
   const anyShopCsEnabled = entityStore.shops.some((shop) =>
@@ -277,8 +239,6 @@ export const App = observer(function App() {
     (key) => effectiveOnboardingMilestones[key],
   );
   const prevAllOnboardingDoneRef = useRef<boolean | null>(null);
-  const suppressOnboardingModals =
-    firstRunModalOpen || currentPath === "/onboarding" || shopCount === 0;
 
   useEffect(() => {
     if (!shopsLoaded || !onboardingHydrated || !currentUserId || !currentUserIsOwner) {
@@ -315,7 +275,6 @@ export const App = observer(function App() {
 
   useEffect(() => {
     if (
-      showWelcome !== false ||
       !workspaceController.ready ||
       !onboardingHydrated ||
       !currentUserId ||
@@ -348,7 +307,6 @@ export const App = observer(function App() {
       setFirstRunModalOpen(true);
     }
   }, [
-    showWelcome,
     workspaceController.ready,
     onboardingHydrated,
     currentUserId,
@@ -426,22 +384,9 @@ export const App = observer(function App() {
   }, [dirtyTabs, workspaceController.ready, workspaceController.flush]);
 
   useEffect(() => {
-    if (import.meta.env.VITE_FORCE_WELCOME === "1") {
-      setShowWelcome(true);
-      return;
-    }
-    // Onboarding writes Desktop-held settings; the browser has no welcome page.
-    if (!hostSupports("desktopSettings")) {
-      setShowWelcome(false);
-      return;
-    }
-    checkWelcome();
+    document.documentElement.dataset.rivonclawAppReady = "1";
+    document.documentElement.dataset.rivonclawAppSurface = "shell";
   }, []);
-
-  useEffect(() => {
-    document.documentElement.dataset.rivonclawAppReady = showWelcome === null ? "0" : "1";
-    document.documentElement.dataset.rivonclawAppSurface = showWelcome ? "welcome" : "shell";
-  }, [showWelcome]);
 
   // Privacy mode masks every node marked `data-tk-private` (see
   // design-system/styles/privacy.css). Mirroring the setting onto the document
@@ -456,220 +401,12 @@ export const App = observer(function App() {
     }
   }, [privacyMode]);
 
-  async function checkWelcome() {
-    try {
-      const settings = await fetchSettings();
-      if (
-        settings[WELCOME_PAGE_COMPLETED_KEY] === "1" ||
-        settings[LEGACY_ONBOARDING_ACCOUNT_ENTRY_COMPLETED_KEY] === "1"
-      ) {
-        setShowWelcome(false);
-        return;
-      }
-
-      const session = await getHost().auth.getSession().catch(() => null);
-      if (session?.authenticated || session?.tokenPresent) {
-        updateSettings({ [WELCOME_PAGE_COMPLETED_KEY]: "1" }).catch(() => {});
-        setShowWelcome(false);
-        return;
-      }
-
-      setShowWelcome(true);
-    } catch {
-      setShowWelcome(false);
-    }
-  }
-
-  // Check for "What's New" after the welcome page is resolved.
-  // Wait for the SSE snapshot so we compare against the persisted MST value,
-  // not the empty default (which would show "What's New" on every launch).
-  useEffect(() => {
-    if (showWelcome !== false) return;
-    if (!hostSupports("desktopUpdates")) return;
-    if (!runtimeStatus.snapshotReceived) return;
-    fetchChangelog()
-      .then((data) => {
-        if (!data.currentVersion || data.entries.length === 0) return;
-        const lastSeen = runtimeStatus.appSettings.whatsNewLastSeenVersion;
-        if (lastSeen !== data.currentVersion) {
-          setChangelogEntries(data.entries);
-          setCurrentVersion(data.currentVersion);
-          setShowWhatsNew(true);
-        }
-      })
-      .catch(() => {});
-  }, [
-    showWelcome,
-    runtimeStatus.snapshotReceived,
-    runtimeStatus.appSettings.whatsNewLastSeenVersion,
-  ]);
-
-  // Show telemetry consent dialog on first launch (after the welcome page).
-  // Gate on snapshotReceived so we don't flash the modal based on the MST
-  // default before the real persisted value arrives via SSE.
-  useEffect(() => {
-    if (showWelcome !== false) return;
-    if (!hostSupports("desktopSettings")) return;
-    if (!runtimeStatus.snapshotReceived) return;
-    if (!runtimeStatus.appSettings.telemetryConsentShown) {
-      setShowTelemetryConsent(true);
-    }
-  }, [
-    showWelcome,
-    runtimeStatus.snapshotReceived,
-    runtimeStatus.appSettings.telemetryConsentShown,
-  ]);
-
-  useEffect(() => {
-    if (showWelcome !== false) return;
-    // Announcements target the Desktop modal surface and a Desktop app version.
-    if (!hostSupports("desktopUpdates")) return;
-    if (!runtimeStatus.snapshotReceived) return;
-
-    let cancelled = false;
-    async function loadAnnouncements() {
-      try {
-        const updateInfo = await fetchUpdateInfo().catch(() => ({ currentVersion: null }));
-        const result = await getClient().query<{ activeAnnouncements: ActiveAnnouncement[] }>({
-          query: ACTIVE_ANNOUNCEMENTS_QUERY,
-          variables: {
-            surface: "DESKTOP_MODAL",
-            appVersion: updateInfo.currentVersion,
-            locale: i18n.language,
-            deviceId: runtimeStatus.deviceId || null,
-          },
-          fetchPolicy: "network-only",
-        });
-        if (!cancelled) {
-          setActiveAnnouncement(result.data?.activeAnnouncements?.[0] ?? null);
-        }
-      } catch {
-        if (!cancelled) setActiveAnnouncement(null);
-      }
-    }
-
-    loadAnnouncements();
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    showWelcome,
-    runtimeStatus.snapshotReceived,
-    runtimeStatus.deviceId,
-    entityStore.currentUser?.userId,
-    i18n.language,
-  ]);
-
-  useEffect(() => {
-    if (!activeAnnouncement) return;
-    if (showWhatsNew || showTelemetryConsent || suppressOnboardingModals) return;
-    if (impressedAnnouncementKeys.current.has(activeAnnouncement.key)) return;
-    impressedAnnouncementKeys.current.add(activeAnnouncement.key);
-    trackEvent("announcement.impression", {
-      key: activeAnnouncement.key,
-      surface: activeAnnouncement.surface,
-      category: activeAnnouncement.category,
-      templateFormat: activeAnnouncement.template.format,
-    });
-  }, [activeAnnouncement, showWhatsNew, showTelemetryConsent, suppressOnboardingModals]);
-
-  // Track initial page view when main app mounts (not during the welcome page)
+  // Track initial page view when main app mounts
   useEffect(() => {
     if (workspaceController.ready) {
       trackEvent("panel.page_viewed", { page: pageNameFromRoute(currentPath, activeTab.view) });
     }
   }, [workspaceController.ready]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  function handleWelcomeComplete(targetPath?: string) {
-    setShowWelcome(false);
-    const destination =
-      typeof targetPath === "string"
-        ? targetPath
-        : getOnboardingStateSnapshot().demoModeActive
-          ? "/onboarding"
-          : "/";
-    setWelcomeDestination(destination);
-  }
-
-  async function recordAnnouncementEvent(
-    key: string,
-    eventType: "DISMISS" | "PRIMARY_CLICK" | "SECONDARY_CLICK",
-  ) {
-    const updateInfo = await fetchUpdateInfo().catch(() => ({ currentVersion: null }));
-    await getClient().mutate({
-      mutation: RECORD_ANNOUNCEMENT_EVENT_MUTATION,
-      variables: {
-        input: {
-          key,
-          eventType,
-          surface: "DESKTOP_MODAL",
-          appVersion: updateInfo.currentVersion,
-          locale: i18n.language,
-          deviceId: runtimeStatus.deviceId || null,
-        },
-      },
-    });
-  }
-
-  function dismissActiveAnnouncement() {
-    const announcement = activeAnnouncement;
-    setActiveAnnouncement(null);
-    if (announcement) {
-      trackEvent("announcement.dismiss", {
-        key: announcement.key,
-        surface: announcement.surface,
-        category: announcement.category,
-        templateFormat: announcement.template.format,
-      });
-      if (entityStore.currentUser || runtimeStatus.deviceId) {
-        recordAnnouncementEvent(announcement.key, "DISMISS").catch(() => {});
-      }
-    }
-  }
-
-  function temporarilyHideActiveAnnouncement() {
-    const announcement = activeAnnouncement;
-    setActiveAnnouncement(null);
-    if (announcement) {
-      trackEvent("announcement.backdrop_close", {
-        key: announcement.key,
-        surface: announcement.surface,
-        category: announcement.category,
-        templateFormat: announcement.template.format,
-      });
-    }
-  }
-
-  function handleAnnouncementAction(
-    action: ActiveAnnouncementAction,
-    eventType: "PRIMARY_CLICK" | "SECONDARY_CLICK",
-  ) {
-    const announcement = activeAnnouncement;
-    setActiveAnnouncement(null);
-    if (announcement) {
-      trackEvent(
-        eventType === "PRIMARY_CLICK"
-          ? "announcement.primary_click"
-          : "announcement.secondary_click",
-        {
-          key: announcement.key,
-          surface: announcement.surface,
-          category: announcement.category,
-          templateFormat: announcement.template.format,
-          actionType: action.type,
-          actionRole: action.role,
-        },
-      );
-      if (entityStore.currentUser || runtimeStatus.deviceId) {
-        recordAnnouncementEvent(announcement.key, eventType).catch(() => {});
-      }
-    }
-    if (action.type === "NAVIGATE" && action.path) {
-      navigate(action.path);
-    } else if (action.type === "EXTERNAL_URL" && action.url) {
-      window.open(action.url, "_blank", "noopener,noreferrer");
-    }
-  }
 
   const tabItems = useMemo(
     () =>
@@ -727,15 +464,6 @@ export const App = observer(function App() {
     voluntaryLogoutRef.current = true;
     void entityStore.logout();
   }, []);
-
-  if (showWelcome === null) {
-    return <TkLoadingScreen>{t("common.loading")}</TkLoadingScreen>;
-  }
-
-  if (showWelcome) {
-    const WelcomeComponent = ROUTE_MAP.get("/welcome")!.component;
-    return <WelcomeComponent onComplete={handleWelcomeComplete} />;
-  }
 
   if (!workspaceController.ready) {
     return <TkLoadingScreen>{t("common.loading")}</TkLoadingScreen>;
@@ -914,28 +642,6 @@ export const App = observer(function App() {
           />
           <OnboardingAssistantDrawer onNavigate={navigate} />
           <OnboardingCompletionModal onNavigate={navigate} />
-          <WhatsNewModal
-            isOpen={showWhatsNew && !suppressOnboardingModals}
-            onClose={() => setShowWhatsNew(false)}
-            entries={changelogEntries}
-            currentVersion={currentVersion}
-          />
-          <TelemetryConsentModal
-            isOpen={showTelemetryConsent && !showWhatsNew && !suppressOnboardingModals}
-            onClose={() => setShowTelemetryConsent(false)}
-          />
-          <AnnouncementModal
-            announcement={activeAnnouncement}
-            isOpen={
-              !!activeAnnouncement &&
-              !showWhatsNew &&
-              !showTelemetryConsent &&
-              !suppressOnboardingModals
-            }
-            onClose={dismissActiveAnnouncement}
-            onBackdropClose={temporarilyHideActiveAnnouncement}
-            onAction={handleAnnouncementAction}
-          />
         </Layout>
         <RecordingHighlightLayer />
       </MotionConfig>

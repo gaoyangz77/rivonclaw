@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { getHost, installHost } from "../host/index.js";
+import type { HostAdapter, HostCapability } from "../host/index.js";
 import { activeWorkspaceTab } from "../lib/workspace-tabs.js";
 import { useWorkspaceTabs } from "./useWorkspaceTabs.js";
 
@@ -70,20 +72,27 @@ describe("useWorkspaceTabs", () => {
     expect(mocks.fetchWorkspace).toHaveBeenCalledOnce();
   });
 
-  it("opens a usable in-memory workspace if Desktop restoration fails", async () => {
+  it("opens a usable in-memory workspace if workspace restoration fails", async () => {
     mocks.fetchWorkspace.mockRejectedValueOnce(new Error("unavailable"));
-    const { result } = renderHook(() => useWorkspaceTabs({
-      userId: "user-1",
-      isOwner: true,
-      scopeSignature: "",
-      bootstrapReady: true,
-      tabsEnabled: true,
-    }));
-    await waitFor(() => expect(result.current.ready).toBe(true));
-    expect(result.current.loadError?.message).toBe("unavailable");
-    // An owner's fallback tab is the owner landing page, chat (resolveLandingPath with isOwner).
-    expect(result.current.workspace.tabs[0]?.path).toBe("/");
-    expect(mocks.saveWorkspace).not.toHaveBeenCalled();
+    // The chat page belongs to hosts that run the backend chat.
+    const previousHost = getHost();
+    installHost({ ...previousHost, capabilities: new Set<HostCapability>(["backendChat"]) } as HostAdapter);
+    try {
+      const { result } = renderHook(() => useWorkspaceTabs({
+        userId: "user-1",
+        isOwner: true,
+        scopeSignature: "",
+        bootstrapReady: true,
+        tabsEnabled: true,
+      }));
+      await waitFor(() => expect(result.current.ready).toBe(true));
+      expect(result.current.loadError?.message).toBe("unavailable");
+      // An owner's fallback tab is the owner landing page, chat (resolveLandingPath with isOwner).
+      expect(result.current.workspace.tabs[0]?.path).toBe("/");
+      expect(mocks.saveWorkspace).not.toHaveBeenCalled();
+    } finally {
+      installHost(previousHost);
+    }
   });
 
   describe("browser history", () => {

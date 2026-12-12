@@ -5,17 +5,9 @@
 
 @import "./styles/foundation.css";
 @import "./layout/Layout.css";
-@import "./styles/legacy-shared.css";
-@import "./pages/welcome/WelcomePage.css";
-@import "./pages/channels/ChannelsLegacy.css";
-@import "./pages/stt/SttPage.css";
 @import "./components/banners/Banners.css";
 @import "./components/inputs/SelectLegacy.css";
-@import "./styles/legacy-utilities.css";
 @import "./components/modals/ModalLegacy.css";
-@import "./styles/legacy-dark.css";
-@import "./pages/skills/SkillsPage.css";
-@import "./pages/extras/ExtrasPage.css";
 @import "./components/modals/AuthModal.css";
 @import "./components/billing/BillingAndQuota.css";
 @import "./pages/account/AccountSections.css";

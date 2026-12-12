@@ -7,14 +7,12 @@
  * and sends them straight back, and the two pages bounce forever.
  */
 export function shellBootstrapReady(state: {
-  /** null while the welcome check is running; true when the welcome page shows instead of the shell. */
-  showWelcome: boolean | null;
   workspaceTabsEnabled: boolean;
   /** The host's first state snapshot has arrived (the tab strip is restored from it). */
   snapshotReceived: boolean;
   authBootstrapLoading: boolean;
 }): boolean {
-  if (state.showWelcome !== false || state.authBootstrapLoading) return false;
+  if (state.authBootstrapLoading) return false;
   return !state.workspaceTabsEnabled || state.snapshotReceived;
 }
 

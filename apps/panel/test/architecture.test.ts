@@ -268,18 +268,12 @@ describe("Panel architecture guardrails", () => {
     const migratedPages = [
       ["account", "AccountPage.tsx"],
       ["billing", "BillingPage.tsx"],
-      ["channels", "ChannelsPage.tsx"],
-      ["crons", "CronsPage.tsx"],
       ["ecommerce", "AdsManagementPage.tsx"],
       ["ecommerce", "EcommercePage.tsx"],
       ["ecommerce", "InventoryManagementPage.tsx"],
       ["ecommerce", "ShopAnalyticsPage.tsx"],
-      ["extras", "ExtrasPage.tsx"],
       ["settings", "SettingsPage.tsx"],
-      ["skills", "SkillsPage.tsx"],
-      ["stt", "SttPage.tsx"],
       ["tiktok-shops", "TikTokShopsPage.tsx"],
-      ["usage", "KeyUsagePage.tsx"],
     ];
 
     const violations: string[] = [];

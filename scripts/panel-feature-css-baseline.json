@@ -1,12 +1,6 @@
 {
   "$comment": "Rule feature-css-layout-only: visual declarations per feature stylesheet. May only decrease; update with `node scripts/check-panel-architecture.mjs --update-css-baseline`. Raising a number needs a deliberate manual edit.",
   "files": {
-    "components/modals/AuthModal.css": 166,
-    "pages/chat/ChatPage.css": 500,
-    "pages/crons/CronsPage.css": 154,
-    "pages/extras/ExtrasPage.css": 24,
-    "pages/skills/SkillsPage.css": 50,
-    "pages/stt/SttPage.css": 13,
-    "pages/welcome/WelcomePage.css": 62
+    "components/modals/AuthModal.css": 139
   }
 }

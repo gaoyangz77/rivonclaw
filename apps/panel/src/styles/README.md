@@ -21,15 +21,15 @@ Vite still produces optimized CSS for production.
 
 1. `foundation.css` owns reset, root typography, base elements, and global accessibility behavior.
 2. `components/design-system/styles/` owns reusable component contracts and semantic tokens.
-3. Shared application chrome belongs beside its component or provider, such as `layout/Layout.css`,
-   `components/Toast.css`, and `components/modals/ModalLegacy.css`.
+3. Shared application chrome belongs beside its component or provider, such as `layout/Layout.css`
+   and `components/Toast.css`.
 4. Business composition belongs under the owning `pages/<feature>/` directory. Cross-feature reuse
    is promoted to `components/` or the Design System before a second copy is introduced.
 
 ## Legacy policy
 
-`legacy-shared.css`, `legacy-utilities.css`, `legacy-dark.css`, and files containing `Legacy` are
-compatibility bridges, not destinations. Do not add rules to them. When touching a rule:
+Files containing `Legacy` (`components/modals/ModalLegacy.css`, `components/inputs/SelectLegacy.css`, ...)
+are compatibility bridges, not destinations. Do not add rules to them. When touching a rule:
 
 1. identify the rendered component and its semantic responsibility;
 2. move shared behavior into the relevant Design System responsibility file;
@@ -77,7 +77,8 @@ while the migration runs:
   `var(--tk-v1-*)` token; a third-party brand colour is a `--tk-v1-brand-*` token owned by a
   design-system part.
 - `css-phase-map`: every file a ratchet tracks is listed in `scripts/panel-css-phases.json` under
-  one ADR-169 phase, or under `frozen` (Desktop-only, never migrated).
+  one ADR-169 phase, or under `frozen` (Desktop-only, never migrated; `components/modals/AuthModal.css`
+  and `ModalLegacy.css` are the only entries left).
 
 The ratchet baselines are `scripts/panel-feature-css-baseline.json`,
 `scripts/panel-css-ratchet-baseline.json` and `scripts/panel-legacy-controls-baseline.json`.

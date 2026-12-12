@@ -9,7 +9,7 @@ import {
   ROUTE_MAP,
   shownPagePath,
 } from "./routes.js";
-import { HOST_CAPABILITIES } from "./host/host-adapter.js";
+import { DESKTOP_MISSING_CAPABILITIES, HOST_CAPABILITIES } from "./host/host-adapter.js";
 import { getHost, installHost } from "./host/index.js";
 import type { HostAdapter, HostCapability } from "./host/index.js";
 import { canSeeRoute } from "./lib/permission-scope.js";
@@ -19,6 +19,21 @@ import {
   selectSidebarRoutes,
   splitSidebarRoutes,
 } from "./layout/sidebar-navigation.js";
+
+/** Runs `run` on a web host that has the backend chat, channels and scheduled tasks. */
+function withBackendFeatures<T>(run: () => T): T {
+  const desktop = getHost();
+  installHost({
+    ...desktop,
+    kind: "web",
+    capabilities: new Set<HostCapability>(["backendChat", "backendChannels", "backendScheduledTasks"]),
+  } as HostAdapter);
+  try {
+    return run();
+  } finally {
+    installHost(desktop);
+  }
+}
 
 describe("commerce navigation (ADR-140)", () => {
   it("lists the Affiliate group as workbench, campaigns, creators, analytics, team and creator rules", () => {
@@ -187,21 +202,20 @@ describe("runtime navigation registry (ADR-140)", () => {
     expect(ROUTES.some((route) => route.navGroupKey === "nav.group.aiConfig")).toBe(false);
   });
 
-  it("puts skills and plugins in their own group, both of which need a Desktop capability", () => {
-    for (const path of ["/automation/skills", "/connections/extensions"]) {
-      expect(groupOf(path), path).toBe("nav.extras");
-      expect(routeByPath.get(path)!.requires.length, path).toBeGreaterThan(0);
+  it("has no page that only the Desktop host could show: skills, plugins, key usage, welcome", () => {
+    for (const path of ["/automation/skills", "/connections/extensions", "/account/usage", "/welcome"]) {
+      expect(routeByPath.has(path), path).toBe(false);
     }
+    expect(ROUTES.some((route) => route.navGroupKey === "nav.extras")).toBe(false);
   });
 
-  it("pins Shops and the account group at the bottom, in the order shops, invited customers, billing, members, usage, channels, settings, profile", () => {
+  it("pins Shops and the account group at the bottom, in the order shops, invited customers, billing, members, channels, settings, profile", () => {
     const pinned = ROUTES.filter((route) => route.navLabelKey && route.navPlacement === "bottom");
     expect(pinned.map((route) => route.path)).toEqual([
       "/commerce/shops",
       "/partner/customers",
       "/account/billing",
       "/account/members",
-      "/account/usage",
       "/connections/channels",
       "/account/settings",
       "/account/profile",
@@ -312,36 +326,9 @@ describe("sidebar structure (ADR-140)", () => {
       ["/commerce/shops", "店铺"],
       ["nav-group:nav.group.account", "账号"],
     ]);
-    // The browser has no skills, plugins or local usage: no Desktop-only group, no usage page.
     expect(childIds(bottom[1])).toEqual([
       "/account/billing",
       "/account/members",
-      "/connections/channels",
-      "/account/settings",
-      "/account/profile",
-    ]);
-  });
-
-  it("gives an owner on Desktop the same six plus the skills and plugins group, and usage in the account group", () => {
-    const { main, bottom } = sidebarFor(owner);
-    expect(ids(main)).toEqual([
-      "/",
-      "/automation/crons",
-      "/commerce/customer-service",
-      "/commerce/affiliate",
-      "nav-group:nav.group.operations",
-      "/commerce/product-knowledge",
-      "nav-group:nav.extras",
-    ]);
-    expect(childIds(main.find((item) => item.id === "nav-group:nav.extras"))).toEqual([
-      "/automation/skills",
-      "/connections/extensions",
-    ]);
-    expect(ids(bottom)).toEqual(["/commerce/shops", "nav-group:nav.group.account"]);
-    expect(childIds(bottom[1])).toEqual([
-      "/account/billing",
-      "/account/members",
-      "/account/usage",
       "/connections/channels",
       "/account/settings",
       "/account/profile",
@@ -485,9 +472,6 @@ describe("permission-scope navigation", () => {
       "/commerce/affiliate/team",
       "/commerce/affiliate/rules",
       "/commerce/product-knowledge",
-      "/automation/skills",
-      "/connections/extensions",
-      "/account/usage",
       "/connections/channels",
       "/account/settings",
       "/account/profile",
@@ -515,9 +499,6 @@ describe("permission-scope navigation", () => {
       "/automation/crons",
       ...affiliateWorkspace,
       "/commerce/product-knowledge",
-      "/automation/skills",
-      "/connections/extensions",
-      "/account/usage",
       "/connections/channels",
       "/account/settings",
       "/account/profile",
@@ -653,7 +634,9 @@ describe("permission-scope navigation", () => {
   });
 
   it("keeps the chat page for anyone holding CHAT", () => {
-    expect(resolveLandingPath([GQL.PermissionScope.Chat, GQL.PermissionScope.Affiliate])).toBe("/");
+    withBackendFeatures(() => {
+      expect(resolveLandingPath([GQL.PermissionScope.Chat, GQL.PermissionScope.Affiliate])).toBe("/");
+    });
   });
 
   it("points every scope landing path at a real route", () => {
@@ -673,8 +656,13 @@ describe("host requirements", () => {
     }
   });
 
-  it("keeps every route available on the Desktop host", () => {
-    for (const route of ROUTES) expect(isRouteAvailableOnHost(route)).toBe(true);
+  it("serves on the Desktop host every route that needs no backend agent feature", () => {
+    for (const route of ROUTES) {
+      const needsBackendFeature = route.requires.some((capability) =>
+        DESKTOP_MISSING_CAPABILITIES.includes(capability),
+      );
+      expect(isRouteAvailableOnHost(route), route.path).toBe(!needsBackendFeature);
+    }
     expect(isRoutableOnHost("/commerce/affiliate/campaigns")).toBe(true);
   });
 
@@ -727,26 +715,26 @@ describe("routes on a host with no Desktop capability (the web host)", () => {
     });
   });
 
-  it("serves the chat page on the nav item Desktop uses, when the host runs chat on the backend", () => {
+  it("serves the chat page when the host runs chat on the backend", () => {
     const served = withHost(["backendChat"], () => ROUTES.filter((r) => isRouteAvailableOnHost(r)).map((r) => r.path));
     expect(served).toContain("/");
     expect(served).not.toContain("/connections/channels");
     expect(ROUTES.filter((r) => r.path === "/")).toHaveLength(1);
   });
 
-  it("serves the channels page on the nav item Desktop uses, when the host runs channels on the backend", () => {
+  it("serves the channels page when the host runs channels on the backend", () => {
     const channels = ROUTES.filter((r) => r.path === "/connections/channels");
     expect(channels).toHaveLength(1);
     expect(withHost([], () => isRouteAvailableOnHost(channels[0]))).toBe(false);
     expect(withHost(["backendChannels"], () => isRouteAvailableOnHost(channels[0]))).toBe(true);
-    expect(withHost(["channels"], () => isRouteAvailableOnHost(channels[0]))).toBe(true);
+    expect(withHost(["channels"], () => isRouteAvailableOnHost(channels[0]))).toBe(false);
   });
 
-  it("serves one scheduled tasks nav item, on Desktop (local cron) and on a web build that turns it on", () => {
+  it("serves one scheduled tasks nav item, on a web build that turns it on", () => {
     expect(ROUTES.filter((r) => r.path === "/automation/crons")).toHaveLength(1);
     const crons = ROUTES.find((r) => r.path === "/automation/crons")!;
-    // Desktop (every capability but the backend ones) keeps its page.
-    expect(isRouteAvailableOnHost(crons)).toBe(true);
+    // The Desktop host (every capability but the backend ones) has no scheduled tasks page.
+    expect(isRouteAvailableOnHost(crons)).toBe(false);
     withHost([], () => {
       expect(isRouteAvailableOnHost(crons)).toBe(false);
       expect(isRoutableOnHost("/automation/crons")).toBe(false);
@@ -772,7 +760,6 @@ describe("routes on a host with no Desktop capability (the web host)", () => {
     withHost(["backendChat"], () => {
       expect(resolveLandingPath([GQL.PermissionScope.Chat])).toBe("/");
     });
-    expect(resolveLandingPath([GQL.PermissionScope.Chat])).toBe("/");
     expect(resolveLandingPath([])).toBe(FALLBACK_LANDING_PATH);
   });
 });

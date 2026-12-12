@@ -3,9 +3,7 @@ import { GQL } from "@rivonclaw/core";
 import {
   ChatIcon,
   ChannelsIcon,
-  ExtrasIcon,
   UsageIcon,
-  SkillsIcon,
   CronsIcon,
   SettingsIcon,
   BillingIcon,
@@ -41,26 +39,12 @@ function lazyRoute(loader: () => Promise<ComponentType<any>>): ComponentType<any
   };
 }
 
-const ChatPage = lazyRoute(() => import("./pages/chat/ChatPage.js").then((m) => m.ChatPage));
 const AgentChatPage = lazyRoute(() =>
   import("./pages/agent-chat/AgentChatPage.js").then((m) => m.AgentChatPage),
-);
-const ChannelsPage = lazyRoute(() =>
-  import("./pages/channels/ChannelsPage.js").then((m) => m.ChannelsPage),
 );
 const BackendChannelsPage = lazyRoute(() =>
   import("./pages/backend-channels/BackendChannelsPage.js").then((m) => m.BackendChannelsPage),
 );
-const ExtrasPage = lazyRoute(() =>
-  import("./pages/extras/ExtrasPage.js").then((m) => m.ExtrasPage),
-);
-const KeyUsagePage = lazyRoute(() =>
-  import("./pages/usage/KeyUsagePage.js").then((m) => m.KeyUsagePage),
-);
-const SkillsPage = lazyRoute(() =>
-  import("./pages/skills/SkillsPage.js").then((m) => m.SkillsPage),
-);
-const CronsPage = lazyRoute(() => import("./pages/crons/CronsPage.js").then((m) => m.CronsPage));
 const BackendScheduledTasksPage = lazyRoute(() =>
   import("./pages/backend-scheduled-tasks/BackendScheduledTasksPage.js").then(
     (m) => m.BackendScheduledTasksPage,
@@ -68,9 +52,6 @@ const BackendScheduledTasksPage = lazyRoute(() =>
 );
 const SettingsPage = lazyRoute(() =>
   import("./pages/settings/SettingsPage.js").then((m) => m.SettingsPage),
-);
-const WelcomePage = lazyRoute(() =>
-  import("./pages/welcome/WelcomePage.js").then((m) => m.WelcomePage),
 );
 const AccountPage = lazyRoute(() =>
   import("./pages/account/AccountPage.js").then((m) => m.AccountPage),
@@ -268,31 +249,6 @@ export interface RouteEntry {
 }
 
 /**
- * One nav item, one page per host kind: Desktop keeps the chat that runs on its local OpenClaw
- * gateway; the browser host gets the chat that runs on the backend agent runner.
- */
-function ChatRoute() {
-  return hostSupports("localGateway") ? <ChatPage /> : <AgentChatPage />;
-}
-
-/**
- * The channels page. Desktop manages the channels of its local gateway; the browser host manages
- * the Feishu apps and WeChat bots that run on the backend.
- */
-function ChannelsRoute() {
-  return hostSupports("channels") ? <ChannelsPage /> : <BackendChannelsPage />;
-}
-
-/**
- * One nav item, one page per host kind: Desktop keeps the local OpenClaw cron page; the browser host
- * gets the scheduled tasks that run on the backend.
- */
-function CronsRoute() {
-  return hostSupports("localCron") ? <CronsPage /> : <BackendScheduledTasksPage />;
-}
-
-
-/**
  * The route of a data page: one page whose tabs are former pages. The default tab is stated once
  * and reaches both the registry and the component, so the two cannot disagree.
  */
@@ -392,11 +348,10 @@ const PRODUCT_KNOWLEDGE_SCOPES: readonly GQL.PermissionScope[] = [
 export const ROUTES: RouteEntry[] = [
   {
     path: "/",
-    requires: [],
-    requiresOneOf: ["localGateway", "backendChat"],
+    requires: ["backendChat"],
     pageKey: "chat",
-    component: ChatRoute,
-    // The browser's chat page: the chat that is open. Desktop's chat page has no view of its own.
+    component: AgentChatPage,
+    // The chat that is open.
     viewParams: ["session"],
     icon: <ChatIcon />,
     navLabelKey: "nav.chat",
@@ -405,10 +360,9 @@ export const ROUTES: RouteEntry[] = [
   },
   {
     path: "/automation/crons",
-    requires: [],
-    requiresOneOf: ["localCron", "backendScheduledTasks"],
+    requires: ["backendScheduledTasks"],
     pageKey: "crons",
-    component: CronsRoute,
+    component: BackendScheduledTasksPage,
     icon: <CronsIcon />,
     navLabelKey: "nav.crons",
   },
@@ -730,27 +684,6 @@ export const ROUTES: RouteEntry[] = [
     authRequired: true,
     scopes: PRODUCT_KNOWLEDGE_SCOPES,
   },
-  // Skills and plugins form their own group: both need a Desktop capability, so the browser host
-  // never lists it (the group shows only while it has a visible child).
-  {
-    path: "/automation/skills",
-    requires: ["localSkills"],
-    pageKey: "skills",
-    component: SkillsPage,
-    icon: <SkillsIcon />,
-    navLabelKey: "nav.skills",
-    navGroupKey: "nav.extras",
-    navGroupIcon: <ExtrasIcon />,
-  },
-  {
-    path: "/connections/extensions",
-    requires: ["stt"],
-    pageKey: "extras",
-    component: ExtrasPage,
-    icon: <ExtrasIcon />,
-    navLabelKey: "nav.plugins",
-    navGroupKey: "nav.extras",
-  },
   // Pinned at the bottom-left (ADR-140): shops, then the account group.
   {
     path: "/commerce/shops",
@@ -812,21 +745,10 @@ export const ROUTES: RouteEntry[] = [
     navPlacement: "bottom",
   },
   {
-    path: "/account/usage",
-    requires: ["localLlmUsage"],
-    pageKey: "usage",
-    component: KeyUsagePage,
-    icon: <UsageIcon />,
-    navLabelKey: "nav.usage",
-    navGroupKey: "nav.group.account",
-    navPlacement: "bottom",
-  },
-  {
     path: "/connections/channels",
-    requires: [],
-    requiresOneOf: ["channels", "backendChannels"],
+    requires: ["backendChannels"],
     pageKey: "channels",
-    component: ChannelsRoute,
+    component: BackendChannelsPage,
     icon: <ChannelsIcon />,
     navLabelKey: "nav.channels",
     navGroupKey: "nav.group.account",
@@ -874,13 +796,6 @@ export const ROUTES: RouteEntry[] = [
     navLabelKey: "onboardingEntry.tabTitle",
     navHidden: true,
     authRequired: false,
-  },
-  {
-    path: "/welcome",
-    requires: ["desktopSettings"],
-    pageKey: "welcome",
-    component: WelcomePage,
-    internal: true,
   },
 ];
 
@@ -938,13 +853,10 @@ export const SCOPE_LANDING_PATH: Partial<Record<GQL.PermissionScope, string>> = 
 export const AGENT_ONLY_LANDING_PATH = "/partner/customers";
 
 /**
- * Base page shown when a member's role grants no scope we have a landing page
- * for. Automation carries no scope, so the sidebar is never empty here.
+ * Base page shown when a member's role grants no scope we have a landing page for. The account
+ * page carries no scope, so the sidebar is never empty here.
  */
-export const FALLBACK_LANDING_PATH = "/automation/skills";
-
-/** The same, for a host that cannot serve `FALLBACK_LANDING_PATH` (no local skills): the account page. */
-export const HOST_FALLBACK_LANDING_PATH = "/account/profile";
+export const FALLBACK_LANDING_PATH = "/account/profile";
 
 /**
  * First landing path the given scopes unlock, in SCOPE_LANDING_PATH order.
@@ -964,5 +876,5 @@ export function resolveLandingPath(
   for (const [scope, path] of Object.entries(SCOPE_LANDING_PATH)) {
     if ((isOwner || held.has(scope)) && path && isRoutableOnHost(path)) return path;
   }
-  return isRoutableOnHost(FALLBACK_LANDING_PATH) ? FALLBACK_LANDING_PATH : HOST_FALLBACK_LANDING_PATH;
+  return FALLBACK_LANDING_PATH;
 }
