@@ -41,6 +41,8 @@ export interface AccountChatMember {
   roleName?: Maybe<Scalars["String"]["output"]>;
   /** What the member may open now: the role's scopes limited by the account's plan. */
   scopes: Array<PermissionScope>;
+  /** The shops the member works with: regions (every shop in them, shops connected later too) and exact shops. Both empty means every shop. */
+  shopAccess: AccountMemberShopAccess;
 }
 
 export interface AccountChatRole {
@@ -73,9 +75,11 @@ export interface AccountMember {
   roleSystemKey?: Maybe<AccountSystemRoleKey>;
   /** Effective scopes after intersecting the role grant with account entitlements. */
   scopes: Array<PermissionScope>;
+  /** The member's shop scope. Empty (no regions, no shops) means every shop. Always empty for a member holding only Affiliate scopes, whose reach is its Affiliate profile's. */
+  shopAccess: AccountMemberShopAccess;
 }
 
-/** LIST: the members. UPDATE: change a member's role, name, or whether the member can sign in. Never sets a password. */
+/** LIST: the members. UPDATE: change a member's role, name, shop scope, or whether the member can sign in. Never sets a password. */
 export const AccountMemberOperation = {
   List: "LIST",
   Update: "UPDATE",
@@ -83,6 +87,18 @@ export const AccountMemberOperation = {
 
 export type AccountMemberOperation =
   (typeof AccountMemberOperation)[keyof typeof AccountMemberOperation];
+/** Which of the account's shops a member works with (ADR-173). Regions cover every shop in them, including shops connected later; shopIds are exact. Both empty means every shop. */
+export interface AccountMemberShopAccess {
+  regions: Array<ShopRegion>;
+  shopIds: Array<Scalars["String"]["output"]>;
+}
+
+/** A member's shop access, replacing the stored one. Both lists empty clears it (every shop). */
+export interface AccountMemberShopAccessInput {
+  regions: Array<ShopRegion>;
+  shopIds: Array<Scalars["String"]["input"]>;
+}
+
 /** LIST: the roles. WRITE: create a role (no roleId) or change a custom role's name and permissions (roleId). DELETE: remove a custom role no member has. */
 export const AccountRoleOperation = {
   Delete: "DELETE",
@@ -117,6 +133,7 @@ export const AccountSystemRoleKey = {
   BusinessDeveloper: "BUSINESS_DEVELOPER",
   CustomerService: "CUSTOMER_SERVICE",
   InventorySpecialist: "INVENTORY_SPECIALIST",
+  ShopOperator: "SHOP_OPERATOR",
 } as const;
 
 export type AccountSystemRoleKey = (typeof AccountSystemRoleKey)[keyof typeof AccountSystemRoleKey];
@@ -9532,6 +9549,8 @@ export interface CreateAccountMemberInput {
   /** Initial password set by the owner. */
   password: Scalars["String"]["input"];
   roleId: Scalars["String"]["input"];
+  /** Shop scope. Refused for a role holding only Affiliate scopes. */
+  shopAccess?: InputMaybe<AccountMemberShopAccessInput>;
 }
 
 export interface CreateAffiliateOpenCollaborationInput {
@@ -15173,6 +15192,41 @@ export const EntitlementKey = {
 } as const;
 
 export type EntitlementKey = (typeof EntitlementKey)[keyof typeof EntitlementKey];
+/** Reminders of open escalations, one item per id given */
+export interface EscalationReminderBatch {
+  /** In the order the ids were given, duplicates dropped */
+  items: Array<EscalationReminderItem>;
+  /** SENT plus QUEUED */
+  remindedCount: Scalars["Int"]["output"];
+}
+
+/** The reminder of one escalation */
+export interface EscalationReminderItem {
+  /** The failure or route problem, for FAILED and ROUTE_UNAVAILABLE */
+  detail?: Maybe<Scalars["String"]["output"]>;
+  /** The escalation id as given */
+  escalationId: Scalars["String"]["output"];
+  outcome: EscalationReminderOutcome;
+  /** The platform the reminder went out on (FEISHU, WEIXIN, ...) */
+  platform?: Maybe<Scalars["String"]["output"]>;
+  /** Who the notice route sends to: the shop name for CS, the business developer for Affiliate */
+  routedTo?: Maybe<Scalars["String"]["output"]>;
+}
+
+/** SENT and QUEUED reached the channel layer (QUEUED is being retried). REMINDED_RECENTLY: already reminded in the last 10 minutes. NO_ROUTE and ROUTE_UNAVAILABLE: the notice route is missing or cannot be used, so the seller must fix it on the Channels page or in the shop's or business developer's hand-off settings. */
+export const EscalationReminderOutcome = {
+  Failed: "FAILED",
+  NotFound: "NOT_FOUND",
+  NotOpen: "NOT_OPEN",
+  NoRoute: "NO_ROUTE",
+  Queued: "QUEUED",
+  RemindedRecently: "REMINDED_RECENTLY",
+  RouteUnavailable: "ROUTE_UNAVAILABLE",
+  Sent: "SENT",
+} as const;
+
+export type EscalationReminderOutcome =
+  (typeof EscalationReminderOutcome)[keyof typeof EscalationReminderOutcome];
 /** Unit of an every-N schedule */
 export const EveryUnit = {
   Days: "DAYS",
@@ -16134,6 +16188,8 @@ export interface ManageAccountMembersInput {
   roleId?: InputMaybe<Scalars["String"]["input"]>;
   /** UPDATE: the new role's name, when the person says a name. */
   roleName?: InputMaybe<Scalars["String"]["input"]>;
+  /** UPDATE: the member's new shop scope; it replaces the old one. Regions and shopIds both empty clears it (every shop). Leave out to keep it. */
+  shopAccess?: InputMaybe<AccountMemberShopAccessInput>;
 }
 
 export interface ManageAccountMembersPayload {
@@ -16536,6 +16592,8 @@ export interface Mutation {
   affiliateIgnoreUnknownSender: AffiliateIgnoreUnknownSenderResult;
   /** Link an unknown inbound sender to a creator relationship, materialize the creator channel contact for the address they wrote from, and confirm the expectation row that predicted them. */
   affiliateLinkUnknownSender: AffiliateLinkUnknownSenderResult;
+  /** Re-send the notice of open affiliate hand-offs as a reminder (ADR-172). */
+  affiliateRemindEscalations: EscalationReminderBatch;
   /** Ask an unidentified inbound sender who they are, on the channel they wrote from. Spends one of the row's limited identification attempts and is subject to a cooldown. */
   affiliateReplyUnknownSender: AffiliateReplyUnknownSenderResult;
   affiliateResolve: AffiliateEscalationToolResult;
@@ -16651,6 +16709,8 @@ export interface Mutation {
   csGenerateConversationSummary: CsConversationSummaryView;
   /** Get an existing CS session or create a new one for a conversation */
   csGetOrCreateSession: CsSessionResult;
+  /** Re-send the notice of open CS escalations to their notice route as a reminder (ADR-172) */
+  csRemindEscalations: EscalationReminderBatch;
   /** Write a manager response to a CS escalation and queue a local CS-agent wake event */
   csRespond: CsRespondResult;
   /** Start a customer-service run for one buyer: the shop's customer-service AI contacts the buyer, following the optional operator instruction */
@@ -17143,6 +17203,10 @@ export interface MutationAffiliateLinkUnknownSenderArgs {
   input: AffiliateLinkUnknownSenderInput;
 }
 
+export interface MutationAffiliateRemindEscalationsArgs {
+  escalationIds: Array<Scalars["String"]["input"]>;
+}
+
 export interface MutationAffiliateReplyUnknownSenderArgs {
   input: AffiliateReplyUnknownSenderInput;
 }
@@ -17428,6 +17492,10 @@ export interface MutationCsGenerateConversationSummaryArgs {
 export interface MutationCsGetOrCreateSessionArgs {
   conversationId: Scalars["String"]["input"];
   shopId: Scalars["ID"]["input"];
+}
+
+export interface MutationCsRemindEscalationsArgs {
+  escalationIds: Array<Scalars["ID"]["input"]>;
 }
 
 export interface MutationCsRespondArgs {
@@ -21485,6 +21553,8 @@ export interface RequestPasswordResetEmailCodeInput {
   captchaAnswer: Scalars["String"]["input"];
   captchaToken: Scalars["String"]["input"];
   email: Scalars["String"]["input"];
+  /** Website UI language code, e.g. "zh". The verification email is written in it; unknown or missing means English. */
+  locale?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 /** Request an SMS verification code for a mainland China phone number */
@@ -21500,6 +21570,8 @@ export interface RequestRegistrationEmailCodeInput {
   captchaAnswer: Scalars["String"]["input"];
   captchaToken: Scalars["String"]["input"];
   email: Scalars["String"]["input"];
+  /** Website UI language code, e.g. "zh". The verification email is written in it; unknown or missing means English. */
+  locale?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 /** Reset an email account's password with an emailed code */
@@ -23568,6 +23640,7 @@ export const ToolId = {
   AffiliatePredictCreatorProductFit: "AFFILIATE_PREDICT_CREATOR_PRODUCT_FIT",
   AffiliatePreviewCampaignGuidance: "AFFILIATE_PREVIEW_CAMPAIGN_GUIDANCE",
   AffiliateReadMessageAttachment: "AFFILIATE_READ_MESSAGE_ATTACHMENT",
+  AffiliateRemindEscalations: "AFFILIATE_REMIND_ESCALATIONS",
   AffiliateReplyUnknownSender: "AFFILIATE_REPLY_UNKNOWN_SENDER",
   AffiliateResolve: "AFFILIATE_RESOLVE",
   AffiliateResolveWorkItem: "AFFILIATE_RESOLVE_WORK_ITEM",
@@ -23592,6 +23665,7 @@ export const ToolId = {
   CsGetEscalationHistory: "CS_GET_ESCALATION_HISTORY",
   CsGetEscalationResult: "CS_GET_ESCALATION_RESULT",
   CsGetPendingEscalations: "CS_GET_PENDING_ESCALATIONS",
+  CsRemindEscalations: "CS_REMIND_ESCALATIONS",
   CsRespond: "CS_RESPOND",
   CsStartSession: "CS_START_SESSION",
   CsStartSessions: "CS_START_SESSIONS",
@@ -23878,6 +23952,8 @@ export interface UpdateAccountMemberInput {
   name?: InputMaybe<Scalars["String"]["input"]>;
   password?: InputMaybe<Scalars["String"]["input"]>;
   roleId?: InputMaybe<Scalars["String"]["input"]>;
+  /** Replaces the member's shop scope; omitted leaves it unchanged. Refused for a role holding only Affiliate scopes, and a move to such a role is refused until the scope is cleared. */
+  shopAccess?: InputMaybe<AccountMemberShopAccessInput>;
 }
 
 export interface UpdateAffiliateBusinessDevelopersInput {
