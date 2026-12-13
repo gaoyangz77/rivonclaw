@@ -21,24 +21,21 @@ import {
   TkPanel,
   TkPanelBody,
   TkText,
-} from "../../../components/design-system/index.js";
-import { CopyIcon, RefreshIcon } from "../../../components/icons.js";
-import { useToast } from "../../../components/Toast.js";
-import { graphQLErrorCode } from "../../../lib/graphql-error-code.js";
-import { describePlanGate } from "../../../components/billing/PlanGateAlert.js";
-import { readPlanGateError } from "../../../lib/plan-gate-error.js";
-import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import { EXTERNAL_LINKS } from "../../../lib/external-links.js";
+} from "../design-system/index.js";
+import { CopyIcon, RefreshIcon } from "../icons.js";
+import { useToast } from "../Toast.js";
+import { graphQLErrorCode } from "../../lib/graphql-error-code.js";
+import { describePlanGate } from "../billing/PlanGateAlert.js";
+import { readPlanGateError } from "../../lib/plan-gate-error.js";
+import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { EXTERNAL_LINKS } from "../../lib/external-links.js";
 import {
   PROVISION_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_MUTATION,
   REMOVE_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_MUTATION,
   RESET_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_PASSWORD_MUTATION,
   SET_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_DISABLED_MUTATION,
-} from "../../../api/shops-queries.js";
-import {
-  buildLoginCredentialsText,
-  generateLoginPassword,
-} from "../affiliate-login-credentials.js";
+} from "../../api/shops-queries.js";
+import { buildLoginCredentialsText, generateLoginPassword } from "./affiliate-login-credentials.js";
 import "./AffiliateBusinessDeveloperLoginPanel.css";
 
 /** CREDENTIALS is the one-time login-info card shown after a create or a reset. */

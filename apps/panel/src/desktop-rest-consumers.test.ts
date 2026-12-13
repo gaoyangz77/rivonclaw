@@ -36,7 +36,7 @@ const ALLOWED: Record<string, string> = {
   "pages/settings/hooks/useLogUpload.ts": GATED,
   "pages/settings/hooks/useOpenClawStateDir.ts": GATED,
   // Shared pages: the call sits behind the gate in the api layer or the hook
-  "pages/ecommerce/hooks/useDeviceBinding.ts": GATED, // csBridge
+  "components/affiliate-team/hooks/useDeviceBinding.ts": GATED, // csBridge
   // Shared hooks
   "hooks/useNoticeRoutePicker.ts": GATED, // asks Desktop only with `channels`; the web reads the backend with `backendChannels`
   // Store models

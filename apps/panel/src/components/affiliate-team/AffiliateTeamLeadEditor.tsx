@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { PlanRefusalAlert } from "../../../components/billing/PlanNotices.js";
-import { observer } from "mobx-react-lite";
+import { PlanRefusalAlert } from "../billing/PlanNotices.js";
 import { useTranslation } from "react-i18next";
 import {
   TkAlert,
@@ -14,106 +13,95 @@ import {
   TkModalHeader,
   TkPrivate,
   TkKeyValueList,
-} from "../../../components/design-system/index.js";
-import { openPanelRoute } from "../../../lib/open-route.js";
-import {
-  isShopScopeDraftChanged,
-  isShopScopeDraftSaveable,
-  scopeShopsFrom,
-  shopScopeDraftFrom,
-  shopScopeOfDraft,
-  type BusinessDeveloperShopScopeDraft,
-} from "../../../lib/affiliate-bd-shop-scope.js";
-import { useEntityStore } from "../../../store/EntityStoreProvider.js";
+} from "../design-system/index.js";
+import { openPanelRoute } from "../../lib/open-route.js";
 import {
   defaultStaffPermissions,
   displayNameAfterMemberPick,
+  liveParentLeadId,
   memberLabel,
+  parentLeadCandidates,
   sameStaffPermissions,
   unboundEligibleMembers,
   type TeamStructure,
-} from "../affiliate-team-structure.js";
-import type { RegionAdminSaveInput } from "../hooks/useAffiliateTeamStructure.js";
-import { ShopScopeEditor } from "../../../components/ecommerce/ShopScopeEditor.js";
+} from "./affiliate-team-structure.js";
+import type { TeamLeadSaveInput } from "./hooks/useAffiliateTeamStructure.js";
 import { AffiliateStaffPermissionsField } from "./AffiliateStaffPermissionsField.js";
-import { ACCOUNT_MEMBERS_ROUTE } from "./AffiliateTeamLeadEditor.js";
 import "./AffiliateTeamStructure.css";
 
-/**
- * A new region admin starts on "specific" with nothing ticked, which cannot be
- * saved: unrestricted access has to be chosen on purpose, never inherited from
- * an empty form.
- */
-const NEW_REGION_ADMIN_SCOPE: BusinessDeveloperShopScopeDraft = {
-  shopScopeMode: "SPECIFIC",
-  regions: [],
-  shopIds: [],
-};
+/** Where the owner assigns the Team Lead / Region Admin roles to members. */
+export const ACCOUNT_MEMBERS_ROUTE = "/account/profile";
 
 /**
- * Creates or edits one region admin profile (ADR-112) and the permissions it
- * holds (ADR-113). The scope is the
- * ADR-110 region and shop editor, reused as is. The drafts are primitives
- * seeded once on mount; the stored profile is re-read from the structure.
+ * Creates or edits one team lead profile (ADR-112) and the permissions it holds
+ * (ADR-113). Mounted only while open, so
+ * the primitive draft below is seeded once from the structure and then belongs
+ * to the user until save or cancel. `leadId` is the only thing it keeps from
+ * the structure; the profile itself is re-read from the structure each render.
  */
-export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdminEditor({
+export function AffiliateTeamLeadEditor({
   structure,
-  adminId,
+  leadId,
+  initialMemberUserId,
   saving,
   planRefusal,
   onClose,
   onSave,
 }: {
   structure: TeamStructure;
-  /** null creates a new region admin. */
-  adminId: string | null;
+  /** null creates a new lead. */
+  leadId: string | null;
+  /** Creating only: the member the form starts with, when it is among the members still free. */
+  initialMemberUserId?: string;
   saving: boolean;
   /** The last change the plan refused; the editor stays open on a refusal, so it shows it here. */
   planRefusal?: unknown;
   onClose: () => void;
-  onSave: (input: RegionAdminSaveInput) => void;
+  onSave: (input: TeamLeadSaveInput) => void;
 }) {
   const { t } = useTranslation();
-  const entityStore = useEntityStore();
-  const admin = adminId
-    ? (structure.regionAdmins.find((candidate) => candidate.id === adminId) ?? null)
+  const lead = leadId
+    ? (structure.teamLeads.find((candidate) => candidate.id === leadId) ?? null)
     : null;
-  const [memberUserId, setMemberUserId] = useState("");
-  const [displayName, setDisplayName] = useState(admin?.displayName ?? "");
-  const [scope, setScope] = useState<BusinessDeveloperShopScopeDraft>(() =>
-    admin
-      ? shopScopeDraftFrom(admin, new Set(scopeShopsFrom(entityStore.shops).map((shop) => shop.id)))
-      : NEW_REGION_ADMIN_SCOPE,
+  const liveLeadIds = new Set(structure.teamLeads.filter((l) => !l.archivedAt).map((l) => l.id));
+  const storedParentId = lead ? liveParentLeadId(lead.parentLeadId, liveLeadIds) : null;
+  const members = unboundEligibleMembers(structure.eligibleTeamLeadMembers);
+  const initialMember = lead
+    ? undefined
+    : members.find((member) => member.userId === initialMemberUserId);
+  const [memberUserId, setMemberUserId] = useState(initialMember?.userId ?? "");
+  const [displayName, setDisplayName] = useState(
+    lead?.displayName ?? initialMember?.name?.trim() ?? "",
   );
-  // A new region admin starts on the role default; an existing one on what it holds.
+  const [parentLeadId, setParentLeadId] = useState<string>(storedParentId ?? "");
+  // A new lead starts on the role default; an existing one on what it holds.
   const [permissions, setPermissions] = useState(
-    () => admin?.permissions ?? defaultStaffPermissions("REGION_ADMIN"),
+    () => lead?.permissions ?? defaultStaffPermissions("TEAM_LEAD"),
   );
-
-  const members = unboundEligibleMembers(structure.eligibleRegionAdminMembers);
 
   function pickMember(userId: string) {
     const byId = (id: string) => members.find((member) => member.userId === id);
     setDisplayName((draft) => displayNameAfterMemberPick(draft, byId(memberUserId), byId(userId)));
     setMemberUserId(userId);
   }
-  const boundMember = admin
-    ? structure.eligibleRegionAdminMembers.find((member) => member.userId === admin.memberUserId)
+  const boundMember = lead
+    ? structure.eligibleTeamLeadMembers.find((member) => member.userId === lead.memberUserId)
     : null;
+  const parentOptions = parentLeadCandidates(
+    structure,
+    lead ? { kind: "TEAM_LEAD", id: lead.id } : { kind: "BUSINESS_DEVELOPER" },
+  );
 
   const name = displayName.trim();
-  const scopeSaveable = isShopScopeDraftSaveable(scope);
-  const permissionsChanged = !admin || !sameStaffPermissions(permissions, admin.permissions);
-  const changed = admin
-    ? name !== admin.displayName || isShopScopeDraftChanged(scope, admin) || permissionsChanged
-    : true;
+  const nameChanged = !lead || name !== lead.displayName;
+  const parentChanged = (parentLeadId || null) !== storedParentId;
+  const permissionsChanged = !lead || !sameStaffPermissions(permissions, lead.permissions);
   const canSave =
-    Boolean(name) && scopeSaveable && changed && (admin ? true : Boolean(memberUserId));
+    Boolean(name) &&
+    (lead ? nameChanged || parentChanged || permissionsChanged : Boolean(memberUserId));
 
   const editorTitle = t(
-    admin
-      ? "ecommerce.affiliateTeam.regionAdminEditTitle"
-      : "ecommerce.affiliateTeam.regionAdminAddTitle",
+    lead ? "ecommerce.affiliateTeam.teamLeadEditTitle" : "ecommerce.affiliateTeam.teamLeadAddTitle",
   );
 
   return (
@@ -123,7 +111,7 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
       preventBackdropClose={saving}
       title={editorTitle}
       hideHeader
-      size="lg"
+      size="md"
       padding="none"
     >
       <form
@@ -132,11 +120,13 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
           event.preventDefault();
           if (!canSave || saving) return;
           onSave({
-            id: admin?.id,
-            memberUserId: admin ? undefined : memberUserId,
+            id: lead?.id,
+            memberUserId: lead ? undefined : memberUserId,
             displayName: name,
-            ...shopScopeOfDraft(scope),
+            parentLeadId: parentLeadId || null,
             permissions,
+            displayNameChanged: nameChanged,
+            parentLeadIdChanged: parentChanged,
             permissionsChanged,
           });
         }}
@@ -145,7 +135,7 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
         <TkModalBody scroll>
           <TkFormStack>
             <PlanRefusalAlert error={planRefusal} />
-            {admin ? (
+            {lead ? (
               boundMember ? (
                 <TkKeyValueList
                   labelWidth="sm"
@@ -172,12 +162,12 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
                   </TkButton>
                 }
               >
-                {t("ecommerce.affiliateTeam.regionAdminNoEligibleMembers")}
+                {t("ecommerce.affiliateTeam.teamLeadNoEligibleMembers")}
               </TkAlert>
             ) : (
               <TkChoiceSelect
                 label={t("ecommerce.affiliateTeam.teamStructureMember")}
-                hint={t("ecommerce.affiliateTeam.regionAdminMemberHint")}
+                hint={t("ecommerce.affiliateTeam.teamLeadMemberHint")}
                 width="lg"
                 value={memberUserId}
                 onChange={pickMember}
@@ -200,14 +190,21 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
               autoComplete="off"
               width="lg"
             />
-            <ShopScopeEditor
-              value={scope}
-              onChange={setScope}
-              allHint={t("ecommerce.affiliateTeam.regionAdminScopeAllHint")}
-              specificHint={t("ecommerce.affiliateTeam.regionAdminScopeSpecificHint")}
+            <TkChoiceSelect
+              value={parentLeadId}
+              onChange={setParentLeadId}
+              label={t("ecommerce.affiliateTeam.teamStructureReportsTo")}
+              width="lg"
+              options={[
+                { value: "", label: t("ecommerce.affiliateTeam.teamStructureNoParent") },
+                ...parentOptions.map((candidate) => ({
+                  value: candidate.id,
+                  label: candidate.displayName,
+                })),
+              ]}
             />
             <AffiliateStaffPermissionsField
-              role="REGION_ADMIN"
+              role="TEAM_LEAD"
               value={permissions}
               onChange={setPermissions}
             />
@@ -233,4 +230,4 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
       </form>
     </Modal>
   );
-});
+}

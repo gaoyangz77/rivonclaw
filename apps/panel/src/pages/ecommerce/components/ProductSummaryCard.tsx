@@ -27,7 +27,7 @@ import {
   tkTextClass,
   usePrivacyMode,
 } from "../../../components/design-system/index.js";
-import { affiliateEntityCardClassName, type AffiliateEntityCardVariant } from "./AffiliateUi.js";
+import { affiliateEntityCardClassName, type AffiliateEntityCardVariant } from "../../../components/affiliate-team/AffiliateUi.js";
 
 type ProductDetailQuery = {
   ecommerceGetProduct: GQL.EcomProduct;

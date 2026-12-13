@@ -11,8 +11,8 @@ import {
   WHATSAPP_CONNECTOR_STATUS_QUERY,
   WHATSAPP_PROXIES_QUERY,
 } from "../../../api/shops-queries.js";
-import { AffiliateEmailAccountPanel } from "./AffiliateEmailAccountPanel.js";
-import { AffiliateWhatsAppAccountPanel } from "./AffiliateWhatsAppAccountPanel.js";
+import { AffiliateEmailAccountPanel } from "../../../components/affiliate-team/AffiliateEmailAccountPanel.js";
+import { AffiliateWhatsAppAccountPanel } from "../../../components/affiliate-team/AffiliateWhatsAppAccountPanel.js";
 
 const toastMock = vi.hoisted(() => ({
   showToast: vi.fn(),

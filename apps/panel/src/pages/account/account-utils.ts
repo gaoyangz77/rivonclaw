@@ -3,11 +3,11 @@ import { GQL } from "@rivonclaw/core";
 /**
  * Sub-account rules for the built-in Business Developer role (ADR 085).
  *
- * A business developer's login is created from the business developer itself
- * on the Affiliate Team & Settings page. The generic member editor therefore
- * never hands out that role, never edits or deletes a member holding it, and
- * never grants the BD workspace scope, whose only holder is that role. The
- * backend refuses all of these; the Panel does not offer them.
+ * A business developer's login is created from the business developer itself (the new-BD form,
+ * then the BD detail's login tab) and edited in the BD detail dialog of Creators › Team. The
+ * generic member form therefore never hands out that role to an existing member, never edits or
+ * deletes a member holding it, and never grants the BD workspace scope, whose only holder is that
+ * role. The backend refuses all of these; the Panel does not offer them.
  */
 
 type RoleKeyed = Pick<GQL.AccountRoleType, "systemKey">;
@@ -54,4 +54,45 @@ const AFFILIATE_SCOPES: ReadonlySet<GQL.PermissionScope> = new Set([
  */
 export function roleTakesShopScope(role: Pick<GQL.AccountRoleType, "scopes">): boolean {
   return !(role.scopes.length > 0 && role.scopes.every((scope) => AFFILIATE_SCOPES.has(scope)));
+}
+
+/** The built-in roles that work with the shops and customer service, in the order they are offered. */
+export const SHOP_AND_SERVICE_ROLE_KEYS: readonly GQL.AccountSystemRoleKey[] = [
+  GQL.AccountSystemRoleKey.ShopOperator,
+  GQL.AccountSystemRoleKey.CustomerService,
+  GQL.AccountSystemRoleKey.InventorySpecialist,
+];
+
+/** The built-in Creator roles, in the order they are offered. */
+export const CREATOR_ROLE_KEYS: readonly GQL.AccountSystemRoleKey[] = [
+  GQL.AccountSystemRoleKey.BusinessDeveloper,
+  GQL.AccountSystemRoleKey.AffiliateTeamLead,
+  GQL.AccountSystemRoleKey.AffiliateRegionAdmin,
+  GQL.AccountSystemRoleKey.AffiliateSupervisor,
+];
+
+export type RoleGroupId = "SHOPS_AND_SERVICE" | "CREATORS" | "RETIRED";
+
+/**
+ * Roles in the order of the Roles tab and the new-member role cards: shops and customer service,
+ * then Creators, then leftover custom roles last. A built-in role the account does not have is
+ * skipped, so a group never offers a role that cannot be given.
+ */
+export function groupRoles<T extends RoleKeyed & Pick<GQL.AccountRoleType, "isSystem">>(
+  roles: readonly T[],
+): Array<{ id: RoleGroupId; roles: T[] }> {
+  // A role is in exactly one group: built-in ones by their key, every custom one under retired.
+  const builtIn = roles.filter((role) => role.isSystem);
+  const byKey = (keys: readonly GQL.AccountSystemRoleKey[]) =>
+    keys.flatMap((key) => builtIn.filter((role) => role.systemKey === key));
+  return [
+    { id: "SHOPS_AND_SERVICE" as const, roles: byKey(SHOP_AND_SERVICE_ROLE_KEYS) },
+    { id: "CREATORS" as const, roles: byKey(CREATOR_ROLE_KEYS) },
+    { id: "RETIRED" as const, roles: roles.filter((role) => !role.isSystem) },
+  ].filter((group) => group.roles.length > 0);
+}
+
+/** Whether the member holds one of the built-in Creator roles. */
+export function isCreatorMember(member: MemberKeyed): boolean {
+  return member.roleSystemKey != null && CREATOR_ROLE_KEYS.includes(member.roleSystemKey);
 }

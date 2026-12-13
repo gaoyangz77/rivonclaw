@@ -7,11 +7,11 @@ import {
   MICROSOFT_GRAPH_CONNECTOR_STATUS_QUERY,
   REVOKE_EMAIL_ACCOUNT_BINDING_MUTATION,
   START_MICROSOFT_EMAIL_OAUTH_MUTATION,
-} from "../../../api/shops-queries.js";
-import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
-import { useToast } from "../../../components/Toast.js";
-import { getHost } from "../../../host/index.js";
-import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
+} from "../../api/shops-queries.js";
+import { LoadingSpinner } from "../LoadingSpinner.js";
+import { useToast } from "../Toast.js";
+import { getHost } from "../../host/index.js";
+import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
 import {
   TkAlert,
   TkBadge,
@@ -26,7 +26,7 @@ import {
   TkTableFrame,
   TkText,
   type TkBadgeTone,
-} from "../../../components/design-system/index.js";
+} from "../design-system/index.js";
 
 type EmailAccount = GQL.EmailAccountBinding;
 

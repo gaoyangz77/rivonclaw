@@ -12,8 +12,8 @@ import {
   TkModalFooter,
   TkModalHeader,
   TkText,
-} from "../../../components/design-system/index.js";
-import type { useAffiliateDeveloperRoster } from "../hooks/useAffiliateDeveloperRoster.js";
+} from "../design-system/index.js";
+import type { useAffiliateDeveloperRoster } from "./hooks/useAffiliateDeveloperRoster.js";
 import { AffiliateEmailAccountPanel } from "./AffiliateEmailAccountPanel.js";
 import { AffiliateWhatsAppAccountPanel } from "./AffiliateWhatsAppAccountPanel.js";
 import { AffiliateWhatsAppProxyPanel } from "./AffiliateWhatsAppProxyPanel.js";

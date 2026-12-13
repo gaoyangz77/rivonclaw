@@ -35,18 +35,18 @@ import {
   teamStructureErrorKey,
   type RegionAdminProfile,
   type TeamStructure,
-} from "../affiliate-team-structure.js";
+} from "../../../components/affiliate-team/affiliate-team-structure.js";
 import {
   useAffiliateTeamStructure,
   type RegionAdminSaveInput,
   type TeamLeadSaveInput,
-} from "../hooks/useAffiliateTeamStructure.js";
+} from "../../../components/affiliate-team/hooks/useAffiliateTeamStructure.js";
 import { ShopScopeSummary } from "../../../components/ecommerce/ShopScopeSummary.js";
-import { AffiliateRegionAdminEditor } from "./AffiliateRegionAdminEditor.js";
-import { AffiliateStaffPermissionBadges } from "./AffiliateStaffPermissionsField.js";
-import { AffiliateTeamLeadEditor } from "./AffiliateTeamLeadEditor.js";
+import { AffiliateRegionAdminEditor } from "../../../components/affiliate-team/AffiliateRegionAdminEditor.js";
+import { AffiliateStaffPermissionBadges } from "../../../components/affiliate-team/AffiliateStaffPermissionsField.js";
+import { AffiliateTeamLeadEditor } from "../../../components/affiliate-team/AffiliateTeamLeadEditor.js";
 import { AffiliateTeamStructureTree, type ParentSubject } from "./AffiliateTeamStructureTree.js";
-import "./AffiliateTeamStructure.css";
+import "../../../components/affiliate-team/AffiliateTeamStructure.css";
 
 /** Ids and names only: the confirmation outlives the query result it was opened from. */
 type PendingArchive =

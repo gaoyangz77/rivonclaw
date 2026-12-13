@@ -33,9 +33,9 @@ import {
   DEVELOPER_PAGE_SIZE,
   type DeveloperIntakeFilter,
   type useAffiliateDeveloperRoster,
-} from "../hooks/useAffiliateDeveloperRoster.js";
+} from "../../../components/affiliate-team/hooks/useAffiliateDeveloperRoster.js";
 import { ShopScopeSummary } from "../../../components/ecommerce/ShopScopeSummary.js";
-import { ChannelCount } from "./AffiliateDeveloperChannels.js";
+import { ChannelCount } from "../../../components/affiliate-team/AffiliateDeveloperChannels.js";
 
 type Roster = ReturnType<typeof useAffiliateDeveloperRoster>;
 

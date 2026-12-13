@@ -15,7 +15,7 @@ import {
 import { openPanelRoute } from "../../../lib/open-route.js";
 import { GuidedBackButton } from "../../../components/onboarding/GuidedCoach.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import { useDeviceBinding } from "../hooks/useDeviceBinding.js";
+import { useDeviceBinding } from "../../../components/affiliate-team/hooks/useDeviceBinding.js";
 import { useEscalation } from "../hooks/useEscalation.js";
 import { hasUpgradeRequired } from "../ecommerce-utils.js";
 import {

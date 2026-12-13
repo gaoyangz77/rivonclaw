@@ -5,14 +5,14 @@ import { GQL } from "@rivonclaw/core";
 import i18n from "../../../i18n/index.js";
 import { entityStore } from "../../../store/entity-store.js";
 import { featureRefusal, seedPlan, signOut } from "../../../../test/plan-notice-fixtures.js";
-import type { TeamStructure } from "../affiliate-team-structure.js";
+import type { TeamStructure } from "../../../components/affiliate-team/affiliate-team-structure.js";
 import { AffiliateTeamStructurePanel } from "./AffiliateTeamStructurePanel.js";
 
 const mocks = vi.hoisted(() => ({
   team: null as unknown,
   showToast: vi.fn(),
 }));
-vi.mock("../hooks/useAffiliateTeamStructure.js", () => ({
+vi.mock("../../../components/affiliate-team/hooks/useAffiliateTeamStructure.js", () => ({
   useAffiliateTeamStructure: () => mocks.team,
 }));
 vi.mock("../../../components/Toast.js", () => ({

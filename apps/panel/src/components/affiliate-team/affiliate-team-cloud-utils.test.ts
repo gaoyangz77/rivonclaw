@@ -9,13 +9,21 @@ const developer = { id: "bd-1", archivedAt: null, executor: "NONE" };
 
 describe("runsOutreachInCloud", () => {
   it("is the web host with the cloud available, or a developer already in the cloud", () => {
-    expect(runsOutreachInCloud({ desktopHost: false, cloudAvailable: true, executor: "NONE" })).toBe(true);
-    expect(runsOutreachInCloud({ desktopHost: false, cloudAvailable: false, executor: "BACKEND" })).toBe(true);
-    expect(runsOutreachInCloud({ desktopHost: false, cloudAvailable: false, executor: "NONE" })).toBe(false);
+    expect(
+      runsOutreachInCloud({ desktopHost: false, cloudAvailable: true, executor: "NONE" }),
+    ).toBe(true);
+    expect(
+      runsOutreachInCloud({ desktopHost: false, cloudAvailable: false, executor: "BACKEND" }),
+    ).toBe(true);
+    expect(
+      runsOutreachInCloud({ desktopHost: false, cloudAvailable: false, executor: "NONE" }),
+    ).toBe(false);
   });
 
   it("is never true on Desktop", () => {
-    expect(runsOutreachInCloud({ desktopHost: true, cloudAvailable: true, executor: "BACKEND" })).toBe(false);
+    expect(
+      runsOutreachInCloud({ desktopHost: true, cloudAvailable: true, executor: "BACKEND" }),
+    ).toBe(false);
   });
 });
 

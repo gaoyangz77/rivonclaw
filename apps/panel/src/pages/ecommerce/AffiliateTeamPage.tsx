@@ -3,13 +3,13 @@ import { useTranslation } from "react-i18next";
 import { ModuleIcon, RefreshIcon, UserIcon, UserPlusIcon } from "../../components/icons.js";
 import { TkButton, TkStack, TkTabs } from "../../components/design-system/index.js";
 import { useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
-import { AffiliateDeveloperDialogs } from "./components/AffiliateDeveloperDialogs.js";
-import { AffiliateDeveloperDetailModal } from "./components/AffiliateDeveloperDetailModal.js";
+import { AffiliateDeveloperDialogs } from "../../components/affiliate-team/AffiliateDeveloperDialogs.js";
+import { AffiliateDeveloperDetailModal } from "../../components/affiliate-team/AffiliateDeveloperDetailModal.js";
 import { AffiliateDeveloperRoster } from "./components/AffiliateDeveloperRoster.js";
 import { AffiliateTeamStructurePanel } from "./components/AffiliateTeamStructurePanel.js";
-import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
+import { AffiliatePageFrame, AffiliatePageHeader } from "../../components/affiliate-team/AffiliateUi.js";
 import "./components/AffiliateUi.css";
-import { useAffiliateDeveloperRoster } from "./hooks/useAffiliateDeveloperRoster.js";
+import { useAffiliateDeveloperRoster } from "../../components/affiliate-team/hooks/useAffiliateDeveloperRoster.js";
 import { useAffiliateProtectionCounts } from "./hooks/useAffiliateProtectionDirectory.js";
 
 const TEAM_PAGE_TABS = ["bd", "structure"] as const;

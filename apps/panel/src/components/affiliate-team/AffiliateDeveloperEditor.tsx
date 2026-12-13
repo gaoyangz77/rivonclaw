@@ -14,16 +14,16 @@ import {
   TkSwitch,
   TkText,
   TkTextArea,
-} from "../../../components/design-system/index.js";
-import { hostSupports } from "../../../host/index.js";
-import { useServiceExecutors } from "../hooks/useServiceExecutors.js";
-import { ShopScopeEditor } from "../../../components/ecommerce/ShopScopeEditor.js";
+} from "../design-system/index.js";
+import { hostSupports } from "../../host/index.js";
+import { useServiceExecutors } from "./hooks/useServiceExecutors.js";
+import { ShopScopeEditor } from "../ecommerce/ShopScopeEditor.js";
 import {
   validDeveloperIntake,
   validDeveloperShopScope,
   validIntakeLimit,
   type DeveloperForm,
-} from "../affiliate-developer-form.js";
+} from "./affiliate-developer-form.js";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 

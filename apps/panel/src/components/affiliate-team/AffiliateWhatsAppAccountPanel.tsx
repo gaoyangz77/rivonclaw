@@ -3,10 +3,10 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import QRCode from "qrcode";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
-import { useToast } from "../../../components/Toast.js";
-import { RefreshIcon } from "../../../components/icons.js";
-import { getHost } from "../../../host/index.js";
+import { LoadingSpinner } from "../LoadingSpinner.js";
+import { useToast } from "../Toast.js";
+import { RefreshIcon } from "../icons.js";
+import { getHost } from "../../host/index.js";
 import {
   CREATE_WHATSAPP_ACCOUNT_BINDING_MUTATION,
   ASSIGN_AFFILIATE_WHATSAPP_ACCOUNT_MUTATION,
@@ -16,7 +16,7 @@ import {
   WHATSAPP_ACCOUNT_BINDINGS_QUERY,
   WHATSAPP_CONNECTOR_STATUS_QUERY,
   WHATSAPP_PROXIES_QUERY,
-} from "../../../api/shops-queries.js";
+} from "../../api/shops-queries.js";
 import { AffiliateWhatsAppProxyPanel, proxyDisplayLabel } from "./AffiliateWhatsAppProxyPanel.js";
 import {
   TkAlert,
@@ -36,7 +36,7 @@ import {
   TkTableFrame,
   TkText,
   type TkBadgeTone,
-} from "../../../components/design-system/index.js";
+} from "../design-system/index.js";
 
 type WhatsAppAccount = GQL.WhatsAppAccountBinding;
 type WhatsAppProxy = GQL.WhatsAppProxy;

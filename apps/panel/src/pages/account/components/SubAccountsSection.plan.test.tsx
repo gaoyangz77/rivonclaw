@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import i18n from "../../../i18n/index.js";
@@ -18,6 +18,12 @@ vi.mock("../../../host/index.js", () => ({
 }));
 vi.mock("../../../components/Toast.js", () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock("../hooks/useSubAccounts.js", () => ({ useSubAccounts: () => mocks.subAccounts }));
+vi.mock("../../../components/affiliate-team/hooks/useAffiliateBusinessDevelopers.js", () => ({
+  useAffiliateBusinessDevelopers: () => ({ data: undefined }),
+}));
+vi.mock("../../../components/affiliate-team/hooks/useAffiliateTeamStructure.js", () => ({
+  useAffiliateTeamStructure: () => ({ structure: null, reload: vi.fn() }),
+}));
 
 const NOW = "2026-09-28T00:00:00.000Z";
 const ROLES: AccountRole[] = [
@@ -78,6 +84,15 @@ afterEach(() => {
 const button = (name: string, scope: HTMLElement | Document = document.body) =>
   within(scope as HTMLElement).getByRole("button", { name }) as HTMLButtonElement;
 
+/** A row action of the ⋯ menu of the member with this email: opens the menu, returns the item. */
+function menuItem(email: string, name: string): HTMLButtonElement {
+  const row = Array.from(document.querySelectorAll<HTMLElement>("tbody tr")).find((candidate) =>
+    candidate.textContent?.includes(email),
+  )!;
+  fireEvent.click(within(row).getByRole("button", { name: /More actions for/ }));
+  return screen.getByRole("menuitem", { name }) as HTMLButtonElement;
+}
+
 describe("SubAccountsSection plan notices (ADR-136)", () => {
   it("changes nothing while credit plans are off", () => {
     seedPlan(entityStore, { enabled: false, group: "STARTER", subAccounts: { active: 9, limit: 0 } });
@@ -86,7 +101,7 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
     expect(screen.queryByText("Plan limit reached")).toBeNull();
     expect(screen.queryByText("Not included in your plan")).toBeNull();
     expect(button("New team member").disabled).toBe(false);
-    expect(button("Enable").disabled).toBe(false);
+    expect(menuItem("paused@example.com", "Enable").disabled).toBe(false);
   });
 
   it("counts the sub-accounts while a slot is free", () => {
@@ -95,7 +110,7 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
     expect(screen.getByText("Team members 2 / 3")).toBeTruthy();
     expect(screen.queryByText("Plan limit reached")).toBeNull();
     expect(button("New team member").disabled).toBe(false);
-    expect(button("Enable").disabled).toBe(false);
+    expect(menuItem("paused@example.com", "Enable").disabled).toBe(false);
   });
 
   it("stops adding and re-enabling once the limit is reached, and says so", () => {
@@ -105,9 +120,10 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
     expect(screen.getByText("Plan limit reached")).toBeTruthy();
     expect(screen.getByText("Your plan includes 3 team members, and 3 are currently in use.")).toBeTruthy();
     expect(button("New team member").disabled).toBe(true);
-    expect(button("Enable").disabled).toBe(true);
+    expect(menuItem("paused@example.com", "Enable").disabled).toBe(true);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     // Disabling is not a slot.
-    expect(button("Disable").disabled).toBe(false);
+    expect(menuItem("active@example.com", "Disable").disabled).toBe(false);
   });
 
   it("shows the limit notice from the start on a plan with no sub-accounts, and locks deleting a leftover role", () => {
@@ -116,6 +132,7 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
     expect(screen.getByText("Team members 0 / 0")).toBeTruthy();
     expect(screen.getByText("Your plan includes 0 team members, and 0 are currently in use.")).toBeTruthy();
     expect(button("New team member").disabled).toBe(true);
+    fireEvent.click(screen.getByRole("tab", { name: /Roles/ }));
     const roles = document.querySelector('[data-tutorial-id="account-roles"]') as HTMLElement;
     // Roles are the built-in ones (custom roles retired 2026-12-13): nothing to create or edit.
     expect(within(roles).queryByRole("button", { name: "New role" })).toBeNull();

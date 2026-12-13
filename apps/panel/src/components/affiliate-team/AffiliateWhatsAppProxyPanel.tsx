@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { useToast } from "../../../components/Toast.js";
+import { useToast } from "../Toast.js";
 import {
   TkBadge,
   TkButton,
@@ -17,12 +17,12 @@ import {
   TkTableFrame,
   TkText,
   type TkBadgeTone,
-} from "../../../components/design-system/index.js";
+} from "../design-system/index.js";
 import {
   CREATE_WHATSAPP_PROXY_MUTATION,
   UPDATE_WHATSAPP_PROXY_MUTATION,
   WHATSAPP_PROXIES_QUERY,
-} from "../../../api/shops-queries.js";
+} from "../../api/shops-queries.js";
 
 type WhatsAppProxy = GQL.WhatsAppProxy;
 

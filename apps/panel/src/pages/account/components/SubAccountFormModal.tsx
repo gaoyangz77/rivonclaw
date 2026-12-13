@@ -25,8 +25,13 @@ import {
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useRoleDisplayName } from "../hooks/useRoleDisplayName.js";
 import type { AccountMember, AccountRole } from "../hooks/useSubAccounts.js";
-import { assignableMemberRoles, roleTakesShopScope } from "../account-utils.js";
+import {
+  assignableMemberRoles,
+  isBusinessDeveloperRole,
+  roleTakesShopScope,
+} from "../account-utils.js";
 import { PlanRefusalAlert } from "../../../components/billing/PlanNotices.js";
+import { NewMemberRoleCards } from "./NewMemberRoleCards.js";
 
 interface SubAccountFormModalProps {
   isOpen: boolean;
@@ -38,6 +43,11 @@ interface SubAccountFormModalProps {
   planRefusal?: unknown;
   /** The plan's sub-account limit is reached: a disabled sub-account cannot be turned back on. */
   reEnableBlocked?: boolean;
+  /**
+   * Creating only: picking the Business Developer role hands over to the new-BD form (a BD's login
+   * is made from the BD itself). Without it the role is not offered here.
+   */
+  onChooseBusinessDeveloper?: () => void;
   onCreate: (input: GQL.CreateAccountMemberInput) => Promise<boolean>;
   onUpdate: (input: GQL.UpdateAccountMemberInput) => Promise<boolean>;
   onClose: () => void;
@@ -51,7 +61,7 @@ const UNRESTRICTED_SHOP_SCOPE: BusinessDeveloperShopScopeDraft = {
 
 /**
  * Create or edit one team member: sign-in, role, and which regions and shops the member works
- * with (ADR-173). The shop scope applies to the sections the role opens; a role holding only
+ * with (ADR-173). A new member starts with the role, as cards; editing keeps the role select. The shop scope applies to the sections the role opens; a role holding only
  * Affiliate scopes takes none, because its reach comes from the Affiliate team settings.
  */
 export const SubAccountFormModal = observer(function SubAccountFormModal({
@@ -61,6 +71,7 @@ export const SubAccountFormModal = observer(function SubAccountFormModal({
   saving,
   planRefusal,
   reEnableBlocked = false,
+  onChooseBusinessDeveloper,
   onCreate,
   onUpdate,
   onClose,
@@ -68,8 +79,8 @@ export const SubAccountFormModal = observer(function SubAccountFormModal({
   const { t } = useTranslation();
   const entityStore = useEntityStore();
   const { ofRole } = useRoleDisplayName(roles);
-  // A business developer's login is created from the BD on the Affiliate Team
-  // & Channels page, so this form never offers the Business Developer role.
+  // Editing never moves a member to or from the Business Developer role: a BD's login is made from
+  // the BD itself, and creating one hands over to the new-BD form.
   const assignableRoles = assignableMemberRoles(roles, editingMember?.roleId);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -88,7 +99,7 @@ export const SubAccountFormModal = observer(function SubAccountFormModal({
     setEmail(editingMember?.email ?? "");
     setName(editingMember?.name ?? "");
     setPassword("");
-    setRoleId(editingMember?.roleId ?? assignableRoles[0]?.id ?? "");
+    setRoleId(editingMember?.roleId ?? "");
     setDisabled(editingMember?.disabled ?? false);
     // Ids of deleted shops are dropped so a save never sends them; a scope that only held deleted
     // shops stays "specific" and blocks the save instead of silently becoming every shop.
@@ -104,7 +115,11 @@ export const SubAccountFormModal = observer(function SubAccountFormModal({
 
   const isEditing = editingMemberId !== null;
   const selectedRole = roles.find((role) => role.id === roleId) ?? null;
-  const takesShopScope = selectedRole !== null && roleTakesShopScope(selectedRole);
+  // A new BD is made by the new-BD form, which this dialog hands over to with "next".
+  const choosingBusinessDeveloper =
+    !isEditing && selectedRole !== null && isBusinessDeveloperRole(selectedRole);
+  const takesShopScope =
+    !choosingBusinessDeveloper && selectedRole !== null && roleTakesShopScope(selectedRole);
   const canSave =
     (isEditing ? Boolean(roleId) : Boolean(email.trim() && password && roleId)) &&
     (!takesShopScope || isShopScopeDraftSaveable(shopScope));
@@ -141,61 +156,81 @@ export const SubAccountFormModal = observer(function SubAccountFormModal({
       <TkModalBody scroll>
         <TkFormStack>
           <PlanRefusalAlert error={planRefusal} />
-          <TkField
-            type="email"
-            width="lg"
-            label={t("subAccounts.emailLabel")}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder={t("subAccounts.emailPlaceholder")}
-            disabled={isEditing}
-            hint={isEditing ? t("subAccounts.emailImmutableHint") : undefined}
-          />
-          <TkField
-            width="md"
-            label={t("subAccounts.nameLabel")}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t("subAccounts.namePlaceholder")}
-          />
-          <TkField
-            type="password"
-            width="md"
-            label={isEditing ? t("subAccounts.newPasswordLabel") : t("subAccounts.passwordLabel")}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={t("subAccounts.passwordPlaceholder")}
-            autoComplete="new-password"
-            hint={isEditing ? t("subAccounts.newPasswordHint") : undefined}
-          />
-          <TkChoiceSelect
-            width="md"
-            label={t("subAccounts.roleLabel")}
-            hint={t("subAccounts.roleHint")}
-            value={roleId}
-            onChange={setRoleId}
-            placeholder={t("subAccounts.rolePlaceholder")}
-            options={assignableRoles.map((role) => ({
-              value: role.id,
-              label: ofRole(role),
-              description: t("subAccounts.roleMemberCount", { count: role.memberCount }),
-            }))}
-          />
-          {takesShopScope && (
-            <ShopScopeEditor
-              value={shopScope}
-              onChange={setShopScope}
-              allHint={t("subAccounts.shopScopeAllHint")}
-              specificHint={t("subAccounts.shopScopeSpecificHint")}
+          {!isEditing && (
+            <NewMemberRoleCards
+              roles={roles}
+              value={roleId}
+              onChange={setRoleId}
+              canChooseBusinessDeveloper={Boolean(onChooseBusinessDeveloper)}
             />
           )}
-          {selectedRole !== null && !takesShopScope && (
+          {choosingBusinessDeveloper ? (
             <TkText as="p" tone="muted" size="supporting">
-              {t("subAccounts.shopScopeAffiliateRoleHint", {
-                section: t("nav.affiliateManagement"),
-                page: t("nav.affiliateTeam"),
-              })}
+              {t("subAccounts.businessDeveloperNextStepHint")}
             </TkText>
+          ) : (
+            <>
+              <TkField
+                type="email"
+                width="lg"
+                label={t("subAccounts.emailLabel")}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("subAccounts.emailPlaceholder")}
+                disabled={isEditing}
+                hint={isEditing ? t("subAccounts.emailImmutableHint") : undefined}
+              />
+              <TkField
+                width="md"
+                label={t("subAccounts.nameLabel")}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t("subAccounts.namePlaceholder")}
+              />
+              <TkField
+                type="password"
+                width="md"
+                label={
+                  isEditing ? t("subAccounts.newPasswordLabel") : t("subAccounts.passwordLabel")
+                }
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t("subAccounts.passwordPlaceholder")}
+                autoComplete="new-password"
+                hint={isEditing ? t("subAccounts.newPasswordHint") : undefined}
+              />
+              {isEditing ? (
+                <TkChoiceSelect
+                  width="md"
+                  label={t("subAccounts.roleLabel")}
+                  hint={t("subAccounts.roleHint")}
+                  value={roleId}
+                  onChange={setRoleId}
+                  placeholder={t("subAccounts.rolePlaceholder")}
+                  options={assignableRoles.map((role) => ({
+                    value: role.id,
+                    label: ofRole(role),
+                    description: t("subAccounts.roleMemberCount", { count: role.memberCount }),
+                  }))}
+                />
+              ) : null}
+              {takesShopScope && (
+                <ShopScopeEditor
+                  value={shopScope}
+                  onChange={setShopScope}
+                  allHint={t("subAccounts.shopScopeAllHint")}
+                  specificHint={t("subAccounts.shopScopeSpecificHint")}
+                />
+              )}
+              {selectedRole !== null && !takesShopScope && !choosingBusinessDeveloper && (
+                <TkText as="p" tone="muted" size="supporting">
+                  {t("subAccounts.shopScopeAffiliateRoleHint", {
+                    section: t("nav.affiliateManagement"),
+                    page: t("nav.affiliateTeam"),
+                  })}
+                </TkText>
+              )}
+            </>
           )}
           {isEditing && (
             <TkCheckbox
@@ -211,9 +246,15 @@ export const SubAccountFormModal = observer(function SubAccountFormModal({
       <TkModalFooter
         cancel={<TkButton onClick={onClose}>{t("common.cancel")}</TkButton>}
         primary={
-          <TkButton variant="primary" onClick={handleSave} disabled={!canSave} loading={saving}>
-            {t("common.save")}
-          </TkButton>
+          choosingBusinessDeveloper ? (
+            <TkButton variant="primary" onClick={onChooseBusinessDeveloper}>
+              {t("subAccounts.businessDeveloperNextStep")}
+            </TkButton>
+          ) : (
+            <TkButton variant="primary" onClick={handleSave} disabled={!canSave} loading={saving}>
+              {t("common.save")}
+            </TkButton>
+          )
         }
       />
     </Modal>

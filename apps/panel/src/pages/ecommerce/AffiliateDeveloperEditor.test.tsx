@@ -7,21 +7,21 @@ import { GQL } from "@rivonclaw/core";
 import { describe, expect, it, vi, afterEach } from "vitest";
 import i18n from "../../i18n/index.js";
 
-vi.mock("./hooks/useServiceExecutors.js", () => ({
+vi.mock("../../components/affiliate-team/hooks/useServiceExecutors.js", () => ({
   useServiceExecutors: () => ({ customerService: false, affiliate: false }),
 }));
 import {
   DeveloperEditor,
   DeveloperIntakeLimits,
   DeveloperCreatorIntake,
-} from "./components/AffiliateDeveloperEditor.js";
+} from "../../components/affiliate-team/AffiliateDeveloperEditor.js";
 import {
   validDeveloperIntake,
   validDeveloperShopScope,
   developerFormFrom,
   isDeveloperFormDirty,
   writeDeveloperInputFrom,
-} from "./affiliate-developer-form.js";
+} from "../../components/affiliate-team/affiliate-developer-form.js";
 import { AFFILIATE_CREATOR_UPDATE_TEMPLATE_HEADERS as CREATOR_BULK_UPDATE_TEMPLATE_HEADERS } from "./affiliate-protection-import.js";
 import { SHOP_REGIONS } from "../../lib/affiliate-bd-shop-scope.js";
 
@@ -229,11 +229,11 @@ describe("Affiliate business developer region editor", () => {
 describe("Affiliate business developer detail from creators", () => {
   it("reuses the existing detail modal in place without changing routes", () => {
     const rosterSource = readFileSync(
-      resolve(process.cwd(), "src/pages/ecommerce/hooks/useAffiliateDeveloperRoster.ts"),
+      resolve(process.cwd(), "src/components/affiliate-team/hooks/useAffiliateDeveloperRoster.ts"),
       "utf8",
     );
     const modalSource = readFileSync(
-      resolve(process.cwd(), "src/pages/ecommerce/components/AffiliateDeveloperDetailModal.tsx"),
+      resolve(process.cwd(), "src/components/affiliate-team/AffiliateDeveloperDetailModal.tsx"),
       "utf8",
     );
     const creatorsSource = readFileSync(

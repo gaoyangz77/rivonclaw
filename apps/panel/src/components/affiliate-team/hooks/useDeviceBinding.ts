@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useToast } from "../../../components/Toast.js";
+import { useToast } from "../../Toast.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useMyDeviceId } from "../../../hooks/useMyDeviceId.js";
 

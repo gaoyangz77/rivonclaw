@@ -18,22 +18,18 @@ const copy = {
     loginAsHint:
       "You're using this team member account's permissions. Return to {{owner}} anytime; restarting Desktop restores the main account.",
     title: "Team members",
-    description:
-      "Create accounts for your team and control which sections each person can open. Team members sign in with their own email and password.",
     createMember: "New team member",
     editMember: "Edit team member",
     noMembers: "No team members yet.",
     searchMembers: "Search team members",
-    searchMembersPlaceholder: "Search by Creator Manager, name, email, or role",
+    searchMembersPlaceholder: "Search name or email",
     noMatchingMembers: "No matching team members. Try another search.",
-    showMoreMembers: "Load more",
     noRole: "No role",
     noScopes: "No sections",
     statusActive: "Active",
     statusDisabled: "Disabled",
     enable: "Enable",
     disable: "Disable",
-    createdAt: "Added {{date}}",
     emailLabel: "Email",
     emailPlaceholder: "teammate@example.com",
     emailImmutableHint: "Sign-in email can't be changed after the team member account is created.",
@@ -50,7 +46,6 @@ const copy = {
       "Works only with the regions and stores selected below. Ads are not split by store.",
     shopScopeAffiliateRoleHint:
       "Creator roles aren't limited by store here. A Creator region admin's stores are set in {{section}} › {{page}}; a Creator team lead follows the BDs they manage.",
-    shopScopeLead: "Stores: ",
     rolePlaceholder: "Choose a role",
     roleMemberCount: "{{count}} team members",
     disabledLabel: "Disable this team member account",
@@ -66,7 +61,6 @@ const copy = {
     customRoleRetiredHint:
       "Custom roles are retired. Team members who have this role keep it, but it can't be given to anyone new. Delete it once nobody uses it.",
     noRoles: "No roles yet.",
-    systemRole: "Built-in",
     /** Localized names for the built-in roles the backend seeds, keyed by `AccountSystemRoleKey`. */
     systemRoleNames: {
       BUSINESS_DEVELOPER: "Creator Manager",
@@ -77,13 +71,60 @@ const copy = {
       INVENTORY_SPECIALIST: "Inventory Specialist",
       SHOP_OPERATOR: "Shop Operator",
     },
-    businessDeveloperMemberHint:
-      "This is a Creator Manager login. Manage it in {{section}} → {{page}}.",
-    businessDeveloperRoleHint:
-      "Creator Managers get this role from their login in {{section}} → {{page}}. Its sections are fixed.",
     deleteRoleTitle: "Delete role",
     deleteRoleMessage: "Delete the role “{{name}}”?",
     roleDeleted: "Role deleted.",
+    tabsLabel: "Members and roles",
+    tabMembers: "Members",
+    tabRoles: "Roles",
+    columnMember: "Member",
+    columnRole: "Role",
+    columnShops: "Stores",
+    columnStatus: "Status",
+    columnAdded: "Added",
+    columnActions: "Actions",
+    filterRole: "Role",
+    filterShop: "Store",
+    filterStatus: "Status",
+    filterAll: "All",
+    filterAllShops: "All stores",
+    shopRangeFollowsDevelopers: "Follows the Creator Managers they lead ({{count}})",
+    shopRangeNotSetUp: "Not set up yet",
+    memberActionsLabel: "More actions for {{name}}",
+    businessDeveloperNextStep: "Next",
+    businessDeveloperNextStepHint:
+      "Next you fill in the creator manager's name, stores and work settings. Their sign-in is set up right after that.",
+    editSignInAndRole: "Sign-in and role",
+    developerRecordMissing: "No Creator Manager record is linked to this login.",
+    roleGroupShops: "Stores and support",
+    roleGroupCreators: "Creators",
+    roleGroupRetired: "Retired custom roles",
+    /** One line under each role card when a new member picks a role, keyed by `AccountSystemRoleKey`. */
+    systemRoleSummaries: {
+      SHOP_OPERATOR: "Stores, data, ads, inventory",
+      CUSTOMER_SERVICE: "Support chats, after-sales, bad reviews",
+      INVENTORY_SPECIALIST: "Inventory, restocking, shipping details",
+      BUSINESS_DEVELOPER: "Works the Creators assigned to them",
+      AFFILIATE_TEAM_LEAD: "Leads a group of Creator Managers",
+      AFFILIATE_REGION_ADMIN: "Assigns Creators to Creator Managers",
+      AFFILIATE_SUPERVISOR: "All Creator business",
+    },
+    /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
+    systemRoleDescriptions: {
+      SHOP_OPERATOR:
+        "Manages stores, reads store data, ads and inventory, and can ask the AI for help in chat. Can be limited to regions and stores.",
+      CUSTOMER_SERVICE:
+        "Handles support chats, after-sales and bad reviews, and can ask the AI to look up orders and shipping in chat. Can be limited to regions and stores.",
+      INVENTORY_SPECIALIST:
+        "Reads inventory and restocking, and edits inventory and shipping details. Can be limited to regions and stores.",
+      BUSINESS_DEVELOPER:
+        "Works the Creators assigned to them: replies to messages, reviews samples and moves collaborations forward.",
+      AFFILIATE_TEAM_LEAD:
+        "Leads a group of Creator Managers and can see and take over their Creators. Their range follows the Creator Managers they lead.",
+      AFFILIATE_REGION_ADMIN:
+        "Assigns the Creators of the regions they manage to Creator Managers. Their stores are set when you edit them.",
+      AFFILIATE_SUPERVISOR: "Runs all Creator business: campaigns, team, rules and data.",
+    },
     scope: {
       CHAT: "Chat",
       SHOP_MANAGEMENT: "Stores",
@@ -107,22 +148,18 @@ const copy = {
     loginAsBanner: "当前代登录：{{member}}",
     loginAsHint: "当前使用该子账号的真实权限。可随时返回主账号 {{owner}}；重启客户端后恢复主账号。",
     title: "子账号",
-    description:
-      "为团队成员创建子账号，并控制每个人可以打开哪些板块。子账号使用各自的邮箱和密码登录。",
     createMember: "新建子账号",
     editMember: "编辑子账号",
     noMembers: "还没有子账号。",
     searchMembers: "搜索子账号",
-    searchMembersPlaceholder: "搜索 BD / 账号姓名、邮箱或角色",
+    searchMembersPlaceholder: "搜索姓名、邮箱",
     noMatchingMembers: "没有匹配的子账号，请尝试其他关键词。",
-    showMoreMembers: "加载更多",
     noRole: "未分配角色",
     noScopes: "无可见板块",
     statusActive: "启用中",
     statusDisabled: "已停用",
     enable: "启用",
     disable: "停用",
-    createdAt: "创建于 {{date}}",
     emailLabel: "邮箱",
     emailPlaceholder: "teammate@example.com",
     emailImmutableHint: "子账号创建后，登录邮箱不可修改。",
@@ -137,8 +174,7 @@ const copy = {
     shopScopeAllHint: "可以处理所有店铺，以后新连接的店铺也自动包含。",
     shopScopeSpecificHint: "只处理下方所选站点和店铺。广告不按店铺区分。",
     shopScopeAffiliateRoleHint:
-      "达人角色不在这里限店铺。达人站点管理员的店铺在「{{section}} › {{page}}」里设置，达人组长跟随所管的 BD。",
-    shopScopeLead: "店铺：",
+      "达人角色不在这里限店铺。达人站点管理员的店铺在「{{section}} › {{page}}」里设置，达人组长跟随所管的商务开发。",
     rolePlaceholder: "选择角色",
     roleMemberCount: "{{count}} 个子账号",
     disabledLabel: "停用该子账号",
@@ -153,7 +189,6 @@ const copy = {
     customRoleRetiredHint:
       "自建角色已停用。已有成员照常使用，但不能再分配给其他成员；没人使用后可以删除。",
     noRoles: "还没有角色。",
-    systemRole: "内置",
     systemRoleNames: {
       BUSINESS_DEVELOPER: "商务开发",
       AFFILIATE_SUPERVISOR: "商务开发主管",
@@ -163,12 +198,54 @@ const copy = {
       INVENTORY_SPECIALIST: "库存专员",
       SHOP_OPERATOR: "店铺运营",
     },
-    businessDeveloperMemberHint: "这是 BD 的登录账号，请在「{{section}} → {{page}}」中管理。",
-    businessDeveloperRoleHint:
-      "BD 在「{{section}} → {{page}}」创建登录账号时获得此角色，其可见板块固定不变。",
     deleteRoleTitle: "删除角色",
     deleteRoleMessage: "确定删除角色“{{name}}”？",
     roleDeleted: "角色已删除。",
+    tabsLabel: "成员与角色",
+    tabMembers: "成员",
+    tabRoles: "角色",
+    columnMember: "成员",
+    columnRole: "角色",
+    columnShops: "店铺范围",
+    columnStatus: "状态",
+    columnAdded: "添加时间",
+    columnActions: "操作",
+    filterRole: "角色",
+    filterShop: "店铺",
+    filterStatus: "状态",
+    filterAll: "全部",
+    filterAllShops: "全部店铺",
+    shopRangeFollowsDevelopers: "跟随所管的商务开发（{{count}} 位）",
+    shopRangeNotSetUp: "还没设置",
+    memberActionsLabel: "{{name}} 的更多操作",
+    businessDeveloperNextStep: "下一步",
+    businessDeveloperNextStepHint: "下一步填写商务开发的姓名、店铺和工作设置，保存后接着设置登录。",
+    editSignInAndRole: "登录信息和角色",
+    developerRecordMissing: "没找到这个登录对应的商务开发记录。",
+    roleGroupShops: "店铺与客服",
+    roleGroupCreators: "达人",
+    roleGroupRetired: "已停用的自建角色",
+    /** One line under each role card when a new member picks a role, keyed by `AccountSystemRoleKey`. */
+    systemRoleSummaries: {
+      SHOP_OPERATOR: "店铺、数据、广告、库存",
+      CUSTOMER_SERVICE: "客服会话、售后、差评",
+      INVENTORY_SPECIALIST: "库存、备货、发货信息",
+      BUSINESS_DEVELOPER: "跟进分给自己的达人",
+      AFFILIATE_TEAM_LEAD: "带一组商务开发",
+      AFFILIATE_REGION_ADMIN: "把达人分给商务开发",
+      AFFILIATE_SUPERVISOR: "全部达人业务",
+    },
+    /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
+    systemRoleDescriptions: {
+      SHOP_OPERATOR: "管理店铺、看店铺数据、广告和库存，也能在对话里让 AI 帮忙。可限定站点和店铺。",
+      CUSTOMER_SERVICE:
+        "处理客服会话、售后和差评，也能在对话里让 AI 查订单、物流。可限定站点和店铺。",
+      INVENTORY_SPECIALIST: "看库存和备货，改库存和发货信息。可限定站点和店铺。",
+      BUSINESS_DEVELOPER: "跟进分给自己的达人：回消息、审样品、推进合作。",
+      AFFILIATE_TEAM_LEAD: "带一组商务开发，能看和接手他们的达人。范围跟随所管的商务开发。",
+      AFFILIATE_REGION_ADMIN: "把所管站点的达人分给商务开发。店铺范围在编辑里设置。",
+      AFFILIATE_SUPERVISOR: "管理全部达人业务：定邀计划、团队、规则和数据。",
+    },
     scope: {
       CHAT: "对话",
       SHOP_MANAGEMENT: "店铺",
@@ -194,22 +271,18 @@ const copy = {
     loginAsHint:
       "Es gelten die Rechte dieses Unterkontos. Sie können jederzeit zu {{owner}} zurückkehren. Ein Desktop-Neustart stellt das Hauptkonto wieder her.",
     title: "Unterkonten",
-    description:
-      "Legen Sie Konten für Ihr Team an und steuern Sie, welche Bereiche jedes davon öffnen darf. Unterkonten melden sich mit eigener E-Mail und eigenem Passwort an.",
     createMember: "Neues Unterkonto",
     editMember: "Unterkonto bearbeiten",
     noMembers: "Noch keine Unterkonten.",
     searchMembers: "Unterkonten suchen",
-    searchMembersPlaceholder: "BD-/Kontoname, E-Mail oder Rolle suchen",
+    searchMembersPlaceholder: "Name oder E-Mail suchen",
     noMatchingMembers: "Keine passenden Unterkonten. Versuchen Sie einen anderen Suchbegriff.",
-    showMoreMembers: "Mehr laden",
     noRole: "Keine Rolle",
     noScopes: "Keine Bereiche",
     statusActive: "Aktiv",
     statusDisabled: "Deaktiviert",
     enable: "Aktivieren",
     disable: "Deaktivieren",
-    createdAt: "Angelegt am {{date}}",
     emailLabel: "E-Mail",
     emailPlaceholder: "teammate@example.com",
     emailImmutableHint: "Die Anmelde-E-Mail kann nach dem Anlegen nicht mehr geändert werden.",
@@ -226,7 +299,6 @@ const copy = {
       "Arbeitet nur mit den unten ausgewählten Regionen und Shops. Werbung wird nicht nach Shop getrennt.",
     shopScopeAffiliateRoleHint:
       "Creator-Rollen werden hier nicht auf Shops beschränkt. Die Shops eines Creator-Regionsadmins legst du unter {{section}} › {{page}} fest; ein Creator-Teamleiter folgt seinen BDs.",
-    shopScopeLead: "Shops: ",
     rolePlaceholder: "Rolle wählen",
     roleMemberCount: "{{count}} Unterkonten",
     disabledLabel: "Dieses Unterkonto deaktivieren",
@@ -242,7 +314,6 @@ const copy = {
     customRoleRetiredHint:
       "Eigene Rollen werden nicht mehr angeboten. Mitglieder mit dieser Rolle behalten sie, aber sie kann niemandem neu zugewiesen werden. Lösche sie, sobald niemand sie nutzt.",
     noRoles: "Noch keine Rollen.",
-    systemRole: "Vorgegeben",
     systemRoleNames: {
       BUSINESS_DEVELOPER: "Business Developer",
       AFFILIATE_SUPERVISOR: "Business-Developer-Supervisor",
@@ -252,13 +323,61 @@ const copy = {
       INVENTORY_SPECIALIST: "Bestandsverwaltung",
       SHOP_OPERATOR: "Shop-Betreuung",
     },
-    businessDeveloperMemberHint:
-      "Dies ist die Anmeldung eines BD. Verwalten Sie sie unter {{section}} → {{page}}.",
-    businessDeveloperRoleHint:
-      "BDs erhalten diese Rolle über ihre Anmeldung unter {{section}} → {{page}}. Ihre Bereiche sind fest vorgegeben.",
     deleteRoleTitle: "Rolle löschen",
     deleteRoleMessage: "Rolle „{{name}}“ löschen?",
     roleDeleted: "Rolle gelöscht.",
+    tabsLabel: "Mitglieder und Rollen",
+    tabMembers: "Mitglieder",
+    tabRoles: "Rollen",
+    columnMember: "Mitglied",
+    columnRole: "Rolle",
+    columnShops: "Shops",
+    columnStatus: "Status",
+    columnAdded: "Hinzugefügt",
+    columnActions: "Aktionen",
+    filterRole: "Rolle",
+    filterShop: "Shop",
+    filterStatus: "Status",
+    filterAll: "Alle",
+    filterAllShops: "Alle Shops",
+    shopRangeFollowsDevelopers: "Folgt den geführten Business Developern ({{count}})",
+    shopRangeNotSetUp: "Noch nicht eingerichtet",
+    memberActionsLabel: "Weitere Aktionen für {{name}}",
+    businessDeveloperNextStep: "Weiter",
+    businessDeveloperNextStepHint:
+      "Als Nächstes gibst du Name, Shops und Arbeitseinstellungen des Creator-Managers ein. Danach richtest du die Anmeldung ein.",
+    editSignInAndRole: "Anmeldung und Rolle",
+    developerRecordMissing: "Zu dieser Anmeldung gibt es keinen Business-Developer-Datensatz.",
+    roleGroupShops: "Shops und Kundenservice",
+    roleGroupCreators: "Creator",
+    roleGroupRetired: "Eingestellte eigene Rollen",
+    /** One line under each role card when a new member picks a role, keyed by `AccountSystemRoleKey`. */
+    systemRoleSummaries: {
+      SHOP_OPERATOR: "Shops, Daten, Werbung, Bestand",
+      CUSTOMER_SERVICE: "Kundenchats, Retouren, schlechte Bewertungen",
+      INVENTORY_SPECIALIST: "Bestand, Nachschub, Versanddaten",
+      BUSINESS_DEVELOPER: "Betreut die zugewiesenen Creator",
+      AFFILIATE_TEAM_LEAD: "Führt eine Gruppe von Business Developern",
+      AFFILIATE_REGION_ADMIN: "Weist Creator Business Developern zu",
+      AFFILIATE_SUPERVISOR: "Das gesamte Creator-Geschäft",
+    },
+    /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
+    systemRoleDescriptions: {
+      SHOP_OPERATOR:
+        "Verwaltet Shops, sieht Shop-Daten, Werbung und Bestand und kann im Chat die KI um Hilfe bitten. Kann auf Regionen und Shops begrenzt werden.",
+      CUSTOMER_SERVICE:
+        "Bearbeitet Kundenchats, Retouren und schlechte Bewertungen und lässt im Chat von der KI Bestellungen und Lieferungen nachschlagen. Kann auf Regionen und Shops begrenzt werden.",
+      INVENTORY_SPECIALIST:
+        "Sieht Bestand und Nachschub und ändert Bestands- und Versanddaten. Kann auf Regionen und Shops begrenzt werden.",
+      BUSINESS_DEVELOPER:
+        "Betreut die zugewiesenen Creator: beantwortet Nachrichten, prüft Muster und treibt Kooperationen voran.",
+      AFFILIATE_TEAM_LEAD:
+        "Führt eine Gruppe von Business Developern und sieht und übernimmt deren Creator. Der Bereich folgt den geführten Business Developern.",
+      AFFILIATE_REGION_ADMIN:
+        "Weist die Creator ihrer Regionen Business Developern zu. Die Shops legen Sie beim Bearbeiten fest.",
+      AFFILIATE_SUPERVISOR:
+        "Verantwortet das gesamte Creator-Geschäft: Einladungskampagnen, Team, Regeln und Daten.",
+    },
     scope: {
       CHAT: "Chat",
       SHOP_MANAGEMENT: "Shops",
@@ -284,22 +403,18 @@ const copy = {
     loginAsHint:
       "Se aplican los permisos de esta subcuenta. Puedes volver a {{owner}} cuando quieras; reiniciar Desktop restaura la cuenta principal.",
     title: "Subcuentas",
-    description:
-      "Crea cuentas para tu equipo y controla qué secciones puede abrir cada una. Las subcuentas inician sesión con su propio correo y contraseña.",
     createMember: "Nueva subcuenta",
     editMember: "Editar subcuenta",
     noMembers: "Aún no hay subcuentas.",
     searchMembers: "Buscar subcuentas",
-    searchMembersPlaceholder: "Buscar por nombre de BD / cuenta, correo o rol",
+    searchMembersPlaceholder: "Buscar por nombre o correo",
     noMatchingMembers: "No hay subcuentas coincidentes. Prueba otra búsqueda.",
-    showMoreMembers: "Cargar más",
     noRole: "Sin rol",
     noScopes: "Sin secciones",
     statusActive: "Activa",
     statusDisabled: "Desactivada",
     enable: "Activar",
     disable: "Desactivar",
-    createdAt: "Creada el {{date}}",
     emailLabel: "Correo",
     emailPlaceholder: "teammate@example.com",
     emailImmutableHint:
@@ -318,7 +433,6 @@ const copy = {
       "Solo trabaja con las regiones y tiendas seleccionadas abajo. Los anuncios no se separan por tienda.",
     shopScopeAffiliateRoleHint:
       "Los roles de creadores no se limitan por tienda aquí. Las tiendas de un administrador regional de creadores se configuran en {{section}} › {{page}}; un líder de equipo de creadores sigue a sus BD.",
-    shopScopeLead: "Tiendas: ",
     rolePlaceholder: "Elige un rol",
     roleMemberCount: "{{count}} subcuentas",
     disabledLabel: "Desactivar esta subcuenta",
@@ -334,7 +448,6 @@ const copy = {
     customRoleRetiredHint:
       "Los roles personalizados ya no están disponibles. Los miembros que tienen este rol lo conservan, pero no se puede asignar a nadie más. Elimínalo cuando nadie lo use.",
     noRoles: "Aún no hay roles.",
-    systemRole: "Integrado",
     systemRoleNames: {
       BUSINESS_DEVELOPER: "Desarrollo de negocio",
       AFFILIATE_SUPERVISOR: "Supervisor de desarrollo de negocio",
@@ -344,12 +457,61 @@ const copy = {
       INVENTORY_SPECIALIST: "Especialista de inventario",
       SHOP_OPERATOR: "Operador de tienda",
     },
-    businessDeveloperMemberHint: "Es el acceso de un BD. Gestiónalo en {{section}} → {{page}}.",
-    businessDeveloperRoleHint:
-      "Los BD reciben este rol con su acceso en {{section}} → {{page}}. Sus secciones son fijas.",
     deleteRoleTitle: "Eliminar rol",
     deleteRoleMessage: "¿Eliminar el rol “{{name}}”?",
     roleDeleted: "Rol eliminado.",
+    tabsLabel: "Miembros y roles",
+    tabMembers: "Miembros",
+    tabRoles: "Roles",
+    columnMember: "Miembro",
+    columnRole: "Rol",
+    columnShops: "Tiendas",
+    columnStatus: "Estado",
+    columnAdded: "Añadido",
+    columnActions: "Acciones",
+    filterRole: "Rol",
+    filterShop: "Tienda",
+    filterStatus: "Estado",
+    filterAll: "Todos",
+    filterAllShops: "Todas las tiendas",
+    shopRangeFollowsDevelopers: "Sigue a los business developers que dirige ({{count}})",
+    shopRangeNotSetUp: "Aún sin configurar",
+    memberActionsLabel: "Más acciones para {{name}}",
+    businessDeveloperNextStep: "Siguiente",
+    businessDeveloperNextStepHint:
+      "A continuación completas el nombre, las tiendas y la configuración de trabajo del gestor de creadores. Después configuras su acceso.",
+    editSignInAndRole: "Acceso y rol",
+    developerRecordMissing: "Este acceso no tiene un registro de business developer.",
+    roleGroupShops: "Tiendas y atención al cliente",
+    roleGroupCreators: "Creadores",
+    roleGroupRetired: "Roles propios retirados",
+    /** One line under each role card when a new member picks a role, keyed by `AccountSystemRoleKey`. */
+    systemRoleSummaries: {
+      SHOP_OPERATOR: "Tiendas, datos, anuncios, inventario",
+      CUSTOMER_SERVICE: "Chats de atención, posventa, reseñas negativas",
+      INVENTORY_SPECIALIST: "Inventario, reposición, datos de envío",
+      BUSINESS_DEVELOPER: "Atiende a los creadores que se le asignan",
+      AFFILIATE_TEAM_LEAD: "Dirige un grupo de business developers",
+      AFFILIATE_REGION_ADMIN: "Asigna creadores a los business developers",
+      AFFILIATE_SUPERVISOR: "Todo el negocio de creadores",
+    },
+    /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
+    systemRoleDescriptions: {
+      SHOP_OPERATOR:
+        "Gestiona tiendas, consulta datos, anuncios e inventario, y puede pedir ayuda a la IA en el chat. Se puede limitar a regiones y tiendas.",
+      CUSTOMER_SERVICE:
+        "Atiende chats de clientes, posventa y reseñas negativas, y puede pedir a la IA que consulte pedidos y envíos en el chat. Se puede limitar a regiones y tiendas.",
+      INVENTORY_SPECIALIST:
+        "Consulta inventario y reposición, y edita inventario y datos de envío. Se puede limitar a regiones y tiendas.",
+      BUSINESS_DEVELOPER:
+        "Atiende a los creadores que se le asignan: responde mensajes, revisa muestras y hace avanzar las colaboraciones.",
+      AFFILIATE_TEAM_LEAD:
+        "Dirige un grupo de business developers y puede ver y asumir sus creadores. Su alcance sigue al de sus business developers.",
+      AFFILIATE_REGION_ADMIN:
+        "Asigna a los business developers los creadores de las regiones que gestiona. Sus tiendas se definen al editarlo.",
+      AFFILIATE_SUPERVISOR:
+        "Gestiona todo el negocio de creadores: campañas, equipo, reglas y datos.",
+    },
     scope: {
       CHAT: "Chat",
       SHOP_MANAGEMENT: "Tiendas",
@@ -375,22 +537,18 @@ const copy = {
     loginAsHint:
       "Les droits de ce sous-compte s’appliquent. Revenez à {{owner}} à tout moment ; redémarrer Desktop rétablit le compte principal.",
     title: "Sous-comptes",
-    description:
-      "Créez des comptes pour votre équipe et choisissez les sections que chacun peut ouvrir. Les sous-comptes se connectent avec leur propre e-mail et mot de passe.",
     createMember: "Nouveau sous-compte",
     editMember: "Modifier le sous-compte",
     noMembers: "Aucun sous-compte pour l’instant.",
     searchMembers: "Rechercher des sous-comptes",
-    searchMembersPlaceholder: "Rechercher par nom de BD / compte, e-mail ou rôle",
+    searchMembersPlaceholder: "Rechercher par nom ou e-mail",
     noMatchingMembers: "Aucun sous-compte correspondant. Essayez une autre recherche.",
-    showMoreMembers: "Charger plus",
     noRole: "Aucun rôle",
     noScopes: "Aucune section",
     statusActive: "Actif",
     statusDisabled: "Désactivé",
     enable: "Activer",
     disable: "Désactiver",
-    createdAt: "Créé le {{date}}",
     emailLabel: "E-mail",
     emailPlaceholder: "teammate@example.com",
     emailImmutableHint:
@@ -409,7 +567,6 @@ const copy = {
       "Travaille uniquement avec les régions et boutiques sélectionnées ci-dessous. Les publicités ne sont pas séparées par boutique.",
     shopScopeAffiliateRoleHint:
       "Les rôles créateurs ne sont pas limités par boutique ici. Les boutiques d'un administrateur régional créateurs se règlent dans {{section}} › {{page}} ; un chef d'équipe créateurs suit ses BD.",
-    shopScopeLead: "Boutiques : ",
     rolePlaceholder: "Choisir un rôle",
     roleMemberCount: "{{count}} sous-comptes",
     disabledLabel: "Désactiver ce sous-compte",
@@ -425,7 +582,6 @@ const copy = {
     customRoleRetiredHint:
       "Les rôles personnalisés ne sont plus proposés. Les membres qui ont ce rôle le gardent, mais il ne peut plus être attribué à personne d'autre. Supprimez-le quand plus personne ne l'utilise.",
     noRoles: "Aucun rôle pour l’instant.",
-    systemRole: "Intégré",
     systemRoleNames: {
       BUSINESS_DEVELOPER: "Business developer",
       AFFILIATE_SUPERVISOR: "Superviseur business developer",
@@ -435,13 +591,61 @@ const copy = {
       INVENTORY_SPECIALIST: "Gestionnaire de stock",
       SHOP_OPERATOR: "Responsable boutique",
     },
-    businessDeveloperMemberHint:
-      "C'est la connexion d'un BD. Gérez-la dans {{section}} → {{page}}.",
-    businessDeveloperRoleHint:
-      "Les BD reçoivent ce rôle avec leur connexion dans {{section}} → {{page}}. Ses sections sont fixes.",
     deleteRoleTitle: "Supprimer le rôle",
     deleteRoleMessage: "Supprimer le rôle « {{name}} » ?",
     roleDeleted: "Rôle supprimé.",
+    tabsLabel: "Membres et rôles",
+    tabMembers: "Membres",
+    tabRoles: "Rôles",
+    columnMember: "Membre",
+    columnRole: "Rôle",
+    columnShops: "Boutiques",
+    columnStatus: "Statut",
+    columnAdded: "Ajouté le",
+    columnActions: "Actions",
+    filterRole: "Rôle",
+    filterShop: "Boutique",
+    filterStatus: "Statut",
+    filterAll: "Tous",
+    filterAllShops: "Toutes les boutiques",
+    shopRangeFollowsDevelopers: "Suit les business developers qu’il dirige ({{count}})",
+    shopRangeNotSetUp: "Pas encore configuré",
+    memberActionsLabel: "Autres actions pour {{name}}",
+    businessDeveloperNextStep: "Suivant",
+    businessDeveloperNextStepHint:
+      "Ensuite, vous renseignez le nom, les boutiques et les réglages de travail du gestionnaire de créateurs. Vous configurez sa connexion juste après.",
+    editSignInAndRole: "Connexion et rôle",
+    developerRecordMissing: "Aucune fiche de business developer n’est liée à cette connexion.",
+    roleGroupShops: "Boutiques et service client",
+    roleGroupCreators: "Créateurs",
+    roleGroupRetired: "Rôles personnalisés retirés",
+    /** One line under each role card when a new member picks a role, keyed by `AccountSystemRoleKey`. */
+    systemRoleSummaries: {
+      SHOP_OPERATOR: "Boutiques, données, publicités, stock",
+      CUSTOMER_SERVICE: "Chats clients, SAV, avis négatifs",
+      INVENTORY_SPECIALIST: "Stock, réapprovisionnement, infos d’expédition",
+      BUSINESS_DEVELOPER: "Suit les créateurs qui lui sont attribués",
+      AFFILIATE_TEAM_LEAD: "Dirige un groupe de business developers",
+      AFFILIATE_REGION_ADMIN: "Attribue les créateurs aux business developers",
+      AFFILIATE_SUPERVISOR: "Toute l’activité créateurs",
+    },
+    /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
+    systemRoleDescriptions: {
+      SHOP_OPERATOR:
+        "Gère les boutiques, consulte les données, la publicité et le stock, et peut demander de l’aide à l’IA dans le chat. Peut être limité à des régions et des boutiques.",
+      CUSTOMER_SERVICE:
+        "Traite les chats clients, le SAV et les avis négatifs, et peut demander à l’IA de chercher commandes et livraisons dans le chat. Peut être limité à des régions et des boutiques.",
+      INVENTORY_SPECIALIST:
+        "Consulte le stock et le réapprovisionnement, et modifie le stock et les infos d’expédition. Peut être limité à des régions et des boutiques.",
+      BUSINESS_DEVELOPER:
+        "Suit les créateurs qui lui sont attribués : répond aux messages, examine les échantillons et fait avancer les collaborations.",
+      AFFILIATE_TEAM_LEAD:
+        "Dirige un groupe de business developers et peut voir et reprendre leurs créateurs. Son périmètre suit celui de ses business developers.",
+      AFFILIATE_REGION_ADMIN:
+        "Attribue aux business developers les créateurs des régions qu’il gère. Ses boutiques se définissent en le modifiant.",
+      AFFILIATE_SUPERVISOR:
+        "Pilote toute l’activité créateurs : campagnes, équipe, règles et données.",
+    },
     scope: {
       CHAT: "Chat",
       SHOP_MANAGEMENT: "Boutiques",
@@ -467,22 +671,18 @@ const copy = {
     loginAsHint:
       "Izin subakun ini berlaku. Kembali ke {{owner}} kapan saja; memulai ulang Desktop memulihkan akun utama.",
     title: "Subakun",
-    description:
-      "Buat akun untuk tim Anda dan tentukan bagian mana yang boleh dibuka masing-masing. Subakun masuk dengan email dan kata sandi sendiri.",
     createMember: "Subakun baru",
     editMember: "Edit subakun",
     noMembers: "Belum ada subakun.",
     searchMembers: "Cari subakun",
-    searchMembersPlaceholder: "Cari nama BD / akun, email, atau peran",
+    searchMembersPlaceholder: "Cari nama atau email",
     noMatchingMembers: "Tidak ada subakun yang cocok. Coba kata kunci lain.",
-    showMoreMembers: "Muat lebih banyak",
     noRole: "Tanpa peran",
     noScopes: "Tanpa bagian",
     statusActive: "Aktif",
     statusDisabled: "Dinonaktifkan",
     enable: "Aktifkan",
     disable: "Nonaktifkan",
-    createdAt: "Dibuat {{date}}",
     emailLabel: "Email",
     emailPlaceholder: "teammate@example.com",
     emailImmutableHint: "Email masuk tidak dapat diubah setelah subakun dibuat.",
@@ -499,7 +699,6 @@ const copy = {
       "Hanya menangani wilayah dan toko yang dipilih di bawah. Iklan tidak dipisah per toko.",
     shopScopeAffiliateRoleHint:
       "Peran kreator tidak dibatasi per toko di sini. Toko untuk admin wilayah kreator diatur di {{section}} › {{page}}; ketua tim kreator mengikuti BD yang dikelolanya.",
-    shopScopeLead: "Toko: ",
     rolePlaceholder: "Pilih peran",
     roleMemberCount: "{{count}} subakun",
     disabledLabel: "Nonaktifkan subakun ini",
@@ -515,7 +714,6 @@ const copy = {
     customRoleRetiredHint:
       "Peran kustom sudah dihentikan. Anggota yang memiliki peran ini tetap memakainya, tetapi peran ini tidak bisa diberikan ke orang lain. Hapus jika sudah tidak dipakai.",
     noRoles: "Belum ada peran.",
-    systemRole: "Bawaan",
     systemRoleNames: {
       BUSINESS_DEVELOPER: "Business developer",
       AFFILIATE_SUPERVISOR: "Supervisor business developer",
@@ -525,12 +723,60 @@ const copy = {
       INVENTORY_SPECIALIST: "Staf inventaris",
       SHOP_OPERATOR: "Operator toko",
     },
-    businessDeveloperMemberHint: "Ini adalah login milik BD. Kelola di {{section}} → {{page}}.",
-    businessDeveloperRoleHint:
-      "BD mendapat peran ini dari login mereka di {{section}} → {{page}}. Bagiannya tetap.",
     deleteRoleTitle: "Hapus peran",
     deleteRoleMessage: "Hapus peran “{{name}}”?",
     roleDeleted: "Peran dihapus.",
+    tabsLabel: "Anggota dan peran",
+    tabMembers: "Anggota",
+    tabRoles: "Peran",
+    columnMember: "Anggota",
+    columnRole: "Peran",
+    columnShops: "Toko",
+    columnStatus: "Status",
+    columnAdded: "Ditambahkan",
+    columnActions: "Aksi",
+    filterRole: "Peran",
+    filterShop: "Toko",
+    filterStatus: "Status",
+    filterAll: "Semua",
+    filterAllShops: "Semua toko",
+    shopRangeFollowsDevelopers: "Mengikuti business developer yang dipimpin ({{count}})",
+    shopRangeNotSetUp: "Belum diatur",
+    memberActionsLabel: "Aksi lainnya untuk {{name}}",
+    businessDeveloperNextStep: "Berikutnya",
+    businessDeveloperNextStepHint:
+      "Berikutnya isi nama, toko, dan pengaturan kerja manajer kreator. Setelah itu atur login-nya.",
+    editSignInAndRole: "Login dan peran",
+    developerRecordMissing: "Login ini belum terhubung ke data business developer.",
+    roleGroupShops: "Toko dan layanan pelanggan",
+    roleGroupCreators: "Kreator",
+    roleGroupRetired: "Peran buatan sendiri yang dihentikan",
+    /** One line under each role card when a new member picks a role, keyed by `AccountSystemRoleKey`. */
+    systemRoleSummaries: {
+      SHOP_OPERATOR: "Toko, data, iklan, inventaris",
+      CUSTOMER_SERVICE: "Chat pelanggan, purna jual, ulasan buruk",
+      INVENTORY_SPECIALIST: "Inventaris, restok, info pengiriman",
+      BUSINESS_DEVELOPER: "Menangani kreator yang ditugaskan",
+      AFFILIATE_TEAM_LEAD: "Memimpin sekelompok business developer",
+      AFFILIATE_REGION_ADMIN: "Membagi kreator ke business developer",
+      AFFILIATE_SUPERVISOR: "Seluruh bisnis kreator",
+    },
+    /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
+    systemRoleDescriptions: {
+      SHOP_OPERATOR:
+        "Mengelola toko, melihat data toko, iklan, dan inventaris, serta bisa meminta bantuan AI di chat. Bisa dibatasi ke wilayah dan toko tertentu.",
+      CUSTOMER_SERVICE:
+        "Menangani chat pelanggan, purna jual, dan ulasan buruk, serta bisa meminta AI mencari pesanan dan pengiriman di chat. Bisa dibatasi ke wilayah dan toko tertentu.",
+      INVENTORY_SPECIALIST:
+        "Melihat inventaris dan restok, serta mengubah inventaris dan info pengiriman. Bisa dibatasi ke wilayah dan toko tertentu.",
+      BUSINESS_DEVELOPER:
+        "Menangani kreator yang ditugaskan: membalas pesan, meninjau sampel, dan menggerakkan kolaborasi.",
+      AFFILIATE_TEAM_LEAD:
+        "Memimpin sekelompok business developer dan bisa melihat serta mengambil alih kreator mereka. Cakupannya mengikuti business developer yang dipimpin.",
+      AFFILIATE_REGION_ADMIN:
+        "Membagi kreator di wilayah yang dikelola ke business developer. Toko diatur saat mengedit.",
+      AFFILIATE_SUPERVISOR: "Mengelola seluruh bisnis kreator: kampanye, tim, aturan, dan data.",
+    },
     scope: {
       CHAT: "Obrolan",
       SHOP_MANAGEMENT: "Toko",
@@ -556,22 +802,18 @@ const copy = {
     loginAsHint:
       "Si applicano i permessi del sottoaccount. Puoi tornare a {{owner}} in qualsiasi momento; riavviare Desktop ripristina l’account principale.",
     title: "Sottoaccount",
-    description:
-      "Crea account per il tuo team e decidi quali sezioni ciascuno può aprire. I sottoaccount accedono con email e password proprie.",
     createMember: "Nuovo sottoaccount",
     editMember: "Modifica sottoaccount",
     noMembers: "Ancora nessun sottoaccount.",
     searchMembers: "Cerca sottoaccount",
-    searchMembersPlaceholder: "Cerca per nome BD / account, email o ruolo",
+    searchMembersPlaceholder: "Cerca per nome o email",
     noMatchingMembers: "Nessun sottoaccount corrispondente. Prova un’altra ricerca.",
-    showMoreMembers: "Carica altro",
     noRole: "Nessun ruolo",
     noScopes: "Nessuna sezione",
     statusActive: "Attivo",
     statusDisabled: "Disattivato",
     enable: "Attiva",
     disable: "Disattiva",
-    createdAt: "Creato il {{date}}",
     emailLabel: "Email",
     emailPlaceholder: "teammate@example.com",
     emailImmutableHint:
@@ -589,7 +831,6 @@ const copy = {
       "Lavora solo con le regioni e i negozi selezionati qui sotto. Le inserzioni non sono separate per negozio.",
     shopScopeAffiliateRoleHint:
       "I ruoli creator non sono limitati per negozio qui. I negozi di un amministratore regionale creator si impostano in {{section}} › {{page}}; un team leader creator segue i suoi BD.",
-    shopScopeLead: "Negozi: ",
     rolePlaceholder: "Scegli un ruolo",
     roleMemberCount: "{{count}} sottoaccount",
     disabledLabel: "Disattiva questo sottoaccount",
@@ -605,7 +846,6 @@ const copy = {
     customRoleRetiredHint:
       "I ruoli personalizzati non sono più disponibili. I membri che hanno questo ruolo lo mantengono, ma non può essere assegnato ad altri. Eliminalo quando nessuno lo usa.",
     noRoles: "Ancora nessun ruolo.",
-    systemRole: "Predefinito",
     systemRoleNames: {
       BUSINESS_DEVELOPER: "Business developer",
       AFFILIATE_SUPERVISOR: "Supervisore business developer",
@@ -615,12 +855,61 @@ const copy = {
       INVENTORY_SPECIALIST: "Responsabile inventario",
       SHOP_OPERATOR: "Operatore negozio",
     },
-    businessDeveloperMemberHint: "È l'accesso di un BD. Gestiscilo in {{section}} → {{page}}.",
-    businessDeveloperRoleHint:
-      "I BD ricevono questo ruolo con il loro accesso in {{section}} → {{page}}. Le sue sezioni sono fisse.",
     deleteRoleTitle: "Elimina ruolo",
     deleteRoleMessage: "Eliminare il ruolo “{{name}}”?",
     roleDeleted: "Ruolo eliminato.",
+    tabsLabel: "Membri e ruoli",
+    tabMembers: "Membri",
+    tabRoles: "Ruoli",
+    columnMember: "Membro",
+    columnRole: "Ruolo",
+    columnShops: "Negozi",
+    columnStatus: "Stato",
+    columnAdded: "Aggiunto",
+    columnActions: "Azioni",
+    filterRole: "Ruolo",
+    filterShop: "Negozio",
+    filterStatus: "Stato",
+    filterAll: "Tutti",
+    filterAllShops: "Tutti i negozi",
+    shopRangeFollowsDevelopers: "Segue i business developer che guida ({{count}})",
+    shopRangeNotSetUp: "Non ancora configurato",
+    memberActionsLabel: "Altre azioni per {{name}}",
+    businessDeveloperNextStep: "Avanti",
+    businessDeveloperNextStepHint:
+      "Poi inserisci nome, negozi e impostazioni di lavoro del gestore creator. Subito dopo configuri il suo accesso.",
+    editSignInAndRole: "Accesso e ruolo",
+    developerRecordMissing: "Nessun profilo di business developer collegato a questo accesso.",
+    roleGroupShops: "Negozi e assistenza clienti",
+    roleGroupCreators: "Creator",
+    roleGroupRetired: "Ruoli personalizzati dismessi",
+    /** One line under each role card when a new member picks a role, keyed by `AccountSystemRoleKey`. */
+    systemRoleSummaries: {
+      SHOP_OPERATOR: "Negozi, dati, pubblicità, inventario",
+      CUSTOMER_SERVICE: "Chat clienti, assistenza post-vendita, recensioni negative",
+      INVENTORY_SPECIALIST: "Inventario, rifornimenti, dati di spedizione",
+      BUSINESS_DEVELOPER: "Segue i creator che gli vengono assegnati",
+      AFFILIATE_TEAM_LEAD: "Guida un gruppo di business developer",
+      AFFILIATE_REGION_ADMIN: "Assegna i creator ai business developer",
+      AFFILIATE_SUPERVISOR: "Tutta l’attività con i creator",
+    },
+    /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
+    systemRoleDescriptions: {
+      SHOP_OPERATOR:
+        "Gestisce i negozi, vede dati, pubblicità e inventario e può chiedere aiuto all’IA nella chat. Può essere limitato a aree e negozi.",
+      CUSTOMER_SERVICE:
+        "Gestisce chat clienti, assistenza post-vendita e recensioni negative e può far cercare all’IA ordini e spedizioni nella chat. Può essere limitato a aree e negozi.",
+      INVENTORY_SPECIALIST:
+        "Vede inventario e rifornimenti e modifica inventario e dati di spedizione. Può essere limitato a aree e negozi.",
+      BUSINESS_DEVELOPER:
+        "Segue i creator che gli vengono assegnati: risponde ai messaggi, esamina i campioni e fa avanzare le collaborazioni.",
+      AFFILIATE_TEAM_LEAD:
+        "Guida un gruppo di business developer e può vedere e rilevare i loro creator. L’ambito segue i business developer che guida.",
+      AFFILIATE_REGION_ADMIN:
+        "Assegna ai business developer i creator delle aree che gestisce. I suoi negozi si impostano modificandolo.",
+      AFFILIATE_SUPERVISOR:
+        "Gestisce tutta l’attività con i creator: campagne, team, regole e dati.",
+    },
     scope: {
       CHAT: "Chat",
       SHOP_MANAGEMENT: "Negozi",
@@ -644,22 +933,18 @@ const copy = {
     loginAsBanner: "เข้าสู่ระบบเป็น {{member}}",
     loginAsHint: "ใช้สิทธิ์ของบัญชีย่อยนี้ กลับไปที่ {{owner}} ได้ทุกเมื่อ การเริ่ม Desktop ใหม่จะคืนค่าบัญชีหลัก",
     title: "บัญชีย่อย",
-    description:
-      "สร้างบัญชีให้ทีมของคุณ และกำหนดว่าแต่ละบัญชีเปิดส่วนไหนได้บ้าง บัญชีย่อยเข้าสู่ระบบด้วยอีเมลและรหัสผ่านของตนเอง",
     createMember: "สร้างบัญชีย่อย",
     editMember: "แก้ไขบัญชีย่อย",
     noMembers: "ยังไม่มีบัญชีย่อย",
     searchMembers: "ค้นหาบัญชีย่อย",
-    searchMembersPlaceholder: "ค้นหาชื่อ BD / บัญชี อีเมล หรือบทบาท",
+    searchMembersPlaceholder: "ค้นหาชื่อหรืออีเมล",
     noMatchingMembers: "ไม่พบบัญชีย่อยที่ตรงกัน ลองใช้คำค้นหาอื่น",
-    showMoreMembers: "โหลดเพิ่มเติม",
     noRole: "ไม่มีบทบาท",
     noScopes: "ไม่มีส่วนที่เข้าถึงได้",
     statusActive: "ใช้งานอยู่",
     statusDisabled: "ปิดใช้งานแล้ว",
     enable: "เปิดใช้งาน",
     disable: "ปิดใช้งาน",
-    createdAt: "สร้างเมื่อ {{date}}",
     emailLabel: "อีเมล",
     emailPlaceholder: "teammate@example.com",
     emailImmutableHint: "ไม่สามารถเปลี่ยนอีเมลสำหรับเข้าสู่ระบบได้หลังจากสร้างบัญชีย่อยแล้ว",
@@ -675,7 +960,6 @@ const copy = {
     shopScopeSpecificHint: "ดูแลเฉพาะภูมิภาคและร้านค้าที่เลือกด้านล่าง โฆษณาไม่แยกตามร้านค้า",
     shopScopeAffiliateRoleHint:
       "บทบาทครีเอเตอร์ไม่จำกัดร้านค้าที่นี่ ร้านค้าของผู้ดูแลภูมิภาคครีเอเตอร์ตั้งค่าใน {{section}} › {{page}} ส่วนหัวหน้าทีมครีเอเตอร์จะตาม BD ที่ดูแล",
-    shopScopeLead: "ร้านค้า: ",
     rolePlaceholder: "เลือกบทบาท",
     roleMemberCount: "{{count}} บัญชีย่อย",
     disabledLabel: "ปิดใช้งานบัญชีย่อยนี้",
@@ -691,7 +975,6 @@ const copy = {
     customRoleRetiredHint:
       "บทบาทที่สร้างเองถูกยกเลิกแล้ว สมาชิกที่มีบทบาทนี้ยังใช้ได้ตามเดิม แต่จะมอบให้คนอื่นเพิ่มไม่ได้ ลบได้เมื่อไม่มีใครใช้แล้ว",
     noRoles: "ยังไม่มีบทบาท",
-    systemRole: "ในระบบ",
     systemRoleNames: {
       BUSINESS_DEVELOPER: "Business developer",
       AFFILIATE_SUPERVISOR: "หัวหน้า Business developer",
@@ -701,12 +984,58 @@ const copy = {
       INVENTORY_SPECIALIST: "เจ้าหน้าที่คลังสินค้า",
       SHOP_OPERATOR: "ผู้ดูแลร้านค้า",
     },
-    businessDeveloperMemberHint: "นี่คือบัญชีเข้าสู่ระบบของ BD จัดการได้ที่ {{section}} → {{page}}",
-    businessDeveloperRoleHint:
-      "BD จะได้รับบทบาทนี้จากบัญชีเข้าสู่ระบบที่ {{section}} → {{page}} ส่วนที่มองเห็นได้กำหนดไว้ตายตัว",
     deleteRoleTitle: "ลบบทบาท",
     deleteRoleMessage: "ลบบทบาท “{{name}}” หรือไม่",
     roleDeleted: "ลบบทบาทแล้ว",
+    tabsLabel: "สมาชิกและบทบาท",
+    tabMembers: "สมาชิก",
+    tabRoles: "บทบาท",
+    columnMember: "สมาชิก",
+    columnRole: "บทบาท",
+    columnShops: "ร้านค้า",
+    columnStatus: "สถานะ",
+    columnAdded: "เพิ่มเมื่อ",
+    columnActions: "การดำเนินการ",
+    filterRole: "บทบาท",
+    filterShop: "ร้านค้า",
+    filterStatus: "สถานะ",
+    filterAll: "ทั้งหมด",
+    filterAllShops: "ร้านค้าทั้งหมด",
+    shopRangeFollowsDevelopers: "ตามทีม Business developer ที่ดูแล ({{count}})",
+    shopRangeNotSetUp: "ยังไม่ได้ตั้งค่า",
+    memberActionsLabel: "การดำเนินการอื่นของ {{name}}",
+    businessDeveloperNextStep: "ถัดไป",
+    businessDeveloperNextStepHint:
+      "ขั้นต่อไปกรอกชื่อ ร้านค้า และการตั้งค่างานของผู้ดูแลครีเอเตอร์ จากนั้นตั้งค่าการเข้าสู่ระบบ",
+    editSignInAndRole: "การเข้าสู่ระบบและบทบาท",
+    developerRecordMissing: "ไม่พบข้อมูล Business developer ของบัญชีนี้",
+    roleGroupShops: "ร้านค้าและบริการลูกค้า",
+    roleGroupCreators: "ครีเอเตอร์",
+    roleGroupRetired: "บทบาทที่สร้างเองซึ่งเลิกใช้แล้ว",
+    /** One line under each role card when a new member picks a role, keyed by `AccountSystemRoleKey`. */
+    systemRoleSummaries: {
+      SHOP_OPERATOR: "ร้านค้า ข้อมูล โฆษณา สินค้าคงคลัง",
+      CUSTOMER_SERVICE: "แชตลูกค้า หลังการขาย รีวิวแย่",
+      INVENTORY_SPECIALIST: "สินค้าคงคลัง การเติมสต็อก ข้อมูลจัดส่ง",
+      BUSINESS_DEVELOPER: "ดูแลครีเอเตอร์ที่ได้รับมอบหมาย",
+      AFFILIATE_TEAM_LEAD: "นำกลุ่ม Business developer",
+      AFFILIATE_REGION_ADMIN: "แบ่งครีเอเตอร์ให้ Business developer",
+      AFFILIATE_SUPERVISOR: "ธุรกิจครีเอเตอร์ทั้งหมด",
+    },
+    /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
+    systemRoleDescriptions: {
+      SHOP_OPERATOR:
+        "จัดการร้านค้า ดูข้อมูลร้าน โฆษณา และสินค้าคงคลัง และขอให้ AI ช่วยในแชตได้ จำกัดได้ตามภูมิภาคและร้านค้า",
+      CUSTOMER_SERVICE:
+        "จัดการแชตลูกค้า งานหลังการขาย และรีวิวแย่ และให้ AI ค้นหาคำสั่งซื้อและการจัดส่งในแชตได้ จำกัดได้ตามภูมิภาคและร้านค้า",
+      INVENTORY_SPECIALIST:
+        "ดูสินค้าคงคลังและการเติมสต็อก และแก้ไขสินค้าคงคลังและข้อมูลจัดส่ง จำกัดได้ตามภูมิภาคและร้านค้า",
+      BUSINESS_DEVELOPER: "ดูแลครีเอเตอร์ที่ได้รับมอบหมาย: ตอบข้อความ ตรวจตัวอย่าง และผลักดันการร่วมงาน",
+      AFFILIATE_TEAM_LEAD:
+        "นำกลุ่ม Business developer และดูหรือรับช่วงครีเอเตอร์ของพวกเขาได้ ขอบเขตตามทีมที่ดูแล",
+      AFFILIATE_REGION_ADMIN: "แบ่งครีเอเตอร์ในภูมิภาคที่ดูแลให้ Business developer ตั้งค่าร้านค้าได้ตอนแก้ไข",
+      AFFILIATE_SUPERVISOR: "ดูแลธุรกิจครีเอเตอร์ทั้งหมด: แคมเปญ ทีม กฎ และข้อมูล",
+    },
     scope: {
       CHAT: "แชท",
       SHOP_MANAGEMENT: "ร้านค้า",

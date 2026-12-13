@@ -12,7 +12,7 @@ import type { AffiliateAnalyticsShop } from "./affiliate-analytics-scope.js";
 import { AffiliateExploreTab } from "./components/AffiliateExploreTab.js";
 import { AffiliateDetailsTab } from "./components/AffiliateDetailsTab.js";
 import { AffiliateOverviewTab } from "./components/AffiliateOverviewTab.js";
-import { AffiliatePageFrame } from "./components/AffiliateUi.js";
+import { AffiliatePageFrame } from "../../components/affiliate-team/AffiliateUi.js";
 import { TkEmptyState, TkPanel } from "../../components/design-system/index.js";
 import "./AffiliateAnalyticsPage.css";
 import "./components/AffiliateUi.css";

@@ -71,7 +71,8 @@ describe("buildLoginCredentialsText", () => {
     expect(
       buildLoginCredentialsText({
         heading: "TK Copilot login for Maria",
-        instructions: "Open TK Copilot at https://app.tkcopilot.com/ in a browser and sign in with this email and password.",
+        instructions:
+          "Open TK Copilot at https://app.tkcopilot.com/ in a browser and sign in with this email and password.",
         emailLabel: "Email",
         email: "maria@example.com",
         passwordLabel: "Password",

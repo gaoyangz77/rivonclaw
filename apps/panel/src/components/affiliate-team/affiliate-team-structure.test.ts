@@ -188,7 +188,11 @@ describe("staff permission drafts", () => {
     expect(staffPermissionsForRole("REGION_ADMIN")).toEqual([View, Operate, Allocate, Campaign]);
     expect(staffPermissionsForRole("TEAM_LEAD")).toEqual([View, Operate, Allocate]);
     expect(defaultStaffPermissions("REGION_ADMIN")).not.toContain(Campaign);
-    expect(toggleStaffPermission([View, Allocate], Campaign, true)).toEqual([View, Allocate, Campaign]);
+    expect(toggleStaffPermission([View, Allocate], Campaign, true)).toEqual([
+      View,
+      Allocate,
+      Campaign,
+    ]);
   });
 
   it("compares permission sets without regard to order", () => {

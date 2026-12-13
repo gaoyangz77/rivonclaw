@@ -7,7 +7,7 @@ import {
   GUIDED_STARTER_DAILY_TARGET,
   affiliateShopPrerequisiteIssues,
 } from "../affiliate-campaign-form.js";
-import { useMyDeviceId } from "./useDeviceBinding.js";
+import { useMyDeviceId } from "../../../components/affiliate-team/hooks/useDeviceBinding.js";
 
 /**
  * What the wizard reads off the chosen shop, as plain values. The shop itself is an MST node that

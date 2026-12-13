@@ -7,13 +7,13 @@ import {
   TkFormGroup,
   TkFormStack,
   TkText,
-} from "../../../components/design-system/index.js";
+} from "../design-system/index.js";
 import {
   AFFILIATE_STAFF_PERMISSIONS,
   staffPermissionsForRole,
   toggleStaffPermission,
   type StaffProfileRole,
-} from "../affiliate-team-structure.js";
+} from "./affiliate-team-structure.js";
 import "./AffiliateTeamStructure.css";
 
 /** Translation keys of one permission: its checkbox label, its hint and its short tree label. */

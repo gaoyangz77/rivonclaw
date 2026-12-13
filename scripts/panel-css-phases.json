@@ -22,13 +22,13 @@
       "title": "Record detail",
       "files": [
         "pages/ecommerce/AffiliateTeamPage.css",
-        "pages/ecommerce/components/AffiliateBusinessDeveloperLoginPanel.css",
+        "components/affiliate-team/AffiliateBusinessDeveloperLoginPanel.css",
         "components/ecommerce/ShopScopeEditor.css",
         "pages/ecommerce/components/AffiliateCreatorPerformanceSnapshot.css",
         "pages/ecommerce/components/AffiliateExperience.css",
         "pages/ecommerce/components/AffiliateIntelligence.css",
         "pages/ecommerce/components/AffiliateRelationships.css",
-        "pages/ecommerce/components/AffiliateTeamStructure.css",
+        "components/affiliate-team/AffiliateTeamStructure.css",
         "pages/ecommerce/components/CreatorPerformanceInsights.css"
       ]
     },
@@ -321,7 +321,7 @@
         "dsSelectors": 0,
         "bridge": 0
       },
-      "pages/ecommerce/components/AffiliateBusinessDeveloperLoginPanel.css": {
+      "components/affiliate-team/AffiliateBusinessDeveloperLoginPanel.css": {
         "visual": 22,
         "dsSelectors": 2,
         "bridge": 0
@@ -411,7 +411,7 @@
         "dsSelectors": 0,
         "bridge": 0
       },
-      "pages/ecommerce/components/AffiliateTeamStructure.css": {
+      "components/affiliate-team/AffiliateTeamStructure.css": {
         "visual": 14,
         "dsSelectors": 0,
         "bridge": 0

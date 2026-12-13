@@ -2,8 +2,8 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "rea
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { affiliateBusinessDeveloperSearchTerms } from "../../../components/ecommerce/AffiliateBusinessDeveloperSelect.js";
-import { useToast } from "../../../components/Toast.js";
+import { affiliateBusinessDeveloperSearchTerms } from "../../ecommerce/AffiliateBusinessDeveloperSelect.js";
+import { useToast } from "../../Toast.js";
 import {
   businessDeveloperShopScopeErrorKey,
   scopeShopsFrom,
@@ -45,7 +45,7 @@ import {
   type DeveloperForm,
   type DeveloperFormSource,
 } from "../affiliate-developer-form.js";
-import { UNASSIGNED_ID, type ChannelAccount } from "../components/AffiliateDeveloperChannels.js";
+import { UNASSIGNED_ID, type ChannelAccount } from "../AffiliateDeveloperChannels.js";
 
 export const DEVELOPER_PAGE_SIZE = 25;
 
@@ -75,9 +75,21 @@ export type PendingTeamConfirmation =
 export function useAffiliateDeveloperRoster({
   detailOnlyDeveloper,
   onDetailClose,
+  initialDetailTab = "CHANNELS",
+  startWithNewDeveloper = false,
+  onDeveloperCreated,
+  onEditorClose,
 }: {
   detailOnlyDeveloper?: GQL.AffiliateBusinessDeveloper;
   onDetailClose?: () => void;
+  /** The tab a BD's detail opens on (Members & permissions opens a new BD on LOGIN). */
+  initialDetailTab?: DeveloperDetailTab;
+  /** Open the new-BD editor at once, for a host that exists only to create one. */
+  startWithNewDeveloper?: boolean;
+  /** A new BD was saved; called after the roster refetched, with the new BD's id. */
+  onDeveloperCreated?: (developerId: string) => void;
+  /** The new-BD editor was cancelled. */
+  onEditorClose?: () => void;
 } = {}) {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -96,7 +108,7 @@ export function useAffiliateDeveloperRoster({
     "",
   );
   const [detailSummary, setDetailSummary] = useState<DeveloperSummary | null>(null);
-  const [detailTab, setDetailTab] = useState<DeveloperDetailTab>("CHANNELS");
+  const [detailTab, setDetailTab] = useState<DeveloperDetailTab>(initialDetailTab);
   const [connectChannel, setConnectChannel] = useState<ConnectChannel>(null);
   const [reconnectWhatsAppAccountId, setReconnectWhatsAppAccountId] = useState<string | null>(null);
   const [pendingAccountTransfer, setPendingAccountTransfer] =
@@ -106,7 +118,7 @@ export function useAffiliateDeveloperRoster({
   const [transferBusy, setTransferBusy] = useState(false);
   const [showUnassignedAccounts, setShowUnassignedAccounts] = useState(false);
   const [showProxyPool, setShowProxyPool] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startWithNewDeveloper);
   const [editingDeveloperId, setEditingDeveloperId] = useState<string | null>(null);
   const [form, setForm] = useState<DeveloperForm>(EMPTY_DEVELOPER);
   const [savedDetailForm, setSavedDetailForm] = useState<DeveloperForm | null>(null);
@@ -137,9 +149,7 @@ export function useAffiliateDeveloperRoster({
           ? {}
           : {
               ...(developerRegion ? { region: developerRegion } : {}),
-              ...(developerIntake
-                ? { acceptingCreators: developerIntake === "ACCEPTING" }
-                : {}),
+              ...(developerIntake ? { acceptingCreators: developerIntake === "ACCEPTING" } : {}),
               ...(developerWorkMode ? { agentAssistanceMode: developerWorkMode } : {}),
             }),
       },
@@ -409,7 +419,7 @@ export function useAffiliateDeveloperRoster({
     setReconnectWhatsAppAccountId(null);
     setPendingAccountTransfer(null);
     setTransferTargetId("");
-    setDetailTab("CHANNELS");
+    setDetailTab(initialDetailTab);
   }
 
   function closeDeveloperDetailImmediately() {
@@ -514,6 +524,7 @@ export function useAffiliateDeveloperRoster({
       if (!updatingExistingDeveloper) setDeveloperPage(0);
       await Promise.all([developersQuery.refetch(), developerPageQuery.refetch()]);
       showToast(t("ecommerce.affiliateTeam.saved"), "success");
+      if (!updatingExistingDeveloper) onDeveloperCreated?.(developer.id);
     } catch (error) {
       const scopeErrorKey = businessDeveloperShopScopeErrorKey(error);
       showToast(
@@ -531,6 +542,7 @@ export function useAffiliateDeveloperRoster({
     if (writeState.loading) return;
     setEditing(false);
     setEditingDeveloperId(null);
+    onEditorClose?.();
   }
 
   function handleArchiveDeveloper() {

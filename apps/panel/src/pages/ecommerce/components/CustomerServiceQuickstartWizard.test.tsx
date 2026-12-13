@@ -66,7 +66,7 @@ vi.mock("../../../store/EntityStoreProvider.js", () => ({
   useEntityStore: () => mockEntityStore,
 }));
 
-vi.mock("../hooks/useDeviceBinding.js", () => ({
+vi.mock("../../../components/affiliate-team/hooks/useDeviceBinding.js", () => ({
   useDeviceBinding: () => mockDeviceBinding,
 }));
 

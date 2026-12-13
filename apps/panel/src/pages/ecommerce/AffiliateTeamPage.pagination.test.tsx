@@ -33,7 +33,7 @@ const store = vi.hoisted(() => ({
   },
 }));
 vi.mock("../../store/EntityStoreProvider.js", () => ({ useEntityStore: () => store }));
-vi.mock("./hooks/useDeviceBinding.js", () => ({ useMyDeviceId: () => null }));
+vi.mock("../../components/affiliate-team/hooks/useDeviceBinding.js", () => ({ useMyDeviceId: () => null }));
 vi.mock("../../api/channels.js", () => ({
   fetchChannelStatus: vi.fn().mockResolvedValue(null),
   fetchAllowlist: vi.fn(),

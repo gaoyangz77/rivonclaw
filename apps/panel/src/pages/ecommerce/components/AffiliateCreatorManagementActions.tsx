@@ -8,7 +8,7 @@ import { TkButton, TkModal as Modal } from "../../../components/design-system/in
 import { useToast } from "../../../components/Toast.js";
 import { CREATOR_MANUAL_TAGS_QUERY } from "../../../api/shops-queries.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import { useAffiliateBusinessDevelopers } from "../hooks/useAffiliateBusinessDevelopers.js";
+import { useAffiliateBusinessDevelopers } from "../../../components/affiliate-team/hooks/useAffiliateBusinessDevelopers.js";
 import { useAffiliateCreatorImport } from "../hooks/useAffiliateCreatorImport.js";
 import { AffiliateCreatorAddModal } from "./AffiliateCreatorAddModal.js";
 import { AffiliateCreatorImportModal } from "./AffiliateCreatorImportModal.js";

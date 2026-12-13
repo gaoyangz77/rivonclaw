@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import i18n from "../../../i18n/index.js";
-import { limitRefusal } from "../../../../test/plan-notice-fixtures.js";
+import i18n from "../../i18n/index.js";
+import { limitRefusal } from "../../../test/plan-notice-fixtures.js";
 import { loginErrorMessage } from "./AffiliateBusinessDeveloperLoginPanel.js";
 
 beforeEach(async () => {

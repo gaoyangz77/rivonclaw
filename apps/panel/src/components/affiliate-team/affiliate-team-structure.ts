@@ -69,8 +69,7 @@ export type StaffProfileRole = "TEAM_LEAD" | "REGION_ADMIN";
  */
 export function staffPermissionsForRole(role: StaffProfileRole): GQL.AffiliateStaffPermission[] {
   return AFFILIATE_STAFF_PERMISSIONS.filter(
-    (permission) =>
-      role === "REGION_ADMIN" || permission !== GQL.AffiliateStaffPermission.Campaign,
+    (permission) => role === "REGION_ADMIN" || permission !== GQL.AffiliateStaffPermission.Campaign,
   );
 }
 
@@ -79,9 +78,7 @@ export function staffPermissionsForRole(role: StaffProfileRole): GQL.AffiliateSt
  * role defaults, so a profile the admin saves untouched behaves like one created
  * without a permission list.
  */
-export function defaultStaffPermissions(
-  role: StaffProfileRole,
-): GQL.AffiliateStaffPermission[] {
+export function defaultStaffPermissions(role: StaffProfileRole): GQL.AffiliateStaffPermission[] {
   return role === "TEAM_LEAD"
     ? [GQL.AffiliateStaffPermission.View]
     : [GQL.AffiliateStaffPermission.Allocate];

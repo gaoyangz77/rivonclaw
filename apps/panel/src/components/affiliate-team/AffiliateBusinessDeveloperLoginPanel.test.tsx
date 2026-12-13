@@ -3,23 +3,23 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { MockedProvider } from "@apollo/client/testing/react";
 import { GraphQLError } from "graphql";
 import { AffiliateWorkspaceModel } from "@rivonclaw/core/models";
-import i18n from "../../../i18n/index.js";
-import { ToastProvider } from "../../../components/Toast.js";
+import i18n from "../../i18n/index.js";
+import { ToastProvider } from "../Toast.js";
 import {
   PROVISION_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_MUTATION,
   REMOVE_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_MUTATION,
   RESET_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_PASSWORD_MUTATION,
   SET_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_DISABLED_MUTATION,
-} from "../../../api/shops-queries.js";
+} from "../../api/shops-queries.js";
 import {
   GENERATED_LOGIN_PASSWORD_LENGTH,
   LOGIN_PASSWORD_ALPHABET,
-} from "../affiliate-login-credentials.js";
+} from "./affiliate-login-credentials.js";
 import { AffiliateBusinessDeveloperLoginPanel } from "./AffiliateBusinessDeveloperLoginPanel.js";
 
 const mocks = vi.hoisted(() => ({ entityStore: null as unknown }));
 
-vi.mock("../../../store/EntityStoreProvider.js", () => ({
+vi.mock("../../store/EntityStoreProvider.js", () => ({
   useEntityStore: () => mocks.entityStore,
 }));
 

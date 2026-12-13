@@ -20,7 +20,10 @@ import { dismissModuleGuide } from "../../lib/onboarding-state.js";
 
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 
-import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
+import {
+  AffiliatePageFrame,
+  AffiliatePageHeader,
+} from "../../components/affiliate-team/AffiliateUi.js";
 
 import "./components/AffiliateUi.css";
 import { AFFILIATE_CAMPAIGN_AI_READINESS_QUERY } from "../../api/shops-queries.js";

@@ -42,7 +42,7 @@ import {
   PROTECTION_PAGE_SIZE,
   useAffiliateProtectionDirectory,
 } from "../hooks/useAffiliateProtectionDirectory.js";
-import { UNASSIGNED_ID } from "./AffiliateDeveloperChannels.js";
+import { UNASSIGNED_ID } from "../../../components/affiliate-team/AffiliateDeveloperChannels.js";
 
 /** Matches the Creator list's chip cap so both tables truncate at the same point. */
 const PROTECTION_MANUAL_TAG_CHIP_LIMIT = 3;

@@ -20,9 +20,9 @@ import {
   type TeamStructure,
   type TeamTree,
   type TeamTreeLead,
-} from "../affiliate-team-structure.js";
-import { AffiliateStaffPermissionBadges } from "./AffiliateStaffPermissionsField.js";
-import "./AffiliateTeamStructure.css";
+} from "../../../components/affiliate-team/affiliate-team-structure.js";
+import { AffiliateStaffPermissionBadges } from "../../../components/affiliate-team/AffiliateStaffPermissionsField.js";
+import "../../../components/affiliate-team/AffiliateTeamStructure.css";
 
 export type ParentSubject =
   | { kind: "BUSINESS_DEVELOPER"; id: string }

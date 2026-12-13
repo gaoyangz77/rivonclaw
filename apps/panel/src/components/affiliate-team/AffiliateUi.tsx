@@ -5,7 +5,7 @@ import {
   TkPageFrame,
   TkPageHeader,
   TkToolbar,
-} from "../../../components/design-system/index.js";
+} from "../design-system/index.js";
 
 function classes(...values: Array<string | false | null | undefined>): string {
   return values.filter(Boolean).join(" ");

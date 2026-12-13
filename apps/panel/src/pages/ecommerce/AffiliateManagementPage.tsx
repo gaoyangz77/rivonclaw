@@ -241,7 +241,7 @@ import {
 import { AffiliateActorLabel } from "../../components/ecommerce/AffiliateActorLabel.js";
 import { formatAffiliateActor } from "../../lib/affiliate-actor.js";
 import { AffiliateCreatorManagementActions } from "./components/AffiliateCreatorManagementActions.js";
-import { AffiliateDeveloperDetailHost } from "./components/AffiliateDeveloperDetailHost.js";
+import { AffiliateDeveloperDetailHost } from "../../components/affiliate-team/AffiliateDeveloperDetailHost.js";
 import { AffiliateProtectionDirectory } from "./components/AffiliateProtectionDirectory.js";
 import { sortAffiliateSamplesPendingFirst } from "./affiliate-sample-order.js";
 import {
@@ -340,7 +340,7 @@ import {
   AffiliateToolbar,
   affiliateEntityCardClassName,
   type AffiliateEntityCardVariant,
-} from "./components/AffiliateUi.js";
+} from "../../components/affiliate-team/AffiliateUi.js";
 import "./components/AffiliateUi.css";
 import "./components/AffiliateMessageTargetCollaborationCard.css";
 import "./AffiliateWorkbenchPage.css";

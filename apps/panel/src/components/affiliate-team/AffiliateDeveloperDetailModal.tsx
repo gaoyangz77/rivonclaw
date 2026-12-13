@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { AuthIcon, ChannelsIcon, InfoIcon, UserIcon } from "../../../components/icons.js";
+import { AuthIcon, ChannelsIcon, InfoIcon, UserIcon } from "../icons.js";
 import {
   TkAlert,
   TkBadge,
@@ -18,14 +18,14 @@ import {
   TkTableFrame,
   TkModalTabs,
   TkText,
-} from "../../../components/design-system/index.js";
-import { validDeveloperIntake, validDeveloperShopScope } from "../affiliate-developer-form.js";
+} from "../design-system/index.js";
+import { validDeveloperIntake, validDeveloperShopScope } from "./affiliate-developer-form.js";
 import type {
   DeveloperDetailTab,
   useAffiliateDeveloperRoster,
-} from "../hooks/useAffiliateDeveloperRoster.js";
+} from "./hooks/useAffiliateDeveloperRoster.js";
 import { AffiliateBusinessDeveloperLoginPanel } from "./AffiliateBusinessDeveloperLoginPanel.js";
-import { ShopScopeSummary } from "../../../components/ecommerce/ShopScopeSummary.js";
+import { ShopScopeSummary } from "../ecommerce/ShopScopeSummary.js";
 import { ChannelAccountsPanel } from "./AffiliateDeveloperChannels.js";
 import { DeveloperProfileEditor } from "./AffiliateDeveloperEditor.js";
 

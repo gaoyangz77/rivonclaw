@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { RulesGuideBanner } from "../../components/onboarding/ModuleNuxBanner.js";
 import { SettingGroupBrowser } from "../../components/rules/SettingGroupBrowser.js";
-import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
+import {
+  AffiliatePageFrame,
+  AffiliatePageHeader,
+} from "../../components/affiliate-team/AffiliateUi.js";
 import "./components/AffiliateUi.css";
 import { AFFILIATE_RULES_ENTRIES } from "./affiliate-rules-entries.js";
 

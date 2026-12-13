@@ -36,11 +36,11 @@ describe("useSubAccounts plan refusals (ADR-136)", () => {
     const refusal = limitRefusal(3, 3);
     apollo.create.mockRejectedValue(refusal);
     const { result } = renderHook(() => useSubAccounts());
-    let saved: boolean | undefined;
+    let saved: string | null | undefined;
     await act(async () => {
       saved = await result.current.createMember(input);
     });
-    expect(saved).toBe(false);
+    expect(saved).toBeNull();
     expect(result.current.planRefusal).toBe(refusal);
     expect(showToast).not.toHaveBeenCalled();
   });
@@ -57,5 +57,15 @@ describe("useSubAccounts plan refusals (ADR-136)", () => {
     expect(result.current.planRefusal).toBeNull();
     expect(showToast).toHaveBeenCalledTimes(1);
     expect(showToast.mock.calls[0]![0]).toContain("email taken");
+  });
+
+  it("resolves to the new member's id, so a role's own editor can open for that member", async () => {
+    apollo.create.mockResolvedValue({ data: { createAccountMember: { id: "member-new" } } });
+    const { result } = renderHook(() => useSubAccounts());
+    let created: string | null | undefined;
+    await act(async () => {
+      created = await result.current.createMember(input);
+    });
+    expect(created).toBe("member-new");
   });
 });

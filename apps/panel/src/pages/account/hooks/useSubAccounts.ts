@@ -49,7 +49,9 @@ export function useSubAccounts() {
     fetchPolicy: "cache-and-network",
   });
 
-  const [createMemberMutation, createMemberState] = useMutation(CREATE_ACCOUNT_MEMBER_MUTATION);
+  const [createMemberMutation, createMemberState] = useMutation<{
+    createAccountMember: AccountMember;
+  }>(CREATE_ACCOUNT_MEMBER_MUTATION);
   const [updateMemberMutation, updateMemberState] = useMutation(UPDATE_ACCOUNT_MEMBER_MUTATION);
   const [deleteMemberMutation, deleteMemberState] = useMutation(DELETE_ACCOUNT_MEMBER_MUTATION);
   const [deleteRoleMutation, deleteRoleState] = useMutation(DELETE_ACCOUNT_ROLE_MUTATION);
@@ -64,21 +66,28 @@ export function useSubAccounts() {
    * always surfaced to the user rather than swallowed. A refusal by the plan is
    * kept as `planRefusal` for the plan notice rather than shown as a toast.
    */
-  async function run(action: () => Promise<unknown>, successMessage: string): Promise<boolean> {
+  async function runWithResult<T>(
+    action: () => Promise<T>,
+    successMessage: string,
+  ): Promise<{ ok: true; value: T } | { ok: false }> {
     setPlanRefusal(null);
     try {
-      await action();
+      const value = await action();
       await refetchAll();
       showToast(successMessage);
-      return true;
+      return { ok: true, value };
     } catch (error) {
       if (isPlanRefusal(error)) {
         setPlanRefusal(error);
-        return false;
+        return { ok: false };
       }
       showToast(t("common.operationFailed", { message: errorMessage(error) }), "error");
-      return false;
+      return { ok: false };
     }
+  }
+
+  async function run(action: () => Promise<unknown>, successMessage: string): Promise<boolean> {
+    return (await runWithResult(action, successMessage)).ok;
   }
 
   return {
@@ -92,8 +101,20 @@ export function useSubAccounts() {
     deletingMember: deleteMemberState.loading,
     deletingRole: deleteRoleState.loading,
 
-    createMember: (input: GQL.CreateAccountMemberInput) =>
-      run(() => createMemberMutation({ variables: { input } }), t("subAccounts.memberCreated")),
+    /** Reload both lists (a BD's login is created from the BD's own dialog, outside this hook). */
+    refresh: refetchAll,
+
+    /** Resolves to the new member's id, or null when the create failed or the plan refused it. */
+    createMember: async (input: GQL.CreateAccountMemberInput): Promise<string | null> => {
+      const result = await runWithResult(
+        () => createMemberMutation({ variables: { input } }),
+        t("subAccounts.memberCreated"),
+      );
+      if (!result.ok) return null;
+      const memberId = result.value.data?.createAccountMember.id;
+      if (!memberId) throw new Error("AccountMember was not returned");
+      return memberId;
+    },
 
     updateMember: (input: GQL.UpdateAccountMemberInput) =>
       run(() => updateMemberMutation({ variables: { input } }), t("subAccounts.memberUpdated")),

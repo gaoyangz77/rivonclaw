@@ -12,7 +12,7 @@ import { ToastProvider } from "../../components/Toast.js";
 import { getHost, installHost, type HostAdapter } from "../../host/index.js";
 import i18n from "../../i18n/index.js";
 import { WorkspaceTabProvider } from "../../lib/workspace-tab-context.js";
-import { AffiliateDeveloperDetailHost } from "./components/AffiliateDeveloperDetailHost.js";
+import { AffiliateDeveloperDetailHost } from "../../components/affiliate-team/AffiliateDeveloperDetailHost.js";
 
 const mocks = vi.hoisted(() => ({
   query: vi.fn(),
@@ -39,8 +39,10 @@ vi.mock("@apollo/client/react", () => {
     ],
   };
 });
-vi.mock("./hooks/useDeviceBinding.js", () => ({ useMyDeviceId: () => null }));
-vi.mock("./hooks/useServiceExecutors.js", () => ({
+vi.mock("../../components/affiliate-team/hooks/useDeviceBinding.js", () => ({
+  useMyDeviceId: () => null,
+}));
+vi.mock("../../components/affiliate-team/hooks/useServiceExecutors.js", () => ({
   useServiceExecutors: () => ({ customerService: true, affiliate: true }),
 }));
 vi.mock("../../store/EntityStoreProvider.js", () => {

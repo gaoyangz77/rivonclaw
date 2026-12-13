@@ -85,7 +85,7 @@ const state = vi.hoisted(() => ({
 
 // The roster detail reads the supervision-only `affiliateBusinessDeveloperPage`. A stub records
 // that it was mounted, and for whom.
-vi.mock("./components/AffiliateDeveloperDetailHost.js", () => ({
+vi.mock("../../components/affiliate-team/AffiliateDeveloperDetailHost.js", () => ({
   AffiliateDeveloperDetailHost: ({ developer }: { developer: { id: string } }) => {
     state.openedDeveloperDetails.push(developer.id);
     return null;

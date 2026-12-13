@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { GQL } from "@rivonclaw/core";
 import i18n from "../../../i18n/index.js";
-import { buildTeamTree, type TeamStructure } from "../affiliate-team-structure.js";
-import { AffiliateTeamLeadEditor } from "./AffiliateTeamLeadEditor.js";
-import { AffiliateRegionAdminEditor } from "./AffiliateRegionAdminEditor.js";
+import { buildTeamTree, type TeamStructure } from "../../../components/affiliate-team/affiliate-team-structure.js";
+import { AffiliateTeamLeadEditor } from "../../../components/affiliate-team/AffiliateTeamLeadEditor.js";
+import { AffiliateRegionAdminEditor } from "../../../components/affiliate-team/AffiliateRegionAdminEditor.js";
 import { AffiliateTeamStructureTree } from "./AffiliateTeamStructureTree.js";
 
 const storeState = vi.hoisted(() => ({ shops: [] as Array<Record<string, unknown>> }));
