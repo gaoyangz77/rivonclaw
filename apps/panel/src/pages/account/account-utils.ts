@@ -23,15 +23,18 @@ export function isBusinessDeveloperMember(member: MemberKeyed): boolean {
   return member.roleSystemKey === GQL.AccountSystemRoleKey.BusinessDeveloper;
 }
 
-/** Roles an owner may assign through the sub-account form. */
-export function assignableMemberRoles<T extends RoleKeyed>(roles: readonly T[]): T[] {
-  return roles.filter((role) => !isBusinessDeveloperRole(role));
+/**
+ * Roles an owner may assign through the sub-account form: the built-in roles except Business
+ * Developer (founder, 2026-12-13: custom roles are retired). A member already on a leftover custom
+ * role keeps it, so editing that member still offers its current role.
+ */
+export function assignableMemberRoles<
+  T extends RoleKeyed & Pick<GQL.AccountRoleType, "id" | "isSystem">,
+>(roles: readonly T[], currentRoleId?: string | null): T[] {
+  return roles.filter(
+    (role) => (role.isSystem && !isBusinessDeveloperRole(role)) || role.id === currentRoleId,
+  );
 }
-
-/** Scopes an owner may grant to a role in the role editor. */
-export const GRANTABLE_ROLE_SCOPES: readonly GQL.PermissionScope[] = Object.values(
-  GQL.PermissionScope,
-).filter((scope) => scope !== GQL.PermissionScope.AffiliateBusinessDeveloper);
 
 /**
  * Affiliate scopes reach shops through the Affiliate profile (a BD's or region admin's own scope,

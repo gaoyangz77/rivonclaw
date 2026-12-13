@@ -22,6 +22,15 @@ vi.mock("../hooks/useSubAccounts.js", () => ({ useSubAccounts: () => mocks.subAc
 const NOW = "2026-09-28T00:00:00.000Z";
 const ROLES: AccountRole[] = [
   {
+    id: "role-cs",
+    name: "Customer Service",
+    isSystem: true,
+    systemKey: GQL.AccountSystemRoleKey.CustomerService,
+    memberCount: 0,
+    scopes: [GQL.PermissionScope.CustomerService, GQL.PermissionScope.Chat],
+  },
+  // A custom role made before custom roles were retired (2026-12-13).
+  {
     id: "role-ops",
     name: "Ops",
     isSystem: false,
@@ -52,14 +61,12 @@ beforeEach(async () => {
     loadError: null,
     savingMember: false,
     deletingMember: false,
-    savingRole: false,
     deletingRole: false,
     planRefusal: null,
     clearPlanRefusal: vi.fn(),
     createMember: vi.fn(),
     updateMember: vi.fn(),
     deleteMember: vi.fn(),
-    writeRole: vi.fn(),
     deleteRole: vi.fn(),
   };
 });
@@ -80,7 +87,6 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
     expect(screen.queryByText("Not included in your plan")).toBeNull();
     expect(button("New team member").disabled).toBe(false);
     expect(button("Enable").disabled).toBe(false);
-    expect(button("New role").disabled).toBe(false);
   });
 
   it("counts the sub-accounts while a slot is free", () => {
@@ -90,7 +96,6 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
     expect(screen.queryByText("Plan limit reached")).toBeNull();
     expect(button("New team member").disabled).toBe(false);
     expect(button("Enable").disabled).toBe(false);
-    expect(button("New role").disabled).toBe(false);
   });
 
   it("stops adding and re-enabling once the limit is reached, and says so", () => {
@@ -101,21 +106,20 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
     expect(screen.getByText("Your plan includes 3 team members, and 3 are currently in use.")).toBeTruthy();
     expect(button("New team member").disabled).toBe(true);
     expect(button("Enable").disabled).toBe(true);
-    // Disabling and roles are not slots.
+    // Disabling is not a slot.
     expect(button("Disable").disabled).toBe(false);
-    expect(button("New role").disabled).toBe(false);
   });
 
-  it("shows the limit notice from the start on a plan with no sub-accounts, and locks the roles", () => {
+  it("shows the limit notice from the start on a plan with no sub-accounts, and locks deleting a leftover role", () => {
     seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true, subAccounts: { active: 0, limit: 0 } });
     render(<SubAccountsSection />);
     expect(screen.getByText("Team members 0 / 0")).toBeTruthy();
     expect(screen.getByText("Your plan includes 0 team members, and 0 are currently in use.")).toBeTruthy();
     expect(button("New team member").disabled).toBe(true);
     const roles = document.querySelector('[data-tutorial-id="account-roles"]') as HTMLElement;
-    expect(screen.getByText("Starter doesn't include this feature. Upgrade to Professional or higher to unlock it.")).toBeTruthy();
-    expect(button("New role", roles).disabled).toBe(true);
-    expect(button("Edit", roles).disabled).toBe(true);
+    // Roles are the built-in ones (custom roles retired 2026-12-13): nothing to create or edit.
+    expect(within(roles).queryByRole("button", { name: "New role" })).toBeNull();
+    expect(within(roles).queryByRole("button", { name: "Edit" })).toBeNull();
     expect(button("Delete", roles).disabled).toBe(true);
   });
 

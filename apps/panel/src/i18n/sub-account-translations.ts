@@ -22,7 +22,6 @@ const copy = {
       "Create accounts for your team and control which sections each person can open. Team members sign in with their own email and password.",
     createMember: "New team member",
     editMember: "Edit team member",
-    needRoleFirst: "Create a role first.",
     noMembers: "No team members yet.",
     searchMembers: "Search team members",
     searchMembersPlaceholder: "Search by Creator Manager, name, email, or role",
@@ -63,9 +62,9 @@ const copy = {
     memberDeleted: "Team member deleted.",
     rolesTitle: "Roles",
     rolesDescription:
-      "A role is a named set of sections. Updating a role updates permissions for every team member assigned to it.",
-    createRole: "New role",
-    editRole: "Edit role",
+      "Each team member gets one built-in role. The role decides which sections they see and what the AI can do for them.",
+    customRoleRetiredHint:
+      "Custom roles are retired. Team members who have this role keep it, but it can't be given to anyone new. Delete it once nobody uses it.",
     noRoles: "No roles yet.",
     systemRole: "Built-in",
     /** Localized names for the built-in roles the backend seeds, keyed by `AccountSystemRoleKey`. */
@@ -78,20 +77,12 @@ const copy = {
       INVENTORY_SPECIALIST: "Inventory Specialist",
       SHOP_OPERATOR: "Shop Operator",
     },
-    roleNameLabel: "Role name",
-    roleNamePlaceholder: "e.g., Creator Manager",
-    roleScopesLabel: "Sections",
-    roleScopesHint: "Automation, Connections, and Account pages remain available to everyone.",
-    roleInUseHint: "Move assigned team members to another role before deleting this one.",
-    systemRoleLockedHint:
-      "Built-in roles can't be edited or deleted. Create a custom role for a different set of sections.",
     businessDeveloperMemberHint:
       "This is a Creator Manager login. Manage it in {{section}} → {{page}}.",
     businessDeveloperRoleHint:
       "Creator Managers get this role from their login in {{section}} → {{page}}. Its sections are fixed.",
     deleteRoleTitle: "Delete role",
     deleteRoleMessage: "Delete the role “{{name}}”?",
-    roleSaved: "Role saved.",
     roleDeleted: "Role deleted.",
     scope: {
       CHAT: "Chat",
@@ -120,7 +111,6 @@ const copy = {
       "为团队成员创建子账号，并控制每个人可以打开哪些板块。子账号使用各自的邮箱和密码登录。",
     createMember: "新建子账号",
     editMember: "编辑子账号",
-    needRoleFirst: "请先创建角色。",
     noMembers: "还没有子账号。",
     searchMembers: "搜索子账号",
     searchMembersPlaceholder: "搜索 BD / 账号姓名、邮箱或角色",
@@ -159,9 +149,9 @@ const copy = {
     memberUpdated: "子账号已更新。",
     memberDeleted: "子账号已删除。",
     rolesTitle: "角色",
-    rolesDescription: "角色是一组板块权限的集合。修改角色后，使用该角色的所有子账号同步生效。",
-    createRole: "新建角色",
-    editRole: "编辑角色",
+    rolesDescription: "每个成员选一个内置角色。角色决定他能看到哪些板块，以及 AI 能替他做哪些事。",
+    customRoleRetiredHint:
+      "自建角色已停用。已有成员照常使用，但不能再分配给其他成员；没人使用后可以删除。",
     noRoles: "还没有角色。",
     systemRole: "内置",
     systemRoleNames: {
@@ -173,18 +163,11 @@ const copy = {
       INVENTORY_SPECIALIST: "库存专员",
       SHOP_OPERATOR: "店铺运营",
     },
-    roleNameLabel: "角色名称",
-    roleNamePlaceholder: "例如：商务开发",
-    roleScopesLabel: "可见板块",
-    roleScopesHint: "自动化、连接和账号相关页面对所有子账号始终可见。",
-    roleInUseHint: "删除前请先把该角色下的子账号转移到其他角色。",
-    systemRoleLockedHint: "内置角色不可编辑或删除。如需其他板块组合，请新建角色。",
     businessDeveloperMemberHint: "这是 BD 的登录账号，请在「{{section}} → {{page}}」中管理。",
     businessDeveloperRoleHint:
       "BD 在「{{section}} → {{page}}」创建登录账号时获得此角色，其可见板块固定不变。",
     deleteRoleTitle: "删除角色",
     deleteRoleMessage: "确定删除角色“{{name}}”？",
-    roleSaved: "角色已保存。",
     roleDeleted: "角色已删除。",
     scope: {
       CHAT: "对话",
@@ -215,7 +198,6 @@ const copy = {
       "Legen Sie Konten für Ihr Team an und steuern Sie, welche Bereiche jedes davon öffnen darf. Unterkonten melden sich mit eigener E-Mail und eigenem Passwort an.",
     createMember: "Neues Unterkonto",
     editMember: "Unterkonto bearbeiten",
-    needRoleFirst: "Legen Sie zuerst eine Rolle an.",
     noMembers: "Noch keine Unterkonten.",
     searchMembers: "Unterkonten suchen",
     searchMembersPlaceholder: "BD-/Kontoname, E-Mail oder Rolle suchen",
@@ -256,9 +238,9 @@ const copy = {
     memberDeleted: "Unterkonto gelöscht.",
     rolesTitle: "Rollen",
     rolesDescription:
-      "Eine Rolle ist ein benannter Satz von Bereichen. Ändern Sie die Rolle, gilt das sofort für alle Unterkonten mit dieser Rolle.",
-    createRole: "Neue Rolle",
-    editRole: "Rolle bearbeiten",
+      "Jedes Teammitglied erhält eine vorgegebene Rolle. Sie bestimmt, welche Bereiche es sieht und was die KI für es tun kann.",
+    customRoleRetiredHint:
+      "Eigene Rollen werden nicht mehr angeboten. Mitglieder mit dieser Rolle behalten sie, aber sie kann niemandem neu zugewiesen werden. Lösche sie, sobald niemand sie nutzt.",
     noRoles: "Noch keine Rollen.",
     systemRole: "Vorgegeben",
     systemRoleNames: {
@@ -270,20 +252,12 @@ const copy = {
       INVENTORY_SPECIALIST: "Bestandsverwaltung",
       SHOP_OPERATOR: "Shop-Betreuung",
     },
-    roleNameLabel: "Rollenname",
-    roleNamePlaceholder: "z. B. Business Developer",
-    roleScopesLabel: "Bereiche",
-    roleScopesHint: "Automatisierung, Verbindungen und die Kontoseiten bleiben für alle verfügbar.",
-    roleInUseHint: "Weisen Sie die Unterkonten vor dem Löschen einer anderen Rolle zu.",
-    systemRoleLockedHint:
-      "Eine vorgegebene Rolle kann weder bearbeitet noch gelöscht werden. Legen Sie für andere Bereiche eine eigene Rolle an.",
     businessDeveloperMemberHint:
       "Dies ist die Anmeldung eines BD. Verwalten Sie sie unter {{section}} → {{page}}.",
     businessDeveloperRoleHint:
       "BDs erhalten diese Rolle über ihre Anmeldung unter {{section}} → {{page}}. Ihre Bereiche sind fest vorgegeben.",
     deleteRoleTitle: "Rolle löschen",
     deleteRoleMessage: "Rolle „{{name}}“ löschen?",
-    roleSaved: "Rolle gespeichert.",
     roleDeleted: "Rolle gelöscht.",
     scope: {
       CHAT: "Chat",
@@ -314,7 +288,6 @@ const copy = {
       "Crea cuentas para tu equipo y controla qué secciones puede abrir cada una. Las subcuentas inician sesión con su propio correo y contraseña.",
     createMember: "Nueva subcuenta",
     editMember: "Editar subcuenta",
-    needRoleFirst: "Crea primero un rol.",
     noMembers: "Aún no hay subcuentas.",
     searchMembers: "Buscar subcuentas",
     searchMembersPlaceholder: "Buscar por nombre de BD / cuenta, correo o rol",
@@ -357,9 +330,9 @@ const copy = {
     memberDeleted: "Subcuenta eliminada.",
     rolesTitle: "Roles",
     rolesDescription:
-      "Un rol es un conjunto de secciones con nombre. Si cambias el rol, todas las subcuentas que lo usan se actualizan.",
-    createRole: "Nuevo rol",
-    editRole: "Editar rol",
+      "Cada miembro del equipo recibe un rol predefinido. El rol decide qué secciones ve y qué puede hacer la IA por él.",
+    customRoleRetiredHint:
+      "Los roles personalizados ya no están disponibles. Los miembros que tienen este rol lo conservan, pero no se puede asignar a nadie más. Elimínalo cuando nadie lo use.",
     noRoles: "Aún no hay roles.",
     systemRole: "Integrado",
     systemRoleNames: {
@@ -371,20 +344,11 @@ const copy = {
       INVENTORY_SPECIALIST: "Especialista de inventario",
       SHOP_OPERATOR: "Operador de tienda",
     },
-    roleNameLabel: "Nombre del rol",
-    roleNamePlaceholder: "p. ej. Business developer",
-    roleScopesLabel: "Secciones",
-    roleScopesHint:
-      "Automatización, Conexiones y las páginas de cuenta siguen disponibles para todos.",
-    roleInUseHint: "Mueve sus subcuentas a otro rol antes de eliminarlo.",
-    systemRoleLockedHint:
-      "Un rol integrado no se puede editar ni eliminar. Crea un rol para otra combinación de secciones.",
     businessDeveloperMemberHint: "Es el acceso de un BD. Gestiónalo en {{section}} → {{page}}.",
     businessDeveloperRoleHint:
       "Los BD reciben este rol con su acceso en {{section}} → {{page}}. Sus secciones son fijas.",
     deleteRoleTitle: "Eliminar rol",
     deleteRoleMessage: "¿Eliminar el rol “{{name}}”?",
-    roleSaved: "Rol guardado.",
     roleDeleted: "Rol eliminado.",
     scope: {
       CHAT: "Chat",
@@ -415,7 +379,6 @@ const copy = {
       "Créez des comptes pour votre équipe et choisissez les sections que chacun peut ouvrir. Les sous-comptes se connectent avec leur propre e-mail et mot de passe.",
     createMember: "Nouveau sous-compte",
     editMember: "Modifier le sous-compte",
-    needRoleFirst: "Créez d’abord un rôle.",
     noMembers: "Aucun sous-compte pour l’instant.",
     searchMembers: "Rechercher des sous-comptes",
     searchMembersPlaceholder: "Rechercher par nom de BD / compte, e-mail ou rôle",
@@ -458,9 +421,9 @@ const copy = {
     memberDeleted: "Sous-compte supprimé.",
     rolesTitle: "Rôles",
     rolesDescription:
-      "Un rôle est un ensemble de sections nommé. Modifiez le rôle et tous les sous-comptes qui l’utilisent suivent.",
-    createRole: "Nouveau rôle",
-    editRole: "Modifier le rôle",
+      "Chaque membre de l'équipe reçoit un rôle prédéfini. Le rôle décide des sections qu'il voit et de ce que l'IA peut faire pour lui.",
+    customRoleRetiredHint:
+      "Les rôles personnalisés ne sont plus proposés. Les membres qui ont ce rôle le gardent, mais il ne peut plus être attribué à personne d'autre. Supprimez-le quand plus personne ne l'utilise.",
     noRoles: "Aucun rôle pour l’instant.",
     systemRole: "Intégré",
     systemRoleNames: {
@@ -472,20 +435,12 @@ const copy = {
       INVENTORY_SPECIALIST: "Gestionnaire de stock",
       SHOP_OPERATOR: "Responsable boutique",
     },
-    roleNameLabel: "Nom du rôle",
-    roleNamePlaceholder: "ex. Business developer",
-    roleScopesLabel: "Sections",
-    roleScopesHint: "Automatisation, Connexions et les pages de compte restent accessibles à tous.",
-    roleInUseHint: "Transférez ses sous-comptes vers un autre rôle avant de le supprimer.",
-    systemRoleLockedHint:
-      "Un rôle intégré ne peut être ni modifié ni supprimé. Créez un rôle pour une autre combinaison de sections.",
     businessDeveloperMemberHint:
       "C'est la connexion d'un BD. Gérez-la dans {{section}} → {{page}}.",
     businessDeveloperRoleHint:
       "Les BD reçoivent ce rôle avec leur connexion dans {{section}} → {{page}}. Ses sections sont fixes.",
     deleteRoleTitle: "Supprimer le rôle",
     deleteRoleMessage: "Supprimer le rôle « {{name}} » ?",
-    roleSaved: "Rôle enregistré.",
     roleDeleted: "Rôle supprimé.",
     scope: {
       CHAT: "Chat",
@@ -516,7 +471,6 @@ const copy = {
       "Buat akun untuk tim Anda dan tentukan bagian mana yang boleh dibuka masing-masing. Subakun masuk dengan email dan kata sandi sendiri.",
     createMember: "Subakun baru",
     editMember: "Edit subakun",
-    needRoleFirst: "Buat peran terlebih dahulu.",
     noMembers: "Belum ada subakun.",
     searchMembers: "Cari subakun",
     searchMembersPlaceholder: "Cari nama BD / akun, email, atau peran",
@@ -557,9 +511,9 @@ const copy = {
     memberDeleted: "Subakun dihapus.",
     rolesTitle: "Peran",
     rolesDescription:
-      "Peran adalah kumpulan bagian yang diberi nama. Ubah perannya, semua subakun yang memakainya ikut berubah.",
-    createRole: "Peran baru",
-    editRole: "Ubah peran",
+      "Setiap anggota tim mendapat satu peran bawaan. Peran menentukan bagian yang ia lihat dan apa yang bisa dilakukan AI untuknya.",
+    customRoleRetiredHint:
+      "Peran kustom sudah dihentikan. Anggota yang memiliki peran ini tetap memakainya, tetapi peran ini tidak bisa diberikan ke orang lain. Hapus jika sudah tidak dipakai.",
     noRoles: "Belum ada peran.",
     systemRole: "Bawaan",
     systemRoleNames: {
@@ -571,19 +525,11 @@ const copy = {
       INVENTORY_SPECIALIST: "Staf inventaris",
       SHOP_OPERATOR: "Operator toko",
     },
-    roleNameLabel: "Nama peran",
-    roleNamePlaceholder: "mis. Business Developer",
-    roleScopesLabel: "Bagian",
-    roleScopesHint: "Otomatisasi, Koneksi, dan halaman akun selalu tersedia untuk semua orang.",
-    roleInUseHint: "Pindahkan subakunnya ke peran lain sebelum menghapus peran ini.",
-    systemRoleLockedHint:
-      "Peran bawaan tidak dapat diubah atau dihapus. Buat peran baru untuk kombinasi bagian lain.",
     businessDeveloperMemberHint: "Ini adalah login milik BD. Kelola di {{section}} → {{page}}.",
     businessDeveloperRoleHint:
       "BD mendapat peran ini dari login mereka di {{section}} → {{page}}. Bagiannya tetap.",
     deleteRoleTitle: "Hapus peran",
     deleteRoleMessage: "Hapus peran “{{name}}”?",
-    roleSaved: "Peran disimpan.",
     roleDeleted: "Peran dihapus.",
     scope: {
       CHAT: "Obrolan",
@@ -614,7 +560,6 @@ const copy = {
       "Crea account per il tuo team e decidi quali sezioni ciascuno può aprire. I sottoaccount accedono con email e password proprie.",
     createMember: "Nuovo sottoaccount",
     editMember: "Modifica sottoaccount",
-    needRoleFirst: "Crea prima un ruolo.",
     noMembers: "Ancora nessun sottoaccount.",
     searchMembers: "Cerca sottoaccount",
     searchMembersPlaceholder: "Cerca per nome BD / account, email o ruolo",
@@ -656,9 +601,9 @@ const copy = {
     memberDeleted: "Sottoaccount eliminato.",
     rolesTitle: "Ruoli",
     rolesDescription:
-      "Un ruolo è un insieme di sezioni con un nome. Modifica il ruolo e tutti i sottoaccount che lo usano si adeguano.",
-    createRole: "Nuovo ruolo",
-    editRole: "Modifica ruolo",
+      "Ogni membro del team riceve un ruolo predefinito. Il ruolo decide quali sezioni vede e cosa l'IA può fare per lui.",
+    customRoleRetiredHint:
+      "I ruoli personalizzati non sono più disponibili. I membri che hanno questo ruolo lo mantengono, ma non può essere assegnato ad altri. Eliminalo quando nessuno lo usa.",
     noRoles: "Ancora nessun ruolo.",
     systemRole: "Predefinito",
     systemRoleNames: {
@@ -670,19 +615,11 @@ const copy = {
       INVENTORY_SPECIALIST: "Responsabile inventario",
       SHOP_OPERATOR: "Operatore negozio",
     },
-    roleNameLabel: "Nome del ruolo",
-    roleNamePlaceholder: "es. Business developer",
-    roleScopesLabel: "Sezioni",
-    roleScopesHint: "Automazione, Connessioni e le pagine account restano disponibili a tutti.",
-    roleInUseHint: "Sposta i suoi sottoaccount su un altro ruolo prima di eliminarlo.",
-    systemRoleLockedHint:
-      "Un ruolo predefinito non può essere modificato né eliminato. Crea un ruolo per un'altra combinazione di sezioni.",
     businessDeveloperMemberHint: "È l'accesso di un BD. Gestiscilo in {{section}} → {{page}}.",
     businessDeveloperRoleHint:
       "I BD ricevono questo ruolo con il loro accesso in {{section}} → {{page}}. Le sue sezioni sono fisse.",
     deleteRoleTitle: "Elimina ruolo",
     deleteRoleMessage: "Eliminare il ruolo “{{name}}”?",
-    roleSaved: "Ruolo salvato.",
     roleDeleted: "Ruolo eliminato.",
     scope: {
       CHAT: "Chat",
@@ -711,7 +648,6 @@ const copy = {
       "สร้างบัญชีให้ทีมของคุณ และกำหนดว่าแต่ละบัญชีเปิดส่วนไหนได้บ้าง บัญชีย่อยเข้าสู่ระบบด้วยอีเมลและรหัสผ่านของตนเอง",
     createMember: "สร้างบัญชีย่อย",
     editMember: "แก้ไขบัญชีย่อย",
-    needRoleFirst: "กรุณาสร้างบทบาทก่อน",
     noMembers: "ยังไม่มีบัญชีย่อย",
     searchMembers: "ค้นหาบัญชีย่อย",
     searchMembersPlaceholder: "ค้นหาชื่อ BD / บัญชี อีเมล หรือบทบาท",
@@ -750,9 +686,10 @@ const copy = {
     memberUpdated: "อัปเดตบัญชีย่อยแล้ว",
     memberDeleted: "ลบบัญชีย่อยแล้ว",
     rolesTitle: "บทบาท",
-    rolesDescription: "บทบาทคือชุดของส่วนงานที่ตั้งชื่อไว้ เมื่อแก้ไขบทบาท บัญชีย่อยทุกบัญชีที่ใช้บทบาทนั้นจะเปลี่ยนตาม",
-    createRole: "สร้างบทบาท",
-    editRole: "แก้ไขบทบาท",
+    rolesDescription:
+      "สมาชิกแต่ละคนได้รับบทบาทในตัวหนึ่งบทบาท บทบาทเป็นตัวกำหนดว่าเขาจะเห็นส่วนใดและ AI ทำอะไรให้เขาได้บ้าง",
+    customRoleRetiredHint:
+      "บทบาทที่สร้างเองถูกยกเลิกแล้ว สมาชิกที่มีบทบาทนี้ยังใช้ได้ตามเดิม แต่จะมอบให้คนอื่นเพิ่มไม่ได้ ลบได้เมื่อไม่มีใครใช้แล้ว",
     noRoles: "ยังไม่มีบทบาท",
     systemRole: "ในระบบ",
     systemRoleNames: {
@@ -764,18 +701,11 @@ const copy = {
       INVENTORY_SPECIALIST: "เจ้าหน้าที่คลังสินค้า",
       SHOP_OPERATOR: "ผู้ดูแลร้านค้า",
     },
-    roleNameLabel: "ชื่อบทบาท",
-    roleNamePlaceholder: "เช่น Business Developer",
-    roleScopesLabel: "ส่วนที่เข้าถึงได้",
-    roleScopesHint: "ระบบอัตโนมัติ การเชื่อมต่อ และหน้าบัญชี เปิดให้ทุกคนใช้งานได้เสมอ",
-    roleInUseHint: "โปรดย้ายบัญชีย่อยไปยังบทบาทอื่นก่อนลบบทบาทนี้",
-    systemRoleLockedHint: "ไม่สามารถแก้ไขหรือลบบทบาทในระบบได้ สร้างบทบาทใหม่หากต้องการชุดส่วนอื่น",
     businessDeveloperMemberHint: "นี่คือบัญชีเข้าสู่ระบบของ BD จัดการได้ที่ {{section}} → {{page}}",
     businessDeveloperRoleHint:
       "BD จะได้รับบทบาทนี้จากบัญชีเข้าสู่ระบบที่ {{section}} → {{page}} ส่วนที่มองเห็นได้กำหนดไว้ตายตัว",
     deleteRoleTitle: "ลบบทบาท",
     deleteRoleMessage: "ลบบทบาท “{{name}}” หรือไม่",
-    roleSaved: "บันทึกบทบาทแล้ว",
     roleDeleted: "ลบบทบาทแล้ว",
     scope: {
       CHAT: "แชท",

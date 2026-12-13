@@ -99,11 +99,10 @@ export interface AccountMemberShopAccessInput {
   shopIds: Array<Scalars["String"]["input"]>;
 }
 
-/** LIST: the roles. WRITE: create a role (no roleId) or change a custom role's name and permissions (roleId). DELETE: remove a custom role no member has. */
+/** LIST: the roles. DELETE: remove a leftover custom role no member has. Roles cannot be created or changed. */
 export const AccountRoleOperation = {
   Delete: "DELETE",
   List: "LIST",
-  Write: "WRITE",
 } as const;
 
 export type AccountRoleOperation = (typeof AccountRoleOperation)[keyof typeof AccountRoleOperation];
@@ -673,6 +672,87 @@ export interface AdminPageInput {
   offset?: InputMaybe<Scalars["Int"]["input"]>;
 }
 
+export interface AdminPaymentCoupon {
+  code: Scalars["String"]["output"];
+  /** Percent of the list price the coupon charges, 1–99. */
+  percentOfList: Scalars["Int"]["output"];
+}
+
+export interface AdminPaymentPage {
+  /** The account named by filter.userId, when it exists. */
+  account?: Maybe<AdminPersonRef>;
+  /** Newest order first. */
+  items: Array<AdminPaymentRow>;
+  total: Scalars["Int"]["output"];
+  /** Over every paid payment matching the filter, not only this page. */
+  totals: Array<AdminPaymentTotal>;
+}
+
+export interface AdminPaymentRefund {
+  amountMinor: Scalars["Int"]["output"];
+  requestedAt: Scalars["DateTimeISO"]["output"];
+  status: PaymentRefundStatus;
+  succeededAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+}
+
+export interface AdminPaymentRow {
+  /** Null when the paying account no longer exists. */
+  account?: Maybe<AdminPersonRef>;
+  /** Amount charged, in the currency's minor unit. */
+  amountMinor: Scalars["Int"]["output"];
+  checkoutKind?: Maybe<CopilotCheckoutKind>;
+  coupon?: Maybe<AdminPaymentCoupon>;
+  createdAt: Scalars["DateTimeISO"]["output"];
+  currency: Currency;
+  interval?: Maybe<BillingInterval>;
+  /** Last provider error code or message. */
+  lastError?: Maybe<Scalars["String"]["output"]>;
+  /** Copilot plan checkouts only: list price before coupon or annual discount. */
+  listAmountMinor?: Maybe<Scalars["Int"]["output"]>;
+  merchantOrderId: Scalars["String"]["output"];
+  method: PaymentMethod;
+  paidAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  paymentId: Scalars["ID"]["output"];
+  planId?: Maybe<BillingPlanId>;
+  product?: Maybe<BillableProduct>;
+  provider: PaymentProviderName;
+  /** The provider's order or transaction id, such as Lakala's transactionId. */
+  providerOrderId?: Maybe<Scalars["String"]["output"]>;
+  /** The provider's payment or session id, such as a Stripe checkout session. */
+  providerPaymentId?: Maybe<Scalars["String"]["output"]>;
+  /** Sum of the payment's succeeded refunds; 0 when none. */
+  refundedMinor: Scalars["Int"]["output"];
+  refunds: Array<AdminPaymentRefund>;
+  status: PaymentStatus;
+  /** Upgrades only: the plan the account was on. */
+  upgradeFromPlanId?: Maybe<BillingPlanId>;
+  userId: Scalars["ID"]["output"];
+}
+
+export interface AdminPaymentTotal {
+  /** Payments that took money. */
+  count: Scalars["Int"]["output"];
+  currency: Currency;
+  /** paidMinor − refundedMinor. */
+  netMinor: Scalars["Int"]["output"];
+  paidMinor: Scalars["Int"]["output"];
+  refundedMinor: Scalars["Int"]["output"];
+}
+
+export interface AdminPaymentsFilterInput {
+  /** Default false: only payments that took money (SUCCEEDED, PARTIALLY_REFUNDED, REFUNDED). True adds unpaid, failed, cancelled and expired ones. */
+  includeUnpaid?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Ordered before this instant. */
+  orderedBefore?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
+  /** Ordered at or after this instant. */
+  orderedFrom?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
+  provider?: InputMaybe<PaymentProviderName>;
+  /** Case-insensitive match on the paying account's email, phone or name, or an exact merchant order id. */
+  search?: InputMaybe<Scalars["String"]["input"]>;
+  /** Only this account's payments. */
+  userId?: InputMaybe<Scalars["ID"]["input"]>;
+}
+
 export interface AdminPersonRef {
   email?: Maybe<Scalars["String"]["output"]>;
   name?: Maybe<Scalars["String"]["output"]>;
@@ -683,6 +763,22 @@ export interface AdminPersonRef {
 export interface AdminUserAgentState {
   active: Scalars["Boolean"]["output"];
   inviteCode: Scalars["String"]["output"];
+}
+
+export interface AdminUserDetail {
+  /** The current credit month, as the account's own plan page shows it. */
+  credits: CopilotCreditStatus;
+  /** Main accounts registered through this account's agent invite link. 0 when not an agent. */
+  invitedAccountCount: Scalars["Int"]["output"];
+  /** Latest session refresh of the account or any of its staff logins, from refresh tokens (kept 30 days; delegated sessions excluded). Null: none in that window. */
+  lastActiveAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** The latest 5 paid payments and the account's paid totals. */
+  recentPayments: AdminPaymentPage;
+  /** Every shop of the account, authorized first, then newest. */
+  shops: Array<AdminUserShop>;
+  /** Staff logins, newest first. */
+  staff: Array<AdminUserStaff>;
+  user: AdminUserRow;
 }
 
 export interface AdminUserPage {
@@ -710,6 +806,8 @@ export interface AdminUserRow {
   invitedBy?: Maybe<AdminPersonRef>;
   invitedByInviteCode?: Maybe<Scalars["String"]["output"]>;
   name?: Maybe<Scalars["String"]["output"]>;
+  /** Paid payments per currency (ADR-154 amendment 1). Empty: never paid. */
+  paidTotals: Array<AdminPaymentTotal>;
   phone?: Maybe<Scalars["String"]["output"]>;
   userId: Scalars["ID"]["output"];
 }
@@ -723,6 +821,30 @@ export const AdminUserScope = {
 } as const;
 
 export type AdminUserScope = (typeof AdminUserScope)[keyof typeof AdminUserScope];
+export interface AdminUserShop {
+  /** AI Affiliate on for this shop. */
+  affiliateEnabled: Scalars["Boolean"]["output"];
+  authStatus: ShopAuthStatus;
+  authorizedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** AI Customer Service on for this shop. */
+  customerServiceEnabled: Scalars["Boolean"]["output"];
+  region?: Maybe<ShopRegion>;
+  shopId: Scalars["ID"]["output"];
+  shopName: Scalars["String"]["output"];
+}
+
+export interface AdminUserStaff {
+  disabled: Scalars["Boolean"]["output"];
+  email?: Maybe<Scalars["String"]["output"]>;
+  /** Latest session refresh in the last 30 days. Null: none. */
+  lastActiveAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  phone?: Maybe<Scalars["String"]["output"]>;
+  /** The member role's name. Null: no role, or the role is gone. */
+  roleName?: Maybe<Scalars["String"]["output"]>;
+  userId: Scalars["ID"]["output"];
+}
+
 export interface AdminUsersFilterInput {
   /** Default ALL. */
   scope?: InputMaybe<AdminUserScope>;
@@ -16207,29 +16329,21 @@ export interface ManageAccountMembersPayload {
 }
 
 export interface ManageAccountRolesInput {
-  /** WRITE: the role's name. Required to create; leave out to keep it when changing. */
-  name?: InputMaybe<Scalars["String"]["input"]>;
   operation: AccountRoleOperation;
-  /** WRITE (to change) and DELETE: the role's id. */
+  /** DELETE: the role's id. */
   roleId?: InputMaybe<Scalars["String"]["input"]>;
-  /** WRITE (to change) and DELETE: the role's name, when the person says a name instead of an id. */
+  /** DELETE: the role's name, when the person says a name instead of an id. */
   roleName?: InputMaybe<Scalars["String"]["input"]>;
-  /** WRITE: the full list of permissions the role gives (replaces the old list). Required to create. */
-  scopes?: InputMaybe<Array<PermissionScope>>;
 }
 
 export interface ManageAccountRolesPayload {
   changes: Array<AccountChatFieldChange>;
   effects: Array<Scalars["String"]["output"]>;
   operation: AccountRoleOperation;
-  /** WRITE: the role after. DELETE: the role that was removed. */
+  /** DELETE: the role that was removed. */
   role?: Maybe<AccountChatRole>;
   /** LIST: every role. */
   roles?: Maybe<Array<AccountChatRole>>;
-  /** WRITE of an existing role: permissions the role's members gained. */
-  scopesGained: Array<PermissionScope>;
-  /** WRITE of an existing role: permissions the role's members lost. */
-  scopesLost: Array<PermissionScope>;
 }
 
 export interface ManageAffiliateBusinessDeveloperAccessInput {
@@ -16873,7 +16987,7 @@ export interface Mutation {
   logout: Scalars["Boolean"]["output"];
   /** List members or change a member's role and profile, never a password (ADR-164). */
   manageAccountMembers: ManageAccountMembersPayload;
-  /** List, write or delete account roles (ADR-164). */
+  /** List account roles or delete a leftover custom role (ADR-164). */
   manageAccountRoles: ManageAccountRolesPayload;
   /** Disable, enable or remove BD logins, or archive BDs (ADR-164). */
   manageAffiliateBusinessDeveloperAccess: ManageAffiliateBusinessDeveloperAccessPayload;
@@ -17134,8 +17248,6 @@ export interface Mutation {
   webRegisterVerified: WebAuthPayload;
   /** Register with a phone number and SMS code; the refresh token goes in an HttpOnly cookie */
   webRegisterWithPhone: WebAuthPayload;
-  /** Create or update an account role */
-  writeAccountRole: AccountRoleType;
   /** Create or update an affiliate approval interception policy. */
   writeAffiliateApprovalPolicy: AffiliateApprovalPolicy;
   writeAffiliateBusinessDeveloper: AffiliateBusinessDeveloper;
@@ -18567,10 +18679,6 @@ export interface MutationWebRegisterWithPhoneArgs {
   input: WebPhoneRegisterInput;
 }
 
-export interface MutationWriteAccountRoleArgs {
-  input: WriteAccountRoleInput;
-}
-
 export interface MutationWriteAffiliateApprovalPolicyArgs {
   input: WriteAffiliateApprovalPolicyInput;
 }
@@ -19333,6 +19441,10 @@ export interface Query {
   adminAgentLedger: AdminAgentLedgerPage;
   /** Admin-only: every account with an agent invite code, most recently enabled first. */
   adminAgents: Array<AdminAgentRow>;
+  /** Admin-only: payments of every account, newest order first. By default only payments that took money. */
+  adminPayments: AdminPaymentPage;
+  /** Admin-only: one main account for the user dialog (ADR-154 amendment 2). NOT_FOUND for a staff login or an unknown id. */
+  adminUser: AdminUserDetail;
   /** Admin-only: every main account, newest first. Staff logins are not listed. */
   adminUsers: AdminUserPage;
   /** Get one connected advertising account by ID. */
@@ -19877,6 +19989,15 @@ export interface QueryAdminAgentLedgerArgs {
   currency: Currency;
   kind?: InputMaybe<AdminAgentLedgerKind>;
   page?: InputMaybe<AdminPageInput>;
+}
+
+export interface QueryAdminPaymentsArgs {
+  filter?: InputMaybe<AdminPaymentsFilterInput>;
+  page?: InputMaybe<AdminPageInput>;
+}
+
+export interface QueryAdminUserArgs {
+  userId: Scalars["ID"]["input"];
 }
 
 export interface QueryAdminUsersArgs {
@@ -24574,13 +24695,6 @@ export interface WorkspaceUsageInfo {
   fileCount: Scalars["Int"]["output"];
   quotaBytes: Scalars["Float"]["output"];
   usedBytes: Scalars["Float"]["output"];
-}
-
-/** Create a role when roleId is absent, otherwise update it. */
-export interface WriteAccountRoleInput {
-  name: Scalars["String"]["input"];
-  roleId?: InputMaybe<Scalars["String"]["input"]>;
-  scopes: Array<PermissionScope>;
 }
 
 export interface WriteAffiliateApprovalPolicyInput {

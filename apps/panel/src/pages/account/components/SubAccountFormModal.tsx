@@ -70,7 +70,7 @@ export const SubAccountFormModal = observer(function SubAccountFormModal({
   const { ofRole } = useRoleDisplayName(roles);
   // A business developer's login is created from the BD on the Affiliate Team
   // & Channels page, so this form never offers the Business Developer role.
-  const assignableRoles = assignableMemberRoles(roles);
+  const assignableRoles = assignableMemberRoles(roles, editingMember?.roleId);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");

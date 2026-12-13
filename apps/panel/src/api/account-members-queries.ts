@@ -71,15 +71,6 @@ export const DELETE_ACCOUNT_MEMBER_MUTATION = gql`
   }
 `;
 
-export const WRITE_ACCOUNT_ROLE_MUTATION = gql`
-  ${ACCOUNT_ROLE_FIELDS_FRAGMENT}
-  mutation WriteAccountRole($input: WriteAccountRoleInput!) {
-    writeAccountRole(input: $input) {
-      ...AccountRoleFields
-    }
-  }
-`;
-
 export const DELETE_ACCOUNT_ROLE_MUTATION = gql`
   mutation DeleteAccountRole($roleId: String!) {
     deleteAccountRole(roleId: $roleId)

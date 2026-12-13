@@ -50,6 +50,7 @@ function shop(id: string, region: string, name: string) {
 }
 
 const NO_SHOP_SCOPE = { regions: [], shopIds: [] };
+const CS_ROLE = "Customer Support";
 
 const NOW = "2026-09-28T00:00:00.000Z";
 
@@ -70,6 +71,15 @@ const ROLES: AccountRole[] = [
     memberCount: 0,
     scopes: [GQL.PermissionScope.Affiliate],
   },
+  {
+    id: "role-cs",
+    name: "Customer Service",
+    isSystem: true,
+    systemKey: GQL.AccountSystemRoleKey.CustomerService,
+    memberCount: 0,
+    scopes: [GQL.PermissionScope.CustomerService, GQL.PermissionScope.Chat],
+  },
+  // A custom role made before custom roles were retired (2026-12-13): its member keeps it.
   {
     id: "role-ops",
     name: "Ops",
@@ -117,12 +127,10 @@ beforeEach(async () => {
     loadError: null,
     savingMember: false,
     deletingMember: false,
-    savingRole: false,
     deletingRole: false,
     createMember: vi.fn(),
     updateMember: vi.fn(),
     deleteMember: vi.fn(),
-    writeRole: vi.fn(),
     deleteRole: vi.fn(),
   };
 });
@@ -153,7 +161,7 @@ function roleRow(name: string): HTMLElement {
 }
 
 describe("SubAccountFormModal", () => {
-  it("never offers the Business Developer role and defaults to an assignable one", () => {
+  it("offers only built-in roles, never Business Developer, and defaults to an assignable one", () => {
     render(
       <SubAccountFormModal
         isOpen
@@ -172,7 +180,26 @@ describe("SubAccountFormModal", () => {
     const options = Array.from(document.querySelectorAll(".custom-select-option-label")).map(
       (option) => option.textContent,
     );
-    expect(options).toEqual(["Creator Manager Supervisor", "Ops"]);
+    expect(options).toEqual(["Creator Manager Supervisor", CS_ROLE]);
+  });
+
+  it("still offers a member's own leftover custom role when editing that member", () => {
+    render(
+      <SubAccountFormModal
+        isOpen
+        editingMember={MEMBERS[1]}
+        roles={ROLES}
+        saving={false}
+        onCreate={vi.fn()}
+        onUpdate={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("dialog").querySelector(".custom-select-trigger")!);
+    const options = Array.from(document.querySelectorAll(".custom-select-option-label")).map(
+      (option) => option.textContent,
+    );
+    expect(options).toEqual(["Creator Manager Supervisor", CS_ROLE, "Ops"]);
   });
 
   function chooseRole(label: string) {
@@ -203,7 +230,7 @@ describe("SubAccountFormModal", () => {
     const dialog = screen.getByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "cs@example.com" } });
     fireEvent.change(within(dialog).getByLabelText("Password"), { target: { value: "secret-1" } });
-    chooseRole("Ops");
+    chooseRole(CS_ROLE);
     // The editor offers All stores first; Specific with nothing ticked blocks the save.
     fireEvent.click(within(dialog).getAllByRole("radio")[1]);
     expect(saveButton().disabled).toBe(true);
@@ -214,7 +241,7 @@ describe("SubAccountFormModal", () => {
     await waitFor(() => expect(onCreate).toHaveBeenCalledTimes(1));
     expect(onCreate.mock.calls[0][0]).toMatchObject({
       email: "cs@example.com",
-      roleId: "role-ops",
+      roleId: "role-cs",
       shopAccess: { regions: [], shopIds: ["us-1"] },
     });
   });
@@ -406,7 +433,7 @@ describe("SubAccountsSection", () => {
     expect(within(ops).getByRole("button", { name: "Delete" })).toBeTruthy();
   });
 
-  it("names built-in roles by their key and offers no edit or delete on any of them", () => {
+  it("names built-in roles by their key and offers no role creation or editing", () => {
     render(<SubAccountsSection />);
 
     const bdRole = roleRow("Creator Manager");
@@ -415,13 +442,14 @@ describe("SubAccountsSection", () => {
 
     const supervisorRole = roleRow("Creator Manager Supervisor");
     expect(within(supervisorRole).queryByRole("button")).toBeNull();
-    expect(within(supervisorRole).getByText(/can't be edited or deleted/)).toBeTruthy();
 
-    fireEvent.click(within(roleRow("Ops")).getByRole("button", { name: "Edit" }));
-    const scopeLabels = within(screen.getByRole("dialog"))
-      .getAllByRole("checkbox")
-      .map((box) => box.closest("label")!.textContent);
-    expect(scopeLabels).toContain("Creators");
-    expect(scopeLabels).not.toContain("Creators · Workbench");
+    // A leftover custom role says it is retired and offers only Delete, disabled while in use.
+    const opsRole = roleRow("Ops");
+    expect(within(opsRole).getByText(/Custom roles are retired\./)).toBeTruthy();
+    expect(within(opsRole).queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(
+      (within(opsRole).getByRole("button", { name: "Delete" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(screen.queryByRole("button", { name: /new role/i })).toBeNull();
   });
 });

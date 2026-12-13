@@ -11,7 +11,6 @@ import {
   DELETE_ACCOUNT_MEMBER_MUTATION,
   DELETE_ACCOUNT_ROLE_MUTATION,
   UPDATE_ACCOUNT_MEMBER_MUTATION,
-  WRITE_ACCOUNT_ROLE_MUTATION,
 } from "../../../api/account-members-queries.js";
 
 export type AccountMember = GQL.AccountMember;
@@ -53,7 +52,6 @@ export function useSubAccounts() {
   const [createMemberMutation, createMemberState] = useMutation(CREATE_ACCOUNT_MEMBER_MUTATION);
   const [updateMemberMutation, updateMemberState] = useMutation(UPDATE_ACCOUNT_MEMBER_MUTATION);
   const [deleteMemberMutation, deleteMemberState] = useMutation(DELETE_ACCOUNT_MEMBER_MUTATION);
-  const [writeRoleMutation, writeRoleState] = useMutation(WRITE_ACCOUNT_ROLE_MUTATION);
   const [deleteRoleMutation, deleteRoleState] = useMutation(DELETE_ACCOUNT_ROLE_MUTATION);
 
   async function refetchAll() {
@@ -92,7 +90,6 @@ export function useSubAccounts() {
     loadError: membersQuery.error ?? rolesQuery.error ?? null,
     savingMember: createMemberState.loading || updateMemberState.loading,
     deletingMember: deleteMemberState.loading,
-    savingRole: writeRoleState.loading,
     deletingRole: deleteRoleState.loading,
 
     createMember: (input: GQL.CreateAccountMemberInput) =>
@@ -103,9 +100,6 @@ export function useSubAccounts() {
 
     deleteMember: (memberId: string) =>
       run(() => deleteMemberMutation({ variables: { memberId } }), t("subAccounts.memberDeleted")),
-
-    writeRole: (input: GQL.WriteAccountRoleInput) =>
-      run(() => writeRoleMutation({ variables: { input } }), t("subAccounts.roleSaved")),
 
     deleteRole: (roleId: string) =>
       run(() => deleteRoleMutation({ variables: { roleId } }), t("subAccounts.roleDeleted")),

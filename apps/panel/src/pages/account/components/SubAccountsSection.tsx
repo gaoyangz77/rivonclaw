@@ -139,16 +139,7 @@ export const SubAccountsSection = observer(function SubAccountsSection() {
               <TkText tone="muted" size="supporting">
                 <PlanSubAccountCounter />
               </TkText>
-              <TkButton
-                variant="primary"
-                onClick={openCreate}
-                disabled={!canCreateMember}
-                title={
-                  assignableMemberRoles(roles).length === 0
-                    ? t("subAccounts.needRoleFirst")
-                    : undefined
-                }
-              >
+              <TkButton variant="primary" onClick={openCreate} disabled={!canCreateMember}>
                 {t("subAccounts.createMember")}
               </TkButton>
             </>
@@ -290,9 +281,7 @@ export const SubAccountsSection = observer(function SubAccountsSection() {
 
       <AccountRolesPanel
         roles={roles}
-        savingRole={subAccounts.savingRole}
         deletingRole={subAccounts.deletingRole}
-        onWriteRole={subAccounts.writeRole}
         onDeleteRole={subAccounts.deleteRole}
       />
 
