@@ -23,6 +23,34 @@ vi.mock("../hooks/useSubAccounts.js", () => ({
   useSubAccounts: () => mocks.subAccounts,
 }));
 
+const storeState = vi.hoisted(() => ({
+  shops: [] as Array<Record<string, unknown>>,
+}));
+// The real store serves everything else the section reads (the plan); only its shops are faked.
+vi.mock("../../../store/EntityStoreProvider.js", async (importActual) => {
+  const actual = await importActual<typeof import("../../../store/EntityStoreProvider.js")>();
+  return {
+    ...actual,
+    useEntityStore: () =>
+      new Proxy(actual.useEntityStore(), {
+        get: (target, key) => (key === "shops" ? storeState.shops : Reflect.get(target, key)),
+      }),
+  };
+});
+
+function shop(id: string, region: string, name: string) {
+  return {
+    id,
+    platform: "TIKTOK_SHOP",
+    region,
+    alias: null,
+    shopName: name,
+    platformShopId: `platform-${id}`,
+  };
+}
+
+const NO_SHOP_SCOPE = { regions: [], shopIds: [] };
+
 const NOW = "2026-09-28T00:00:00.000Z";
 
 const ROLES: AccountRole[] = [
@@ -61,6 +89,7 @@ const MEMBERS: AccountMember[] = [
     roleName: "Creator Manager",
     roleSystemKey: GQL.AccountSystemRoleKey.BusinessDeveloper,
     scopes: [GQL.PermissionScope.AffiliateBusinessDeveloper],
+    shopAccess: NO_SHOP_SCOPE,
     disabled: false,
     createdAt: NOW,
   },
@@ -72,6 +101,7 @@ const MEMBERS: AccountMember[] = [
     roleName: "Ops",
     roleSystemKey: null,
     scopes: [GQL.PermissionScope.Inventory],
+    shopAccess: NO_SHOP_SCOPE,
     disabled: false,
     createdAt: NOW,
   },
@@ -79,6 +109,7 @@ const MEMBERS: AccountMember[] = [
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
+  storeState.shops = [shop("us-1", "US", "Shop A"), shop("gb-1", "GB", "Shop C")];
   mocks.subAccounts = {
     members: MEMBERS,
     roles: ROLES,
@@ -142,6 +173,83 @@ describe("SubAccountFormModal", () => {
       (option) => option.textContent,
     );
     expect(options).toEqual(["Creator Manager Supervisor", "Ops"]);
+  });
+
+  function chooseRole(label: string) {
+    fireEvent.click(screen.getByRole("dialog").querySelector(".custom-select-trigger")!);
+    const option = Array.from(document.querySelectorAll<HTMLElement>(".custom-select-option")).find(
+      (element) => element.textContent?.includes(label),
+    )!;
+    fireEvent.click(option);
+  }
+
+  function saveButton(): HTMLButtonElement {
+    return within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }) as HTMLButtonElement;
+  }
+
+  it("creates a member limited to the shops ticked under Specific", async () => {
+    const onCreate = vi.fn().mockResolvedValue(true);
+    render(
+      <SubAccountFormModal
+        isOpen
+        editingMember={null}
+        roles={ROLES}
+        saving={false}
+        onCreate={onCreate}
+        onUpdate={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "cs@example.com" } });
+    fireEvent.change(within(dialog).getByLabelText("Password"), { target: { value: "secret-1" } });
+    chooseRole("Ops");
+    // The editor offers All stores first; Specific with nothing ticked blocks the save.
+    fireEvent.click(within(dialog).getAllByRole("radio")[1]);
+    expect(saveButton().disabled).toBe(true);
+    fireEvent.click(within(dialog).getByText("Shop A").closest("label")!.querySelector("input")!);
+    expect(saveButton().disabled).toBe(false);
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(onCreate).toHaveBeenCalledTimes(1));
+    expect(onCreate.mock.calls[0][0]).toMatchObject({
+      email: "cs@example.com",
+      roleId: "role-ops",
+      shopAccess: { regions: [], shopIds: ["us-1"] },
+    });
+  });
+
+  it("hides the shop editor for an Affiliate-only role and clears the scope on save", async () => {
+    const onUpdate = vi.fn().mockResolvedValue(true);
+    const scoped: AccountMember = {
+      ...MEMBERS[1],
+      shopAccess: { regions: [GQL.ShopRegion.Gb], shopIds: ["us-1"] },
+    };
+    render(
+      <SubAccountFormModal
+        isOpen
+        editingMember={scoped}
+        roles={ROLES}
+        saving={false}
+        onCreate={vi.fn()}
+        onUpdate={onUpdate}
+        onClose={vi.fn()}
+      />,
+    );
+    const dialog = screen.getByRole("dialog");
+    // The stored scope opens as Specific with its region and shop ticked.
+    expect(within(dialog).getAllByRole("radio")[1].getAttribute("aria-checked")).toBe("true");
+    chooseRole("Creator Manager Supervisor");
+    expect(within(dialog).queryAllByRole("radio")).toHaveLength(0);
+    expect(dialog.textContent).toContain("Creator roles aren't limited by store here.");
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(onUpdate).toHaveBeenCalledTimes(1));
+    expect(onUpdate.mock.calls[0][0]).toMatchObject({
+      memberId: "member-ops",
+      roleId: "role-supervisor",
+      shopAccess: { regions: [], shopIds: [] },
+    });
   });
 });
 
@@ -265,6 +373,23 @@ describe("SubAccountsSection", () => {
       }),
     );
     expect(mocks.switchToMember).toHaveBeenCalledWith("member-bd");
+  });
+
+  it("names a member's shop scope on its row and says nothing for an unrestricted member", () => {
+    (mocks.subAccounts as { members: AccountMember[] }).members = [
+      MEMBERS[1],
+      {
+        ...MEMBERS[1],
+        id: "member-cs",
+        email: "cs@example.com",
+        name: "Chen",
+        shopAccess: { regions: [GQL.ShopRegion.Gb], shopIds: ["us-1"] },
+      },
+    ];
+    render(<SubAccountsSection />);
+    expect(memberRow("cs@example.com").textContent).toContain("Stores: ");
+    expect(memberRow("cs@example.com").textContent).toContain("Shop A");
+    expect(memberRow("ops@example.com").textContent).not.toContain("Stores: ");
   });
 
   it("shows a business developer's login read-only and points to the Team management page", () => {

@@ -6,9 +6,9 @@ import { GQL } from "@rivonclaw/core";
 import {
   SHOP_REGIONS,
   type BusinessDeveloperShopScopeDraft,
-} from "../../../lib/affiliate-bd-shop-scope.js";
-import { AffiliateBusinessDeveloperShopScopeEditor } from "./AffiliateBusinessDeveloperShopScopeEditor.js";
-import { AffiliateBusinessDeveloperShopScopeSummary } from "./AffiliateBusinessDeveloperShopScopeSummary.js";
+} from "../../lib/affiliate-bd-shop-scope.js";
+import { ShopScopeEditor } from "./ShopScopeEditor.js";
+import { ShopScopeSummary } from "./ShopScopeSummary.js";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -20,7 +20,7 @@ vi.mock("react-i18next", () => ({
 const storeState = vi.hoisted(() => ({
   shops: [] as Array<Record<string, unknown>>,
 }));
-vi.mock("../../../store/EntityStoreProvider.js", () => ({
+vi.mock("../../store/EntityStoreProvider.js", () => ({
   useEntityStore: () => storeState,
 }));
 
@@ -56,7 +56,7 @@ function Harness({
 }) {
   const [draft, setDraft] = useState(initial);
   return (
-    <AffiliateBusinessDeveloperShopScopeEditor
+    <ShopScopeEditor
       value={draft}
       onChange={(next) => {
         setDraft(next);
@@ -80,7 +80,7 @@ function checkboxFor(label: string): HTMLInputElement {
   return screen.getByText(label).closest("label")!.querySelector("input") as HTMLInputElement;
 }
 
-describe("AffiliateBusinessDeveloperShopScopeEditor", () => {
+describe("ShopScopeEditor", () => {
   it("makes All shops an explicit choice with no region or shop checkboxes", () => {
     useShops([shop("us-1", "US", "Shop A")]);
     render(<Harness initial={{ shopScopeMode: "ALL", regions: [], shopIds: [] }} />);
@@ -256,7 +256,7 @@ describe("AffiliateBusinessDeveloperShopScopeEditor", () => {
   });
 });
 
-describe("AffiliateBusinessDeveloperShopScopeSummary", () => {
+describe("ShopScopeSummary", () => {
   const shops = [
     shop("us-1", "US", "Shop A"),
     shop("gb-1", "GB", "Shop B"),
@@ -267,19 +267,14 @@ describe("AffiliateBusinessDeveloperShopScopeSummary", () => {
 
   it("says All shops for an unrestricted developer", () => {
     useShops(shops);
-    const { container } = render(
-      <AffiliateBusinessDeveloperShopScopeSummary regions={[]} shopIds={[]} />,
-    );
+    const { container } = render(<ShopScopeSummary regions={[]} shopIds={[]} />);
     expect(container.textContent).toBe(T("shopScopeSummaryAll"));
   });
 
   it("lists whole regions, then named shops with the rest counted, never repeating a region's shops", () => {
     useShops(shops);
     const { container } = render(
-      <AffiliateBusinessDeveloperShopScopeSummary
-        regions={["US"]}
-        shopIds={["us-1", "gb-1", "gb-2", "gb-3", "gone"]}
-      />,
+      <ShopScopeSummary regions={["US"]} shopIds={["us-1", "gb-1", "gb-2", "gb-3", "gone"]} />,
     );
     const text = container.textContent!;
     expect(text).toContain(T("shopScopeSummaryWholeRegion"));

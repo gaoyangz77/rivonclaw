@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import type { GQL } from "@rivonclaw/core";
 import {
@@ -11,10 +12,20 @@ import {
   TkModalBody,
   TkModalFooter,
   TkModalHeader,
+  TkText,
 } from "../../../components/design-system/index.js";
+import { ShopScopeEditor } from "../../../components/ecommerce/ShopScopeEditor.js";
+import {
+  isShopScopeDraftSaveable,
+  scopeShopsFrom,
+  shopScopeDraftFrom,
+  shopScopeOfDraft,
+  type BusinessDeveloperShopScopeDraft,
+} from "../../../lib/affiliate-bd-shop-scope.js";
+import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useRoleDisplayName } from "../hooks/useRoleDisplayName.js";
 import type { AccountMember, AccountRole } from "../hooks/useSubAccounts.js";
-import { assignableMemberRoles } from "../account-utils.js";
+import { assignableMemberRoles, roleTakesShopScope } from "../account-utils.js";
 import { PlanRefusalAlert } from "../../../components/billing/PlanNotices.js";
 
 interface SubAccountFormModalProps {
@@ -32,7 +43,18 @@ interface SubAccountFormModalProps {
   onClose: () => void;
 }
 
-export function SubAccountFormModal({
+const UNRESTRICTED_SHOP_SCOPE: BusinessDeveloperShopScopeDraft = {
+  shopScopeMode: "ALL",
+  regions: [],
+  shopIds: [],
+};
+
+/**
+ * Create or edit one team member: sign-in, role, and which regions and shops the member works
+ * with (ADR-173). The shop scope applies to the sections the role opens; a role holding only
+ * Affiliate scopes takes none, because its reach comes from the Affiliate team settings.
+ */
+export const SubAccountFormModal = observer(function SubAccountFormModal({
   isOpen,
   editingMember,
   roles,
@@ -44,6 +66,7 @@ export function SubAccountFormModal({
   onClose,
 }: SubAccountFormModalProps) {
   const { t } = useTranslation();
+  const entityStore = useEntityStore();
   const { ofRole } = useRoleDisplayName(roles);
   // A business developer's login is created from the BD on the Affiliate Team
   // & Channels page, so this form never offers the Business Developer role.
@@ -53,6 +76,8 @@ export function SubAccountFormModal({
   const [password, setPassword] = useState("");
   const [roleId, setRoleId] = useState("");
   const [disabled, setDisabled] = useState(false);
+  const [shopScope, setShopScope] =
+    useState<BusinessDeveloperShopScopeDraft>(UNRESTRICTED_SHOP_SCOPE);
 
   const editingMemberId = editingMember?.id ?? null;
 
@@ -65,13 +90,30 @@ export function SubAccountFormModal({
     setPassword("");
     setRoleId(editingMember?.roleId ?? assignableRoles[0]?.id ?? "");
     setDisabled(editingMember?.disabled ?? false);
+    // Ids of deleted shops are dropped so a save never sends them; a scope that only held deleted
+    // shops stays "specific" and blocks the save instead of silently becoming every shop.
+    setShopScope(
+      editingMember
+        ? shopScopeDraftFrom(
+            editingMember.shopAccess,
+            new Set(scopeShopsFrom(entityStore.shops).map((shop) => shop.id)),
+          )
+        : UNRESTRICTED_SHOP_SCOPE,
+    );
   }, [isOpen, editingMemberId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isEditing = editingMemberId !== null;
-  const canSave = isEditing ? Boolean(roleId) : Boolean(email.trim() && password && roleId);
+  const selectedRole = roles.find((role) => role.id === roleId) ?? null;
+  const takesShopScope = selectedRole !== null && roleTakesShopScope(selectedRole);
+  const canSave =
+    (isEditing ? Boolean(roleId) : Boolean(email.trim() && password && roleId)) &&
+    (!takesShopScope || isShopScopeDraftSaveable(shopScope));
 
   async function handleSave() {
     if (!canSave) return;
+    // A role that takes no shop scope always saves an empty one: moving a scoped member to such a
+    // role must clear the scope in the same update, or the backend refuses the move.
+    const shopAccess = takesShopScope ? shopScopeOfDraft(shopScope) : { regions: [], shopIds: [] };
     const ok = isEditing
       ? await onUpdate({
           memberId: editingMemberId!,
@@ -79,12 +121,14 @@ export function SubAccountFormModal({
           roleId,
           password: password || null,
           disabled,
+          shopAccess,
         })
       : await onCreate({
           email: email.trim(),
           name: name.trim() || null,
           password,
           roleId,
+          shopAccess,
         });
     if (ok) onClose();
   }
@@ -92,7 +136,7 @@ export function SubAccountFormModal({
   const title = isEditing ? t("subAccounts.editMember") : t("subAccounts.createMember");
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} hideHeader padding="none" size="md">
+    <Modal isOpen={isOpen} onClose={onClose} title={title} hideHeader padding="none" size="lg">
       <TkModalHeader title={title} />
       <TkModalBody scroll>
         <TkFormStack>
@@ -137,6 +181,22 @@ export function SubAccountFormModal({
               description: t("subAccounts.roleMemberCount", { count: role.memberCount }),
             }))}
           />
+          {takesShopScope && (
+            <ShopScopeEditor
+              value={shopScope}
+              onChange={setShopScope}
+              allHint={t("subAccounts.shopScopeAllHint")}
+              specificHint={t("subAccounts.shopScopeSpecificHint")}
+            />
+          )}
+          {selectedRole !== null && !takesShopScope && (
+            <TkText as="p" tone="muted" size="supporting">
+              {t("subAccounts.shopScopeAffiliateRoleHint", {
+                section: t("nav.affiliateManagement"),
+                page: t("nav.affiliateTeam"),
+              })}
+            </TkText>
+          )}
           {isEditing && (
             <TkCheckbox
               label={t("subAccounts.disabledLabel")}
@@ -158,4 +218,4 @@ export function SubAccountFormModal({
       />
     </Modal>
   );
-}
+});

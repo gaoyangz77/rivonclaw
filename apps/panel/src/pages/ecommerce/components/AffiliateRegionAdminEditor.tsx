@@ -34,7 +34,7 @@ import {
   type TeamStructure,
 } from "../affiliate-team-structure.js";
 import type { RegionAdminSaveInput } from "../hooks/useAffiliateTeamStructure.js";
-import { AffiliateBusinessDeveloperShopScopeEditor } from "./AffiliateBusinessDeveloperShopScopeEditor.js";
+import { ShopScopeEditor } from "../../../components/ecommerce/ShopScopeEditor.js";
 import { AffiliateStaffPermissionsField } from "./AffiliateStaffPermissionsField.js";
 import { ACCOUNT_MEMBERS_ROUTE } from "./AffiliateTeamLeadEditor.js";
 import "./AffiliateTeamStructure.css";
@@ -200,7 +200,7 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
               autoComplete="off"
               width="lg"
             />
-            <AffiliateBusinessDeveloperShopScopeEditor
+            <ShopScopeEditor
               value={scope}
               onChange={setScope}
               allHint={t("ecommerce.affiliateTeam.regionAdminScopeAllHint")}

@@ -25,7 +25,7 @@ import type {
   useAffiliateDeveloperRoster,
 } from "../hooks/useAffiliateDeveloperRoster.js";
 import { AffiliateBusinessDeveloperLoginPanel } from "./AffiliateBusinessDeveloperLoginPanel.js";
-import { AffiliateBusinessDeveloperShopScopeSummary } from "./AffiliateBusinessDeveloperShopScopeSummary.js";
+import { ShopScopeSummary } from "../../../components/ecommerce/ShopScopeSummary.js";
 import { ChannelAccountsPanel } from "./AffiliateDeveloperChannels.js";
 import { DeveloperProfileEditor } from "./AffiliateDeveloperEditor.js";
 
@@ -101,7 +101,7 @@ export function AffiliateDeveloperDetailModal({ detail }: { detail: Roster["deta
             data-tutorial-id="affiliate-bd-detail"
             title={detailDeveloper.displayName}
             description={
-              <AffiliateBusinessDeveloperShopScopeSummary
+              <ShopScopeSummary
                 regions={detailDeveloper.regions}
                 shopIds={detailDeveloper.shopIds}
               />

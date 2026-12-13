@@ -9,6 +9,10 @@ const ACCOUNT_MEMBER_FIELDS_FRAGMENT = gql`
     roleName
     roleSystemKey
     scopes
+    shopAccess {
+      regions
+      shopIds
+    }
     disabled
     createdAt
   }

@@ -1,0 +1,23 @@
+/* Shop access editor (business developer, region admin, team member; ADR-110/112/173). Framing of
+   the fieldset itself comes from the enclosing editor; the choice, the groups, the option grids and the disclosure are
+   design-system parts. This file only places them. */
+.shop-scope-editor {
+  display: grid;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+}
+
+.shop-scope-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+.shop-scope-editor-list {
+  max-height: 360px;
+}
+
+.shop-scope-editor-region-grid {
+  margin-top: var(--tk-v1-space-2);
+}

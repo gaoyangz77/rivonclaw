@@ -23,7 +23,7 @@
       "files": [
         "pages/ecommerce/AffiliateTeamPage.css",
         "pages/ecommerce/components/AffiliateBusinessDeveloperLoginPanel.css",
-        "pages/ecommerce/components/AffiliateBusinessDeveloperShopScopeEditor.css",
+        "components/ecommerce/ShopScopeEditor.css",
         "pages/ecommerce/components/AffiliateCreatorPerformanceSnapshot.css",
         "pages/ecommerce/components/AffiliateExperience.css",
         "pages/ecommerce/components/AffiliateIntelligence.css",
@@ -326,7 +326,7 @@
         "dsSelectors": 2,
         "bridge": 0
       },
-      "pages/ecommerce/components/AffiliateBusinessDeveloperShopScopeEditor.css": {
+      "components/ecommerce/ShopScopeEditor.css": {
         "visual": 14,
         "dsSelectors": 1,
         "bridge": 0

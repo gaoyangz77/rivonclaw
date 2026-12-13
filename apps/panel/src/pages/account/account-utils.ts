@@ -32,3 +32,23 @@ export function assignableMemberRoles<T extends RoleKeyed>(roles: readonly T[]):
 export const GRANTABLE_ROLE_SCOPES: readonly GQL.PermissionScope[] = Object.values(
   GQL.PermissionScope,
 ).filter((scope) => scope !== GQL.PermissionScope.AffiliateBusinessDeveloper);
+
+/**
+ * Affiliate scopes reach shops through the Affiliate profile (a BD's or region admin's own scope,
+ * a team lead's BDs), never through a member shop scope (ADR-173 D1). Mirrors the backend's
+ * `AFFILIATE_ONLY_SCOPES`.
+ */
+const AFFILIATE_SCOPES: ReadonlySet<GQL.PermissionScope> = new Set([
+  GQL.PermissionScope.Affiliate,
+  GQL.PermissionScope.AffiliateBusinessDeveloper,
+  GQL.PermissionScope.AffiliateTeamLead,
+  GQL.PermissionScope.AffiliateRegionAdmin,
+]);
+
+/**
+ * Whether a member with this role can carry a shop scope. A role holding only Affiliate scopes
+ * cannot: the backend refuses one and the form hides the shop editor for it.
+ */
+export function roleTakesShopScope(role: Pick<GQL.AccountRoleType, "scopes">): boolean {
+  return !(role.scopes.length > 0 && role.scopes.every((scope) => AFFILIATE_SCOPES.has(scope)));
+}

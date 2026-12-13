@@ -43,7 +43,7 @@ export function AccountListRow({
   badges?: ReactNode;
   /** Short facts, shown on one line separated by a middle dot. */
   meta?: readonly string[];
-  hint?: string | null;
+  hint?: ReactNode;
   chips?: readonly AccountChip[];
   actions?: ReactNode;
   "data-tutorial-id"?: string;

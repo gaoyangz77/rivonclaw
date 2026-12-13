@@ -25,6 +25,8 @@ import {
   TkText,
 } from "../../../components/design-system/index.js";
 import { AccountListRow } from "./AccountChipList.js";
+import { ShopScopeSummary } from "../../../components/ecommerce/ShopScopeSummary.js";
+import { isUnrestrictedShopScope } from "../../../lib/affiliate-bd-shop-scope.js";
 import { getHost, hostSupports } from "../../../host/index.js";
 import { useToast } from "../../../components/Toast.js";
 import { usePlanSubAccounts } from "../../../components/billing/usePlanAccess.js";
@@ -199,9 +201,17 @@ export const SubAccountsSection = observer(function SubAccountsSection() {
                     }),
                   ]}
                   hint={
-                    isBusinessDeveloperMember(member)
-                      ? t("subAccounts.businessDeveloperMemberHint", businessDeveloperLocation)
-                      : null
+                    isBusinessDeveloperMember(member) ? (
+                      t("subAccounts.businessDeveloperMemberHint", businessDeveloperLocation)
+                    ) : isUnrestrictedShopScope(member.shopAccess) ? null : (
+                      <>
+                        {t("subAccounts.shopScopeLead")}
+                        <ShopScopeSummary
+                          regions={member.shopAccess.regions}
+                          shopIds={member.shopAccess.shopIds}
+                        />
+                      </>
+                    )
                   }
                   chips={
                     member.scopes.length === 0

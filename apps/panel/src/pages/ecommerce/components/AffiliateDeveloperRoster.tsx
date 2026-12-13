@@ -34,7 +34,7 @@ import {
   type DeveloperIntakeFilter,
   type useAffiliateDeveloperRoster,
 } from "../hooks/useAffiliateDeveloperRoster.js";
-import { AffiliateBusinessDeveloperShopScopeSummary } from "./AffiliateBusinessDeveloperShopScopeSummary.js";
+import { ShopScopeSummary } from "../../../components/ecommerce/ShopScopeSummary.js";
 import { ChannelCount } from "./AffiliateDeveloperChannels.js";
 
 type Roster = ReturnType<typeof useAffiliateDeveloperRoster>;
@@ -292,7 +292,7 @@ export function AffiliateDeveloperRoster({
                           )}
                           <br />
                           <TkText tone="muted" size="supporting">
-                            <AffiliateBusinessDeveloperShopScopeSummary
+                            <ShopScopeSummary
                               regions={developer.regions}
                               shopIds={developer.shopIds}
                             />

@@ -17,7 +17,7 @@ import {
 } from "../../../components/design-system/index.js";
 import { hostSupports } from "../../../host/index.js";
 import { useServiceExecutors } from "../hooks/useServiceExecutors.js";
-import { AffiliateBusinessDeveloperShopScopeEditor } from "./AffiliateBusinessDeveloperShopScopeEditor.js";
+import { ShopScopeEditor } from "../../../components/ecommerce/ShopScopeEditor.js";
 import {
   validDeveloperIntake,
   validDeveloperShopScope,
@@ -147,10 +147,7 @@ export function DeveloperProfileEditor({
         ]}
       />
       <DeveloperDeviceBinding form={form} setForm={setForm} myDeviceId={myDeviceId} t={t} />
-      <AffiliateBusinessDeveloperShopScopeEditor
-        value={form}
-        onChange={(scope) => setForm({ ...form, ...scope })}
-      />
+      <ShopScopeEditor value={form} onChange={(scope) => setForm({ ...form, ...scope })} />
       <DeveloperCreatorIntake form={form} setForm={setForm} />
       <TkTextArea
         label={t("ecommerce.affiliateTeam.workingStyle")}

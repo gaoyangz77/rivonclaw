@@ -46,6 +46,12 @@ const copy = {
     newPasswordHint: "Leave empty to keep the current password.",
     roleLabel: "Role",
     roleHint: "The role determines which sections this team member sees in the sidebar.",
+    shopScopeAllHint: "Can work with every store, including stores connected later.",
+    shopScopeSpecificHint:
+      "Works only with the regions and stores selected below. Ads are not split by store.",
+    shopScopeAffiliateRoleHint:
+      "Creator roles aren't limited by store here. A Creator region admin's stores are set in {{section}} › {{page}}; a Creator team lead follows the BDs they manage.",
+    shopScopeLead: "Stores: ",
     rolePlaceholder: "Choose a role",
     roleMemberCount: "{{count}} team members",
     disabledLabel: "Disable this team member account",
@@ -138,6 +144,11 @@ const copy = {
     newPasswordHint: "留空表示保持当前密码不变。",
     roleLabel: "角色",
     roleHint: "角色决定该子账号在侧边栏能看到哪些板块。",
+    shopScopeAllHint: "可以处理所有店铺，以后新连接的店铺也自动包含。",
+    shopScopeSpecificHint: "只处理下方所选站点和店铺。广告不按店铺区分。",
+    shopScopeAffiliateRoleHint:
+      "达人角色不在这里限店铺。达人站点管理员的店铺在「{{section}} › {{page}}」里设置，达人组长跟随所管的 BD。",
+    shopScopeLead: "店铺：",
     rolePlaceholder: "选择角色",
     roleMemberCount: "{{count}} 个子账号",
     disabledLabel: "停用该子账号",
@@ -228,6 +239,12 @@ const copy = {
     newPasswordHint: "Leer lassen, um das aktuelle Passwort zu behalten.",
     roleLabel: "Rolle",
     roleHint: "Die Rolle bestimmt, welche Bereiche dieses Unterkonto in der Seitenleiste sieht.",
+    shopScopeAllHint: "Kann mit allen Shops arbeiten, auch mit später verbundenen.",
+    shopScopeSpecificHint:
+      "Arbeitet nur mit den unten ausgewählten Regionen und Shops. Werbung wird nicht nach Shop getrennt.",
+    shopScopeAffiliateRoleHint:
+      "Creator-Rollen werden hier nicht auf Shops beschränkt. Die Shops eines Creator-Regionsadmins legst du unter {{section}} › {{page}} fest; ein Creator-Teamleiter folgt seinen BDs.",
+    shopScopeLead: "Shops: ",
     rolePlaceholder: "Rolle wählen",
     roleMemberCount: "{{count}} Unterkonten",
     disabledLabel: "Dieses Unterkonto deaktivieren",
@@ -322,6 +339,13 @@ const copy = {
     newPasswordHint: "Déjalo vacío para mantener la contraseña actual.",
     roleLabel: "Rol",
     roleHint: "El rol decide qué secciones ve esta subcuenta en la barra lateral.",
+    shopScopeAllHint:
+      "Puede trabajar con todas las tiendas, incluidas las que se conecten después.",
+    shopScopeSpecificHint:
+      "Solo trabaja con las regiones y tiendas seleccionadas abajo. Los anuncios no se separan por tienda.",
+    shopScopeAffiliateRoleHint:
+      "Los roles de creadores no se limitan por tienda aquí. Las tiendas de un administrador regional de creadores se configuran en {{section}} › {{page}}; un líder de equipo de creadores sigue a sus BD.",
+    shopScopeLead: "Tiendas: ",
     rolePlaceholder: "Elige un rol",
     roleMemberCount: "{{count}} subcuentas",
     disabledLabel: "Desactivar esta subcuenta",
@@ -416,6 +440,13 @@ const copy = {
     newPasswordHint: "Laissez vide pour conserver le mot de passe actuel.",
     roleLabel: "Rôle",
     roleHint: "Le rôle détermine les sections que ce sous-compte voit dans la barre latérale.",
+    shopScopeAllHint:
+      "Peut travailler avec toutes les boutiques, y compris celles connectées plus tard.",
+    shopScopeSpecificHint:
+      "Travaille uniquement avec les régions et boutiques sélectionnées ci-dessous. Les publicités ne sont pas séparées par boutique.",
+    shopScopeAffiliateRoleHint:
+      "Les rôles créateurs ne sont pas limités par boutique ici. Les boutiques d'un administrateur régional créateurs se règlent dans {{section}} › {{page}} ; un chef d'équipe créateurs suit ses BD.",
+    shopScopeLead: "Boutiques : ",
     rolePlaceholder: "Choisir un rôle",
     roleMemberCount: "{{count}} sous-comptes",
     disabledLabel: "Désactiver ce sous-compte",
@@ -509,6 +540,12 @@ const copy = {
     newPasswordHint: "Kosongkan untuk mempertahankan kata sandi saat ini.",
     roleLabel: "Peran",
     roleHint: "Peran menentukan bagian mana yang terlihat oleh subakun ini di bilah sisi.",
+    shopScopeAllHint: "Bisa menangani semua toko, termasuk toko yang terhubung nanti.",
+    shopScopeSpecificHint:
+      "Hanya menangani wilayah dan toko yang dipilih di bawah. Iklan tidak dipisah per toko.",
+    shopScopeAffiliateRoleHint:
+      "Peran kreator tidak dibatasi per toko di sini. Toko untuk admin wilayah kreator diatur di {{section}} › {{page}}; ketua tim kreator mengikuti BD yang dikelolanya.",
+    shopScopeLead: "Toko: ",
     rolePlaceholder: "Pilih peran",
     roleMemberCount: "{{count}} subakun",
     disabledLabel: "Nonaktifkan subakun ini",
@@ -602,6 +639,12 @@ const copy = {
     newPasswordHint: "Lascia vuoto per mantenere la password attuale.",
     roleLabel: "Ruolo",
     roleHint: "Il ruolo determina quali sezioni questo sottoaccount vede nella barra laterale.",
+    shopScopeAllHint: "Può lavorare con tutti i negozi, compresi quelli collegati in seguito.",
+    shopScopeSpecificHint:
+      "Lavora solo con le regioni e i negozi selezionati qui sotto. Le inserzioni non sono separate per negozio.",
+    shopScopeAffiliateRoleHint:
+      "I ruoli creator non sono limitati per negozio qui. I negozi di un amministratore regionale creator si impostano in {{section}} › {{page}}; un team leader creator segue i suoi BD.",
+    shopScopeLead: "Negozi: ",
     rolePlaceholder: "Scegli un ruolo",
     roleMemberCount: "{{count}} sottoaccount",
     disabledLabel: "Disattiva questo sottoaccount",
@@ -692,6 +735,11 @@ const copy = {
     newPasswordHint: "เว้นว่างไว้เพื่อใช้รหัสผ่านเดิมต่อไป",
     roleLabel: "บทบาท",
     roleHint: "บทบาทเป็นตัวกำหนดว่าบัญชีย่อยนี้จะเห็นส่วนใดบ้างในแถบด้านข้าง",
+    shopScopeAllHint: "ดูแลได้ทุกร้านค้า รวมถึงร้านที่เชื่อมต่อภายหลัง",
+    shopScopeSpecificHint: "ดูแลเฉพาะภูมิภาคและร้านค้าที่เลือกด้านล่าง โฆษณาไม่แยกตามร้านค้า",
+    shopScopeAffiliateRoleHint:
+      "บทบาทครีเอเตอร์ไม่จำกัดร้านค้าที่นี่ ร้านค้าของผู้ดูแลภูมิภาคครีเอเตอร์ตั้งค่าใน {{section}} › {{page}} ส่วนหัวหน้าทีมครีเอเตอร์จะตาม BD ที่ดูแล",
+    shopScopeLead: "ร้านค้า: ",
     rolePlaceholder: "เลือกบทบาท",
     roleMemberCount: "{{count}} บัญชีย่อย",
     disabledLabel: "ปิดใช้งานบัญชีย่อยนี้",

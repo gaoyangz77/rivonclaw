@@ -41,7 +41,7 @@ import {
   type RegionAdminSaveInput,
   type TeamLeadSaveInput,
 } from "../hooks/useAffiliateTeamStructure.js";
-import { AffiliateBusinessDeveloperShopScopeSummary } from "./AffiliateBusinessDeveloperShopScopeSummary.js";
+import { ShopScopeSummary } from "../../../components/ecommerce/ShopScopeSummary.js";
 import { AffiliateRegionAdminEditor } from "./AffiliateRegionAdminEditor.js";
 import { AffiliateStaffPermissionBadges } from "./AffiliateStaffPermissionsField.js";
 import { AffiliateTeamLeadEditor } from "./AffiliateTeamLeadEditor.js";
@@ -395,10 +395,7 @@ function RegionAdminRow({
       </td>
       <td>
         <TkText tone="muted" size="supporting">
-          <AffiliateBusinessDeveloperShopScopeSummary
-            regions={admin.regions}
-            shopIds={admin.shopIds}
-          />
+          <ShopScopeSummary regions={admin.regions} shopIds={admin.shopIds} />
         </TkText>
       </td>
       <td className="tk-v1-table-cell-end">

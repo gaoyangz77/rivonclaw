@@ -38,6 +38,7 @@ const member = (id: string, disabled: boolean): AccountMember => ({
   roleName: "Ops",
   roleSystemKey: null,
   scopes: [GQL.PermissionScope.Inventory],
+  shopAccess: { regions: [], shopIds: [] },
   disabled,
   createdAt: NOW,
 });
