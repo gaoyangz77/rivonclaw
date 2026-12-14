@@ -29,20 +29,26 @@ describe("ReturnRecordEvidence", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders a lazy image thumbnail that opens the full image externally", () => {
-    render(<ReturnRecordEvidence images={[image]} videos={[]} />);
-    const img = screen.getByRole("img", { name: "Evidence image" });
+  it("opens an image in the viewer over the page, not in a new tab", () => {
+    render(
+      <ReturnRecordEvidence
+        images={[image, { ...image, url: "https://p16-oec-sg.ibyteimg.com/b.jpeg" }]}
+        videos={[]}
+      />,
+    );
+    const img = screen.getAllByRole("img", { name: "Evidence image" })[0]!;
     expect(img.getAttribute("loading")).toBe("lazy");
-    const link = screen.getByRole("link", { name: "Evidence image" });
-    expect(link.getAttribute("href")).toBe(image.url);
-    expect(link.getAttribute("target")).toBe("_blank");
+    expect(screen.queryByRole("link")).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { name: "View larger" })[0]!);
+    const viewer = screen.getByRole("dialog");
+    expect(viewer.textContent).toContain("1 / 2");
   });
 
-  it("renders a video thumbnail with duration that opens a player", () => {
+  it("plays a video in the viewer", () => {
     render(<ReturnRecordEvidence images={[]} videos={[video]} />);
-    const button = screen.getByRole("button", { name: "Evidence video (0:10)" });
+    expect(screen.getByText("0:10")).toBeTruthy();
     expect(document.querySelector("video")).toBeNull();
-    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("button", { name: "Play video" }));
     const player = document.querySelector("video");
     expect(player?.getAttribute("src")).toBe(video.url);
     expect(player?.hasAttribute("controls")).toBe(true);
@@ -51,7 +57,7 @@ describe("ReturnRecordEvidence", () => {
   it("shows a neutral placeholder when an image fails to load", () => {
     render(<ReturnRecordEvidence images={[image]} videos={[]} />);
     fireEvent.error(screen.getByAltText("Evidence image"));
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByRole("img", { name: "Media unavailable" })).toBeTruthy();
   });
 

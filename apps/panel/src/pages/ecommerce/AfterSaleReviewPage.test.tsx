@@ -106,7 +106,9 @@ const evidence = {
 function setup(customRows = rows) {
   const query = vi.fn(async ({ query: doc }: { query: unknown }): Promise<{ data: object }> => {
     if (doc === READ_AFTER_SALE_REQUESTS_QUERY) {
-      return { data: { page: { items: customRows, nextCursor: null, totalCount: customRows.length } } };
+      return {
+        data: { page: { items: customRows, nextCursor: null, totalCount: customRows.length } },
+      };
     }
     if (doc === READ_AFTER_SALE_REJECT_REASONS_QUERY) {
       return { data: { reasons: [{ reasonId: "why-1", reasonText: "Damaged by the buyer" }] } };
@@ -138,12 +140,17 @@ afterEach(() => {
 describe("AfterSaleReviewPage", () => {
   it("opens the buyer's conversation for a request's order from its row and from its detail", async () => {
     const opened: string[] = [];
-    const record = (event: Event) => opened.push((event as CustomEvent<{ path: string }>).detail.path);
+    const record = (event: Event) =>
+      opened.push((event as CustomEvent<{ path: string }>).detail.path);
     window.addEventListener("rivonclaw:open-route", record);
     try {
       setup();
       mocks.focusConversationOrder.mockClear();
-      render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+      render(
+        <TestWorkspaceTab>
+          <AfterSaleReviewPage />
+        </TestWorkspaceTab>,
+      );
       await screen.findByText("Ceramic mug");
       const bodyRows = screen.getAllByRole("row").slice(1);
       // Every row with an order offers it, decidable or not (the exchange has no decision).
@@ -168,7 +175,11 @@ describe("AfterSaleReviewPage", () => {
 
   it("lists requests in the returned order with time left, overdue and age", async () => {
     setup();
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     await screen.findByText("Ceramic mug");
 
     const bodyRows = screen.getAllByRole("row").slice(1);
@@ -180,9 +191,7 @@ describe("AfterSaleReviewPage", () => {
       "order-1",
       "order-1",
     ]);
-    expect(within(bodyRows[0]).getByText("5h 12m").className).toContain(
-      "tk-v1-text-danger",
-    );
+    expect(within(bodyRows[0]).getByText("5h 12m").className).toContain("tk-v1-text-danger");
     // The product is the dense work-queue field: seller SKU first, the other lines counted.
     expect(within(bodyRows[0]).getByText("MUG-01")).toBeTruthy();
     expect(within(bodyRows[0]).getByText("+1")).toBeTruthy();
@@ -191,9 +200,7 @@ describe("AfterSaleReviewPage", () => {
     expect(within(bodyRows[0]).getByRole("button", { name: "Reject refund" })).toBeTruthy();
     expect(within(bodyRows[2]).queryByRole("button", { name: /Approve/ })).toBeNull();
     expect(within(bodyRows[3]).getByRole("button", { name: "Approve cancellation" })).toBeTruthy();
-    expect(within(bodyRows[1]).getByText("Overdue").className).toContain(
-      "tk-v1-text-danger",
-    );
+    expect(within(bodyRows[1]).getByText("Overdue").className).toContain("tk-v1-text-danger");
     expect(within(bodyRows[2]).getByText("No TikTok deadline")).toBeTruthy();
     expect(within(bodyRows[2]).getByText("Waiting 2d 0h")).toBeTruthy();
     expect(within(bodyRows[3]).getByText("2d 0h").className).not.toContain("tk-v1-text-danger");
@@ -204,14 +211,27 @@ describe("AfterSaleReviewPage", () => {
 
   it("opens a return with its buyer evidence and offers approve and reject", async () => {
     const { afterSale } = setup();
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     fireEvent.click(await screen.findByText("Ceramic mug"));
 
     const dialog = await screen.findByRole("dialog");
     await within(dialog).findByText("Item arrived broken");
-    expect(within(dialog).getByRole("link", { name: "Evidence image" }).getAttribute("href")).toBe(
+    expect(within(dialog).getByRole("img", { name: "Evidence image" }).getAttribute("src")).toBe(
       "https://example.test/evidence.jpg",
     );
+    expect(within(dialog).queryByRole("link", { name: "Evidence image" })).toBeNull();
+    // The evidence opens in the shared viewer over the detail, not in a new tab.
+    fireEvent.click(within(dialog).getByRole("button", { name: "View larger" }));
+    const viewer = await screen.findByRole("dialog", { name: "Picture and video viewer" });
+    expect(viewer.querySelector("img")?.getAttribute("src")).toBe(
+      "https://example.test/evidence.jpg",
+    );
+    fireEvent.click(within(viewer).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog", { name: "Picture and video viewer" })).toBeNull();
     expect(within(dialog).getByRole("button", { name: "Approve refund" })).toBeTruthy();
     expect(within(dialog).getByRole("button", { name: "Reject refund" })).toBeTruthy();
     expect(afterSale.detail.key).toBe("shop-1:REFUND:r1");
@@ -246,7 +266,10 @@ describe("AfterSaleReviewPage", () => {
     const { afterSale } = setup();
     let address: Record<string, string> = {};
     render(
-      <TestWorkspaceTab initialView={{ request: "shop-1:REFUND:gone" }} onView={(view) => (address = view)}>
+      <TestWorkspaceTab
+        initialView={{ request: "shop-1:REFUND:gone" }}
+        onView={(view) => (address = view)}
+      >
         <AfterSaleReviewPage />
       </TestWorkspaceTab>,
     );
@@ -258,10 +281,19 @@ describe("AfterSaleReviewPage", () => {
 
   it("rejects with a reason, a comment and evidence images", async () => {
     const { afterSale } = setup();
-    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:evidence", revokeObjectURL: () => {} }));
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    vi.stubGlobal(
+      "URL",
+      Object.assign(URL, { createObjectURL: () => "blob:evidence", revokeObjectURL: () => {} }),
+    );
+    const fetchMock = vi.fn(
+      async () => new Response(JSON.stringify({ ok: true }), { status: 200 }),
+    );
     vi.stubGlobal("fetch", fetchMock);
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     fireEvent.click(await screen.findByText("Ceramic mug"));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Reject refund" }));
@@ -271,7 +303,9 @@ describe("AfterSaleReviewPage", () => {
 
     const image = new File([new Uint8Array([104, 105])], "evidence.png", { type: "image/png" });
     const gif = new File([new Uint8Array([1])], "anim.gif", { type: "image/gif" });
-    fireEvent.change(within(dialog).getByLabelText("Add images"), { target: { files: [image, gif] } });
+    fireEvent.change(within(dialog).getByLabelText("Add images"), {
+      target: { files: [image, gif] },
+    });
     await within(dialog).findByAltText("evidence.png");
     // TikTok's image upload takes no GIF: it is refused before it is attached.
     expect(within(dialog).queryByAltText("anim.gif")).toBeNull();
@@ -301,7 +335,11 @@ describe("AfterSaleReviewPage", () => {
       vi.fn(async () => new Response(JSON.stringify({ error: refusal }), { status: 500 })),
     );
     await i18n.changeLanguage("zh");
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     fireEvent.click(await screen.findByText("Ceramic mug"));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "拒绝退款" }));
@@ -338,7 +376,11 @@ describe("AfterSaleReviewPage", () => {
       }
       return { data: { records: [] } };
     });
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     fireEvent.click(await screen.findByText("Ceramic mug"));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(await within(dialog).findByRole("button", { name: "Approve refund" }));
@@ -375,7 +417,11 @@ describe("AfterSaleReviewPage", () => {
       },
     }));
     afterSale.setView("ALL");
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     const row = (await screen.findByText("Ceramic mug")).closest("tr")!;
     expect(within(row).getByText("Waiting for TikTok")).toBeTruthy();
     fireEvent.click(within(row).getByText("Ceramic mug"));
@@ -393,11 +439,17 @@ describe("AfterSaleReviewPage", () => {
 
   it("shows an exchange read-only and a cancellation without a history", async () => {
     setup();
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     fireEvent.click(await screen.findByText("Swap item"));
     let dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText("You can't respond to this request here. Use TikTok Shop Seller Center."),
+      within(dialog).getByText(
+        "You can't respond to this request here. Use TikTok Shop Seller Center.",
+      ),
     ).toBeTruthy();
     expect(within(dialog).queryByRole("button", { name: /Approve/ })).toBeNull();
     fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
@@ -405,13 +457,19 @@ describe("AfterSaleReviewPage", () => {
 
     fireEvent.click(screen.getByText("Cancelled item"));
     dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("TikTok doesn't provide history for cancellations.")).toBeTruthy();
+    expect(
+      within(dialog).getByText("TikTok doesn't provide history for cancellations."),
+    ).toBeTruthy();
     expect(within(dialog).getByRole("button", { name: "Approve cancellation" })).toBeTruthy();
   });
 
   it("approves from the list after a confirmation, without opening the detail", async () => {
     const { mutate } = setup();
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     const row = (await screen.findByText("Ceramic mug")).closest("tr")!;
     fireEvent.click(within(row).getByRole("button", { name: "Approve refund" }));
     expect(mutate).not.toHaveBeenCalled();
@@ -420,12 +478,18 @@ describe("AfterSaleReviewPage", () => {
     expect(within(confirm).getByText(/Refund request \(r1\)/)).toBeTruthy();
     fireEvent.click(within(confirm).getByRole("button", { name: "Approve" }));
     await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
-    expect((mutate.mock.calls as unknown as Array<[unknown]>)[0]![0]).toMatchObject({ variables: { shopId: "shop-1", returnId: "r1" } });
+    expect((mutate.mock.calls as unknown as Array<[unknown]>)[0]![0]).toMatchObject({
+      variables: { shopId: "shop-1", returnId: "r1" },
+    });
   });
 
   it("opens the detail on the reject form from the list", async () => {
     const { afterSale } = setup();
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     const row = (await screen.findByText("Ceramic mug")).closest("tr")!;
     fireEvent.click(within(row).getByRole("button", { name: "Reject refund" }));
     const dialog = await screen.findByRole("dialog");
@@ -436,14 +500,20 @@ describe("AfterSaleReviewPage", () => {
     const footer = dialog.querySelector<HTMLElement>(".tk-v1-modal-footer")!;
     expect(within(footer).getByRole("button", { name: "Reject request" })).toBeTruthy();
     expect(dialog.querySelector(".tk-v1-modal-body-scroll textarea")).toBeNull();
-    expect(dialog.querySelector(".tk-v1-modal-body:not(.tk-v1-modal-body-scroll) textarea")).toBeTruthy();
+    expect(
+      dialog.querySelector(".tk-v1-modal-body:not(.tk-v1-modal-body-scroll) textarea"),
+    ).toBeTruthy();
   });
 
   it("copies the order id from the list without opening the row", async () => {
     const { afterSale } = setup();
     const writeText = vi.fn(async () => {});
     vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     const row = (await screen.findByText("Ceramic mug")).closest("tr")!;
     fireEvent.click(within(row).getByRole("button", { name: /order ID: order-1/ }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith("order-1"));
@@ -455,15 +525,33 @@ describe("AfterSaleReviewPage", () => {
       dto({
         requestId: "r-no-img",
         orderId: "order-no-img",
-        lines: [{ lineItemId: "l-empty", productName: "Blank image mug", sellerSku: "SKU-EMPTY", productImageUrl: "   " }],
+        lines: [
+          {
+            lineItemId: "l-empty",
+            productName: "Blank image mug",
+            sellerSku: "SKU-EMPTY",
+            productImageUrl: "   ",
+          },
+        ],
       }),
       dto({
         requestId: "r-null-img",
         orderId: "order-null-img",
-        lines: [{ lineItemId: "l-null", productName: "Null image mug", sellerSku: "SKU-NULL", productImageUrl: null }],
+        lines: [
+          {
+            lineItemId: "l-null",
+            productName: "Null image mug",
+            sellerSku: "SKU-NULL",
+            productImageUrl: null,
+          },
+        ],
       }),
     ]);
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     const blankRow = (await screen.findByText("Blank image mug")).closest("tr")!;
     const nullRow = (await screen.findByText("Null image mug")).closest("tr")!;
     expect(blankRow.querySelector("img")).toBeNull();
@@ -489,7 +577,15 @@ describe("AfterSaleReviewPage", () => {
               shippingProvider: "DHL",
               trackingNumber: "TRK-9",
               recipientAddress: { name: "Ada", phone: "+49 1", fullAddress: "Berlin" },
-              lineItems: [{ orderLineItemId: "o1", productName: "Ceramic mug", quantity: 2, salePrice: "12.99", currency: "USD" }],
+              lineItems: [
+                {
+                  orderLineItemId: "o1",
+                  productName: "Ceramic mug",
+                  quantity: 2,
+                  salePrice: "12.99",
+                  currency: "USD",
+                },
+              ],
             },
           },
         };
@@ -510,7 +606,11 @@ describe("AfterSaleReviewPage", () => {
       }
       return base(opts as never);
     });
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     fireEvent.click(await screen.findByText("Ceramic mug"));
     const dialog = await screen.findByRole("dialog");
     expect(await within(dialog).findByText("DHL")).toBeTruthy();
@@ -527,7 +627,11 @@ describe("AfterSaleReviewPage", () => {
 
   it("narrows the list by request type from the choice select, and back to every type", async () => {
     const { afterSale, query } = setup();
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     await screen.findByText("Ceramic mug");
     const pick = (label: string) => {
       fireEvent.click(screen.getByRole("button", { name: "Request type" }));
@@ -549,7 +653,11 @@ describe("AfterSaleReviewPage", () => {
 
   it("downloads every request matching the filters, page by page, with localized headers", async () => {
     const { afterSale, query } = setup();
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     await screen.findByText("Ceramic mug");
     afterSale.setKinds(["REFUND"]);
     await waitFor(() => expect(afterSale.loading).toBe(false));
@@ -597,7 +705,11 @@ describe("AfterSaleReviewPage", () => {
   it("shows a list error instead of an empty table", async () => {
     const { query } = setup();
     query.mockRejectedValue(new Error("warehouse unavailable"));
-    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    render(
+      <TestWorkspaceTab>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
     expect(await screen.findByText("warehouse unavailable")).toBeTruthy();
     expect(screen.getByText("Couldn't load return and refund requests.")).toBeTruthy();
   });

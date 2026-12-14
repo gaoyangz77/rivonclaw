@@ -3,13 +3,9 @@ import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import type { GQL } from "@rivonclaw/core";
-import {
-  TkMediaThumb,
-  TkModal as Modal,
-  TkText,
-  tkMediaPlayerClass,
-} from "../../../components/design-system/index.js";
+import { TkMediaThumb } from "../../../components/design-system/index.js";
 import { usePrivacyMode } from "../../../components/design-system/Privacy.js";
+import { MediaGallery, MediaPreview } from "../../../components/media/MediaGallery.js";
 
 type EvidenceImage = Pick<GQL.EcomImage, "url" | "width" | "height">;
 type EvidenceVideo = Pick<
@@ -44,15 +40,13 @@ const EvidenceImageThumb = observer(function EvidenceImageThumb({
   const privacyMode = usePrivacyMode();
   const unavailable = useUnavailableLabel();
   if (!image.url || failed || privacyMode) return <Placeholder label={unavailable} />;
+  const src = resolveWebMediaSrc(image.url);
   return (
-    <TkMediaThumb as="a" href={image.url} rel="noreferrer" target="_blank" aria-label={label}>
-      <img
-        alt={label}
-        loading="lazy"
-        onError={() => setFailed(true)}
-        src={resolveWebMediaSrc(image.url)}
-      />
-    </TkMediaThumb>
+    <MediaPreview item={{ kind: "image", src, alt: label, sensitive: true }}>
+      <TkMediaThumb>
+        <img alt={label} loading="lazy" onError={() => setFailed(true)} src={src} />
+      </TkMediaThumb>
+    </MediaPreview>
   );
 });
 
@@ -64,59 +58,27 @@ const EvidenceVideoThumb = observer(function EvidenceVideoThumb({
   label: string;
 }) {
   const [coverFailed, setCoverFailed] = useState(false);
-  const [playerOpen, setPlayerOpen] = useState(false);
-  const [playbackFailed, setPlaybackFailed] = useState(false);
   const privacyMode = usePrivacyMode();
-  const { t } = useTranslation();
   const unavailable = useUnavailableLabel();
   const duration = formatDuration(video.durationMillis);
   if (!video.url || privacyMode) return <Placeholder label={unavailable} />;
+  const poster = video.coverUrl ? resolveWebMediaSrc(video.coverUrl) : undefined;
   return (
-    <>
-      <TkMediaThumb
-        as="button"
-        type="button"
-        play
-        duration={duration ?? undefined}
-        aria-label={duration ? `${label} (${duration})` : label}
-        onClick={() => {
-          setPlaybackFailed(false);
-          setPlayerOpen(true);
-        }}
-      >
-        {video.coverUrl && !coverFailed && (
-          <img
-            alt=""
-            loading="lazy"
-            onError={() => setCoverFailed(true)}
-            src={resolveWebMediaSrc(video.coverUrl)}
-          />
+    <MediaPreview
+      item={{
+        kind: "video",
+        src: video.url,
+        poster,
+        alt: duration ? `${label} (${duration})` : label,
+        sensitive: true,
+      }}
+    >
+      <TkMediaThumb duration={duration ?? undefined}>
+        {poster && !coverFailed && (
+          <img alt="" loading="lazy" onError={() => setCoverFailed(true)} src={poster} />
         )}
       </TkMediaThumb>
-      <Modal
-        isOpen={playerOpen}
-        onClose={() => setPlayerOpen(false)}
-        title={label}
-        closeLabel={t("common.close")}
-        size="sm"
-      >
-        {playbackFailed ? (
-          <TkText as="p" tone="muted" size="supporting">
-            {unavailable}
-          </TkText>
-        ) : (
-          <video
-            className={tkMediaPlayerClass}
-            controls
-            playsInline
-            poster={video.coverUrl ?? undefined}
-            preload="metadata"
-            src={video.url}
-            onError={() => setPlaybackFailed(true)}
-          />
-        )}
-      </Modal>
-    </>
+    </MediaPreview>
   );
 });
 
@@ -125,7 +87,10 @@ function useUnavailableLabel(): string {
   return t("ecommerce.customerServiceWorkspace.returnRecordEvidenceUnavailable");
 }
 
-/** Buyer evidence (photos and videos) attached to one return record; renders nothing without any. */
+/**
+ * Buyer evidence (photos and videos) attached to one return record; renders nothing without any.
+ * A thumbnail opens the shared media viewer over the page (README 6.39), never a new tab.
+ */
 export const ReturnRecordEvidence = observer(function ReturnRecordEvidence({
   images,
   videos,
@@ -140,13 +105,16 @@ export const ReturnRecordEvidence = observer(function ReturnRecordEvidence({
   const imageLabel = t("ecommerce.customerServiceWorkspace.returnRecordEvidenceImage");
   const videoLabel = t("ecommerce.customerServiceWorkspace.returnRecordEvidenceVideo");
   return (
-    <span className="cs-order-evidence">
-      {imageItems.map((image, index) => (
-        <EvidenceImageThumb image={image} key={`image:${index}`} label={imageLabel} />
-      ))}
-      {videoItems.map((video, index) => (
-        <EvidenceVideoThumb key={`video:${index}`} label={videoLabel} video={video} />
-      ))}
-    </span>
+    // One record's evidence is one gallery: the viewer opens over the page and switches between them.
+    <MediaGallery>
+      <span className="cs-order-evidence">
+        {imageItems.map((image, index) => (
+          <EvidenceImageThumb image={image} key={`image:${index}`} label={imageLabel} />
+        ))}
+        {videoItems.map((video, index) => (
+          <EvidenceVideoThumb key={`video:${index}`} label={videoLabel} video={video} />
+        ))}
+      </span>
+    </MediaGallery>
   );
 });
