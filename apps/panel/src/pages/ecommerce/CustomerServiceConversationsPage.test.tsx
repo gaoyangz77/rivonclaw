@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
-import { CS_CONVERSATION_MESSAGES_QUERY } from "../../api/shops-queries.js";
+import { MockedProvider } from "@apollo/client/testing/react";
+import { CS_CONVERSATION_MESSAGES_QUERY, ECOMMERCE_GET_PRODUCT_QUERY } from "../../api/shops-queries.js";
 import { CustomerServiceWorkspaceModel } from "../../store/models/CustomerServiceWorkspaceModel.js";
 import { CustomerServiceConversationsPage } from "./CustomerServiceConversationsPage.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
@@ -40,11 +41,12 @@ function setup(
   options?: {
     shops?: Record<string, unknown>[];
     items?: Record<string, unknown>[];
+    messages?: Record<string, unknown>[];
   },
 ) {
   const query = vi.fn().mockImplementation(async ({ query: document, variables }) => {
     if (document === CS_CONVERSATION_MESSAGES_QUERY) {
-      return { data: { ecommerceGetConversationMessages: { items: [], nextPageToken: null } } };
+      return { data: { ecommerceGetConversationMessages: { items: options?.messages ?? [], nextPageToken: null } } };
     }
     const baseItems = options?.items ?? [badReviewConversation, regularConversation];
     const items = variables?.hasBadReview ? [badReviewConversation] : baseItems;
@@ -196,5 +198,27 @@ describe("CS compact topbar and detail menu", () => {
     expect(endEnabledItem.disabled).toBe(false);
     fireEvent.click(endEnabledItem);
     expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+});
+
+describe("CS conversation product card", () => {
+  it("shows a buyer's product card as the product, loaded for the conversation's shop, with a View button", async () => {
+    const productId = "1729904170688420379";
+    setup("all", {
+      items: [regularConversation],
+      messages: [
+        { messageId: "m1", type: "PRODUCT_CARD", text: `Product card shared:\n- Product ID: ${productId};`, createTime: 1, sender: { role: "BUYER", nickname: "buyer" } },
+      ],
+    });
+    const productResult = vi.fn(() => ({ data: { ecommerceGetProduct: null } }));
+    render(
+      <MockedProvider mocks={[{ request: { query: ECOMMERCE_GET_PRODUCT_QUERY, variables: { shopId: "shop-1", productId } }, result: productResult }]}>
+        <TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>
+      </MockedProvider>,
+    );
+    fireEvent.click(await screen.findByText("regular-buyer"));
+    expect(await screen.findByRole("button", { name: "ecommerce.productCard.openProductDetail" })).toBeTruthy();
+    expect(screen.getByText(key("productCard"))).toBeTruthy();
+    await waitFor(() => expect(productResult).toHaveBeenCalled());
   });
 });

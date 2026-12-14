@@ -54,6 +54,7 @@ import { MediaGallery, MediaPreview } from "../../components/media/MediaGallery.
 import { ConversationOrderList } from "./components/ConversationOrderList.js";
 import { ConversationOrderCardActions } from "./components/ConversationOrderCardActions.js";
 import { ConversationCouponPicker } from "./components/ConversationCouponPicker.js";
+import { ProductSummaryCard } from "./components/ProductSummaryCard.js";
 import {
   OrderAfterSalesSection,
   OrderLogisticsSection,
@@ -897,6 +898,18 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
             />
           </TkMediaFrame>
         </MediaPreview>
+      );
+    }
+
+    // A product card opens the product it names: the shared product summary loads its title, cover and
+    // price, and its View button opens the product detail.
+    if (rich.kind === "product" && selectedConversation) {
+      return (
+        <ProductSummaryCard
+          productId={rich.ids[0].value}
+          shopId={selectedConversation.shopId}
+          label={t("ecommerce.customerServiceWorkspace.productCard")}
+        />
       );
     }
 
