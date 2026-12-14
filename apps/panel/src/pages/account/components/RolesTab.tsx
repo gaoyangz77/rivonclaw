@@ -25,7 +25,9 @@ const GROUP_LABEL_KEYS: Record<RoleGroupId, string> = {
 };
 
 /**
- * The Roles tab: what each role can do and how many members hold it. Read-only. Members get only
+ * The Roles tab: what each role can do and how many members hold it. Read-only. Three short notes
+ * come first — the main account can do everything, the AI works within the member's role in chat
+ * and for their channel contacts, BDs are also managed on the Affiliate team page. Members get only
  * built-in roles (founder, 2026-12-13): an owner can no longer create or edit a role. A custom
  * role made before then stays listed last, keeps working for the members who have it, and can be
  * deleted once nobody uses it. A future customization starts from the access layer of ADR-173
@@ -45,17 +47,11 @@ export function RolesTab({
   onShowMembers: (roleId: string) => void;
 }) {
   const { t } = useTranslation();
-  const { ofRole } = useRoleDisplayName(roles);
+  const { ofRole, describeRole } = useRoleDisplayName(roles);
   // Deleting a leftover custom role is still the plan's team-permissions feature (ADR-136 §4).
   const teamPermissions = usePlanFeature(GQL.PlanFeature.TeamPermissions);
   const rolesLocked = teamPermissions.state === "missing";
   const [confirmDeleteRoleId, setConfirmDeleteRoleId] = useState<string | null>(null);
-
-  function roleHint(role: AccountRole): string | null {
-    return role.isSystem
-      ? t(`subAccounts.systemRoleDescriptions.${role.systemKey}`)
-      : t("subAccounts.customRoleRetiredHint");
-  }
 
   const confirmDeleteRole = confirmDeleteRoleId
     ? (roles.find((role) => role.id === confirmDeleteRoleId) ?? null)
@@ -71,57 +67,78 @@ export function RolesTab({
           description={t("subAccounts.rolesDescription")}
         />
         <TkPanelBody>
-          {groups.length === 0 ? (
-            <TkEmptyState title={t("subAccounts.noRoles")} />
-          ) : (
-            <TkFormStack>
-              {groups.map((group) => (
-                <TkFormStack key={group.id} gap="sm">
-                  <TkText as="p" tone="muted" size="supporting" strong>
-                    {t(GROUP_LABEL_KEYS[group.id])}
-                  </TkText>
-                  <TkItemList divided>
-                    {group.roles.map((role) => (
-                      <AccountListRow
-                        key={role.id}
-                        name={ofRole(role)}
-                        hint={roleHint(role)}
-                        chips={
-                          role.scopes.length === 0
-                            ? [{ key: "none", label: t("subAccounts.noScopes") }]
-                            : role.scopes.map((scope) => ({
-                                key: scope,
-                                label: t(`subAccounts.scope.${scope}`),
-                              }))
-                        }
-                        actions={
-                          <>
-                            <TkButton
-                              size="sm"
-                              variant="link"
-                              onClick={() => onShowMembers(role.id)}
-                            >
-                              {t("subAccounts.roleMemberCount", { count: role.memberCount })}
-                            </TkButton>
-                            {!role.isSystem && (
+          <TkFormStack>
+            <TkPanel as="aside" variant="subtle" padding="sm">
+              <TkFormStack gap="sm">
+                <TkText as="p" tone="secondary" size="supporting">
+                  {t("subAccounts.rolesNoteOwner")}
+                </TkText>
+                <TkText as="p" tone="secondary" size="supporting">
+                  {t("subAccounts.rolesNoteAi", {
+                    chat: t("nav.chat"),
+                    channels: t("nav.channels"),
+                  })}
+                </TkText>
+                <TkText as="p" tone="secondary" size="supporting">
+                  {t("subAccounts.rolesNoteBusinessDeveloper", {
+                    section: t("nav.affiliateManagement"),
+                    page: t("nav.affiliateTeam"),
+                  })}
+                </TkText>
+              </TkFormStack>
+            </TkPanel>
+            {groups.length === 0 ? (
+              <TkEmptyState title={t("subAccounts.noRoles")} />
+            ) : (
+              <TkFormStack>
+                {groups.map((group) => (
+                  <TkFormStack key={group.id} gap="sm">
+                    <TkText as="p" tone="muted" size="supporting" strong>
+                      {t(GROUP_LABEL_KEYS[group.id])}
+                    </TkText>
+                    <TkItemList divided>
+                      {group.roles.map((role) => (
+                        <AccountListRow
+                          key={role.id}
+                          name={ofRole(role)}
+                          hint={describeRole(role)}
+                          chips={
+                            role.scopes.length === 0
+                              ? [{ key: "none", label: t("subAccounts.noScopes") }]
+                              : role.scopes.map((scope) => ({
+                                  key: scope,
+                                  label: t(`subAccounts.scope.${scope}`),
+                                }))
+                          }
+                          actions={
+                            <>
                               <TkButton
-                                variant="danger"
                                 size="sm"
-                                onClick={() => setConfirmDeleteRoleId(role.id)}
-                                disabled={role.memberCount > 0 || deletingRole || rolesLocked}
+                                variant="link"
+                                onClick={() => onShowMembers(role.id)}
                               >
-                                {t("common.delete")}
+                                {t("subAccounts.roleMemberCount", { count: role.memberCount })}
                               </TkButton>
-                            )}
-                          </>
-                        }
-                      />
-                    ))}
-                  </TkItemList>
-                </TkFormStack>
-              ))}
-            </TkFormStack>
-          )}
+                              {!role.isSystem && (
+                                <TkButton
+                                  variant="danger"
+                                  size="sm"
+                                  onClick={() => setConfirmDeleteRoleId(role.id)}
+                                  disabled={role.memberCount > 0 || deletingRole || rolesLocked}
+                                >
+                                  {t("common.delete")}
+                                </TkButton>
+                              )}
+                            </>
+                          }
+                        />
+                      ))}
+                    </TkItemList>
+                  </TkFormStack>
+                ))}
+              </TkFormStack>
+            )}
+          </TkFormStack>
         </TkPanelBody>
       </TkPanel>
 

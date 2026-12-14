@@ -78,7 +78,7 @@ export const SubAccountFormModal = observer(function SubAccountFormModal({
 }: SubAccountFormModalProps) {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
-  const { ofRole } = useRoleDisplayName(roles);
+  const { ofRole, describeRole } = useRoleDisplayName(roles);
   // Editing never moves a member to or from the Business Developer role: a BD's login is made from
   // the BD itself, and creating one hands over to the new-BD form.
   const assignableRoles = assignableMemberRoles(roles, editingMember?.roleId);
@@ -203,7 +203,7 @@ export const SubAccountFormModal = observer(function SubAccountFormModal({
                 <TkChoiceSelect
                   width="md"
                   label={t("subAccounts.roleLabel")}
-                  hint={t("subAccounts.roleHint")}
+                  hint={selectedRole ? describeRole(selectedRole) : t("subAccounts.roleHint")}
                   value={roleId}
                   onChange={setRoleId}
                   placeholder={t("subAccounts.rolePlaceholder")}

@@ -75,7 +75,7 @@ export const MembersTab = observer(function MembersTab({
 }) {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
-  const { ofRole, ofMember } = useRoleDisplayName(roles);
+  const { ofRole, ofMember, describeMember } = useRoleDisplayName(roles);
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState<number>(DEFAULT_MEMBER_PAGE_SIZE);
   const filterLabels = filterBarLabels(t);
@@ -203,6 +203,7 @@ export const MembersTab = observer(function MembersTab({
                     key={member.id}
                     member={member}
                     roleLabel={ofMember(member)}
+                    roleHint={describeMember(member)}
                     range={memberShopRange(member, sources)}
                     editTarget={memberEditTarget(member, sources)}
                     actions={actions}

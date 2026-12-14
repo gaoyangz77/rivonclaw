@@ -3,6 +3,7 @@ import {
   TkBadge,
   TkButton,
   TkCluster,
+  TkHoverTip,
   TkInteractiveTableRow,
   TkMenu,
   TkPrivate,
@@ -35,10 +36,14 @@ export interface MemberRowState {
   switchingMemberId: string | null;
 }
 
-/** One member of the members table: who, role, shop range, status, date and the row's actions. */
+/**
+ * One member of the members table: who, role, shop range, status, date and the row's actions.
+ * Hovering or focusing the role shows what it lets the member do.
+ */
 export function MemberRow({
   member,
   roleLabel,
+  roleHint,
   range,
   editTarget,
   actions,
@@ -46,6 +51,8 @@ export function MemberRow({
 }: {
   member: AccountMember;
   roleLabel: string;
+  /** What the role lets this member do, shown on hover over the role. */
+  roleHint: string;
   range: MemberShopRange;
   editTarget: MemberEditTarget;
   actions: MemberRowActions;
@@ -127,7 +134,9 @@ export function MemberRow({
       </td>
       <td className="tk-v1-table-cell-shrink">
         {roleLabel ? (
-          <TkBadge tone={isCreatorMember(member) ? "accent" : "neutral"}>{roleLabel}</TkBadge>
+          <TkHoverTip label={roleHint} tabIndex={roleHint ? 0 : undefined}>
+            <TkBadge tone={isCreatorMember(member) ? "accent" : "neutral"}>{roleLabel}</TkBadge>
+          </TkHoverTip>
         ) : (
           t("subAccounts.noRole")
         )}

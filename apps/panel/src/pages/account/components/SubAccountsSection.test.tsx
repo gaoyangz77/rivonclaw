@@ -393,6 +393,10 @@ describe("SubAccountFormModal", () => {
     });
     fireEvent.change(within(dialog).getByLabelText("Password"), { target: { value: "secret-1" } });
     pickRole("Customer Support");
+    // The chosen role's full description follows the cards.
+    expect(
+      within(dialog).getByText(/^Handles support chats, after-sales and bad reviews/),
+    ).toBeTruthy();
     // The editor offers All stores first; Specific with nothing ticked blocks the save.
     const scope = within(dialog).getByRole("radiogroup", {
       name: i18n.t("ecommerce.affiliateTeam.shopScopeLabel"),
@@ -461,6 +465,15 @@ describe("SubAccountsSection members table", () => {
       within(memberRow(email)).getByText(text).closest(".tk-v1-badge");
     expect(badge("maria@example.com", "Creator Manager")?.className).toContain("accent");
     expect(badge("cs@example.com", "Customer Support")?.className).not.toContain("accent");
+  });
+
+  it("says what a member's role lets them do when the role is focused", async () => {
+    render(<SubAccountsSection />);
+    const badge = within(memberRow("cs@example.com")).getByText("Customer Support");
+    fireEvent.focus(badge.closest(".tk-v1-badge")!.parentElement!);
+    expect((await screen.findByRole("tooltip")).textContent).toContain(
+      "Handles support chats, after-sales and bad reviews",
+    );
   });
 
   it("names the shop range per role", () => {
@@ -752,8 +765,13 @@ describe("SubAccountsSection roles tab", () => {
         ["Stores and support", "Creators", "Retired custom roles"].includes(text ?? ""),
       ),
     ).toEqual(["Stores and support", "Creators", "Retired custom roles"]);
-    expect(panel.textContent).toContain("Manages stores, reads store data, ads and inventory");
-    expect(panel.textContent).toContain("Runs all Creator business");
+    expect(panel.textContent).toContain("The main account can use everything.");
+    expect(panel.textContent).toContain(
+      "The AI works for a team member within their role: when they ask in Chat",
+    );
+    expect(panel.textContent).toContain("Runs stores, products, ads and inventory");
+    expect(panel.textContent).toContain("Runs Creator business across every store");
+    expect(panel.textContent).toContain("No access to Chat.");
     expect(within(panel).queryByRole("button", { name: "Edit" })).toBeNull();
     expect(screen.queryByRole("button", { name: /new role/i })).toBeNull();
     // A leftover custom role says it is retired and offers only Delete, disabled while in use.

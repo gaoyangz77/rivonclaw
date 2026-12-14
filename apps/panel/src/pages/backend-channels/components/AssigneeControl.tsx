@@ -49,6 +49,30 @@ export const AssigneeControl = observer(function AssigneeControl({ peer }: { pee
         ? "backendChannels.assign.confirm.messageAssignWechat"
         : "backendChannels.assign.confirm.messageAssign";
 
+  /**
+   * What the AI may do for this contact: an unassigned one only reads non-personal shop data, an
+   * assigned one gets its person's permissions (`runIdentityOf`, ADR-168 §7). On WeChat the
+   * bot-manager note follows.
+   */
+  function assignmentHint(): string {
+    if (current === UNASSIGNED) return t("backendChannels.assign.unassignedHint");
+    const permissions =
+      current === store.viewer?.userId
+        ? t("backendChannels.assign.assignedToMeHint")
+        : t("backendChannels.assign.assignedHint", {
+            name:
+              options.find((option) => option.id === current)?.label ??
+              peer.assigneeName ??
+              current,
+          });
+    return peer.platform === "WECHAT"
+      ? t("backendChannels.assign.hintWithWechat", {
+          permissions,
+          wechat: t("backendChannels.assign.wechatHint"),
+        })
+      : permissions;
+  }
+
   async function confirm() {
     const target = pending;
     setPending(null);
@@ -66,13 +90,7 @@ export const AssigneeControl = observer(function AssigneeControl({ peer }: { pee
       <TkChoiceSelect
         width="md"
         label={t("backendChannels.assign.label")}
-        hint={
-          current === UNASSIGNED
-            ? t("backendChannels.assign.unassignedHint")
-            : peer.platform === "WECHAT"
-              ? t("backendChannels.assign.wechatHint")
-              : undefined
-        }
+        hint={assignmentHint()}
         value={current}
         disabled={busy}
         searchable

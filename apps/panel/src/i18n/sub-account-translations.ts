@@ -57,7 +57,11 @@ const copy = {
     memberDeleted: "Team member deleted.",
     rolesTitle: "Roles",
     rolesDescription:
-      "Each team member gets one built-in role. The role decides which sections they see and what the AI can do for them.",
+      "Each team member gets one built-in role. It decides which pages they can open, which stores they work on, and what the AI can do for them.",
+    rolesNoteOwner: "The main account can use everything. Only the main account manages team members and payments.",
+    rolesNoteAi:
+      "The AI works for a team member within their role: when they ask in {{chat}}, and when a contact assigned to them in {{channels}} sends a message.",
+    rolesNoteBusinessDeveloper: "Creator Managers can also be managed in {{section}} › {{page}}.",
     customRoleRetiredHint:
       "Custom roles are retired. Team members who have this role keep it, but it can't be given to anyone new. Delete it once nobody uses it.",
     noRoles: "No roles yet.",
@@ -112,18 +116,19 @@ const copy = {
     /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
     systemRoleDescriptions: {
       SHOP_OPERATOR:
-        "Manages stores, reads store data, ads and inventory, and can ask the AI for help in chat. Can be limited to regions and stores.",
+        "Runs stores, products, ads and inventory, and reads store data. In {{chat}}, the AI can change store settings, products and stock, and handle hand-offs, returns and refunds. Can be limited to regions and stores; ads aren't split by store.",
       CUSTOMER_SERVICE:
-        "Handles support chats, after-sales and bad reviews, and can ask the AI to look up orders and shipping in chat. Can be limited to regions and stores.",
+        "Handles support chats, after-sales and bad reviews, and keeps product knowledge up to date. In {{chat}}, the AI can look up orders, shipping, products and stock, answer hand-offs, approve returns and refunds, and change shipping addresses. Can be limited to regions and stores.",
       INVENTORY_SPECIALIST:
-        "Reads inventory and restocking, and edits inventory and shipping details. Can be limited to regions and stores.",
+        "Reads inventory, restocking and store data. In {{chat}}, the AI can look up orders and sales, and change stock, warehouse links and shipping details. Can be limited to regions and stores.",
       BUSINESS_DEVELOPER:
-        "Works the Creators assigned to them: replies to messages, reviews samples and moves collaborations forward.",
+        "Works only the Creators assigned to them: replies to messages, reviews samples and moves collaborations forward. No access to {{chat}}.",
       AFFILIATE_TEAM_LEAD:
-        "Leads a group of Creator Managers and can see and take over their Creators. Their range follows the Creator Managers they lead.",
+        "Leads a group of Creator Managers: sees their Creators and progress, and can take over. Their stores follow the Creator Managers they lead. No access to {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Assigns the Creators of the regions they manage to Creator Managers. Their stores are set when you edit them.",
-      AFFILIATE_SUPERVISOR: "Runs all Creator business: campaigns, team, rules and data.",
+        "Manages the Creators of their regions and stores, and assigns them to Creator Managers. Regions and stores are set when you edit them. No access to {{chat}}.",
+      AFFILIATE_SUPERVISOR:
+        "Runs Creator business across every store: campaigns, team, rules and data. No access to {{chat}}.",
     },
     scope: {
       CHAT: "Chat",
@@ -185,7 +190,12 @@ const copy = {
     memberUpdated: "子账号已更新。",
     memberDeleted: "子账号已删除。",
     rolesTitle: "角色",
-    rolesDescription: "每个成员选一个内置角色。角色决定他能看到哪些板块，以及 AI 能替他做哪些事。",
+    rolesDescription:
+      "每个成员选一个内置角色。角色决定他能打开哪些页面、能处理哪些店铺，以及 AI 能替他做什么。",
+    rolesNoteOwner: "主账号可以用全部功能。管理成员和付费只有主账号能做。",
+    rolesNoteAi:
+      "AI 替成员做事，按这个成员的角色。他自己在「{{chat}}」里提问，和「{{channels}}」里归属给他的联系人发来的消息，都一样。",
+    rolesNoteBusinessDeveloper: "商务开发也可以在「{{section}} › {{page}}」里管理。",
     customRoleRetiredHint:
       "自建角色已停用。已有成员照常使用，但不能再分配给其他成员；没人使用后可以删除。",
     noRoles: "还没有角色。",
@@ -237,14 +247,20 @@ const copy = {
     },
     /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
     systemRoleDescriptions: {
-      SHOP_OPERATOR: "管理店铺、看店铺数据、广告和库存，也能在对话里让 AI 帮忙。可限定站点和店铺。",
+      SHOP_OPERATOR:
+        "管店铺、商品、广告和库存，看店铺数据。在「{{chat}}」里，AI 能改店铺设置、商品和库存，处理转人工和退货退款。可限定站点和店铺，广告不分店铺。",
       CUSTOMER_SERVICE:
-        "处理客服会话、售后和差评，也能在对话里让 AI 查订单、物流。可限定站点和店铺。",
-      INVENTORY_SPECIALIST: "看库存和备货，改库存和发货信息。可限定站点和店铺。",
-      BUSINESS_DEVELOPER: "跟进分给自己的达人：回消息、审样品、推进合作。",
-      AFFILIATE_TEAM_LEAD: "带一组商务开发，能看和接手他们的达人。范围跟随所管的商务开发。",
-      AFFILIATE_REGION_ADMIN: "把所管站点的达人分给商务开发。店铺范围在编辑里设置。",
-      AFFILIATE_SUPERVISOR: "管理全部达人业务：定邀计划、团队、规则和数据。",
+        "处理客服会话、售后和差评，维护商品资料。在「{{chat}}」里，AI 能查订单、物流、商品和库存，回复转人工，审批退货退款，改收货地址。可限定站点和店铺。",
+      INVENTORY_SPECIALIST:
+        "看库存、备货和店铺数据。在「{{chat}}」里，AI 能查订单和销量，改库存、仓库对应和发货信息。可限定站点和店铺。",
+      BUSINESS_DEVELOPER:
+        "只跟进分给自己的达人：回消息、审样品、推进合作。用不了「{{chat}}」。",
+      AFFILIATE_TEAM_LEAD:
+        "带一组商务开发：看他们的达人和进度，必要时接手。店铺范围跟随所管的商务开发。用不了「{{chat}}」。",
+      AFFILIATE_REGION_ADMIN:
+        "管理所负责站点和店铺的达人，把达人分给商务开发。站点和店铺在编辑里设置。用不了「{{chat}}」。",
+      AFFILIATE_SUPERVISOR:
+        "管理全部店铺的达人业务：定邀计划、团队、规则和数据。用不了「{{chat}}」。",
     },
     scope: {
       CHAT: "对话",
@@ -310,7 +326,11 @@ const copy = {
     memberDeleted: "Unterkonto gelöscht.",
     rolesTitle: "Rollen",
     rolesDescription:
-      "Jedes Teammitglied erhält eine vorgegebene Rolle. Sie bestimmt, welche Bereiche es sieht und was die KI für es tun kann.",
+      "Jedes Teammitglied erhält eine vorgegebene Rolle. Sie bestimmt, welche Seiten es öffnen kann, für welche Shops es arbeitet und was die KI für es tun kann.",
+    rolesNoteOwner: "Das Hauptkonto kann alles nutzen. Teammitglieder und Zahlungen verwaltet nur das Hauptkonto.",
+    rolesNoteAi:
+      "Die KI arbeitet für ein Teammitglied im Rahmen seiner Rolle: wenn es in {{chat}} fragt und wenn ein ihm in {{channels}} zugewiesener Kontakt schreibt.",
+    rolesNoteBusinessDeveloper: "Business Developer lassen sich auch unter {{section}} › {{page}} verwalten.",
     customRoleRetiredHint:
       "Eigene Rollen werden nicht mehr angeboten. Mitglieder mit dieser Rolle behalten sie, aber sie kann niemandem neu zugewiesen werden. Lösche sie, sobald niemand sie nutzt.",
     noRoles: "Noch keine Rollen.",
@@ -364,19 +384,19 @@ const copy = {
     /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
     systemRoleDescriptions: {
       SHOP_OPERATOR:
-        "Verwaltet Shops, sieht Shop-Daten, Werbung und Bestand und kann im Chat die KI um Hilfe bitten. Kann auf Regionen und Shops begrenzt werden.",
+        "Betreut Shops, Produkte, Werbung und Bestand und sieht die Shop-Daten. In {{chat}} kann die KI Shop-Einstellungen, Produkte und Bestand ändern sowie Übergaben, Retouren und Erstattungen bearbeiten. Lässt sich auf Regionen und Shops beschränken; Werbung ist nicht nach Shops getrennt.",
       CUSTOMER_SERVICE:
-        "Bearbeitet Kundenchats, Retouren und schlechte Bewertungen und lässt im Chat von der KI Bestellungen und Lieferungen nachschlagen. Kann auf Regionen und Shops begrenzt werden.",
+        "Bearbeitet Kundenchats, Retouren und schlechte Bewertungen und pflegt das Produktwissen. In {{chat}} kann die KI Bestellungen, Versand, Produkte und Bestand nachsehen, Übergaben beantworten, Retouren und Erstattungen genehmigen und Lieferadressen ändern. Lässt sich auf Regionen und Shops beschränken.",
       INVENTORY_SPECIALIST:
-        "Sieht Bestand und Nachschub und ändert Bestands- und Versanddaten. Kann auf Regionen und Shops begrenzt werden.",
+        "Sieht Bestand, Nachschub und Shop-Daten. In {{chat}} kann die KI Bestellungen und Verkäufe nachsehen und Bestand, Lagerzuordnungen und Versanddaten ändern. Lässt sich auf Regionen und Shops beschränken.",
       BUSINESS_DEVELOPER:
-        "Betreut die zugewiesenen Creator: beantwortet Nachrichten, prüft Muster und treibt Kooperationen voran.",
+        "Betreut nur die ihm zugewiesenen Creator: beantwortet Nachrichten, prüft Muster und treibt Kooperationen voran. Kein Zugriff auf {{chat}}.",
       AFFILIATE_TEAM_LEAD:
-        "Führt eine Gruppe von Business Developern und sieht und übernimmt deren Creator. Der Bereich folgt den geführten Business Developern.",
+        "Führt eine Gruppe von Business Developern: sieht deren Creator und Fortschritt und kann übernehmen. Die Shops folgen den geführten Business Developern. Kein Zugriff auf {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Weist die Creator ihrer Regionen Business Developern zu. Die Shops legen Sie beim Bearbeiten fest.",
+        "Verwaltet die Creator seiner Regionen und Shops und weist sie Business Developern zu. Regionen und Shops legen Sie beim Bearbeiten fest. Kein Zugriff auf {{chat}}.",
       AFFILIATE_SUPERVISOR:
-        "Verantwortet das gesamte Creator-Geschäft: Einladungskampagnen, Team, Regeln und Daten.",
+        "Leitet das Creator-Geschäft aller Shops: Kampagnen, Team, Regeln und Daten. Kein Zugriff auf {{chat}}.",
     },
     scope: {
       CHAT: "Chat",
@@ -444,7 +464,11 @@ const copy = {
     memberDeleted: "Subcuenta eliminada.",
     rolesTitle: "Roles",
     rolesDescription:
-      "Cada miembro del equipo recibe un rol predefinido. El rol decide qué secciones ve y qué puede hacer la IA por él.",
+      "Cada miembro del equipo recibe un rol predefinido. El rol decide qué páginas puede abrir, con qué tiendas trabaja y qué puede hacer la IA por él.",
+    rolesNoteOwner: "La cuenta principal puede usarlo todo. Solo la cuenta principal gestiona los miembros del equipo y los pagos.",
+    rolesNoteAi:
+      "La IA trabaja para un miembro dentro de su rol: cuando pregunta en {{chat}} y cuando le escribe un contacto que tiene asignado en {{channels}}.",
+    rolesNoteBusinessDeveloper: "Los business developers también se gestionan en {{section}} › {{page}}.",
     customRoleRetiredHint:
       "Los roles personalizados ya no están disponibles. Los miembros que tienen este rol lo conservan, pero no se puede asignar a nadie más. Elimínalo cuando nadie lo use.",
     noRoles: "Aún no hay roles.",
@@ -498,19 +522,19 @@ const copy = {
     /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
     systemRoleDescriptions: {
       SHOP_OPERATOR:
-        "Gestiona tiendas, consulta datos, anuncios e inventario, y puede pedir ayuda a la IA en el chat. Se puede limitar a regiones y tiendas.",
+        "Gestiona tiendas, productos, anuncios e inventario, y ve los datos de la tienda. En {{chat}}, la IA puede cambiar ajustes de tienda, productos y stock, y atender traspasos, devoluciones y reembolsos. Se puede limitar a regiones y tiendas; los anuncios no se separan por tienda.",
       CUSTOMER_SERVICE:
-        "Atiende chats de clientes, posventa y reseñas negativas, y puede pedir a la IA que consulte pedidos y envíos en el chat. Se puede limitar a regiones y tiendas.",
+        "Atiende chats, posventa y reseñas negativas, y mantiene la información de producto. En {{chat}}, la IA puede consultar pedidos, envíos, productos y stock, responder traspasos, aprobar devoluciones y reembolsos y cambiar direcciones de envío. Se puede limitar a regiones y tiendas.",
       INVENTORY_SPECIALIST:
-        "Consulta inventario y reposición, y edita inventario y datos de envío. Se puede limitar a regiones y tiendas.",
+        "Ve inventario, reposición y datos de la tienda. En {{chat}}, la IA puede consultar pedidos y ventas, y cambiar stock, vínculos de almacén y datos de envío. Se puede limitar a regiones y tiendas.",
       BUSINESS_DEVELOPER:
-        "Atiende a los creadores que se le asignan: responde mensajes, revisa muestras y hace avanzar las colaboraciones.",
+        "Atiende solo a los creadores que se le asignan: responde mensajes, revisa muestras e impulsa colaboraciones. Sin acceso a {{chat}}.",
       AFFILIATE_TEAM_LEAD:
-        "Dirige un grupo de business developers y puede ver y asumir sus creadores. Su alcance sigue al de sus business developers.",
+        "Dirige un grupo de business developers: ve sus creadores y su avance, y puede tomar el relevo. Sus tiendas siguen a los business developers que dirige. Sin acceso a {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Asigna a los business developers los creadores de las regiones que gestiona. Sus tiendas se definen al editarlo.",
+        "Gestiona los creadores de sus regiones y tiendas y los asigna a business developers. Las regiones y tiendas se fijan al editarlo. Sin acceso a {{chat}}.",
       AFFILIATE_SUPERVISOR:
-        "Gestiona todo el negocio de creadores: campañas, equipo, reglas y datos.",
+        "Dirige el negocio de creadores de todas las tiendas: campañas, equipo, reglas y datos. Sin acceso a {{chat}}.",
     },
     scope: {
       CHAT: "Chat",
@@ -578,7 +602,11 @@ const copy = {
     memberDeleted: "Sous-compte supprimé.",
     rolesTitle: "Rôles",
     rolesDescription:
-      "Chaque membre de l'équipe reçoit un rôle prédéfini. Le rôle décide des sections qu'il voit et de ce que l'IA peut faire pour lui.",
+      "Chaque membre de l'équipe reçoit un rôle prédéfini. Le rôle décide des pages qu'il peut ouvrir, des boutiques sur lesquelles il travaille et de ce que l'IA peut faire pour lui.",
+    rolesNoteOwner: "Le compte principal peut tout utiliser. Seul le compte principal gère les membres de l'équipe et les paiements.",
+    rolesNoteAi:
+      "L'IA travaille pour un membre dans les limites de son rôle : quand il pose une question dans {{chat}}, et quand un contact qui lui est attribué dans {{channels}} écrit.",
+    rolesNoteBusinessDeveloper: "Les business developers se gèrent aussi dans {{section}} › {{page}}.",
     customRoleRetiredHint:
       "Les rôles personnalisés ne sont plus proposés. Les membres qui ont ce rôle le gardent, mais il ne peut plus être attribué à personne d'autre. Supprimez-le quand plus personne ne l'utilise.",
     noRoles: "Aucun rôle pour l’instant.",
@@ -632,19 +660,19 @@ const copy = {
     /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
     systemRoleDescriptions: {
       SHOP_OPERATOR:
-        "Gère les boutiques, consulte les données, la publicité et le stock, et peut demander de l’aide à l’IA dans le chat. Peut être limité à des régions et des boutiques.",
+        "Gère boutiques, produits, publicités et stock, et consulte les données de la boutique. Dans {{chat}}, l'IA peut modifier les réglages de boutique, les produits et le stock, et traiter les transferts, retours et remboursements. Peut être limité à des régions et boutiques ; la publicité n'est pas répartie par boutique.",
       CUSTOMER_SERVICE:
-        "Traite les chats clients, le SAV et les avis négatifs, et peut demander à l’IA de chercher commandes et livraisons dans le chat. Peut être limité à des régions et des boutiques.",
+        "Traite les conversations clients, l'après-vente et les avis négatifs, et tient à jour les fiches produit. Dans {{chat}}, l'IA peut consulter commandes, livraisons, produits et stock, répondre aux transferts, approuver retours et remboursements et modifier les adresses de livraison. Peut être limité à des régions et boutiques.",
       INVENTORY_SPECIALIST:
-        "Consulte le stock et le réapprovisionnement, et modifie le stock et les infos d’expédition. Peut être limité à des régions et des boutiques.",
+        "Consulte le stock, le réassort et les données de la boutique. Dans {{chat}}, l'IA peut consulter commandes et ventes, et modifier le stock, les liaisons d'entrepôt et les informations d'expédition. Peut être limité à des régions et boutiques.",
       BUSINESS_DEVELOPER:
-        "Suit les créateurs qui lui sont attribués : répond aux messages, examine les échantillons et fait avancer les collaborations.",
+        "Suit uniquement les créateurs qui lui sont attribués : répond aux messages, examine les échantillons et fait avancer les collaborations. Pas d'accès à {{chat}}.",
       AFFILIATE_TEAM_LEAD:
-        "Dirige un groupe de business developers et peut voir et reprendre leurs créateurs. Son périmètre suit celui de ses business developers.",
+        "Encadre un groupe de business developers : voit leurs créateurs et leur avancement, et peut prendre le relais. Ses boutiques suivent les business developers qu'il encadre. Pas d'accès à {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Attribue aux business developers les créateurs des régions qu’il gère. Ses boutiques se définissent en le modifiant.",
+        "Gère les créateurs de ses régions et boutiques et les attribue aux business developers. Les régions et boutiques se règlent en le modifiant. Pas d'accès à {{chat}}.",
       AFFILIATE_SUPERVISOR:
-        "Pilote toute l’activité créateurs : campagnes, équipe, règles et données.",
+        "Pilote l'activité créateurs de toutes les boutiques : campagnes, équipe, règles et données. Pas d'accès à {{chat}}.",
     },
     scope: {
       CHAT: "Chat",
@@ -710,7 +738,11 @@ const copy = {
     memberDeleted: "Subakun dihapus.",
     rolesTitle: "Peran",
     rolesDescription:
-      "Setiap anggota tim mendapat satu peran bawaan. Peran menentukan bagian yang ia lihat dan apa yang bisa dilakukan AI untuknya.",
+      "Setiap anggota tim mendapat satu peran bawaan. Peran menentukan halaman yang bisa ia buka, toko yang ia tangani, dan apa yang bisa dilakukan AI untuknya.",
+    rolesNoteOwner: "Akun utama bisa memakai semuanya. Hanya akun utama yang mengelola anggota tim dan pembayaran.",
+    rolesNoteAi:
+      "AI bekerja untuk anggota sesuai perannya: saat ia bertanya di {{chat}}, dan saat kontak yang ditugaskan kepadanya di {{channels}} mengirim pesan.",
+    rolesNoteBusinessDeveloper: "Business developer juga bisa dikelola di {{section}} › {{page}}.",
     customRoleRetiredHint:
       "Peran kustom sudah dihentikan. Anggota yang memiliki peran ini tetap memakainya, tetapi peran ini tidak bisa diberikan ke orang lain. Hapus jika sudah tidak dipakai.",
     noRoles: "Belum ada peran.",
@@ -764,18 +796,19 @@ const copy = {
     /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
     systemRoleDescriptions: {
       SHOP_OPERATOR:
-        "Mengelola toko, melihat data toko, iklan, dan inventaris, serta bisa meminta bantuan AI di chat. Bisa dibatasi ke wilayah dan toko tertentu.",
+        "Mengelola toko, produk, iklan, dan inventaris, serta melihat data toko. Di {{chat}}, AI bisa mengubah pengaturan toko, produk, dan stok, serta menangani pengalihan, retur, dan pengembalian dana. Bisa dibatasi ke wilayah dan toko; iklan tidak dibagi per toko.",
       CUSTOMER_SERVICE:
-        "Menangani chat pelanggan, purna jual, dan ulasan buruk, serta bisa meminta AI mencari pesanan dan pengiriman di chat. Bisa dibatasi ke wilayah dan toko tertentu.",
+        "Menangani obrolan pelanggan, purnajual, dan ulasan buruk, serta memperbarui info produk. Di {{chat}}, AI bisa melihat pesanan, pengiriman, produk, dan stok, menjawab pengalihan, menyetujui retur dan pengembalian dana, serta mengubah alamat pengiriman. Bisa dibatasi ke wilayah dan toko.",
       INVENTORY_SPECIALIST:
-        "Melihat inventaris dan restok, serta mengubah inventaris dan info pengiriman. Bisa dibatasi ke wilayah dan toko tertentu.",
+        "Melihat inventaris, pengisian stok, dan data toko. Di {{chat}}, AI bisa melihat pesanan dan penjualan, serta mengubah stok, tautan gudang, dan data pengiriman. Bisa dibatasi ke wilayah dan toko.",
       BUSINESS_DEVELOPER:
-        "Menangani kreator yang ditugaskan: membalas pesan, meninjau sampel, dan menggerakkan kolaborasi.",
+        "Hanya menangani kreator yang ditugaskan kepadanya: membalas pesan, meninjau sampel, dan memajukan kerja sama. Tidak bisa membuka {{chat}}.",
       AFFILIATE_TEAM_LEAD:
-        "Memimpin sekelompok business developer dan bisa melihat serta mengambil alih kreator mereka. Cakupannya mengikuti business developer yang dipimpin.",
+        "Memimpin sekelompok business developer: melihat kreator dan progres mereka, dan bisa mengambil alih. Tokonya mengikuti business developer yang dipimpin. Tidak bisa membuka {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Membagi kreator di wilayah yang dikelola ke business developer. Toko diatur saat mengedit.",
-      AFFILIATE_SUPERVISOR: "Mengelola seluruh bisnis kreator: kampanye, tim, aturan, dan data.",
+        "Mengelola kreator di wilayah dan tokonya, lalu menugaskannya ke business developer. Wilayah dan toko diatur saat Anda mengeditnya. Tidak bisa membuka {{chat}}.",
+      AFFILIATE_SUPERVISOR:
+        "Mengelola bisnis kreator di semua toko: kampanye, tim, aturan, dan data. Tidak bisa membuka {{chat}}.",
     },
     scope: {
       CHAT: "Obrolan",
@@ -842,7 +875,11 @@ const copy = {
     memberDeleted: "Sottoaccount eliminato.",
     rolesTitle: "Ruoli",
     rolesDescription:
-      "Ogni membro del team riceve un ruolo predefinito. Il ruolo decide quali sezioni vede e cosa l'IA può fare per lui.",
+      "Ogni membro del team riceve un ruolo predefinito. Il ruolo decide quali pagine può aprire, su quali negozi lavora e cosa l'IA può fare per lui.",
+    rolesNoteOwner: "L'account principale può usare tutto. Solo l'account principale gestisce i membri del team e i pagamenti.",
+    rolesNoteAi:
+      "L'IA lavora per un membro entro il suo ruolo: quando chiede in {{chat}} e quando scrive un contatto assegnato a lui in {{channels}}.",
+    rolesNoteBusinessDeveloper: "I business developer si gestiscono anche in {{section}} › {{page}}.",
     customRoleRetiredHint:
       "I ruoli personalizzati non sono più disponibili. I membri che hanno questo ruolo lo mantengono, ma non può essere assegnato ad altri. Eliminalo quando nessuno lo usa.",
     noRoles: "Ancora nessun ruolo.",
@@ -896,19 +933,19 @@ const copy = {
     /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
     systemRoleDescriptions: {
       SHOP_OPERATOR:
-        "Gestisce i negozi, vede dati, pubblicità e inventario e può chiedere aiuto all’IA nella chat. Può essere limitato a aree e negozi.",
+        "Gestisce negozi, prodotti, pubblicità e inventario, e vede i dati del negozio. In {{chat}}, l'IA può modificare impostazioni del negozio, prodotti e stock, e gestire passaggi, resi e rimborsi. Si può limitare ad aree e negozi; la pubblicità non è divisa per negozio.",
       CUSTOMER_SERVICE:
-        "Gestisce chat clienti, assistenza post-vendita e recensioni negative e può far cercare all’IA ordini e spedizioni nella chat. Può essere limitato a aree e negozi.",
+        "Gestisce chat dei clienti, post-vendita e recensioni negative, e aggiorna le schede prodotto. In {{chat}}, l'IA può consultare ordini, spedizioni, prodotti e stock, rispondere ai passaggi, approvare resi e rimborsi e modificare gli indirizzi di spedizione. Si può limitare ad aree e negozi.",
       INVENTORY_SPECIALIST:
-        "Vede inventario e rifornimenti e modifica inventario e dati di spedizione. Può essere limitato a aree e negozi.",
+        "Vede inventario, riassortimento e dati del negozio. In {{chat}}, l'IA può consultare ordini e vendite, e modificare stock, collegamenti di magazzino e dati di spedizione. Si può limitare ad aree e negozi.",
       BUSINESS_DEVELOPER:
-        "Segue i creator che gli vengono assegnati: risponde ai messaggi, esamina i campioni e fa avanzare le collaborazioni.",
+        "Segue solo i creator assegnati a lui: risponde ai messaggi, valuta i campioni e porta avanti le collaborazioni. Nessun accesso a {{chat}}.",
       AFFILIATE_TEAM_LEAD:
-        "Guida un gruppo di business developer e può vedere e rilevare i loro creator. L’ambito segue i business developer che guida.",
+        "Guida un gruppo di business developer: vede i loro creator e i progressi, e può subentrare. I suoi negozi seguono i business developer che guida. Nessun accesso a {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Assegna ai business developer i creator delle aree che gestisce. I suoi negozi si impostano modificandolo.",
+        "Gestisce i creator delle sue aree e dei suoi negozi e li assegna ai business developer. Aree e negozi si impostano modificandolo. Nessun accesso a {{chat}}.",
       AFFILIATE_SUPERVISOR:
-        "Gestisce tutta l’attività con i creator: campagne, team, regole e dati.",
+        "Guida l'attività creator di tutti i negozi: campagne, team, regole e dati. Nessun accesso a {{chat}}.",
     },
     scope: {
       CHAT: "Chat",
@@ -971,7 +1008,11 @@ const copy = {
     memberDeleted: "ลบบัญชีย่อยแล้ว",
     rolesTitle: "บทบาท",
     rolesDescription:
-      "สมาชิกแต่ละคนได้รับบทบาทในตัวหนึ่งบทบาท บทบาทเป็นตัวกำหนดว่าเขาจะเห็นส่วนใดและ AI ทำอะไรให้เขาได้บ้าง",
+      "สมาชิกแต่ละคนได้รับบทบาทในตัวหนึ่งบทบาท บทบาทเป็นตัวกำหนดว่าเขาเปิดหน้าใดได้ ดูแลร้านค้าใด และ AI ทำอะไรให้เขาได้บ้าง",
+    rolesNoteOwner: "บัญชีหลักใช้ได้ทุกฟังก์ชัน การจัดการสมาชิกและการชำระเงินทำได้เฉพาะบัญชีหลัก",
+    rolesNoteAi:
+      "AI ทำงานให้สมาชิกตามบทบาทของเขา ทั้งตอนที่เขาถามใน {{chat}} และตอนที่ผู้ติดต่อที่มอบหมายให้เขาใน {{channels}} ส่งข้อความมา",
+    rolesNoteBusinessDeveloper: "Business developer จัดการได้ที่ {{section}} › {{page}} ด้วย",
     customRoleRetiredHint:
       "บทบาทที่สร้างเองถูกยกเลิกแล้ว สมาชิกที่มีบทบาทนี้ยังใช้ได้ตามเดิม แต่จะมอบให้คนอื่นเพิ่มไม่ได้ ลบได้เมื่อไม่มีใครใช้แล้ว",
     noRoles: "ยังไม่มีบทบาท",
@@ -1025,16 +1066,19 @@ const copy = {
     /** What each role can do, on the Roles tab, keyed by `AccountSystemRoleKey`. */
     systemRoleDescriptions: {
       SHOP_OPERATOR:
-        "จัดการร้านค้า ดูข้อมูลร้าน โฆษณา และสินค้าคงคลัง และขอให้ AI ช่วยในแชตได้ จำกัดได้ตามภูมิภาคและร้านค้า",
+        "ดูแลร้านค้า สินค้า โฆษณา และสินค้าคงคลัง และดูข้อมูลร้านค้า ใน {{chat}} AI เปลี่ยนการตั้งค่าร้านค้า สินค้า และสต็อกได้ และจัดการการส่งต่อให้คน การคืนสินค้า และการคืนเงินได้ จำกัดเฉพาะภูมิภาคและร้านค้าได้ โฆษณาไม่แยกตามร้านค้า",
       CUSTOMER_SERVICE:
-        "จัดการแชตลูกค้า งานหลังการขาย และรีวิวแย่ และให้ AI ค้นหาคำสั่งซื้อและการจัดส่งในแชตได้ จำกัดได้ตามภูมิภาคและร้านค้า",
+        "ดูแลแชตลูกค้า บริการหลังการขาย และรีวิวแย่ และอัปเดตข้อมูลสินค้า ใน {{chat}} AI ดูคำสั่งซื้อ การจัดส่ง สินค้า และสต็อกได้ ตอบการส่งต่อให้คน อนุมัติการคืนสินค้าและคืนเงิน และแก้ที่อยู่จัดส่งได้ จำกัดเฉพาะภูมิภาคและร้านค้าได้",
       INVENTORY_SPECIALIST:
-        "ดูสินค้าคงคลังและการเติมสต็อก และแก้ไขสินค้าคงคลังและข้อมูลจัดส่ง จำกัดได้ตามภูมิภาคและร้านค้า",
-      BUSINESS_DEVELOPER: "ดูแลครีเอเตอร์ที่ได้รับมอบหมาย: ตอบข้อความ ตรวจตัวอย่าง และผลักดันการร่วมงาน",
+        "ดูสินค้าคงคลัง การเติมสต็อก และข้อมูลร้านค้า ใน {{chat}} AI ดูคำสั่งซื้อและยอดขายได้ และเปลี่ยนสต็อก การจับคู่คลัง และข้อมูลการจัดส่งได้ จำกัดเฉพาะภูมิภาคและร้านค้าได้",
+      BUSINESS_DEVELOPER:
+        "ดูแลเฉพาะครีเอเตอร์ที่มอบหมายให้ตัวเอง: ตอบข้อความ ตรวจคำขอตัวอย่าง และผลักดันความร่วมมือ ใช้ {{chat}} ไม่ได้",
       AFFILIATE_TEAM_LEAD:
-        "นำกลุ่ม Business developer และดูหรือรับช่วงครีเอเตอร์ของพวกเขาได้ ขอบเขตตามทีมที่ดูแล",
-      AFFILIATE_REGION_ADMIN: "แบ่งครีเอเตอร์ในภูมิภาคที่ดูแลให้ Business developer ตั้งค่าร้านค้าได้ตอนแก้ไข",
-      AFFILIATE_SUPERVISOR: "ดูแลธุรกิจครีเอเตอร์ทั้งหมด: แคมเปญ ทีม กฎ และข้อมูล",
+        "ดูแลกลุ่ม Business developer: ดูครีเอเตอร์และความคืบหน้าของพวกเขา และรับช่วงต่อได้ ร้านค้าเป็นไปตาม Business developer ที่ดูแล ใช้ {{chat}} ไม่ได้",
+      AFFILIATE_REGION_ADMIN:
+        "ดูแลครีเอเตอร์ในภูมิภาคและร้านค้าที่รับผิดชอบ และมอบหมายให้ Business developer ภูมิภาคและร้านค้าตั้งค่าได้ตอนแก้ไข ใช้ {{chat}} ไม่ได้",
+      AFFILIATE_SUPERVISOR:
+        "ดูแลธุรกิจครีเอเตอร์ของทุกร้านค้า: แคมเปญ ทีม กฎ และข้อมูล ใช้ {{chat}} ไม่ได้",
     },
     scope: {
       CHAT: "แชท",

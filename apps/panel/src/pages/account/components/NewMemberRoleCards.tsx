@@ -12,7 +12,9 @@ const GROUP_LABEL_KEYS: Record<RoleGroupId, string> = {
 
 /**
  * The first step of a new member: the role, as cards in two groups (stores and support, Creators),
- * each with a line on what it does. Only built-in roles the account has are offered.
+ * each with a line on what it does; the chosen role's full description follows the cards, so the
+ * owner reads what the member will be able to do before saving. Only built-in roles the account
+ * has are offered.
  * `value` is a role id; "" means none chosen yet. The BD role is offered only when the caller can
  * start the new-BD form (`canChooseBusinessDeveloper`); selecting it only selects it — the dialog
  * then offers "next" to that form, so moving through the cards with the arrow keys never leaves.
@@ -29,7 +31,8 @@ export function NewMemberRoleCards({
   canChooseBusinessDeveloper: boolean;
 }) {
   const { t } = useTranslation();
-  const { ofRole } = useRoleDisplayName(roles);
+  const { ofRole, describeRole } = useRoleDisplayName(roles);
+  const selected = roles.find((role) => role.id === value) ?? null;
   const groups = groupRoles(roles.filter((role) => role.isSystem)).map((group) => ({
     ...group,
     roles: group.roles.filter(
@@ -61,6 +64,11 @@ export function NewMemberRoleCards({
             />
           </TkFormStack>
         ))}
+      {selected && (
+        <TkText as="p" tone="secondary" size="supporting" aria-live="polite">
+          {describeRole(selected)}
+        </TkText>
+      )}
     </TkFormStack>
   );
 }

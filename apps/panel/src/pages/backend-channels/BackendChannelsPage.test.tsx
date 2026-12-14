@@ -759,12 +759,15 @@ describe("BackendChannelsPage", () => {
       const { api, store, unmount } = await mountPage();
       const trigger = assigneeTrigger("p2");
       expect(trigger.textContent).toBe("Unassigned");
+      // An unassigned contact's hint says what the AI cannot do for it.
+      expect(screen.getAllByText(/can only read stores, products, stock and store data/).length).toBeGreaterThan(0);
       await user.click(trigger);
       expect(screen.getByRole("option", { name: "Main account (you)" })).toBeTruthy();
       expect(screen.getByRole("option", { name: "kai@example.com" })).toBeTruthy();
       await user.click(screen.getByRole("option", { name: "Lin" }));
       expect(api.assignPeer).not.toHaveBeenCalled();
       expect(screen.getByText(/A new chat will start for this contact/)).toBeTruthy();
+      expect(screen.getByText(/From the next message, the AI replies with Lin's permissions/)).toBeTruthy();
       await user.click(screen.getByRole("button", { name: "Assign" }));
       expect(api.assignPeer).toHaveBeenCalledWith("p2", "sub-1");
       await waitFor(() => expect(store.groups[0].accounts[0].peers.find((p) => p.id === "p2")?.assigneeName).toBe("Lin"));
@@ -788,8 +791,10 @@ describe("BackendChannelsPage", () => {
           accountId === "f1" ? [peer("p2", "f1", { status: "APPROVED", assignedUserId: "sub-1", assigneeName: "Lin", assignedExplicitly: true })] : [],
         ),
       });
+      // An assigned contact's hint names whose permissions the AI uses.
+      expect(screen.getByText("The AI answers this contact with Lin's permissions.")).toBeTruthy();
       await choose(user, assigneeTrigger("p2"), "Unassigned");
-      expect(screen.getByText(/answered as an unassigned contact/)).toBeTruthy();
+      expect(screen.getByText(/will be unassigned\. The AI still replies, but can only read/)).toBeTruthy();
       await user.click(screen.getByRole("button", { name: "Assign" }));
       expect(api.assignPeer).toHaveBeenCalledWith("p2", null);
       unmount();
