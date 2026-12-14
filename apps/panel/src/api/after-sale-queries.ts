@@ -145,13 +145,14 @@ export const READ_AFTER_SALE_ORDER_QUERY = gql`
         salePrice
         currency
         displayStatus
+        packageId
         trackingNumber
       }
     }
   }
 `;
 
-/** Carrier events of the order, read live once the order has a tracking number. */
+/** Carrier events of the order, read live once the order has a tracking number or a package. */
 export const READ_AFTER_SALE_ORDER_TRACKING_QUERY = gql`
   query ReadAfterSaleOrderTracking($shopId: String!, $orderId: String!) {
     tracking: ecommerceGetFulfillmentTracking(shopId: $shopId, orderId: $orderId) {
@@ -161,6 +162,18 @@ export const READ_AFTER_SALE_ORDER_TRACKING_QUERY = gql`
         description
         updateTimeMillis
       }
+    }
+  }
+`;
+
+/** A package of the order: TikTok often keeps the tracking number only here (ADR-099 Decision 10). */
+export const READ_AFTER_SALE_PACKAGE_QUERY = gql`
+  query ReadAfterSalePackage($shopId: String!, $packageId: String!) {
+    package: ecommerceGetPackageDetail(shopId: $shopId, packageId: $packageId) {
+      packageId
+      trackingNumber
+      lastMileTrackingNumber
+      shippingProviderName
     }
   }
 `;

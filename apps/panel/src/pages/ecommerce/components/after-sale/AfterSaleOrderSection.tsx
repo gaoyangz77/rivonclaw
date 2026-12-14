@@ -129,8 +129,9 @@ export const AfterSaleOrderSection = observer(function AfterSaleOrderSection() {
     );
   }
 
-  const trackingNumber = detail.tracking?.trackingNumber ?? orderTrackingNumbers(order)[0] ?? null;
-  const carrier = detail.tracking?.shippingProvider ?? order.shippingProvider ?? null;
+  const trackingNumber =
+    detail.tracking?.trackingNumber?.trim() || orderTrackingNumbers(order)[0] || null;
+  const carrier = detail.tracking?.shippingProvider || order.shippingProvider || null;
   const recipient = order.recipientAddress;
   const items = order.lineItems ?? [];
 

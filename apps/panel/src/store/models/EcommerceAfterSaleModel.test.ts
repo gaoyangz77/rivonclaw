@@ -5,6 +5,7 @@ import {
   APPROVE_AFTER_SALE_RETURN_MUTATION,
   READ_AFTER_SALE_ORDER_QUERY,
   READ_AFTER_SALE_ORDER_TRACKING_QUERY,
+  READ_AFTER_SALE_PACKAGE_QUERY,
   READ_AFTER_SALE_REJECT_REASONS_QUERY,
   READ_AFTER_SALE_REQUEST_QUERY,
   READ_AFTER_SALE_REQUESTS_QUERY,
@@ -193,7 +194,9 @@ describe("EcommerceAfterSaleModel list", () => {
 
   it("does not search more order numbers than the backend takes", () => {
     const { store } = setup({});
-    store.setOrderSearchDraft(Array.from({ length: 51 }, (_, index) => `57600000000000${index}`).join(","));
+    store.setOrderSearchDraft(
+      Array.from({ length: 51 }, (_, index) => `57600000000000${index}`).join(","),
+    );
     expect(store.orderSearchTooMany).toBe(true);
     store.applyOrderSearch();
     expect(store.queryInput.orderIds).toBeUndefined();
@@ -341,7 +344,7 @@ describe("EcommerceAfterSaleModel detail", () => {
     );
   });
 
-  it("reads no records for a cancellation, and no tracking for an order without a tracking number", async () => {
+  it("reads no records for a cancellation, and no tracking for an order with no tracking number or package", async () => {
     const { store, query } = detailSetup({ ...order, trackingNumber: null });
     await store.fetchRequests();
     await store.openDetail("shop-1:CANCELLATION:c1");
@@ -352,6 +355,64 @@ describe("EcommerceAfterSaleModel detail", () => {
     expect(store.detail.orderStatus).toBe("loaded");
     expect(store.detail.trackingStatus).toBe("idle");
     expect(store.selectedRequest?.requestId).toBe("c1");
+  });
+
+  it("reads the carrier events of an order whose tracking number is only on its package", async () => {
+    const shipped = {
+      ...order,
+      status: "IN_TRANSIT",
+      trackingNumber: "",
+      shippingProvider: "Ctt Expresso",
+      lineItems: [{ orderLineItemId: "li-1", packageId: "pkg-1", trackingNumber: "" }],
+    };
+    const events = [{ description: "Out for delivery.", updateTimeMillis: 2 }];
+    const { store, query } = setup({
+      query: ({ query: doc, variables }) => {
+        if (doc === READ_AFTER_SALE_REQUESTS_QUERY) return page([dto()]);
+        if (doc === READ_AFTER_SALE_ORDER_QUERY) return { data: { order: shipped } };
+        if (doc === READ_AFTER_SALE_ORDER_TRACKING_QUERY) {
+          return {
+            data: { tracking: { trackingNumber: "", shippingProvider: "Ctt Expresso", events } },
+          };
+        }
+        if (doc === READ_AFTER_SALE_PACKAGE_QUERY) {
+          expect(variables).toEqual({ shopId: "shop-1", packageId: "pkg-1" });
+          return {
+            data: {
+              package: {
+                packageId: "pkg-1",
+                trackingNumber: "0082800082809774627253",
+                lastMileTrackingNumber: null,
+                shippingProviderName: "Ctt Expresso",
+              },
+            },
+          };
+        }
+        return { data: { records: [] } };
+      },
+    });
+    await store.fetchRequests();
+    await store.openDetail("shop-1:REFUND:r1");
+    expect(store.detail.trackingStatus).toBe("loaded");
+    expect(store.detail.tracking).toEqual({
+      trackingNumber: "0082800082809774627253",
+      shippingProvider: "Ctt Expresso",
+      events,
+    });
+    const docs = query.mock.calls.map(([opts]) => opts.query);
+    expect(docs.filter((doc) => doc === READ_AFTER_SALE_PACKAGE_QUERY)).toHaveLength(1);
+  });
+
+  it("reads no package when the order carries its own tracking number", async () => {
+    const { store, query } = detailSetup({
+      ...order,
+      lineItems: [{ orderLineItemId: "li-1", packageId: "pkg-1", trackingNumber: "TRACK-1" }],
+    });
+    await store.fetchRequests();
+    await store.openDetail("shop-1:REFUND:r1");
+    expect(store.detail.tracking).toEqual(tracking);
+    const docs = query.mock.calls.map(([opts]) => opts.query);
+    expect(docs).not.toContain(READ_AFTER_SALE_PACKAGE_QUERY);
   });
 
   it("shows an order failure in its own section and still loads the records", async () => {

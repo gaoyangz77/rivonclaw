@@ -8,6 +8,7 @@ import {
   APPROVE_AFTER_SALE_RETURN_MUTATION,
   READ_AFTER_SALE_ORDER_QUERY,
   READ_AFTER_SALE_ORDER_TRACKING_QUERY,
+  READ_AFTER_SALE_PACKAGE_QUERY,
   READ_AFTER_SALE_REJECT_REASONS_QUERY,
   READ_AFTER_SALE_REQUEST_QUERY,
   READ_AFTER_SALE_REQUESTS_QUERY,
@@ -172,10 +173,16 @@ export type AfterSaleOrder = Pick<
       | "salePrice"
       | "currency"
       | "displayStatus"
+      | "packageId"
       | "trackingNumber"
     >
   > | null;
 };
+
+type AfterSalePackage = Pick<
+  GQL.EcomPackageDetail,
+  "packageId" | "trackingNumber" | "lastMileTrackingNumber" | "shippingProviderName"
+>;
 
 export interface AfterSaleTracking {
   shippingProvider?: string | null;
@@ -190,7 +197,16 @@ export function orderTrackingNumbers(order: AfterSaleOrder): string[] {
   const numbers = order.trackingNumber
     ? [order.trackingNumber]
     : (order.lineItems ?? []).map((item) => item.trackingNumber);
-  return [...new Set(numbers.map((value) => value?.trim()).filter((v): v is string => Boolean(v)))];
+  return distinctValues(numbers);
+}
+
+/** Package ids of an order's line items, at most five (the customer-service order view's cap). */
+export function orderPackageIds(order: AfterSaleOrder): string[] {
+  return distinctValues((order.lineItems ?? []).map((item) => item.packageId)).slice(0, 5);
+}
+
+function distinctValues(values: Array<string | null | undefined>): string[] {
+  return [...new Set(values.map((value) => value?.trim()).filter((v): v is string => Boolean(v)))];
 }
 
 export interface AfterSaleNotice {
@@ -390,7 +406,10 @@ export const EcommerceAfterSaleModel = types
       applySnapshot(self.detail, {});
     }
 
-    /** The order, then its carrier events when it has a tracking number. Both are live TikTok reads. */
+    /**
+     * The order, then its carrier events when it has a tracking number or a package. When neither
+     * the order nor the carrier read gives a number, its packages supply it. All are live TikTok reads.
+     */
     const loadOrder = flow(function* (key: string, shopId: string, orderId: string) {
       const generation = ++orderGeneration;
       const current = () => generation === orderGeneration && self.detail.key === key;
@@ -416,7 +435,10 @@ export const EcommerceAfterSaleModel = types
         self.detail.orderError = messageFromError(err);
         throw err;
       }
-      if (!order || orderTrackingNumbers(order).length === 0) return;
+      if (!order) return;
+      const orderNumbers = orderTrackingNumbers(order);
+      const packageIds = orderPackageIds(order);
+      if (orderNumbers.length === 0 && packageIds.length === 0) return;
       self.detail.trackingStatus = "loading";
       try {
         const result = yield client().query<{ tracking: AfterSaleTracking | null }>({
@@ -425,7 +447,38 @@ export const EcommerceAfterSaleModel = types
           fetchPolicy: "network-only",
         });
         if (!current()) return;
-        self.detail.tracking = result.data.tracking ?? null;
+        let tracking: AfterSaleTracking = result.data.tracking ?? {};
+        if (
+          orderNumbers.length === 0 &&
+          !tracking.trackingNumber?.trim() &&
+          packageIds.length > 0
+        ) {
+          const results: Array<{ data: { package: AfterSalePackage | null } }> = yield Promise.all(
+            packageIds.map((packageId) =>
+              client().query<{ package: AfterSalePackage | null }>({
+                query: READ_AFTER_SALE_PACKAGE_QUERY,
+                variables: { shopId, packageId },
+                fetchPolicy: "network-only",
+              }),
+            ),
+          );
+          if (!current()) return;
+          const packages = results
+            .map((packageResult) => packageResult.data.package)
+            .filter((pkg): pkg is AfterSalePackage => pkg !== null);
+          const [packageNumber] = distinctValues(
+            packages.flatMap((pkg) => [pkg.trackingNumber, pkg.lastMileTrackingNumber]),
+          );
+          tracking = {
+            ...tracking,
+            trackingNumber: packageNumber ?? tracking.trackingNumber ?? null,
+            shippingProvider:
+              tracking.shippingProvider ||
+              packages.find((pkg) => pkg.shippingProviderName)?.shippingProviderName ||
+              null,
+          };
+        }
+        self.detail.tracking = tracking;
         self.detail.trackingStatus = "loaded";
       } catch (err) {
         if (!current()) return;
@@ -685,7 +738,8 @@ export const EcommerceAfterSaleModel = types
       /** Typing only edits the box; emptying it ends the search at once. */
       setOrderSearchDraft(value: string) {
         self.orderSearchDraft = value;
-        if (self.orderIds.length && !parseOrderSearch(value).length) applySnapshot(self.orderIds, []);
+        if (self.orderIds.length && !parseOrderSearch(value).length)
+          applySnapshot(self.orderIds, []);
       },
       /** Searches the orders in the box. A list the backend would refuse is left unapplied. */
       applyOrderSearch() {
@@ -767,7 +821,8 @@ export const EcommerceAfterSaleModel = types
             context: { fetchOptions: { signal } },
           })
           .then((result) => {
-            if (!result.data?.page) throw result.error ?? new Error("After-sale page returned no data");
+            if (!result.data?.page)
+              throw result.error ?? new Error("After-sale page returned no data");
             return result.data.page;
           });
       },
