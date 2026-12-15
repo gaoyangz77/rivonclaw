@@ -543,6 +543,15 @@ export interface ActiveAnnouncementTemplate {
   html: Scalars["String"]["output"];
 }
 
+/** CREATED: a new main account with a random password, made an agent. EXISTING_ACCOUNT: the email's account kept its password and was made an agent. ALREADY_AGENT: the email's account was already an active agent; nothing changed. */
+export const AdminAgentAccountOutcome = {
+  AlreadyAgent: "ALREADY_AGENT",
+  Created: "CREATED",
+  ExistingAccount: "EXISTING_ACCOUNT",
+} as const;
+
+export type AdminAgentAccountOutcome =
+  (typeof AdminAgentAccountOutcome)[keyof typeof AdminAgentAccountOutcome];
 export interface AdminAgentBalance {
   /** netCommissionMinor - paidOutMinor. Negative after a refund that follows a payout. */
   balanceMinor: Scalars["Int"]["output"];
@@ -555,6 +564,28 @@ export interface AdminAgentBalance {
   paidOutMinor: Scalars["Int"]["output"];
   /** Commission reversed by refunds, positive, minor units. */
   reversedMinor: Scalars["Int"]["output"];
+}
+
+export interface AdminAgentCustomerPage {
+  items: Array<AdminAgentCustomerRow>;
+  total: Scalars["Int"]["output"];
+}
+
+export interface AdminAgentCustomerRow {
+  /** What the agent sees on their own customer list (contact masked there). */
+  customer: AgentCustomerRow;
+  email?: Maybe<Scalars["String"]["output"]>;
+  /** Invite code used at registration. */
+  inviteCode?: Maybe<Scalars["String"]["output"]>;
+  /** Paid payments per currency, net of refunds. Empty: never paid. */
+  paidTotals: Array<AdminPaymentTotal>;
+  phone?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AdminAgentCustomersFilterInput {
+  progress?: InputMaybe<AgentCustomerProgress>;
+  /** Case-insensitive match on the agent's alias, account name, email or shop name. */
+  search?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 export interface AdminAgentDetail {
@@ -2457,6 +2488,17 @@ export interface AffiliateCampaignNamingContextInput {
   timeZone: Scalars["String"]["input"];
 }
 
+/** Lifetime outcome totals of one Campaign, over every day it has run. */
+export interface AffiliateCampaignOutcomeTotals {
+  /** Of sampleApplications, those approved at least once by the seller or a partner; a later cancellation still counts. */
+  approvedSampleApplications: Scalars["Int"]["output"];
+  campaignId: Scalars["ID"]["output"];
+  /** Confirmed first-touch invitations over every day of the Campaign; the same number as the summary's lifetimeReachedOut. */
+  reachedOut: Scalars["Int"]["output"];
+  /** Sample Applications made through this Campaign's own Target Collaboration (source kind CAMPAIGN_SEARCH or CAMPAIGN_CREATOR_LIST). */
+  sampleApplications: Scalars["Int"]["output"];
+}
+
 /** UNIFORM uses the local outreach window; FAST runs immediately, around the clock, within daily targets. */
 export const AffiliateCampaignOutreachPacingMode = {
   Fast: "FAST",
@@ -2471,6 +2513,8 @@ export interface AffiliateCampaignPage {
   items: Array<AffiliateCampaign>;
   limit: Scalars["Int"]["output"];
   offset: Scalars["Int"]["output"];
+  /** Lifetime outcome totals of this page's Campaigns, one entry per item, in item order. */
+  outcomeTotals: Array<AffiliateCampaignOutcomeTotals>;
   /** Number of Campaigns matching the filters, across all pages. */
   totalCount: Scalars["Int"]["output"];
 }
@@ -9702,6 +9746,20 @@ export interface CreateAffiliateTargetCollaborationPayload {
   providerResult: EcomCreateTargetCollaborationResult;
 }
 
+export interface CreateAgentAccountInput {
+  /** Login email; matched case-insensitively, stored trimmed and lowercased for a new account. */
+  email: Scalars["String"]["input"];
+  /** Account name for a new account; ignored for an existing one. */
+  name?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface CreateAgentAccountResult {
+  agent: AdminAgentRow;
+  /** The new account's first password (CREATED only). Returned once; never stored in clear. */
+  initialPassword?: Maybe<Scalars["String"]["output"]>;
+  outcome: AdminAgentAccountOutcome;
+}
+
 export interface CreateBillingCouponInput {
   /** Bind to one account: checkout applies it without a code. */
   boundOwnerUserId?: InputMaybe<Scalars["String"]["input"]>;
@@ -16778,6 +16836,8 @@ export interface Mutation {
   createAffiliateOpenCollaboration: CreateAffiliateOpenCollaborationPayload;
   /** Create a TikTok Target Collaboration and immediately project its Provider detail. */
   createAffiliateTargetCollaboration: CreateAffiliateTargetCollaborationPayload;
+  /** Admin-only: make the email's account an agent, first creating it with a random password when no account has that email (ADR-154 amendment 4). */
+  createAgentAccount: CreateAgentAccountResult;
   createAgentChatSession: AgentChatSessionInfo;
   /** Admin-only: create a Copilot plan coupon. */
   createBillingCoupon: BillingCoupon;
@@ -17500,6 +17560,10 @@ export interface MutationCreateAffiliateTargetCollaborationArgs {
   input: CreateAffiliateTargetCollaborationInput;
 }
 
+export interface MutationCreateAgentAccountArgs {
+  input: CreateAgentAccountInput;
+}
+
 export interface MutationCreateBillingCouponArgs {
   input: CreateBillingCouponInput;
 }
@@ -17822,7 +17886,6 @@ export interface MutationEcommercePatchShopSettingsArgs {
   customerServiceSettings?: InputMaybe<AgentCsSettingsInput>;
   region?: InputMaybe<ShopRegion>;
   shopId: Scalars["String"]["input"];
-  shopName?: InputMaybe<Scalars["String"]["input"]>;
   timezone?: InputMaybe<Scalars["String"]["input"]>;
   timezoneSource?: InputMaybe<ShopTimezoneSource>;
   updateMask: Array<Scalars["String"]["input"]>;
@@ -17835,7 +17898,6 @@ export interface MutationEcommercePatchShopsSettingsArgs {
   customerServiceSettings?: InputMaybe<AgentCsSettingsInput>;
   region?: InputMaybe<ShopRegion>;
   shopIds: Array<Scalars["String"]["input"]>;
-  shopName?: InputMaybe<Scalars["String"]["input"]>;
   timezone?: InputMaybe<Scalars["String"]["input"]>;
   timezoneSource?: InputMaybe<ShopTimezoneSource>;
   updateMask: Array<Scalars["String"]["input"]>;
@@ -19437,6 +19499,8 @@ export interface Query {
   activeExpertKnowledgeRelease?: Maybe<ExpertKnowledgeRelease>;
   /** Admin-only: one agent with every commission schedule version. */
   adminAgent: AdminAgentDetail;
+  /** Admin-only: the accounts an agent invited, newest first, with full contact and paid totals (ADR-154 amendment 3). */
+  adminAgentCustomers: AdminAgentCustomerPage;
   /** Admin-only: an agent's balance history in one currency, newest first, with a running balance over all kinds. */
   adminAgentLedger: AdminAgentLedgerPage;
   /** Admin-only: every account with an agent invite code, most recently enabled first. */
@@ -19982,6 +20046,12 @@ export interface QueryActiveAnnouncementsArgs {
 
 export interface QueryAdminAgentArgs {
   agentUserId: Scalars["ID"]["input"];
+}
+
+export interface QueryAdminAgentCustomersArgs {
+  agentUserId: Scalars["ID"]["input"];
+  filter?: InputMaybe<AdminAgentCustomersFilterInput>;
+  page?: InputMaybe<AdminPageInput>;
 }
 
 export interface QueryAdminAgentLedgerArgs {
@@ -24229,7 +24299,6 @@ export interface UpdateShopInput {
   grantedScopes?: InputMaybe<Array<Scalars["String"]["input"]>>;
   region?: InputMaybe<ShopRegion>;
   services?: InputMaybe<ShopServiceConfigInput>;
-  shopName?: InputMaybe<Scalars["String"]["input"]>;
   timezone?: InputMaybe<Scalars["String"]["input"]>;
   timezoneSource?: InputMaybe<ShopTimezoneSource>;
 }
