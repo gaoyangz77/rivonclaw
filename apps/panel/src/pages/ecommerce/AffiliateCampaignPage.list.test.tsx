@@ -19,6 +19,12 @@ import { AffiliateCampaignPage } from "./AffiliateCampaignPage.js";
 
 const mockState = vi.hoisted(() => ({
   campaigns: [] as unknown[],
+  outcomeTotals: [] as Array<{
+    campaignId: string;
+    reachedOut: number;
+    sampleApplications: number;
+    approvedSampleApplications: number;
+  }>,
   totalCount: 0,
   viewerKind: "SUPERVISOR" as string,
   pageVariables: [] as Array<{ input: Record<string, unknown> }>,
@@ -42,6 +48,7 @@ vi.mock("@apollo/client/react", () => ({
       return result({
         affiliateCampaignPage: {
           items: mockState.campaigns,
+          outcomeTotals: mockState.outcomeTotals,
           totalCount: mockState.totalCount,
           offset: 0,
           limit: 20,
@@ -124,6 +131,7 @@ beforeEach(async () => {
   await i18n.changeLanguage("zh");
   installHost(null as unknown as HostAdapter);
   mockState.campaigns = [makeCampaign("c-1", "第一个计划")];
+  mockState.outcomeTotals = [];
   mockState.totalCount = 1;
   mockState.viewerKind = "SUPERVISOR";
   mockState.pageVariables = [];
@@ -224,5 +232,34 @@ describe("Campaign list summary", () => {
     expect(text).toContain("7");
     expect(text).toContain("210");
     expect(within(cards as HTMLElement).getByText(/12/)).toBeTruthy();
+  });
+});
+
+describe("Campaign list outcome columns", () => {
+  const rowOf = async (name: string) => (await screen.findByText(name)).closest("tr") as HTMLElement;
+
+  it("shows each campaign's reached, sample applications and approved totals, with the approval rate", async () => {
+    mockState.campaigns = [makeCampaign("c-1", "第一个计划"), makeCampaign("c-2", "第二个计划")];
+    mockState.totalCount = 2;
+    mockState.outcomeTotals = [
+      { campaignId: "c-1", reachedOut: 1234, sampleApplications: 81, approvedSampleApplications: 5 },
+      { campaignId: "c-2", reachedOut: 40, sampleApplications: 0, approvedSampleApplications: 0 },
+    ];
+    render(<AffiliateCampaignPage />);
+
+    const header = screen.getAllByRole("columnheader").map((cell) => cell.textContent?.trim());
+    expect(header).toEqual(expect.arrayContaining(["触达", "申样", "通过"]));
+
+    const first = within(await rowOf("第一个计划"));
+    expect(first.getByText((1234).toLocaleString())).toBeTruthy();
+    expect(first.getByText("81")).toBeTruthy();
+    expect(first.getByText("5")).toBeTruthy();
+    expect(first.getByText(/通过率 6\.2%/)).toBeTruthy();
+
+    // No applications yet: zeros, and no rate to divide by.
+    const second = within(await rowOf("第二个计划"));
+    expect(second.getByText("40")).toBeTruthy();
+    expect(second.getAllByText("0")).toHaveLength(2);
+    expect(second.queryByText(/通过率/)).toBeNull();
   });
 });

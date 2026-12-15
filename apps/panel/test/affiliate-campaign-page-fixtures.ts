@@ -14,6 +14,7 @@ type CampaignLike = {
 export function campaignPageFixture<T>(campaigns: readonly T[]) {
   return {
     items: [...campaigns],
+    outcomeTotals: [],
     totalCount: campaigns.length,
     offset: 0,
     limit: 20,

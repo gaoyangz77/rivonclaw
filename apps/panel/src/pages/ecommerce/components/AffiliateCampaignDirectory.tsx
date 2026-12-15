@@ -34,6 +34,7 @@ import {
   TkTableFrame,
   TkText,
   TkHoverTip,
+  TkInfoTip,
 } from "../../../components/design-system/index.js";
 
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
@@ -59,6 +60,7 @@ import {
   campaignStrategyLabel,
   formatDateTime,
   formatNumber,
+  formatProbability,
 } from "../affiliate-campaign-view.js";
 
 import type { CampaignDirectory } from "../hooks/useCampaignDirectory.js";
@@ -114,6 +116,11 @@ export function AffiliateCampaignDirectory({
     campaignPageCount,
     setCampaignPage,
   } = directory;
+  // Lifetime reach, Campaign-sourced sample applications and approvals of the rows on screen,
+  // read with the page (plain query data, not store nodes).
+  const outcomeByCampaignId = new Map(
+    (campaignPageData?.outcomeTotals ?? []).map((totals) => [totals.campaignId, totals]),
+  );
   const campaignStrategyFilterOptions = [
     { value: "", label: t("ecommerce.affiliateCampaign.listFilterAll") },
     ...[
@@ -356,6 +363,18 @@ export function AffiliateCampaignDirectory({
                     <th className="tk-v1-table-cell-numeric">
                       {t("ecommerce.affiliateCampaign.dailyTarget")}
                     </th>
+                    <th className="tk-v1-table-cell-numeric">
+                      {t("ecommerce.affiliateCampaign.listReachedOut")}{" "}
+                      <TkInfoTip label={t("ecommerce.affiliateCampaign.listReachedOutHint")} />
+                    </th>
+                    <th className="tk-v1-table-cell-numeric">
+                      {t("ecommerce.affiliateCampaign.listSampleApplications")}{" "}
+                      <TkInfoTip label={t("ecommerce.affiliateCampaign.listSampleApplicationsHint")} />
+                    </th>
+                    <th className="tk-v1-table-cell-numeric">
+                      {t("ecommerce.affiliateCampaign.listApprovedSamples")}{" "}
+                      <TkInfoTip label={t("ecommerce.affiliateCampaign.listApprovedSamplesHint")} />
+                    </th>
                     <th>{t("ecommerce.affiliateCampaign.selectionBoundary")}</th>
                     <th className="tk-v1-table-cell-shrink">
                       {t("ecommerce.affiliateCampaign.createdByLabel")}
@@ -376,6 +395,7 @@ export function AffiliateCampaignDirectory({
                     );
                     const campaignProductTitle = campaign.productSnapshot?.title?.trim() ?? "";
                     const isJustCreated = justCreatedCampaignId === campaign.id;
+                    const outcome = outcomeByCampaignId.get(campaign.id);
                     return (
                       <TkInteractiveTableRow
                         key={campaign.id}
@@ -447,6 +467,26 @@ export function AffiliateCampaignDirectory({
                           <TkText as="div" tone="muted" size="supporting">
                             {t("ecommerce.affiliateCampaign.messagesPerDayShort")}
                           </TkText>
+                        </td>
+                        <td className="tk-v1-table-cell-numeric">
+                          <strong>{outcome ? formatNumber(outcome.reachedOut) : "—"}</strong>
+                        </td>
+                        <td className="tk-v1-table-cell-numeric">
+                          <strong>{outcome ? formatNumber(outcome.sampleApplications) : "—"}</strong>
+                        </td>
+                        <td className="tk-v1-table-cell-numeric">
+                          <strong>
+                            {outcome ? formatNumber(outcome.approvedSampleApplications) : "—"}
+                          </strong>
+                          {outcome && outcome.sampleApplications > 0 && (
+                            <TkText as="div" tone="muted" size="supporting">
+                              {t("ecommerce.affiliateCampaign.listApprovalRate", {
+                                rate: formatProbability(
+                                  outcome.approvedSampleApplications / outcome.sampleApplications,
+                                ),
+                              })}
+                            </TkText>
+                          )}
                         </td>
                         <td className="affiliate-campaign-table-boundary">
                           <strong>

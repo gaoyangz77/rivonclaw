@@ -483,6 +483,12 @@ export const AFFILIATE_CAMPAIGN_PAGE_QUERY = gql`
       items {
         ...AffiliateCampaignFields
       }
+      outcomeTotals {
+        campaignId
+        reachedOut
+        sampleApplications
+        approvedSampleApplications
+      }
       totalCount
       offset
       limit
