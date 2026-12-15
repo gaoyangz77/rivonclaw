@@ -3,7 +3,7 @@ import { GQL } from "@rivonclaw/core";
 import {
   AFFILIATE_BUSINESS_DEVELOPER_ACCESS,
   AFFILIATE_FULL_ACCESS,
-  affiliateAccessMaySearchCampaigns,
+  affiliateBusinessDeveloperAccess,
   affiliateAccessCreatorTab,
   affiliateAccessMaySeeCreatorTab,
   affiliateAccessMaySeeSurface,
@@ -23,6 +23,7 @@ const staff = (lead: Permissions | null, admin: Permissions | null) =>
     isRegionAdmin: admin !== null,
     teamLeadPermissions: lead ?? [],
     regionAdminPermissions: admin ?? [],
+    searchCampaignsAllowed: false,
   });
 
 describe("resolveAffiliateStaffAccess", () => {
@@ -96,6 +97,7 @@ describe("resolveAffiliateStaffAccess", () => {
         isRegionAdmin: false,
         teamLeadPermissions: [],
         regionAdminPermissions: [],
+        searchCampaignsAllowed: false,
       });
     expect(resolve(GQL.AffiliateViewerKind.Supervisor)).toBe(AFFILIATE_FULL_ACCESS);
     expect(resolve(GQL.AffiliateViewerKind.BusinessDeveloper)).toBe(
@@ -220,9 +222,40 @@ describe("Campaign access (ADR-118)", () => {
     );
   });
 
-  it("needs the search-only helpers only for a login that may use a search strategy", () => {
-    expect(affiliateAccessMaySearchCampaigns(AFFILIATE_FULL_ACCESS)).toBe(true);
-    expect(affiliateAccessMaySearchCampaigns(staff(null, [Campaign])!)).toBe(true);
-    expect(affiliateAccessMaySearchCampaigns(AFFILIATE_BUSINESS_DEVELOPER_ACCESS)).toBe(false);
+  it("lets a BD create search Campaigns only while an admin's switch is on", () => {
+    const resolve = (searchCampaignsAllowed: boolean) =>
+      resolveAffiliateStaffAccess({
+        kind: GQL.AffiliateViewerKind.BusinessDeveloper,
+        isTeamLead: false,
+        isRegionAdmin: false,
+        teamLeadPermissions: [],
+        regionAdminPermissions: [],
+        searchCampaignsAllowed,
+      })!;
+    expect(resolve(false).campaignStrategies).toEqual([CreatorList]);
+    expect(resolve(true).campaignStrategies).toEqual([MarketplaceRules, AiPreApproval, CreatorList]);
+    // Only the strategies differ: a BD with the switch on keeps its BD kind and views.
+    expect(resolve(true)).toMatchObject({
+      kind: GQL.AffiliateViewerKind.BusinessDeveloper,
+      canView: true,
+      canOperate: true,
+    });
+    expect(affiliateBusinessDeveloperAccess(false)).toBe(AFFILIATE_BUSINESS_DEVELOPER_ACCESS);
+    expect(affiliateAccessMaySeeSurface(resolve(true), "CAMPAIGNS")).toBe(true);
+  });
+
+  it("reads the switch of a login that is not a BD as nothing", () => {
+    // `searchCampaignsAllowed` is false for every other kind; a staff login's strategies come
+    // from its region admin profile alone.
+    expect(
+      resolveAffiliateStaffAccess({
+        kind: GQL.AffiliateViewerKind.Staff,
+        isTeamLead: false,
+        isRegionAdmin: true,
+        teamLeadPermissions: [],
+        regionAdminPermissions: [View],
+        searchCampaignsAllowed: true,
+      })!.campaignStrategies,
+    ).toEqual([]);
   });
 });

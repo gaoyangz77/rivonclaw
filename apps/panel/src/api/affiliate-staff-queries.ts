@@ -20,6 +20,7 @@ export const AFFILIATE_VIEWER_CAPABILITIES_QUERY = gql`
       isRegionAdmin
       teamLeadPermissions
       regionAdminPermissions
+      searchCampaignsAllowed
     }
   }
 `;

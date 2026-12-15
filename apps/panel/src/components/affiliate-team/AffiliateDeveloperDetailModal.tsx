@@ -25,6 +25,7 @@ import type {
   useAffiliateDeveloperRoster,
 } from "./hooks/useAffiliateDeveloperRoster.js";
 import { AffiliateBusinessDeveloperLoginPanel } from "./AffiliateBusinessDeveloperLoginPanel.js";
+import { AffiliateBusinessDeveloperSearchCampaignsPanel } from "./AffiliateBusinessDeveloperSearchCampaignsPanel.js";
 import { ShopScopeSummary } from "../ecommerce/ShopScopeSummary.js";
 import { ChannelAccountsPanel } from "./AffiliateDeveloperChannels.js";
 import { DeveloperProfileEditor } from "./AffiliateDeveloperEditor.js";
@@ -418,6 +419,7 @@ export function AffiliateDeveloperDetailModal({ detail }: { detail: Roster["deta
                   role="tabpanel"
                   aria-labelledby="affiliate-bd-tab-settings"
                 >
+                  <AffiliateBusinessDeveloperSearchCampaignsPanel developerId={detailDeveloper.id} />
                   <DeveloperProfileEditor
                     form={form}
                     setForm={setForm}

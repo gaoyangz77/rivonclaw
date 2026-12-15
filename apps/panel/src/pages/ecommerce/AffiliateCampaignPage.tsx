@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { useAffiliateAccess } from "../../hooks/useAffiliateAccess.js";
 
-import { affiliateAccessMaySearchCampaigns } from "../../lib/affiliate-access.js";
 
 import { useWorkspaceViewId } from "../../lib/workspace-tab-context.js";
 import { RefreshIcon, UserPlusIcon } from "../../components/icons.js";
@@ -47,10 +46,10 @@ import { useCampaignRefresh } from "./hooks/useCampaignRefresh.js";
 export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  // What this login may do with Campaigns (ADR-118). The search-only helpers are refused by the
-  // Backend for a BD, so they are never requested for one.
+  // What this login may create (ADR-118, amended). The search helpers and search plan reads are
+  // open to every login on this page, so a BD whose search switch is off still loads the search
+  // Campaigns it already has; the switch only narrows the strategies the wizard offers.
   const access = useAffiliateAccess();
-  const searchCampaignsAllowed = affiliateAccessMaySearchCampaigns(access);
   const entityStore = useEntityStore();
   // The campaign whose detail is open lives in the address, so a link opens it.
   const [linkedCampaignId, linkCampaign] = useWorkspaceViewId("campaign");
@@ -62,7 +61,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     selectedCampaignId,
     setSelectedCampaignId,
     visibleCampaigns: directory.visibleCampaigns,
-    searchCampaignsAllowed,
   });
   const refresh = useCampaignRefresh({ directory, detail, selectedCampaignId });
   const { campaignPortfolio, campaignPortfolioTotal, portfolioQuery } = directory;
@@ -98,7 +96,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     affiliateCampaignAiReadiness: GQL.AffiliateCampaignAiReadiness;
   }>(AFFILIATE_CAMPAIGN_AI_READINESS_QUERY, {
     fetchPolicy: "cache-and-network",
-    skip: !searchCampaignsAllowed,
   });
   const aiReadiness = aiReadinessQuery.data?.affiliateCampaignAiReadiness ?? null;
   const aiReadinessLoading = aiReadinessQuery.loading && !aiReadiness;

@@ -10,6 +10,7 @@ import { AffiliateCampaignRoute } from "./AffiliateStaffRoutes.js";
 import { AffiliateAccessContext } from "../../hooks/useAffiliateAccess.js";
 import {
   AFFILIATE_BUSINESS_DEVELOPER_ACCESS,
+  affiliateBusinessDeveloperAccess,
   type AffiliateAccess,
 } from "../../lib/affiliate-access.js";
 
@@ -295,6 +296,60 @@ describe("exclude other BDs' Creators (ADR-137)", () => {
       selectionPolicy: { strategy: "CREATOR_LIST" },
       excludeOtherBusinessDevelopersCreators: true,
     });
+  });
+
+  it("is offered on a search Campaign a BD with the search switch on creates, on by default", async () => {
+    state.write.mockResolvedValue({ data: { writeAffiliateCampaign: { ...stored, id: "c-new" } } });
+    renderCampaigns(affiliateBusinessDeveloperAccess(true));
+    await reachStepTwo();
+    // The BD starts on the rule search and may pick any of the three strategies.
+    for (const key of ["strategyRuleTitle", "strategyMlTitle", "creatorList.strategyTitle"]) {
+      const title = i18n.t(`ecommerce.affiliateCampaign.${key}`);
+      expect(
+        screen.getAllByText(title).some((node) => node.closest('button[role="radio"]')),
+        key,
+      ).toBe(true);
+    }
+    const checkbox = (await screen.findByLabelText(EXCLUDE)) as HTMLInputElement;
+    expect(checkbox.checked).toBe(true);
+    expect(screen.queryByLabelText("只找垂类达人")).not.toBeNull();
+  });
+
+  it("offers a BD with the switch off the Creator list alone", async () => {
+    renderCampaigns(AFFILIATE_BUSINESS_DEVELOPER_ACCESS);
+    await reachStepTwo();
+    const radios = (title: string) =>
+      screen.queryAllByText(title).filter((node) => node.closest('button[role="radio"]'));
+    expect(radios(i18n.t("ecommerce.affiliateCampaign.strategyRuleTitle"))).toHaveLength(0);
+    expect(radios(i18n.t("ecommerce.affiliateCampaign.strategyMlTitle"))).toHaveLength(0);
+    expect(radios(i18n.t("ecommerce.affiliateCampaign.creatorList.strategyTitle"))).not.toHaveLength(
+      0,
+    );
+  });
+
+  it("still edits a BD's own search Campaign after its switch was turned off, with the option", async () => {
+    state.data = {
+      ...state.data,
+      affiliateCampaigns: [
+        {
+          ...stored,
+          selectionPolicy: { strategy: "MARKETPLACE_RULES" },
+          createdByBusinessDeveloperId: "bd-1",
+          excludeOtherBusinessDevelopersCreators: true,
+        },
+      ],
+    };
+    renderCampaigns(AFFILIATE_BUSINESS_DEVELOPER_ACCESS);
+    fireEvent.click(await screen.findByText("Stored list"));
+    fireEvent.click(await screen.findByRole("button", { name: "修改配置" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^目标与筛选/ }));
+    // The Campaign keeps its own strategy card, and the option follows the stored Campaign's BD.
+    const title = i18n.t("ecommerce.affiliateCampaign.strategyRuleTitle");
+    expect(
+      (await screen.findAllByText(title)).some((node) => node.closest('button[role="radio"]')),
+    ).toBe(true);
+    const checkbox = (await screen.findByLabelText(EXCLUDE)) as HTMLInputElement;
+    expect(checkbox.checked).toBe(true);
   });
 
   it("follows the stored Campaign's BD when an admin edits a BD's list", async () => {

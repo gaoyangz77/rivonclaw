@@ -60,11 +60,12 @@ export interface AffiliateAccess {
   canReadCreatorContacts: boolean;
   /**
    * The Campaign selection strategies this login may create and manage
-   * Campaigns with (ADR-118). Empty means no Campaign access at all. A
-   * supervisor holds all three, a BD only the Creator list, and a staff login
-   * all three when its region admin profile holds `CAMPAIGN`. The strategies
-   * that search the Creator Marketplace are the ones that need the search-only
-   * helpers (AI readiness, rule capabilities, search plans, guidance preview).
+   * Campaigns with (ADR-118, amended). Empty means no Campaign access at all. A
+   * supervisor holds all three, a staff login all three when its region admin
+   * profile holds `CAMPAIGN`, and a BD the Creator list plus the two search
+   * strategies while an admin has turned its switch on. The list only says what
+   * a login may CREATE: every login that opens the Campaign page may read and
+   * manage the search Campaigns it already has.
    */
   campaignStrategies: readonly GQL.AffiliateCampaignSelectionStrategy[];
 }
@@ -91,14 +92,26 @@ export const AFFILIATE_FULL_ACCESS: AffiliateAccess = {
 
 /**
  * A BD sees its pages like a supervisor does, except that it creates Creator-list
- * Campaigns only (ADR-118). It is a separate value so a BD can never inherit the
- * full strategy set from the supervisor default.
+ * Campaigns only (ADR-118) until an admin allows search Campaigns for it. It is a
+ * separate value so a BD can never inherit the full strategy set from the
+ * supervisor default; this one is the switch-off access.
  */
 export const AFFILIATE_BUSINESS_DEVELOPER_ACCESS: AffiliateAccess = {
   ...AFFILIATE_FULL_ACCESS,
   kind: GQL.AffiliateViewerKind.BusinessDeveloper,
   campaignStrategies: [GQL.AffiliateCampaignSelectionStrategy.CreatorList],
 };
+
+/**
+ * The access of a BD whose "may create search Campaigns" switch is on or off
+ * (ADR-118, amended). The switch only widens what the BD creates; its pages are
+ * the same either way.
+ */
+export function affiliateBusinessDeveloperAccess(searchCampaignsAllowed: boolean): AffiliateAccess {
+  return searchCampaignsAllowed
+    ? { ...AFFILIATE_BUSINESS_DEVELOPER_ACCESS, campaignStrategies: ALL_CAMPAIGN_STRATEGIES }
+    : AFFILIATE_BUSINESS_DEVELOPER_ACCESS;
+}
 
 export type AffiliateStaffSurface = "WORKBENCH" | "HISTORY" | "CREATORS" | "CAMPAIGNS";
 
@@ -111,7 +124,12 @@ const BASE_CREATOR_DETAIL_TABS: readonly AffiliateCreatorDetailTab[] = [
 
 type AffiliateViewerCapabilitiesFacts = Pick<
   GQL.AffiliateViewerCapabilities,
-  "kind" | "isTeamLead" | "isRegionAdmin" | "teamLeadPermissions" | "regionAdminPermissions"
+  | "kind"
+  | "isTeamLead"
+  | "isRegionAdmin"
+  | "teamLeadPermissions"
+  | "regionAdminPermissions"
+  | "searchCampaignsAllowed"
 >;
 
 /**
@@ -124,7 +142,7 @@ export function resolveAffiliateStaffAccess(
   capabilities: AffiliateViewerCapabilitiesFacts,
 ): AffiliateAccess | null {
   if (capabilities.kind === GQL.AffiliateViewerKind.BusinessDeveloper) {
-    return AFFILIATE_BUSINESS_DEVELOPER_ACCESS;
+    return affiliateBusinessDeveloperAccess(capabilities.searchCampaignsAllowed);
   }
   if (capabilities.kind !== GQL.AffiliateViewerKind.Staff) return AFFILIATE_FULL_ACCESS;
   const { isTeamLead, isRegionAdmin } = capabilities;
@@ -163,18 +181,6 @@ export function affiliateAccessMaySeeSurface(
   if (access.kind !== GQL.AffiliateViewerKind.Staff) return true;
   // The Creator list is the base read of every live profile; the work views need `VIEW`.
   return surface === "CREATORS" ? true : access.canView;
-}
-
-/**
- * Whether this access may create or manage Campaigns that search the Creator
- * Marketplace. Only then does the Campaign page call the search-only helpers
- * (AI readiness, rule capabilities, search plans, guidance preview): the Backend
- * refuses them for a BD.
- */
-export function affiliateAccessMaySearchCampaigns(access: AffiliateAccess): boolean {
-  return access.campaignStrategies.some(
-    (strategy) => strategy !== GQL.AffiliateCampaignSelectionStrategy.CreatorList,
-  );
 }
 
 /**

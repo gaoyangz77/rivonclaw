@@ -11,7 +11,6 @@ import {
 } from "../../../api/shops-queries.js";
 import { useToast } from "../../../components/Toast.js";
 import { useAffiliateAccess } from "../../../hooks/useAffiliateAccess.js";
-import { affiliateAccessMaySearchCampaigns } from "../../../lib/affiliate-access.js";
 import {
   completeOnboardingMilestone,
   consumeOnboardingWizard,
@@ -125,7 +124,6 @@ export function useAffiliateCampaignWizard({
   const entityStore = useEntityStore();
   const access = useAffiliateAccess();
   const onboardingState = useOnboardingState();
-  const searchCampaignsAllowed = affiliateAccessMaySearchCampaigns(access);
 
   const [open, setOpen] = useState(false);
   const [guidedMode, setGuidedMode] = useState(false);
@@ -202,18 +200,19 @@ export function useAffiliateCampaignWizard({
     affiliateMarketplaceCreatorRuleCapabilities: GQL.AffiliateMarketplaceCreatorRuleCapabilities;
   }>(AFFILIATE_MARKETPLACE_RULE_CAPABILITIES_QUERY, {
     variables: { shopId: form.shopId },
-    skip: !form.shopId || !searchCampaignsAllowed,
+    skip: !form.shopId,
     fetchPolicy: "cache-and-network",
   });
   const capabilities = capabilitiesQuery.data?.affiliateMarketplaceCreatorRuleCapabilities;
 
   // Whether the Campaign in the wizard belongs to a BD: an edit asks the stored Campaign, a new one
-  // the signed-in login. Only such a Creator list can exclude Creators assigned to other BDs.
+  // the signed-in login. Only a BD's own Campaign, whatever its strategy, can exclude Creators
+  // assigned to other BDs.
   const formCampaignIsBdCreated = editing
     ? Boolean(editingCampaign?.createdByBusinessDeveloperId)
     : access.kind === GQL.AffiliateViewerKind.BusinessDeveloper;
   const formExcludesOtherBdCreators =
-    formIsCreatorList && formCampaignIsBdCreated && form.excludeOtherBusinessDevelopersCreators;
+    formCampaignIsBdCreated && form.excludeOtherBusinessDevelopersCreators;
 
   // ---- Parts ----------------------------------------------------------------------------------
   const products = useCampaignWizardProducts({
@@ -500,7 +499,7 @@ export function useAffiliateCampaignWizard({
         ? sellerContactDefaultEmail(sellerContactDefaults, initialShopId)
         : "",
       strategy: defaultCampaignStrategy(access.campaignStrategies),
-      // On by default for a BD's own list; an admin's Campaign has no BD to compare with.
+      // On by default for a BD's own Campaign; an admin's Campaign has no BD to compare with.
       excludeOtherBusinessDevelopersCreators:
         access.kind === GQL.AffiliateViewerKind.BusinessDeveloper,
     });
@@ -836,7 +835,7 @@ export function useAffiliateCampaignWizard({
         firstTouchMode: form.firstTouchMode,
         // Only a Creator list may reach protected Creators; the Backend refuses it elsewhere.
         reachProtectedCreators: formIsCreatorList && form.reachProtectedCreators,
-        // Only a BD's own Creator list may exclude other BDs' Creators; the Backend refuses it
+        // Only a BD's own Campaign may exclude other BDs' Creators; the Backend refuses it
         // elsewhere.
         excludeOtherBusinessDevelopersCreators: formExcludesOtherBdCreators,
         // A Creator list has no SearchPlan, so the option does not apply to it.

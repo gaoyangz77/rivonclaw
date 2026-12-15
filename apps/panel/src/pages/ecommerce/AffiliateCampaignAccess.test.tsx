@@ -17,9 +17,10 @@ import { campaignErrorMessage } from "./affiliate-campaign-view.js";
 
 /**
  * What each login sees of the Campaign page and which operations it issues
- * (ADR-118). The Backend refuses the search-only helpers for a BD, so the page
- * must not request them; a region admin without `CAMPAIGN` and a team lead see
- * no page at all.
+ * (ADR-118, amended). A BD's search switch only decides what it may CREATE: the
+ * search helpers and search plan reads are open to every BD, so the page requests
+ * them with the switch off too. A region admin without `CAMPAIGN` and a team lead
+ * see no page at all.
  */
 
 vi.mock("../../components/inputs/MessageEmojiPicker.js", () => ({ default: () => null }));
@@ -29,12 +30,6 @@ const BD = { id: "bd", isOwner: false, permissionScopes: ["AFFILIATE_BUSINESS_DE
 const OWNER = { id: "owner", isOwner: true, permissionScopes: ["AFFILIATE"] };
 const REGION_ADMIN = { id: "ra", isOwner: false, permissionScopes: ["AFFILIATE_REGION_ADMIN"] };
 const TEAM_LEAD = { id: "lead", isOwner: false, permissionScopes: ["AFFILIATE_TEAM_LEAD"] };
-
-const FORBIDDEN_FOR_BD = [
-  "AffiliateCampaignAiReadiness",
-  "AffiliateMarketplaceCreatorRuleCapabilities",
-  "AffiliateCampaignSearchPlanSummaries",
-];
 
 const campaign = (id: string, name: string, createdBy: Record<string, unknown> | null) => ({
   id,
@@ -86,7 +81,7 @@ vi.mock("@apollo/client/react", () => ({
   },
 }));
 
-function renderCampaigns(user: Record<string, unknown>) {
+function renderCampaigns(user: Record<string, unknown>, initialView: Record<string, string> = {}) {
   state.entityStore = {
     currentUser: user,
     // The page reads the shop list from the entity store; these tests keep their shops in `data`.
@@ -99,7 +94,7 @@ function renderCampaigns(user: Record<string, unknown>) {
   };
   return render(
     <ToastProvider>
-      <TestWorkspaceTab>
+      <TestWorkspaceTab initialView={initialView}>
         <AffiliateCampaignRoute />
       </TestWorkspaceTab>
     </ToastProvider>,
@@ -127,20 +122,46 @@ beforeEach(async () => {
 
 afterEach(() => cleanup());
 
+const bdCapabilities = (searchCampaignsAllowed: boolean) => ({
+  kind: "BUSINESS_DEVELOPER",
+  isTeamLead: false,
+  isRegionAdmin: false,
+  teamLeadPermissions: [],
+  regionAdminPermissions: [],
+  searchCampaignsAllowed,
+});
+
 describe("Campaign page for a BD", () => {
-  it("never requests an operation the Backend refuses a BD", () => {
-    renderCampaigns(BD);
+  it.each([
+    ["off", false],
+    ["on", true],
+  ])("with the search switch %s, still loads the search Campaign data it may own", (_name, allowed) => {
+    state.capabilities = bdCapabilities(allowed);
+    // A search Campaign the BD created while its switch was on, opened from the list.
+    state.data.affiliateCampaigns = [
+      {
+        ...campaign("c-bd-search", "Casey Search", {
+          kind: "BUSINESS_DEVELOPER",
+          displayName: "Casey",
+          businessDeveloperId: "bd-1",
+        }),
+        selectionPolicy: { strategy: "MARKETPLACE_RULES" },
+        searchPlanning: { state: "READY", activePlanId: null, generationRequest: null },
+        createdByBusinessDeveloperId: "bd-1",
+      },
+    ];
+    renderCampaigns(BD, { campaign: "c-bd-search" });
     expect(state.operations).toContain("AffiliateCampaignPage");
-    for (const operation of FORBIDDEN_FOR_BD) {
-      expect(state.operations, operation).not.toContain(operation);
-    }
+    expect(state.operations).toContain("AffiliateCampaignAiReadiness");
+    expect(state.operations).toContain("AffiliateCampaignSearchPlanSummaries");
     // The BD reads Campaign products through the Campaign query, never the VIEW one.
     expect(state.operations).not.toContain("AffiliateProductSummaries");
   });
 
-  it("is not held on a capabilities request", () => {
+  it("reads the switch from the Backend on the Campaign page only", () => {
+    state.capabilities = bdCapabilities(false);
     renderCampaigns(BD);
-    expect(state.operations).not.toContain("AffiliateViewerCapabilities");
+    expect(state.operations).toContain("AffiliateViewerCapabilities");
     expect(screen.queryByText(i18n.t("ecommerce.affiliateStaff.unavailableTitle"))).toBeNull();
   });
 });

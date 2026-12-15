@@ -5746,6 +5746,7 @@ export const AFFILIATE_BUSINESS_DEVELOPER_FIELDS_FRAGMENT = gql`
     regions
     shopIds
     acceptingCreators
+    searchCampaignsAllowed
     creatorIntakeLimitsEnabled
     weeklyCreatorLimit
     monthlyCreatorLimit
@@ -6055,6 +6056,16 @@ export const SET_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_DISABLED_MUTATION = gql`
       businessDeveloperId: $businessDeveloperId
       disabled: $disabled
     ) {
+      ...AffiliateBusinessDeveloperFields
+    }
+  }
+`;
+
+/** Admin only, all or nothing: turns "may create search Campaigns" on or off for these developers. */
+export const SET_AFFILIATE_BUSINESS_DEVELOPERS_SEARCH_CAMPAIGNS_ALLOWED_MUTATION = gql`
+  ${AFFILIATE_BUSINESS_DEVELOPER_FIELDS_FRAGMENT}
+  mutation SetAffiliateBusinessDevelopersSearchCampaignsAllowed($ids: [ID!]!, $allowed: Boolean!) {
+    setAffiliateBusinessDevelopersSearchCampaignsAllowed(ids: $ids, allowed: $allowed) {
       ...AffiliateBusinessDeveloperFields
     }
   }

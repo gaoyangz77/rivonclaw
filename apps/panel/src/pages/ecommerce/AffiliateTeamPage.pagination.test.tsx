@@ -61,6 +61,7 @@ const developers = Array.from({ length: 35 }, (_, index) => ({
   regions: [],
   shopIds: [],
   acceptingCreators: false,
+  searchCampaignsAllowed: false,
   creatorIntakeLimitsEnabled: false,
   weeklyCreatorLimit: 100,
   monthlyCreatorLimit: 500,

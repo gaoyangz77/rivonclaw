@@ -36,6 +36,7 @@ const capabilities = (lead: string[] | null, admin: string[] | null) => ({
       isRegionAdmin: admin !== null,
       teamLeadPermissions: lead ?? [],
       regionAdminPermissions: admin ?? [],
+      searchCampaignsAllowed: false,
     },
   },
   error: undefined,
@@ -78,6 +79,55 @@ describe("AffiliateStaffGate", () => {
       expect(state.skipped.every(Boolean)).toBe(true);
     },
   );
+
+  describe("a BD on the Campaign page (ADR-118, amended)", () => {
+    const BD = { isOwner: false, permissionScopes: ["AFFILIATE_BUSINESS_DEVELOPER"] };
+    const strategiesProbe = () => {
+      function StrategiesProbe() {
+        return <p>{`strategies=${useAffiliateAccess().campaignStrategies.join(",")}`}</p>;
+      }
+      render(
+        <AffiliateStaffGate surface="CAMPAIGNS">
+          <StrategiesProbe />
+        </AffiliateStaffGate>,
+      );
+    };
+    const bdCapabilities = (searchCampaignsAllowed: boolean) => ({
+      data: {
+        affiliateViewerCapabilities: {
+          kind: "BUSINESS_DEVELOPER",
+          isTeamLead: false,
+          isRegionAdmin: false,
+          teamLeadPermissions: [],
+          regionAdminPermissions: [],
+          searchCampaignsAllowed,
+        },
+      },
+      error: undefined,
+      refetch: vi.fn(),
+    });
+
+    it("waits for the Backend to name its search switch", () => {
+      state.user = BD;
+      strategiesProbe();
+      expect(screen.getByText(i18n.t("ecommerce.affiliateStaff.loadingAccess"))).toBeTruthy();
+      expect(screen.queryByText(/strategies=/)).toBeNull();
+    });
+
+    it("creates Creator lists only while the switch is off", () => {
+      state.user = BD;
+      state.query = bdCapabilities(false);
+      strategiesProbe();
+      expect(screen.getByText("strategies=CREATOR_LIST")).toBeTruthy();
+    });
+
+    it("also creates both search strategies while the switch is on", () => {
+      state.user = BD;
+      state.query = bdCapabilities(true);
+      strategiesProbe();
+      expect(screen.getByText("strategies=MARKETPLACE_RULES,AI_PRE_APPROVAL,CREATOR_LIST")).toBeTruthy();
+    });
+  });
 
   it("holds a staff login on a loading state until the Backend names its profile", () => {
     state.user = LEAD;

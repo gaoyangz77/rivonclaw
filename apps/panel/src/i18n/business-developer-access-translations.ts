@@ -77,6 +77,20 @@ const en = {
       loginMissing: "This Creator Manager no longer has a login. Refresh to see the latest status.",
     },
   },
+  searchCampaigns: {
+    label: "Can create search campaigns",
+    hint: "When on, this BD can create campaigns that find creators by rules or AI pre-approval. When off, the BD can't create new ones; campaigns it already has keep running.",
+    enabledToast: "This BD can now create search campaigns.",
+    disabledToast: "This BD can no longer create search campaigns.",
+    bulkOn: "Allow search campaigns for all BDs",
+    bulkOff: "Stop search campaigns for all BDs",
+    bulkOnToast: "Search campaigns turned on for {{count}} BDs.",
+    bulkOffToast: "Search campaigns turned off for {{count}} BDs.",
+    errors: {
+      notFound: "This BD no longer exists. Refresh and try again.",
+      archived: "An archived BD can't be turned on. Restore the BD first.",
+    },
+  },
   productKnowledgeReadOnly: "Read-only",
 };
 
@@ -147,6 +161,20 @@ const zh: Copy = {
       archived: "该 BD 已归档，请先恢复后再启用登录账号。",
       loginExists: "该 BD 已有登录账号，请刷新查看。",
       loginMissing: "该 BD 已没有登录账号，请刷新查看最新状态。",
+    },
+  },
+  searchCampaigns: {
+    label: "可以创建搜索类定邀计划",
+    hint: "开着时，这位 BD 可以自己创建按规则搜索或 AI 预审的定邀计划。关掉后不能再新建，已经在跑的计划不受影响。",
+    enabledToast: "这位 BD 现在可以创建搜索类定邀计划。",
+    disabledToast: "这位 BD 不能再新建搜索类定邀计划。",
+    bulkOn: "全部开启搜索类计划",
+    bulkOff: "全部关闭搜索类计划",
+    bulkOnToast: "已为 {{count}} 位 BD 开启搜索类定邀计划。",
+    bulkOffToast: "已为 {{count}} 位 BD 关闭搜索类定邀计划。",
+    errors: {
+      notFound: "找不到这位 BD，请刷新后再试。",
+      archived: "已归档的 BD 不能开启，请先恢复这位 BD。",
     },
   },
   productKnowledgeReadOnly: "只读",
@@ -228,6 +256,20 @@ const de: Copy = {
         "Dieser BD hat keine Anmeldung mehr. Aktualisieren Sie die Ansicht für den aktuellen Stand.",
     },
   },
+  searchCampaigns: {
+    label: "Darf Suchkampagnen erstellen",
+    hint: "Wenn aktiv, kann dieser BD Kampagnen erstellen, die Creator per Regeln oder KI-Vorabprüfung finden. Wenn aus, kann er keine neuen anlegen; bestehende Kampagnen laufen weiter.",
+    enabledToast: "Dieser BD kann jetzt Suchkampagnen erstellen.",
+    disabledToast: "Dieser BD kann keine Suchkampagnen mehr erstellen.",
+    bulkOn: "Suchkampagnen für alle BDs erlauben",
+    bulkOff: "Suchkampagnen für alle BDs sperren",
+    bulkOnToast: "Suchkampagnen für {{count}} BDs aktiviert.",
+    bulkOffToast: "Suchkampagnen für {{count}} BDs deaktiviert.",
+    errors: {
+      notFound: "Dieser BD existiert nicht mehr. Seite aktualisieren und erneut versuchen.",
+      archived: "Ein archivierter BD kann nicht aktiviert werden. Stelle den BD zuerst wieder her.",
+    },
+  },
   productKnowledgeReadOnly: "Nur lesen",
 };
 
@@ -302,6 +344,20 @@ const es: Copy = {
       archived: "Este BD está archivado. Restáuralo antes de darle un acceso activo.",
       loginExists: "Este BD ya tiene un acceso. Actualiza para verlo.",
       loginMissing: "Este BD ya no tiene acceso. Actualiza para ver su estado actual.",
+    },
+  },
+  searchCampaigns: {
+    label: "Puede crear campañas de búsqueda",
+    hint: "Si está activado, este BD puede crear campañas que buscan creadores por reglas o con preaprobación de IA. Si está desactivado, no puede crear nuevas; las campañas que ya tiene siguen en marcha.",
+    enabledToast: "Este BD ya puede crear campañas de búsqueda.",
+    disabledToast: "Este BD ya no puede crear campañas de búsqueda.",
+    bulkOn: "Permitir campañas de búsqueda a todos los BD",
+    bulkOff: "Quitar campañas de búsqueda a todos los BD",
+    bulkOnToast: "Campañas de búsqueda activadas para {{count}} BD.",
+    bulkOffToast: "Campañas de búsqueda desactivadas para {{count}} BD.",
+    errors: {
+      notFound: "Este BD ya no existe. Actualiza e inténtalo de nuevo.",
+      archived: "No se puede activar a un BD archivado. Restáuralo primero.",
     },
   },
   productKnowledgeReadOnly: "Solo lectura",
@@ -381,6 +437,20 @@ const fr: Copy = {
       loginMissing: "Ce BD n'a plus de connexion. Actualisez pour voir son état actuel.",
     },
   },
+  searchCampaigns: {
+    label: "Peut créer des campagnes de recherche",
+    hint: "Activé, ce BD peut créer des campagnes qui trouvent des créateurs par règles ou par pré-approbation IA. Désactivé, il ne peut plus en créer de nouvelles ; ses campagnes existantes continuent.",
+    enabledToast: "Ce BD peut maintenant créer des campagnes de recherche.",
+    disabledToast: "Ce BD ne peut plus créer de campagnes de recherche.",
+    bulkOn: "Autoriser les campagnes de recherche pour tous les BD",
+    bulkOff: "Retirer les campagnes de recherche à tous les BD",
+    bulkOnToast: "Campagnes de recherche activées pour {{count}} BD.",
+    bulkOffToast: "Campagnes de recherche désactivées pour {{count}} BD.",
+    errors: {
+      notFound: "Ce BD n'existe plus. Actualisez et réessayez.",
+      archived: "Un BD archivé ne peut pas être activé. Restaurez-le d'abord.",
+    },
+  },
   productKnowledgeReadOnly: "Lecture seule",
 };
 
@@ -452,6 +522,20 @@ const id: Copy = {
       archived: "BD ini diarsipkan. Pulihkan terlebih dahulu sebelum memberinya login aktif.",
       loginExists: "BD ini sudah memiliki login. Muat ulang untuk melihatnya.",
       loginMissing: "BD ini tidak lagi memiliki login. Muat ulang untuk melihat status terbarunya.",
+    },
+  },
+  searchCampaigns: {
+    label: "Boleh membuat kampanye pencarian",
+    hint: "Jika aktif, BD ini dapat membuat kampanye yang mencari kreator lewat aturan atau pra-persetujuan AI. Jika nonaktif, BD tidak bisa membuat yang baru; kampanye yang sudah ada tetap berjalan.",
+    enabledToast: "BD ini sekarang bisa membuat kampanye pencarian.",
+    disabledToast: "BD ini tidak bisa lagi membuat kampanye pencarian.",
+    bulkOn: "Izinkan kampanye pencarian untuk semua BD",
+    bulkOff: "Hentikan kampanye pencarian untuk semua BD",
+    bulkOnToast: "Kampanye pencarian diaktifkan untuk {{count}} BD.",
+    bulkOffToast: "Kampanye pencarian dinonaktifkan untuk {{count}} BD.",
+    errors: {
+      notFound: "BD ini sudah tidak ada. Muat ulang lalu coba lagi.",
+      archived: "BD yang diarsipkan tidak bisa diaktifkan. Pulihkan BD terlebih dahulu.",
     },
   },
   productKnowledgeReadOnly: "Hanya baca",
@@ -530,6 +614,20 @@ const it: Copy = {
       loginMissing: "Questo BD non ha più un accesso. Aggiorna per vedere lo stato attuale.",
     },
   },
+  searchCampaigns: {
+    label: "Può creare campagne di ricerca",
+    hint: "Se attivo, questo BD può creare campagne che trovano i creator con regole o pre-approvazione IA. Se disattivo, non può crearne di nuove; le campagne che ha già continuano.",
+    enabledToast: "Questo BD può ora creare campagne di ricerca.",
+    disabledToast: "Questo BD non può più creare campagne di ricerca.",
+    bulkOn: "Consenti le campagne di ricerca a tutti i BD",
+    bulkOff: "Blocca le campagne di ricerca per tutti i BD",
+    bulkOnToast: "Campagne di ricerca attivate per {{count}} BD.",
+    bulkOffToast: "Campagne di ricerca disattivate per {{count}} BD.",
+    errors: {
+      notFound: "Questo BD non esiste più. Aggiorna e riprova.",
+      archived: "Un BD archiviato non può essere attivato. Ripristinalo prima.",
+    },
+  },
   productKnowledgeReadOnly: "Sola lettura",
 };
 
@@ -600,13 +698,27 @@ const th: Copy = {
       loginMissing: "BD นี้ไม่มีบัญชีเข้าสู่ระบบแล้ว รีเฟรชเพื่อดูสถานะล่าสุด",
     },
   },
+  searchCampaigns: {
+    label: "สร้างแคมเปญแบบค้นหาได้",
+    hint: "เมื่อเปิด BD คนนี้สร้างแคมเปญที่หาครีเอเตอร์ด้วยกฎหรือการอนุมัติเบื้องต้นด้วย AI ได้ เมื่อปิดจะสร้างใหม่ไม่ได้ แต่แคมเปญที่มีอยู่ยังทำงานต่อ",
+    enabledToast: "BD คนนี้สร้างแคมเปญแบบค้นหาได้แล้ว",
+    disabledToast: "BD คนนี้สร้างแคมเปญแบบค้นหาไม่ได้อีกต่อไป",
+    bulkOn: "อนุญาตแคมเปญแบบค้นหาให้ BD ทุกคน",
+    bulkOff: "ปิดแคมเปญแบบค้นหาของ BD ทุกคน",
+    bulkOnToast: "เปิดแคมเปญแบบค้นหาให้ BD {{count}} คนแล้ว",
+    bulkOffToast: "ปิดแคมเปญแบบค้นหาของ BD {{count}} คนแล้ว",
+    errors: {
+      notFound: "ไม่พบ BD คนนี้แล้ว โปรดรีเฟรชแล้วลองอีกครั้ง",
+      archived: "เปิดให้ BD ที่เก็บถาวรไม่ได้ โปรดกู้คืน BD ก่อน",
+    },
+  },
   productKnowledgeReadOnly: "อ่านอย่างเดียว",
 };
 
 function resource(copy: Copy) {
   return {
     ecommerce: {
-      affiliateTeam: { login: copy.login },
+      affiliateTeam: { login: copy.login, searchCampaigns: copy.searchCampaigns },
       productKnowledge: { readOnly: copy.productKnowledgeReadOnly },
     },
   };

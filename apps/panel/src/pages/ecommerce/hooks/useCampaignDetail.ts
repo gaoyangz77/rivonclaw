@@ -46,7 +46,6 @@ type SelectedCampaignRead = {
   selectedCampaignId: string;
   setSelectedCampaignId: (id: string) => void;
   visibleCampaigns: readonly GQL.AffiliateCampaign[];
-  searchCampaignsAllowed: boolean;
 };
 
 /**
@@ -58,7 +57,6 @@ export function useCampaignDetail({
   selectedCampaignId,
   setSelectedCampaignId,
   visibleCampaigns,
-  searchCampaignsAllowed,
 }: SelectedCampaignRead) {
   const workspaceTab = useWorkspaceTab();
   const { t } = useTranslation();
@@ -194,7 +192,7 @@ export function useCampaignDetail({
     };
   }>(AFFILIATE_CAMPAIGN_SEARCH_PLAN_SUMMARIES_QUERY, {
     variables: { input: { campaignId: selectedCampaignId, limit: 20 } },
-    skip: !selectedCampaignId || !searchCampaignsAllowed,
+    skip: !selectedCampaignId,
     ...campaignDetailPollingOptions(workspaceTab.active, selectedCampaignId),
   });
   const searchPlanPageQueryKey = selectedCampaignId;

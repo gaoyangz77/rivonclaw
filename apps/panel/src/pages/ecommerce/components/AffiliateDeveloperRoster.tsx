@@ -36,6 +36,7 @@ import {
 } from "../../../components/affiliate-team/hooks/useAffiliateDeveloperRoster.js";
 import { ShopScopeSummary } from "../../../components/ecommerce/ShopScopeSummary.js";
 import { ChannelCount } from "../../../components/affiliate-team/AffiliateDeveloperChannels.js";
+import { AffiliateSearchCampaignsBulkActions } from "../../../components/affiliate-team/AffiliateSearchCampaignsBulkActions.js";
 
 type Roster = ReturnType<typeof useAffiliateDeveloperRoster>;
 
@@ -140,6 +141,7 @@ export function AffiliateDeveloperRoster({
               <TkBadge>
                 {t("ecommerce.affiliateTeam.ownerCount", { count: developerTotalCount })}
               </TkBadge>
+              <AffiliateSearchCampaignsBulkActions />
               <TkButton
                 variant="secondary"
                 type="button"

@@ -71,8 +71,11 @@ export const WizardTargetStep = observer(function WizardTargetStep({
   const { form, editing, formIsCreatorList, isGuidedActive, guidance, refs } = wizard;
   const key = (suffix: string) => `ecommerce.affiliateCampaign.${suffix}`;
   const wizardUi = (suffix: string) => key(`wizardUi.${suffix}`);
+  // An edit always shows the Campaign's own strategy, even one the login could no longer create
+  // (a BD whose search switch was turned off after it made a search Campaign).
   const offered = (strategy: GQL.AffiliateCampaignSelectionStrategy) =>
-    campaignStrategyOffered(access.campaignStrategies, strategy);
+    campaignStrategyOffered(access.campaignStrategies, strategy) ||
+    (editing && form.strategy === strategy);
   const setStrategy = (strategy: GQL.AffiliateCampaignSelectionStrategy) =>
     wizard.updateForm("strategy", strategy);
 
@@ -295,7 +298,7 @@ export const WizardTargetStep = observer(function WizardTargetStep({
               onChange={(checked) => wizard.updateForm("reachProtectedCreators", checked)}
             />
           )}
-          {formIsCreatorList && wizard.formCampaignIsBdCreated && (
+          {wizard.formCampaignIsBdCreated && (
             <Preference
               label={t(key("excludeOtherBdCreators"))}
               hint={t(key("excludeOtherBdCreatorsHint"))}

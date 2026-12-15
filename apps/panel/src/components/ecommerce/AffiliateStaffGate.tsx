@@ -23,7 +23,9 @@ import "./AffiliateStaffGate.css";
  * A supervisor passes straight through with no provider, so their pages behave
  * exactly as before. A BD is read from its scopes (no request needed) and gets
  * the BD access, which differs from the supervisor default only in the Campaign
- * strategies it may use (ADR-118). A staff login is held on a loading state until the
+ * strategies it may use (ADR-118). Only the Campaign page asks the Backend for
+ * the BD's own "may create search Campaigns" switch; every other page of a BD
+ * renders at once. A staff login is held on a loading state until the
  * Backend has said which profile it holds, because the scope alone cannot tell
  * a lead from a role that nobody linked to a profile.
  */
@@ -37,11 +39,14 @@ export const AffiliateStaffGate = observer(function AffiliateStaffGate({
   const { t } = useTranslation();
   const user = useEntityStore().currentUser;
   const staffOnly = isAffiliateStaffOnly(user);
+  const businessDeveloperOnly = isBusinessDeveloperOnly(user);
+  // A BD's Campaign strategies depend on a switch an admin sets, which only the Backend knows.
+  const readsCapabilities = staffOnly || (businessDeveloperOnly && surface === "CAMPAIGNS");
   const { data, error, refetch } = useQuery<{
     affiliateViewerCapabilities: GQL.AffiliateViewerCapabilities;
   }>(AFFILIATE_VIEWER_CAPABILITIES_QUERY, {
     fetchPolicy: "cache-and-network",
-    skip: !staffOnly,
+    skip: !readsCapabilities,
   });
 
   const capabilities = data?.affiliateViewerCapabilities;
@@ -51,8 +56,8 @@ export const AffiliateStaffGate = observer(function AffiliateStaffGate({
     [capabilities],
   );
 
-  if (!staffOnly) {
-    return isBusinessDeveloperOnly(user) ? (
+  if (!readsCapabilities) {
+    return businessDeveloperOnly ? (
       <AffiliateAccessContext.Provider value={AFFILIATE_BUSINESS_DEVELOPER_ACCESS}>
         {children}
       </AffiliateAccessContext.Provider>

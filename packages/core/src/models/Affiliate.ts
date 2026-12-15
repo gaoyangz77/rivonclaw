@@ -129,6 +129,8 @@ export const AffiliateBusinessDeveloperModel = types.model("AffiliateBusinessDev
   // Static shop grant (ADR-110): exactly these shops, on top of the dynamic `regions` grant.
   shopIds: types.optional(types.array(types.string), []),
   acceptingCreators: types.optional(types.boolean, true),
+  // Whether an admin allowed this developer to create search Campaigns (ADR-118, amended). Off by default.
+  searchCampaignsAllowed: types.optional(types.boolean, false),
   creatorIntakeLimitsEnabled: types.optional(types.boolean, false),
   weeklyCreatorLimit: types.optional(types.number, 100),
   monthlyCreatorLimit: types.optional(types.number, 500),
