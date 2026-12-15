@@ -317,6 +317,31 @@ describe("turning the AI Affiliate switch on before the protected list is confir
     );
   });
 
+  it("names only the ticked work, and explains in the same dialog a kind this save unticks", async () => {
+    render(<AffiliateAiSwitchSection />);
+    await screen.findByText("AI Affiliate · Account setting");
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Review sample applications/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    const dialogs = await screen.findAllByRole("dialog");
+    expect(dialogs).toHaveLength(1);
+    const dialog = within(dialogs[0]!);
+    expect(dialog.getByText("Turn on AI Affiliate?")).toBeTruthy();
+    expect(
+      dialog.getByText(
+        "Once it's on, the AI does only the ticked work for these stores: Reply to creator messages, Follow up proactively. It never contacts creators on the protected list.",
+      ),
+    ).toBeTruthy();
+    expect(dialog.getByText(/the AI stops reviewing sample applications for these stores/)).toBeTruthy();
+
+    fireEvent.click(dialog.getByRole("checkbox"));
+    fireEvent.click(dialog.getByRole("button", { name: "Confirm and turn on" }));
+    await waitFor(() =>
+      expect(savedInputs()).toEqual([
+        { group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true, affiliateAiDisabledScopes: ["SAMPLE_REVIEW"] },
+      ]),
+    );
+  });
+
   it("links to the protected list from the dialog", async () => {
     const opened: unknown[] = [];
     const record = (event: Event) => opened.push((event as CustomEvent).detail);

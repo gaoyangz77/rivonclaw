@@ -74,8 +74,13 @@ export function enabledScopes(value: AffiliateAiValue): GQL.AffiliateAiScope[] {
   return AFFILIATE_AI_SCOPES.filter((scope) => !off.has(scope));
 }
 
-export function describeScopes(scopes: readonly GQL.AffiliateAiScope[], t: TFunction): string {
-  return scopes.map((scope) => t(`${STEM}.scopes.${AFFILIATE_AI_SCOPE_KEYS[scope]}.short`)).join(t(`${STEM}.scopeSeparator`));
+/** The scopes as a list: their short names (a table cell), or their full labels (a sentence in a dialog). */
+export function describeScopes(
+  scopes: readonly GQL.AffiliateAiScope[],
+  t: TFunction,
+  form: "short" | "label" = "short",
+): string {
+  return scopes.map((scope) => t(`${STEM}.scopes.${AFFILIATE_AI_SCOPE_KEYS[scope]}.${form}`)).join(t(`${STEM}.scopeSeparator`));
 }
 
 /** "On", "Off", or "On · sample review, replies" while some scope is off. */
