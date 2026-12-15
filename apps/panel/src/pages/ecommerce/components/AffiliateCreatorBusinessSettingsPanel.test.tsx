@@ -462,7 +462,7 @@ it("disables restore while on defaults, and only clears the draft without a muta
 });
 
 const bdCampaignDaysInput = () =>
-  screen.getByRole("spinbutton", { name: "BD 自建定邀计划的申样归属天数" }) as HTMLInputElement;
+  screen.getByRole("spinbutton", { name: "BD 自建定邀计划的达人归属天数" }) as HTMLInputElement;
 const INVALID_BD_CAMPAIGN_DAYS = "请输入 0–30 之间的整数";
 
 function bdCampaignDaysMock(days: number, onResult = vi.fn()) {
