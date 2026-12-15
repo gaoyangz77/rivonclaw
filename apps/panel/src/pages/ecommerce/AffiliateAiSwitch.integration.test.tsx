@@ -58,7 +58,7 @@ function confirmations() {
 /** Ids of the shops that follow the account setting. */
 let followers: string[] = [];
 
-function shopDocument(id: string, enabled: boolean) {
+function shopDocument(id: string, enabled: boolean, disabledScopes: string[] = []) {
   return {
     __typename: "Shop",
     id,
@@ -71,7 +71,7 @@ function shopDocument(id: string, enabled: boolean) {
     settingSources: followers.includes(id)
       ? [{ __typename: "ShopSettingSourceView", group: "AFFILIATE_AI_ENABLED", mode: "INHERIT", addition: null, appliedRevision: 1, failedAt: null, failureCode: null, failureMessage: null }]
       : [],
-    services: { affiliateService: { __typename: "AffiliateServiceSettings", enabled } },
+    services: { affiliateService: { __typename: "AffiliateServiceSettings", enabled, disabledScopes } },
   };
 }
 
@@ -84,7 +84,7 @@ function savedInputs() {
 beforeEach(async () => {
   await i18n.changeLanguage("en");
   // A group the account never saved: the backend answers the product default, revision 0.
-  defaults = { __typename: "ShopSettingDefaults", affiliateAiEnabled: { __typename: "x", ...STAMP, revision: 0, value: true } };
+  defaults = { __typename: "ShopSettingDefaults", affiliateAiEnabled: { __typename: "x", ...STAMP, revision: 0, value: true, disabledScopes: [] } };
   followers = [];
   confirmedAt = CONFIRMED;
   mocks.query.mockReset().mockImplementation(async ({ query }: { query: unknown }) => {
@@ -103,7 +103,12 @@ beforeEach(async () => {
     if (mutation !== SET_SHOP_SETTING_DEFAULT_MUTATION) throw new Error("unexpected mutation");
     defaults = {
       ...defaults,
-      affiliateAiEnabled: { __typename: "x", ...STAMP, value: variables.input.affiliateAiEnabled },
+      affiliateAiEnabled: {
+        __typename: "x",
+        ...STAMP,
+        value: variables.input.affiliateAiEnabled,
+        disabledScopes: variables.input.affiliateAiDisabledScopes ?? [],
+      },
     };
     return { data: { setShopSettingDefault: defaults } };
   });
@@ -123,7 +128,7 @@ describe("the AI Affiliate switch section", () => {
     await screen.findByText("AI Affiliate · Account setting");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await screen.findByText("Account setting saved. Stores that follow it will update shortly.");
-    expect(savedInputs()).toEqual([{ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true }]);
+    expect(savedInputs()).toEqual([{ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true, affiliateAiDisabledScopes: [] }]);
     expect(screen.queryByRole("dialog")).toBeNull();
 
     fireEvent.click(screen.getByRole("checkbox", { name: "AI Affiliate" }));
@@ -139,7 +144,7 @@ describe("the AI Affiliate switch section", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Turn off AI Affiliate" }));
     await waitFor(() => expect(savedInputs()).toHaveLength(2));
-    expect(savedInputs()[1]).toEqual({ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: false });
+    expect(savedInputs()[1]).toEqual({ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: false, affiliateAiDisabledScopes: [] });
   });
 
   it("lists the shops whose switch differs from the account setting as exceptions", async () => {
@@ -161,6 +166,123 @@ describe("the AI Affiliate switch section", () => {
     const picker = await screen.findByRole("dialog");
     expect(within(picker).getByText("Shop a")).toBeTruthy();
     expect(within(picker).queryByText("Shop b")).toBeNull();
+  });
+});
+
+describe("the three scopes of the AI Affiliate switch", () => {
+  const SCOPE_LABELS = ["Review sample applications", "Reply to creator messages", "Follow up proactively"];
+
+  async function renderSection() {
+    render(<AffiliateAiSwitchSection />);
+    await screen.findByText("AI Affiliate · Account setting");
+    // The confirmation of the protected list is read before the first save.
+    await waitFor(() => expect(mocks.query).toHaveBeenCalledWith(expect.objectContaining({ query: AFFILIATE_OPERATIONAL_SETTINGS_QUERY })));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  const scopeBox = (name: string) => screen.getByRole("checkbox", { name: new RegExp(`^${name}`) }) as HTMLInputElement;
+  const saveButton = () => screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
+
+  it("shows the three scopes ticked under the switch while it is on, and hides them while it is off", async () => {
+    await renderSection();
+    for (const label of SCOPE_LABELS) expect(scopeBox(label).checked).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox", { name: "AI Affiliate" }));
+    for (const label of SCOPE_LABELS) expect(screen.queryByRole("checkbox", { name: new RegExp(`^${label}`) })).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "AI Affiliate" }));
+    for (const label of SCOPE_LABELS) expect(scopeBox(label).checked).toBe(true);
+  });
+
+  it("reads an account default saved before the scopes existed as all three on", async () => {
+    defaults = { __typename: "ShopSettingDefaults", affiliateAiEnabled: { __typename: "x", ...STAMP, value: true } };
+    await renderSection();
+    for (const label of SCOPE_LABELS) expect(scopeBox(label).checked).toBe(true);
+    expect(saveButton().disabled).toBe(true);
+  });
+
+  it("asks before a scope is switched off, lists only what that scope changes, and saves the list", async () => {
+    await renderSection();
+    fireEvent.click(scopeBox("Review sample applications"));
+    fireEvent.click(saveButton());
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByText("Stop the AI reviewing sample applications?")).toBeTruthy();
+    expect(dialog.getByText(/New applications wait in the workbench under "Sample requests"/)).toBeTruthy();
+    expect(dialog.getByText("Still working as before: replies, follow-ups.")).toBeTruthy();
+    expect(savedInputs()).toHaveLength(0);
+
+    fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(savedInputs()).toHaveLength(0);
+
+    fireEvent.click(saveButton());
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(savedInputs()).toHaveLength(1));
+    expect(savedInputs()[0]).toEqual({
+      group: "AFFILIATE_AI_ENABLED",
+      affiliateAiEnabled: true,
+      affiliateAiDisabledScopes: ["SAMPLE_REVIEW"],
+    });
+  });
+
+  it("does not ask for a scope that was already off, and does not ask to tick one again", async () => {
+    defaults = {
+      __typename: "ShopSettingDefaults",
+      affiliateAiEnabled: { __typename: "x", ...STAMP, value: true, disabledScopes: ["SAMPLE_REVIEW"] },
+    };
+    await renderSection();
+    expect(scopeBox("Review sample applications").checked).toBe(false);
+    fireEvent.click(scopeBox("Review sample applications"));
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(savedInputs()).toHaveLength(1));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(savedInputs()[0].affiliateAiDisabledScopes).toEqual([]);
+  });
+
+  it("lists every scope a save switches off", async () => {
+    await renderSection();
+    fireEvent.click(scopeBox("Reply to creator messages"));
+    fireEvent.click(scopeBox("Follow up proactively"));
+    fireEvent.click(saveButton());
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByText("Stop the AI handling these?")).toBeTruthy();
+    expect(dialog.getByText(/stops replying to creators for these stores/)).toBeTruthy();
+    expect(dialog.getByText(/no longer messages creators of these stores first/)).toBeTruthy();
+    expect(dialog.getByText("Still working as before: sample review.")).toBeTruthy();
+  });
+
+  it("cannot be saved with all three unticked, and says why", async () => {
+    await renderSection();
+    for (const label of SCOPE_LABELS) fireEvent.click(scopeBox(label));
+    expect(
+      await screen.findByText("Tick at least one. To stop the AI handling creator business, turn off AI Affiliate above."),
+    ).toBeTruthy();
+    expect(saveButton().disabled).toBe(true);
+    expect(savedInputs()).toHaveLength(0);
+  });
+
+  it("keeps the unticked scopes while the switch is off, and sends them with it", async () => {
+    await renderSection();
+    fireEvent.click(scopeBox("Follow up proactively"));
+    fireEvent.click(screen.getByRole("checkbox", { name: "AI Affiliate" }));
+    fireEvent.click(saveButton());
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Turn off AI Affiliate" }));
+    await waitFor(() => expect(savedInputs()).toHaveLength(1));
+    expect(savedInputs()[0]).toEqual({
+      group: "AFFILIATE_AI_ENABLED",
+      affiliateAiEnabled: false,
+      affiliateAiDisabledScopes: ["PROACTIVE_FOLLOW_UP"],
+    });
+  });
+
+  it("lists a shop with some scopes off as an exception, with the scopes that are on", async () => {
+    defaults = { __typename: "ShopSettingDefaults", affiliateAiEnabled: { __typename: "x", ...STAMP, value: true, disabledScopes: [] } };
+    mocks.query.mockImplementation(async ({ query }: { query: unknown }) => {
+      if (query === AFFILIATE_OPERATIONAL_SETTINGS_QUERY) return { data: { affiliateOperationalSettings: operationalSettings() } };
+      if (query === SHOP_SETTING_DEFAULTS_QUERY) return { data: { shopSettingDefaults: defaults } };
+      if (query === SHOPS_QUERY) return { data: { shops: [shopDocument("a", true, ["PROACTIVE_FOLLOW_UP"])] } };
+      throw new Error("unexpected query");
+    });
+    await renderSection();
+    const list = (await screen.findByText(/Stores with exceptions · 1/)).closest("section")!;
+    expect(within(list).getByText("On · sample review, replies")).toBeTruthy();
   });
 });
 
@@ -186,7 +308,7 @@ describe("turning the AI Affiliate switch on before the protected list is confir
     fireEvent.click(dialog.getByRole("checkbox"));
     fireEvent.click(confirm);
 
-    await waitFor(() => expect(savedInputs()).toEqual([{ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true }]));
+    await waitFor(() => expect(savedInputs()).toEqual([{ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true, affiliateAiDisabledScopes: [] }]));
     expect(confirmations()).toHaveLength(1);
     // The confirmation is recorded before the switch is saved.
     const order = mocks.mutate.mock.calls.map(([options]) => options.mutation);

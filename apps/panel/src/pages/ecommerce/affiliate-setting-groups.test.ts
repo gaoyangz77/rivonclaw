@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import type { ShopSettingDefaults } from "@rivonclaw/core/models";
 import { ShopModel } from "../../store/models/index.js";
@@ -14,6 +17,11 @@ import {
   affiliateSampleReviewInstructionsGroup,
 } from "./affiliate-setting-groups.js";
 import { AFFILIATE_SAMPLE_REVIEW_REGISTRATION } from "./affiliate-sample-review-entry.js";
+
+const protectedList = vi.hoisted(() => ({ confirmation: "confirmed" as "confirmed" | "pending" }));
+vi.mock("./hooks/useAffiliateProtectedListConfirmation.js", () => ({
+  useAffiliateProtectedListConfirmation: () => ({ confirmation: protectedList.confirmation, confirm: vi.fn() }),
+}));
 
 const { Inherit, Append, Own } = GQL.ShopSettingSourceMode;
 const STAMP = { revision: 4, updatedAt: "2026-12-03T08:00:00.000Z" };
@@ -262,43 +270,123 @@ describe("Post-fulfillment sales follow-up", () => {
 });
 
 describe("AI Affiliate switch", () => {
+  const group = affiliateAiEnabledGroup;
+  const { SampleReview, CreatorReply, ProactiveFollowUp } = GQL.AffiliateAiScope;
+  const value = (enabled: boolean, disabledScopes: GQL.AffiliateAiScope[] = []) => ({ enabled, disabledScopes });
+
   it("is registered apart from the list of detail settings", () => {
     expect(AFFILIATE_AI_ENABLED_REGISTRATION.group).toBe(GQL.ShopSettingGroup.AffiliateAiEnabled);
     expect(AFFILIATE_SETTING_GROUPS.map((registration) => registration.group)).not.toContain(
       GQL.ShopSettingGroup.AffiliateAiEnabled,
     );
-    expect(affiliateAiEnabledGroup.modes).toEqual([Inherit, Own]);
+    expect(group.modes).toEqual([Inherit, Own]);
   });
 
-  it("reads a shop's switch, off when it has no Affiliate settings", () => {
-    expect(affiliateAiEnabledGroup.readShopValue(shopWith({ enabled: true }))).toBe(true);
-    expect(affiliateAiEnabledGroup.readShopValue(shopWith({ enabled: false }))).toBe(false);
-    expect(affiliateAiEnabledGroup.readShopValue(shopWith(null))).toBe(false);
+  it("reads a shop's switch and its switched-off scopes, off when it has no Affiliate settings", () => {
+    expect(group.readShopValue(shopWith({ enabled: true }))).toEqual(value(true));
+    expect(group.readShopValue(shopWith({ enabled: true, disabledScopes: [CreatorReply, SampleReview] }))).toEqual(
+      value(true, [SampleReview, CreatorReply]),
+    );
+    expect(group.readShopValue(shopWith({ enabled: false }))).toEqual(value(false));
+    expect(group.readShopValue(shopWith(null))).toEqual(value(false));
   });
 
-  it("reads and writes the account setting as a plain boolean", () => {
-    expect(affiliateAiEnabledGroup.readAccountSetting(defaults({ affiliateAiEnabled: { ...STAMP, value: false } }))).toEqual({
+  it("reads an account default saved before the scopes existed as every scope on", () => {
+    expect(group.readAccountSetting(defaults({ affiliateAiEnabled: { ...STAMP, value: false } }))).toEqual({
       ...STAMP,
-      value: false,
+      value: value(false),
     });
-    expect(affiliateAiEnabledGroup.readAccountSetting(defaults({}))).toBeNull();
-    expect(affiliateAiEnabledGroup.toDefaultInput(false)).toEqual({
+    expect(group.readAccountSetting(defaults({ affiliateAiEnabled: { ...STAMP, value: true, disabledScopes: null } }))).toEqual({
+      ...STAMP,
+      value: value(true),
+    });
+    expect(
+      group.readAccountSetting(defaults({ affiliateAiEnabled: { ...STAMP, value: true, disabledScopes: [ProactiveFollowUp] } })),
+    ).toEqual({ ...STAMP, value: value(true, [ProactiveFollowUp]) });
+    expect(group.readAccountSetting(defaults({}))).toBeNull();
+  });
+
+  it("writes the switch with the whole list, for the account and for one shop", () => {
+    expect(group.toDefaultInput(value(false, [CreatorReply]))).toEqual({
       group: GQL.ShopSettingGroup.AffiliateAiEnabled,
       affiliateAiEnabled: false,
+      affiliateAiDisabledScopes: [CreatorReply],
     });
-    expect(affiliateAiEnabledGroup.isEmptyValue(false)).toBe(false);
+    expect(group.toShopServicesInput!(value(true, [ProactiveFollowUp, SampleReview]))).toEqual({
+      affiliateService: { enabled: true, disabledScopes: [SampleReview, ProactiveFollowUp] },
+    });
+    expect(group.isEmptyValue(value(false))).toBe(false);
   });
 
-  it("is marked as the Affiliate AI switch, on when true", () => {
-    expect(affiliateAiEnabledGroup.aiService).toMatchObject({ service: "AFFILIATE" });
-    expect(affiliateAiEnabledGroup.aiService!.isOn(true)).toBe(true);
-    expect(affiliateAiEnabledGroup.aiService!.isOn(false)).toBe(false);
+  it("is marked as the Affiliate AI switch, on when the switch is on whatever the scopes", () => {
+    expect(group.aiService).toMatchObject({ service: "AFFILIATE" });
+    expect(group.aiService!.isOn(value(true))).toBe(true);
+    expect(group.aiService!.isOn(value(true, [SampleReview]))).toBe(true);
+    expect(group.aiService!.isOn(value(false))).toBe(false);
+  });
+
+  it("cannot be saved on with every scope off, and says what to do", () => {
+    const t = i18n.t.bind(i18n);
+    const context = { isAnyBlank: () => false };
+    expect(group.validate!(value(true, [SampleReview, CreatorReply, ProactiveFollowUp]), t, context)).toBe(
+      "Tick at least one. To stop the AI handling creator business, turn off AI Affiliate above.",
+    );
+    expect(group.validate!(value(true, [SampleReview, CreatorReply]), t, context)).toBeNull();
+    // Off with the list kept is a complete value.
+    expect(group.validate!(value(false, [SampleReview, CreatorReply, ProactiveFollowUp]), t, context)).toBeNull();
+  });
+
+  it("treats the same switch with a different list as a different setting", () => {
+    expect(group.equal!(value(true, [CreatorReply, SampleReview]), value(true, [SampleReview, CreatorReply]))).toBe(true);
+    expect(group.equal!(value(true), value(true, [SampleReview]))).toBe(false);
+    expect(group.equal!(value(false), value(true))).toBe(false);
+  });
+
+  it("describes the value for the list of exceptions", () => {
+    const t = i18n.t.bind(i18n);
+    expect(group.describeValue(value(true), t)).toBe("On");
+    expect(group.describeValue(value(false, [SampleReview]), t)).toBe("Off");
+    expect(group.describeValue(value(true, [ProactiveFollowUp]), t)).toBe("On · sample review, replies");
+  });
+
+  describe("which saves ask first", () => {
+    // The question is a hook; its answer closes over plain values only, so it runs outside React here.
+    function asks(confirmation: "confirmed" | "pending", next: ReturnType<typeof value>, saved: ReturnType<typeof value> | null) {
+      protectedList.confirmation = confirmation;
+      return renderHook(() => group.saveConfirmation!.useIsRequired()).result.current(next, saved);
+    }
+
+    it("asks when a scope goes from on to off while the switch stays on", () => {
+      expect(asks("confirmed", value(true, [SampleReview]), value(true))).toBe(true);
+      expect(asks("confirmed", value(true, [SampleReview, CreatorReply]), value(true, [SampleReview]))).toBe(true);
+      // Nothing saved yet is the product default: every scope on.
+      expect(asks("confirmed", value(true, [CreatorReply]), null)).toBe(true);
+    });
+
+    it("does not ask when a scope is ticked again, or when nothing changes", () => {
+      expect(asks("confirmed", value(true), value(true, [SampleReview]))).toBe(false);
+      expect(asks("confirmed", value(true, [SampleReview]), value(true, [SampleReview, CreatorReply]))).toBe(false);
+      expect(asks("confirmed", value(true, [SampleReview]), value(true, [SampleReview]))).toBe(false);
+    });
+
+    it("does not ask about scopes that were off with the switch, but still asks about the switch", () => {
+      expect(asks("confirmed", value(true, [SampleReview]), value(false))).toBe(false);
+      expect(asks("confirmed", value(false, [SampleReview]), value(true))).toBe(true);
+      expect(asks("confirmed", value(false), value(false))).toBe(false);
+    });
+
+    it("asks to turn it on until the protected list is confirmed", () => {
+      expect(asks("pending", value(true), value(false))).toBe(true);
+      expect(asks("confirmed", value(true), value(false))).toBe(false);
+    });
   });
 });
 
 describe("writing one shop's own value", () => {
   it("gives every Affiliate group the services part of the shop update", () => {
-    expect(affiliateAiEnabledGroup.toShopServicesInput!(false)).toEqual({ affiliateService: { enabled: false } });
+    expect(affiliateAiEnabledGroup.toShopServicesInput!({ enabled: false, disabledScopes: [] })).toEqual({
+      affiliateService: { enabled: false, disabledScopes: [] },
+    });
     expect(affiliateBusinessPromptGroup.toShopServicesInput!("Be brief.")).toEqual({
       affiliateService: { businessPrompt: "Be brief." },
     });

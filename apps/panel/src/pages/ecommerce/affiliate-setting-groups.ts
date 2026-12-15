@@ -16,6 +16,16 @@ import { AffiliateSamplePerformanceFollowUpEditor } from "./components/affiliate
 import { AffiliateSampleReviewInstructionsEditor } from "./components/affiliate-settings/AffiliateSampleReviewInstructionsEditor.js";
 import { AffiliateSampleReviewNote } from "./components/affiliate-settings/AffiliateSampleReviewNote.js";
 import { AffiliateSampleReviewUnderstood } from "./components/affiliate-settings/AffiliateSampleReviewUnderstood.js";
+import {
+  EMPTY_AFFILIATE_AI,
+  affiliateAiValue,
+  describeAffiliateAi,
+  newlyDisabledScopes,
+  normalizeDisabledScopes,
+  sameAffiliateAi,
+  validateAffiliateAi,
+  type AffiliateAiValue,
+} from "./affiliate-ai-values.js";
 import { resolveDailyCreatorOutreachLimit } from "./ecommerce-utils.js";
 import { useAffiliateProtectedListConfirmation } from "./hooks/useAffiliateProtectedListConfirmation.js";
 import {
@@ -47,36 +57,60 @@ function affiliateServiceOf(shop: Shop) {
 
 /**
  * AI 达人 (ADR-141): whether the AI handles the shop's creator business. The shop's own value is
- * `services.affiliateService.enabled`. It is registered apart from `AFFILIATE_SETTING_GROUPS`: the
+ * `services.affiliateService.enabled`, beside the kinds of work it does not cover (ADR-175). It is registered apart from `AFFILIATE_SETTING_GROUPS`: the
  * Creator rules page shows it as its own section at the top, not in the list of detail settings.
  */
-export const affiliateAiEnabledGroup: SettingGroupDescriptor<boolean> = {
+export const affiliateAiEnabledGroup: SettingGroupDescriptor<AffiliateAiValue> = {
   group: GQL.ShopSettingGroup.AffiliateAiEnabled,
   id: "affiliateAiEnabled",
   modes: [Inherit, Own],
-  emptyValue: true,
+  emptyValue: EMPTY_AFFILIATE_AI,
   Editor: AffiliateAiEnabledEditor,
-  readAccountSetting: (defaults) => accountSetting(defaults?.affiliateAiEnabled, (value) => value),
-  readShopValue: (shop) => affiliateServiceOf(shop)?.enabled ?? false,
+  // An account saved before ADR-175 has no list: every scope on.
+  readAccountSetting: (defaults) => {
+    const stored = defaults?.affiliateAiEnabled;
+    return stored
+      ? {
+          revision: stored.revision,
+          updatedAt: stored.updatedAt,
+          value: affiliateAiValue(stored.value, stored.disabledScopes),
+        }
+      : null;
+  },
+  readShopValue: (shop) => {
+    const service = affiliateServiceOf(shop);
+    return affiliateAiValue(service?.enabled ?? false, service?.disabledScopes);
+  },
+  // The whole list is sent with the switch, so a save never leaves the backend guessing which one changed.
   toDefaultInput: (value) => ({
     group: GQL.ShopSettingGroup.AffiliateAiEnabled,
-    affiliateAiEnabled: value,
+    affiliateAiEnabled: value.enabled,
+    affiliateAiDisabledScopes: normalizeDisabledScopes(value.disabledScopes),
   }),
   // Off is a setting like any other.
   isEmptyValue: () => false,
-  toShopServicesInput: (value) => ({ affiliateService: { enabled: value } }),
-  aiService: { service: "AFFILIATE", isOn: (value) => value },
-  // A save that turns it off from on (or from nothing saved) asks; so does one that turns it on
-  // before the account has confirmed its protected list (turning it on is that confirmation).
+  toShopServicesInput: (value) => ({
+    affiliateService: { enabled: value.enabled, disabledScopes: normalizeDisabledScopes(value.disabledScopes) },
+  }),
+  aiService: { service: "AFFILIATE", isOn: (value) => value.enabled },
+  validate: validateAffiliateAi,
+  equal: sameAffiliateAi,
+  // A save asks when it turns the AI off from on (or from nothing saved), when it turns a scope
+  // off while the AI stays on, and when it turns the AI on before the account has confirmed its
+  // protected list (turning it on is that confirmation).
   saveConfirmation: {
     useIsRequired: () => {
       const { confirmation } = useAffiliateProtectedListConfirmation();
-      return (value, saved) => (value ? confirmation !== "confirmed" : saved !== false);
+      return (value, saved) =>
+        value.enabled
+          ? confirmation !== "confirmed" || newlyDisabledScopes(value, saved).length > 0
+          : saved?.enabled !== false;
     },
     Dialog: AffiliateAiSaveDialog,
   },
-  describeAccountState: (account, rows, t) => describeSwitchAccountState((value) => value, account, rows, t),
-  describeValue: (value, t) => t(value ? "shopSettings.values.on" : "shopSettings.values.off"),
+  describeAccountState: (account, rows, t) =>
+    describeSwitchAccountState((value) => value.enabled, account, rows, t),
+  describeValue: describeAffiliateAi,
 };
 
 /**

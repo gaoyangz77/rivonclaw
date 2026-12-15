@@ -57,7 +57,7 @@ describe("Affiliate setting group translations", () => {
     const zh = i18n.getFixedT("zh");
     expect(zh("shopSettings.groups.affiliateAiEnabled.title")).toBe("AI 达人");
     expect(zh("shopSettings.groups.affiliateAiEnabled.cardHint")).toBe(
-      "开着时，AI 自动回复达人消息、审核样品申请，并按规则跟进合作。受保护的达人和分配给人工 BD 的达人，AI 不会联系。",
+      "开着时，AI 按下面勾选的范围处理达人业务。受保护的达人和分配给人工 BD 的达人，AI 不会联系。",
     );
     expect(zh("shopSettings.groups.affiliateAiEnabled.editorNote")).toBe(
       "不管开不开：达人数据照常同步，工作台一直可用，人可以随时自己处理；定邀计划的建联不受这个开关影响。",

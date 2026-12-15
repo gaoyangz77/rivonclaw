@@ -1106,6 +1106,7 @@ export const AffiliateAgentAssistanceMode = {
 export type AffiliateAgentAssistanceMode =
   (typeof AffiliateAgentAssistanceMode)[keyof typeof AffiliateAgentAssistanceMode];
 export const AffiliateAgentEligibilityReason = {
+  AffiliateAiScopeDisabled: "AFFILIATE_AI_SCOPE_DISABLED",
   AffiliateDesktopAssigned: "AFFILIATE_DESKTOP_ASSIGNED",
   AffiliateDeviceUnassigned: "AFFILIATE_DEVICE_UNASSIGNED",
   AffiliateOnboardingIncomplete: "AFFILIATE_ONBOARDING_INCOMPLETE",
@@ -1133,6 +1134,14 @@ export const AffiliateAiActionDecision = {
 
 export type AffiliateAiActionDecision =
   (typeof AffiliateAiActionDecision)[keyof typeof AffiliateAiActionDecision];
+/** A kind of creator work the AI Affiliate switch covers (ADR-175): SAMPLE_REVIEW decides sample applications, CREATOR_REPLY answers messages creators sent, PROACTIVE_FOLLOW_UP messages creators without being prompted. */
+export const AffiliateAiScope = {
+  CreatorReply: "CREATOR_REPLY",
+  ProactiveFollowUp: "PROACTIVE_FOLLOW_UP",
+  SampleReview: "SAMPLE_REVIEW",
+} as const;
+
+export type AffiliateAiScope = (typeof AffiliateAiScope)[keyof typeof AffiliateAiScope];
 /** A business developer an allocation may name, as a picker option (ADR-112). */
 export interface AffiliateAllocationBusinessDeveloper {
   displayName: Scalars["String"]["output"];
@@ -7257,6 +7266,8 @@ export interface AffiliateServiceSettings {
   decisionThresholds?: Maybe<AffiliateDecisionThresholds>;
   /** Device ID of the desktop instance handling affiliate inbound signals for this shop. Empty or null means no device assigned. */
   deviceId?: Maybe<Scalars["String"]["output"]>;
+  /** ADR-175: the kinds of creator work the AI leaves to people while `enabled` is on. Empty means the AI does all of them. Resolved as an empty list for a shop that stores none (see AffiliateServiceSettingsFieldResolver). */
+  disabledScopes: Array<AffiliateAiScope>;
   /** AI Affiliate on or off for this shop. Affiliate data and manual handling are available for every authorized shop whatever this says; it only decides whether the AI works the shop's creators. */
   enabled: Scalars["Boolean"]["output"];
   /** Who runs this shop's Affiliate service: the backend runner, a Desktop device, or nobody. Derived from deviceId. */
@@ -7279,6 +7290,8 @@ export interface AffiliateServiceSettingsInput {
   decisionThresholds?: InputMaybe<AffiliateDecisionThresholdsInput>;
   /** Device ID of the desktop instance handling affiliate inbound signals. Omit or pass null to keep, empty string to clear. */
   deviceId?: InputMaybe<Scalars["String"]["input"]>;
+  /** ADR-175: the kinds of creator work the AI leaves to people. Omit or pass null to keep the stored list; pass the full list to replace it (empty = the AI does everything). Refused when `enabled` would be true with all three scopes listed (extensions.code SHOP_SETTING_VALUE_INVALID). */
+  disabledScopes?: InputMaybe<Array<AffiliateAiScope>>;
   /** AI Affiliate flag. Omit or pass null to keep, true/false to set. */
   enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Only AFFILIATE_OPERATOR is accepted (custom run profiles were removed, ADR-146); kept for older Desktop versions. Omit or pass null to keep. */
@@ -22422,7 +22435,9 @@ export interface SetProductKnowledgePayload {
 
 /** Sets the account default of one group. Carry exactly the field that belongs to `group`; every other field must be omitted. */
 export interface SetShopSettingDefaultInput {
-  /** AFFILIATE_AI_ENABLED */
+  /** AFFILIATE_AI_ENABLED (ADR-175): the full list of scopes the AI leaves to people; empty means none. Omit or pass null to keep the stored list. Refused when the switch would be on with all three scopes listed (SHOP_SETTING_VALUE_INVALID). */
+  affiliateAiDisabledScopes?: InputMaybe<Array<AffiliateAiScope>>;
+  /** AFFILIATE_AI_ENABLED: the master switch. Omit it (with the scopes given) to keep the stored switch. */
   affiliateAiEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** AFFILIATE_BUSINESS_PROMPT (replying to creators) */
   affiliateBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
@@ -22596,9 +22611,12 @@ export interface ShopServiceConfigInput {
 }
 
 export interface ShopSettingAffiliateAiEnabledDefault {
+  /** ADR-175: the kinds of creator work the AI leaves to people while the master switch is on. Empty means all of them are done by the AI. */
+  disabledScopes: Array<AffiliateAiScope>;
   /** Bumped by one on every change of the value. */
   revision: Scalars["Int"]["output"];
   updatedAt: Scalars["DateTimeISO"]["output"];
+  /** The master switch. Its meaning is unchanged by the scopes (ADR-175). */
   value: Scalars["Boolean"]["output"];
 }
 

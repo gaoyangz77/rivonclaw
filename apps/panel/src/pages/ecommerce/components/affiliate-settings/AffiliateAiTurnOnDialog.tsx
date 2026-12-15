@@ -11,6 +11,7 @@ import {
   TkText,
 } from "../../../../components/design-system/index.js";
 import type { SaveConfirmationProps } from "../../../../components/rules/rules-types.js";
+import type { AffiliateAiValue } from "../../affiliate-ai-values.js";
 import { openPanelRoute } from "../../../../lib/open-route.js";
 import { useAffiliateProtectedListConfirmation } from "../../hooks/useAffiliateProtectedListConfirmation.js";
 
@@ -20,7 +21,7 @@ const CREATORS_PATH = "/commerce/affiliate/creators";
  * Asked before AI Affiliate is saved as on, until the account has confirmed its protected Creator
  * list: turning it on is that confirmation. Confirming here records it, then the save goes on.
  */
-export function AffiliateAiTurnOnDialog({ scope, value, onConfirm, onCancel }: SaveConfirmationProps<boolean>) {
+export function AffiliateAiTurnOnDialog({ scope, value, onConfirm, onCancel }: SaveConfirmationProps<AffiliateAiValue>) {
   const { t } = useTranslation();
   const { confirmation, confirm } = useAffiliateProtectedListConfirmation();
   const [checked, setChecked] = useState(false);

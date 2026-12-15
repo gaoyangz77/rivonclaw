@@ -235,6 +235,7 @@ export const INIT_SHOPS_QUERY = `
         }
         affiliateService {
           enabled
+          disabledScopes
           runProfileId
           deviceId
           executor
@@ -634,6 +635,7 @@ export const OAUTH_COMPLETE_SUBSCRIPTION = `
           }
           affiliateService {
             enabled
+            disabledScopes
             runProfileId
             deviceId
             executor
@@ -731,6 +733,7 @@ export const SHOP_UPDATED_SUBSCRIPTION = `
         }
         affiliateService {
           enabled
+          disabledScopes
           runProfileId
           deviceId
           executor

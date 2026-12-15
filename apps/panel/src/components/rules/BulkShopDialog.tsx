@@ -176,6 +176,8 @@ export function BulkShopDialog<TValue>({
         <saveConfirmation.Dialog
           scope="shops"
           value={value}
+          // The shops differ in what they hold now; a question about what changes treats them as unknown.
+          saved={null}
           onCancel={() => setConfirming(false)}
           onConfirm={(confirmed) => {
             setConfirming(false);

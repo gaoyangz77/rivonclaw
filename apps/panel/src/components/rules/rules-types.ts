@@ -31,6 +31,8 @@ export interface SaveConfirmationProps<TValue> {
   scope: "account" | "shop" | "shops";
   /** The value about to be saved. */
   value: TValue;
+  /** What is saved now (null when nothing is), for a question about what the save changes. */
+  saved: TValue | null;
   /** Go on and save. The dialog may amend the value first (an extra choice the seller made in it). */
   onConfirm: (value: TValue) => void;
   onCancel: () => void;

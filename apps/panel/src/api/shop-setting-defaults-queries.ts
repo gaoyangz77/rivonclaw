@@ -12,6 +12,7 @@ export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
       revision
       updatedAt
       value
+      disabledScopes
     }
     csAiEnabled {
       revision

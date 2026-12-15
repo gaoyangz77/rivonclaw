@@ -14,9 +14,50 @@ const en = {
       affiliateAiEnabled: {
         title: "AI Affiliate",
         cardTitle: "AI Affiliate · Account setting",
-        cardHint: "When on, the AI replies to creator messages, reviews sample applications, and follows up on collaborations according to your rules. It never contacts protected creators or creators assigned to a Creator Manager.",
+        cardHint: "When on, the AI handles creator business within the scopes ticked below. It never contacts protected creators or creators assigned to a Creator Manager.",
         editorLabel: "AI Affiliate",
         editorNote: "Turning this on or off changes nothing else: creator data keeps syncing, the workbench stays available, and your team can handle anything manually. Campaign outreach doesn't depend on this switch.",
+        scopeSeparator: ", ",
+        describeSome: "On · {{scopes}}",
+        allOff: "Tick at least one. To stop the AI handling creator business, turn off AI Affiliate above.",
+        channelsNote: "WhatsApp and email aren't tied to a store: as long as one store still has \"Reply to creator messages\" ticked, the AI replies to creators on those two channels.",
+        scopes: {
+          sampleReview: {
+            label: "Review sample applications",
+            description: "The AI approves or rejects sample applications by your sample review standard. When unticked, applications wait in the workbench for a person.",
+            short: "sample review",
+          },
+          creatorReply: {
+            label: "Reply to creator messages",
+            description: "The AI replies to creators who message you on TikTok, WhatsApp or email. When unticked, messages wait in the workbench for a person to reply.",
+            short: "replies",
+          },
+          proactiveFollowUp: {
+            label: "Follow up proactively",
+            description: "When a creator hasn't written, the AI nudges for videos and follows up on samples by your rules. When unticked, the AI never messages first.",
+            short: "follow-ups",
+          },
+        },
+        scopeOff: {
+          titleMany: "Stop the AI handling these?",
+          confirm: "Confirm",
+          unchanged: "Still working as before: {{scopes}}.",
+          sampleReview: {
+            title: "Stop the AI reviewing sample applications?",
+            message: "Once confirmed, the AI stops reviewing sample applications for these stores, and automatic checks against your sample review standard stop too. New applications wait in the workbench under \"Sample requests\" for you to handle. Your sample review standard is kept and applies again once you tick this.",
+            messageShop: "Once confirmed, the AI stops reviewing sample applications for this store, and automatic checks against your sample review standard stop too. New applications wait in the workbench under \"Sample requests\" for you to handle. Your sample review standard is kept and applies again once you tick this.",
+          },
+          creatorReply: {
+            title: "Stop the AI replying to creator messages?",
+            message: "Once confirmed, the AI stops replying to creators for these stores. New messages wait in the workbench under \"Creator messages\" for you to answer. Once no store has it ticked, the AI also stops asking unknown senders on WhatsApp and email who they are.",
+            messageShop: "Once confirmed, the AI stops replying to creators for this store. New messages wait in the workbench under \"Creator messages\" for you to answer. Once no store has it ticked, the AI also stops asking unknown senders on WhatsApp and email who they are.",
+          },
+          proactiveFollowUp: {
+            title: "Stop the AI following up on its own?",
+            message: "Once confirmed, the AI no longer messages creators of these stores first when they haven't written.",
+            messageShop: "Once confirmed, the AI no longer messages creators of this store first when they haven't written.",
+          },
+        },
         turnOff: {
           title: "Turn off AI Affiliate?",
           message: "Once it's off, the AI stops replying to creators and reviewing sample applications for these stores. Creator data keeps syncing, the workbench stays available, and campaigns keep running.",
@@ -92,9 +133,50 @@ const zh: AffiliateSettingGroupTranslations = {
       affiliateAiEnabled: {
         title: "AI 达人",
         cardTitle: "AI 达人 · 账号设置",
-        cardHint: "开着时，AI 自动回复达人消息、审核样品申请，并按规则跟进合作。受保护的达人和分配给人工 BD 的达人，AI 不会联系。",
+        cardHint: "开着时，AI 按下面勾选的范围处理达人业务。受保护的达人和分配给人工 BD 的达人，AI 不会联系。",
         editorLabel: "AI 达人",
         editorNote: "不管开不开：达人数据照常同步，工作台一直可用，人可以随时自己处理；定邀计划的建联不受这个开关影响。",
+        scopeSeparator: "、",
+        describeSome: "开 · {{scopes}}",
+        allOff: "至少勾选一项。不想让 AI 处理达人业务的话，直接关闭上面的 AI 达人。",
+        channelsNote: "WhatsApp 和邮件不分店铺：只要还有一家店勾着「回复达人消息」，AI 就会回复这两个渠道里的达人。",
+        scopes: {
+          sampleReview: {
+            label: "审核样品申请",
+            description: "AI 按你的审样标准同意或拒绝申样。不勾时，申样留在工作台由人处理。",
+            short: "审样",
+          },
+          creatorReply: {
+            label: "回复达人消息",
+            description: "AI 回复达人在 TikTok、WhatsApp、邮件里发来的消息。不勾时，消息留在工作台由人回复。",
+            short: "回复消息",
+          },
+          proactiveFollowUp: {
+            label: "主动跟进",
+            description: "达人没来消息时，AI 按规则催发视频、跟进样品。不勾时，AI 不主动发消息。",
+            short: "主动跟进",
+          },
+        },
+        scopeOff: {
+          titleMany: "不再让 AI 处理这几项？",
+          confirm: "确认",
+          unchanged: "{{scopes}}照常。",
+          sampleReview: {
+            title: "不再让 AI 审核样品申请？",
+            message: "确认后，AI 不再审核这些店铺的样品申请，按审样标准自动判断也会停下。新的申样留在工作台「待处理申样」，由你处理。你写的审样标准会保留，重新勾选后继续生效。",
+            messageShop: "确认后，AI 不再审核这家店铺的样品申请，按审样标准自动判断也会停下。新的申样留在工作台「待处理申样」，由你处理。你写的审样标准会保留，重新勾选后继续生效。",
+          },
+          creatorReply: {
+            title: "不再让 AI 回复达人消息？",
+            message: "确认后，AI 不再回复这些店铺的达人消息，新消息留在工作台「待处理消息」，由你回复。所有店铺都不勾时，WhatsApp 和邮件里的陌生人来信，AI 也不再询问对方身份。",
+            messageShop: "确认后，AI 不再回复这家店铺的达人消息，新消息留在工作台「待处理消息」，由你回复。所有店铺都不勾时，WhatsApp 和邮件里的陌生人来信，AI 也不再询问对方身份。",
+          },
+          proactiveFollowUp: {
+            title: "不再让 AI 主动跟进？",
+            message: "确认后，达人没来消息时，AI 不再主动给这些店铺的达人发消息。",
+            messageShop: "确认后，达人没来消息时，AI 不再主动给这家店铺的达人发消息。",
+          },
+        },
         turnOff: {
           title: "关闭 AI 达人？",
           message: "关闭后，AI 不再回复这些店铺的达人消息，也不再审核样品申请。达人数据照常同步，工作台照常可用，定邀计划照常建联。",
@@ -166,9 +248,50 @@ const de: AffiliateSettingGroupTranslations = {
       affiliateAiEnabled: {
         title: "KI für Creator",
         cardTitle: "KI für Creator · Kontoeinstellung",
-        cardHint: "Wenn an, beantwortet die KI Nachrichten von Creatorn, prüft Musteranfragen und verfolgt Kooperationen nach Ihren Regeln nach. Geschützte Creator und Creator, die einem menschlichen BD zugewiesen sind, kontaktiert sie nie.",
+        cardHint: "Wenn an, bearbeitet die KI das Creator-Geschäft im Umfang der unten angehakten Punkte. Geschützte Creator und Creator, die einem menschlichen BD zugewiesen sind, kontaktiert sie nie.",
         editorLabel: "KI für Creator",
         editorNote: "In jedem Fall: Die Creator-Daten werden weiter synchronisiert, der Arbeitsbereich bleibt verfügbar und Mitarbeitende können alles selbst bearbeiten. Die Kontaktaufnahme der Kampagnen hängt nicht von diesem Schalter ab.",
+        scopeSeparator: ", ",
+        describeSome: "An · {{scopes}}",
+        allOff: "Haken Sie mindestens einen Punkt an. Soll die KI das Creator-Geschäft nicht bearbeiten, schalten Sie oben „KI für Creator“ aus.",
+        channelsNote: "WhatsApp und E-Mail gehören nicht zu einem Shop: Solange bei einem Shop „Creator-Nachrichten beantworten“ angehakt ist, antwortet die KI Creatorn auf diesen beiden Kanälen.",
+        scopes: {
+          sampleReview: {
+            label: "Musteranfragen prüfen",
+            description: "Die KI genehmigt oder lehnt Musteranfragen nach Ihrem Prüfkriterium ab. Ohne Haken bleiben Anfragen im Arbeitsbereich zur Bearbeitung durch Mitarbeitende.",
+            short: "Musterprüfung",
+          },
+          creatorReply: {
+            label: "Creator-Nachrichten beantworten",
+            description: "Die KI antwortet auf Nachrichten, die Creator über TikTok, WhatsApp oder E-Mail schicken. Ohne Haken bleiben Nachrichten im Arbeitsbereich zur Beantwortung durch Mitarbeitende.",
+            short: "Antworten",
+          },
+          proactiveFollowUp: {
+            label: "Von sich aus nachfassen",
+            description: "Meldet sich ein Creator nicht, erinnert die KI nach Ihren Regeln an Videos und fasst bei Mustern nach. Ohne Haken schreibt die KI nie von sich aus.",
+            short: "Nachfassen",
+          },
+        },
+        scopeOff: {
+          titleMany: "Soll die KI diese Aufgaben nicht mehr übernehmen?",
+          confirm: "Bestätigen",
+          unchanged: "Läuft unverändert weiter: {{scopes}}.",
+          sampleReview: {
+            title: "Soll die KI keine Musteranfragen mehr prüfen?",
+            message: "Danach prüft die KI für diese Shops keine Musteranfragen mehr, auch die automatische Prüfung nach Ihrem Kriterium stoppt. Neue Anfragen bleiben im Arbeitsbereich unter „Musteranträge“ zur Bearbeitung durch Sie. Ihr Prüfkriterium bleibt gespeichert und gilt wieder, sobald Sie den Haken setzen.",
+            messageShop: "Danach prüft die KI für diesen Shop keine Musteranfragen mehr, auch die automatische Prüfung nach Ihrem Kriterium stoppt. Neue Anfragen bleiben im Arbeitsbereich unter „Musteranträge“ zur Bearbeitung durch Sie. Ihr Prüfkriterium bleibt gespeichert und gilt wieder, sobald Sie den Haken setzen.",
+          },
+          creatorReply: {
+            title: "Soll die KI keine Creator-Nachrichten mehr beantworten?",
+            message: "Danach beantwortet die KI für diese Shops keine Creator-Nachrichten mehr. Neue Nachrichten bleiben im Arbeitsbereich unter „Creator-Nachrichten“ zur Beantwortung durch Sie. Ist es in keinem Shop mehr angehakt, fragt die KI auch unbekannte Absender auf WhatsApp und E-Mail nicht mehr nach ihrer Identität.",
+            messageShop: "Danach beantwortet die KI für diesen Shop keine Creator-Nachrichten mehr. Neue Nachrichten bleiben im Arbeitsbereich unter „Creator-Nachrichten“ zur Beantwortung durch Sie. Ist es in keinem Shop mehr angehakt, fragt die KI auch unbekannte Absender auf WhatsApp und E-Mail nicht mehr nach ihrer Identität.",
+          },
+          proactiveFollowUp: {
+            title: "Soll die KI nicht mehr von sich aus nachfassen?",
+            message: "Danach schreibt die KI Creatorn von diese Shops nicht mehr von sich aus an, wenn sie sich nicht gemeldet haben.",
+            messageShop: "Danach schreibt die KI Creatorn von diesen Shop nicht mehr von sich aus an, wenn sie sich nicht gemeldet haben.",
+          },
+        },
         turnOff: {
           title: "KI für Creator ausschalten?",
           message: "Danach beantwortet die KI für diese Shops keine Creator-Nachrichten mehr und prüft keine Musteranfragen. Die Creator-Daten werden weiter synchronisiert, der Arbeitsbereich bleibt verfügbar und Kampagnen nehmen weiter Kontakt auf.",
@@ -242,9 +365,50 @@ const es: AffiliateSettingGroupTranslations = {
       affiliateAiEnabled: {
         title: "IA de creators",
         cardTitle: "IA de creators · Configuración de la cuenta",
-        cardHint: "Cuando está activada, la IA responde a los mensajes de los creators, revisa las solicitudes de muestras y hace seguimiento de las colaboraciones según tus reglas. Nunca contacta con creators protegidos ni con los asignados a un BD humano.",
+        cardHint: "Cuando está activada, la IA atiende el negocio con creators dentro de lo que marques abajo. Nunca contacta con creators protegidos ni con los asignados a un BD humano.",
         editorLabel: "IA de creators",
         editorNote: "En cualquier caso: los datos de creators se siguen sincronizando, el espacio de trabajo sigue disponible y las personas pueden gestionar todo por sí mismas. El contacto de las campañas no depende de este interruptor.",
+        scopeSeparator: ", ",
+        describeSome: "Activada · {{scopes}}",
+        allOff: "Marca al menos una opción. Si no quieres que la IA atienda a los creators, desactiva arriba la IA de creators.",
+        channelsNote: "WhatsApp y el correo no pertenecen a una tienda: mientras una tienda tenga marcado «Responder a mensajes de creators», la IA responde a los creators en esos dos canales.",
+        scopes: {
+          sampleReview: {
+            label: "Revisar solicitudes de muestras",
+            description: "La IA aprueba o rechaza las solicitudes de muestras según tu criterio de revisión. Sin marcar, las solicitudes quedan en el espacio de trabajo para que las gestione una persona.",
+            short: "revisión de muestras",
+          },
+          creatorReply: {
+            label: "Responder a mensajes de creators",
+            description: "La IA responde a los mensajes que los creators te envían por TikTok, WhatsApp o correo. Sin marcar, los mensajes quedan en el espacio de trabajo para que los responda una persona.",
+            short: "respuestas",
+          },
+          proactiveFollowUp: {
+            label: "Hacer seguimiento por iniciativa propia",
+            description: "Cuando un creator no escribe, la IA le recuerda los vídeos y hace seguimiento de las muestras según tus reglas. Sin marcar, la IA nunca escribe primero.",
+            short: "seguimientos",
+          },
+        },
+        scopeOff: {
+          titleMany: "¿Dejar de encargar esto a la IA?",
+          confirm: "Confirmar",
+          unchanged: "Siguen como hasta ahora: {{scopes}}.",
+          sampleReview: {
+            title: "¿Dejar de revisar solicitudes de muestras con la IA?",
+            message: "Una vez confirmado, la IA deja de revisar las solicitudes de muestras de estas tiendas, y también se detiene la comprobación automática según tu criterio. Las nuevas solicitudes quedan en el espacio de trabajo, en «Solicitudes de muestras», para que las gestiones tú. Tu criterio de revisión se conserva y vuelve a aplicarse al marcar esta opción.",
+            messageShop: "Una vez confirmado, la IA deja de revisar las solicitudes de muestras de esta tienda, y también se detiene la comprobación automática según tu criterio. Las nuevas solicitudes quedan en el espacio de trabajo, en «Solicitudes de muestras», para que las gestiones tú. Tu criterio de revisión se conserva y vuelve a aplicarse al marcar esta opción.",
+          },
+          creatorReply: {
+            title: "¿Dejar de responder a mensajes de creators con la IA?",
+            message: "Una vez confirmado, la IA deja de responder a los creators de estas tiendas. Los mensajes nuevos quedan en el espacio de trabajo, en «Mensajes de creadores», para que los respondas tú. Cuando ninguna tienda lo tenga marcado, la IA tampoco preguntará quién es a los remitentes desconocidos de WhatsApp y correo.",
+            messageShop: "Una vez confirmado, la IA deja de responder a los creators de esta tienda. Los mensajes nuevos quedan en el espacio de trabajo, en «Mensajes de creadores», para que los respondas tú. Cuando ninguna tienda lo tenga marcado, la IA tampoco preguntará quién es a los remitentes desconocidos de WhatsApp y correo.",
+          },
+          proactiveFollowUp: {
+            title: "¿Dejar que la IA haga seguimiento por su cuenta?",
+            message: "Una vez confirmado, la IA ya no escribe primero a los creators de estas tiendas cuando no han escrito.",
+            messageShop: "Una vez confirmado, la IA ya no escribe primero a los creators de esta tienda cuando no han escrito.",
+          },
+        },
         turnOff: {
           title: "¿Desactivar la IA de creators?",
           message: "Una vez desactivada, la IA deja de responder a los creators y de revisar solicitudes de muestras en estas tiendas. Los datos de creators se siguen sincronizando, el espacio de trabajo sigue disponible y las campañas siguen contactando.",
@@ -318,9 +482,50 @@ const fr: AffiliateSettingGroupTranslations = {
       affiliateAiEnabled: {
         title: "IA créateurs",
         cardTitle: "IA créateurs · Paramètre du compte",
-        cardHint: "Lorsqu'elle est activée, l'IA répond aux messages des créateurs, examine les demandes d'échantillons et assure le suivi des collaborations selon vos règles. Elle ne contacte jamais les créateurs protégés ni ceux attribués à un BD humain.",
+        cardHint: "Lorsqu'elle est activée, l'IA gère l'activité créateurs dans le périmètre coché ci-dessous. Elle ne contacte jamais les créateurs protégés ni ceux attribués à un BD humain.",
         editorLabel: "IA créateurs",
         editorNote: "Dans tous les cas : les données des créateurs continuent d'être synchronisées, l'espace de travail reste disponible et les équipes peuvent tout traiter elles-mêmes. Les prises de contact des campagnes ne dépendent pas de cet interrupteur.",
+        scopeSeparator: ", ",
+        describeSome: "Activée · {{scopes}}",
+        allOff: "Cochez au moins une option. Si vous ne voulez pas que l'IA gère les créateurs, désactivez l'IA créateurs ci-dessus.",
+        channelsNote: "WhatsApp et l'e-mail ne dépendent pas d'une boutique : tant qu'une boutique garde « Répondre aux messages des créateurs » coché, l'IA répond aux créateurs sur ces deux canaux.",
+        scopes: {
+          sampleReview: {
+            label: "Examiner les demandes d'échantillons",
+            description: "L'IA accepte ou refuse les demandes d'échantillons selon votre critère d'examen. Décoché, les demandes restent dans l'espace de travail pour qu'une personne les traite.",
+            short: "examen des échantillons",
+          },
+          creatorReply: {
+            label: "Répondre aux messages des créateurs",
+            description: "L'IA répond aux messages que les créateurs vous envoient sur TikTok, WhatsApp ou par e-mail. Décoché, les messages restent dans l'espace de travail pour qu'une personne réponde.",
+            short: "réponses",
+          },
+          proactiveFollowUp: {
+            label: "Relancer de sa propre initiative",
+            description: "Quand un créateur n'écrit pas, l'IA relance pour les vidéos et suit les échantillons selon vos règles. Décoché, l'IA n'écrit jamais en premier.",
+            short: "relances",
+          },
+        },
+        scopeOff: {
+          titleMany: "Ne plus confier ces tâches à l'IA ?",
+          confirm: "Confirmer",
+          unchanged: "Continuent comme avant : {{scopes}}.",
+          sampleReview: {
+            title: "Ne plus faire examiner les demandes d'échantillons par l'IA ?",
+            message: "Une fois confirmé, l'IA cesse d'examiner les demandes d'échantillons de ces boutiques, et la vérification automatique selon votre critère s'arrête aussi. Les nouvelles demandes restent dans l'espace de travail, sous « Demandes d’échantillons », pour que vous les traitiez. Votre critère d'examen est conservé et s'applique de nouveau dès que vous recochez l'option.",
+            messageShop: "Une fois confirmé, l'IA cesse d'examiner les demandes d'échantillons de cette boutique, et la vérification automatique selon votre critère s'arrête aussi. Les nouvelles demandes restent dans l'espace de travail, sous « Demandes d’échantillons », pour que vous les traitiez. Votre critère d'examen est conservé et s'applique de nouveau dès que vous recochez l'option.",
+          },
+          creatorReply: {
+            title: "Ne plus faire répondre l'IA aux messages des créateurs ?",
+            message: "Une fois confirmé, l'IA cesse de répondre aux créateurs de ces boutiques. Les nouveaux messages restent dans l'espace de travail, sous « Messages Créateur », pour que vous répondiez. Quand plus aucune boutique ne l'a coché, l'IA ne demande plus non plus leur identité aux expéditeurs inconnus sur WhatsApp et par e-mail.",
+            messageShop: "Une fois confirmé, l'IA cesse de répondre aux créateurs de cette boutique. Les nouveaux messages restent dans l'espace de travail, sous « Messages Créateur », pour que vous répondiez. Quand plus aucune boutique ne l'a coché, l'IA ne demande plus non plus leur identité aux expéditeurs inconnus sur WhatsApp et par e-mail.",
+          },
+          proactiveFollowUp: {
+            title: "Ne plus laisser l'IA relancer d'elle-même ?",
+            message: "Une fois confirmé, l'IA n'écrit plus en premier aux créateurs de ces boutiques quand ils n'ont pas écrit.",
+            messageShop: "Une fois confirmé, l'IA n'écrit plus en premier aux créateurs de cette boutique quand ils n'ont pas écrit.",
+          },
+        },
         turnOff: {
           title: "Désactiver l'IA créateurs ?",
           message: "Une fois désactivée, l'IA cesse de répondre aux créateurs et d'examiner les demandes d'échantillons pour ces boutiques. Les données des créateurs continuent d'être synchronisées, l'espace de travail reste disponible et les campagnes continuent de prendre contact.",
@@ -394,9 +599,50 @@ const id: AffiliateSettingGroupTranslations = {
       affiliateAiEnabled: {
         title: "AI kreator",
         cardTitle: "AI kreator · Pengaturan akun",
-        cardHint: "Saat aktif, AI membalas pesan kreator, meninjau permintaan sampel, dan menindaklanjuti kolaborasi sesuai aturan Anda. AI tidak pernah menghubungi kreator yang dilindungi atau kreator yang ditugaskan ke BD manusia.",
+        cardHint: "Saat aktif, AI menangani urusan kreator sesuai cakupan yang dicentang di bawah. AI tidak pernah menghubungi kreator yang dilindungi atau kreator yang ditugaskan ke BD manusia.",
         editorLabel: "AI kreator",
         editorNote: "Aktif atau tidak: data kreator tetap disinkronkan, ruang kerja tetap tersedia, dan tim bisa menangani apa pun sendiri. Penjangkauan kampanye tidak bergantung pada sakelar ini.",
+        scopeSeparator: ", ",
+        describeSome: "Aktif · {{scopes}}",
+        allOff: "Centang minimal satu. Jika AI tidak perlu menangani urusan kreator, nonaktifkan AI kreator di atas.",
+        channelsNote: "WhatsApp dan email tidak terikat pada satu toko: selama masih ada toko yang mencentang \"Balas pesan kreator\", AI membalas kreator di kedua saluran itu.",
+        scopes: {
+          sampleReview: {
+            label: "Tinjau permintaan sampel",
+            description: "AI menyetujui atau menolak permintaan sampel sesuai standar peninjauan Anda. Jika tidak dicentang, permintaan tetap di ruang kerja untuk ditangani orang.",
+            short: "peninjauan sampel",
+          },
+          creatorReply: {
+            label: "Balas pesan kreator",
+            description: "AI membalas pesan yang dikirim kreator lewat TikTok, WhatsApp, atau email. Jika tidak dicentang, pesan tetap di ruang kerja untuk dibalas orang.",
+            short: "balasan",
+          },
+          proactiveFollowUp: {
+            label: "Tindak lanjut proaktif",
+            description: "Saat kreator belum menulis, AI mengingatkan soal video dan menindaklanjuti sampel sesuai aturan Anda. Jika tidak dicentang, AI tidak pernah menulis lebih dulu.",
+            short: "tindak lanjut",
+          },
+        },
+        scopeOff: {
+          titleMany: "Hentikan AI menangani hal ini?",
+          confirm: "Konfirmasi",
+          unchanged: "Tetap berjalan seperti biasa: {{scopes}}.",
+          sampleReview: {
+            title: "Hentikan AI meninjau permintaan sampel?",
+            message: "Setelah dikonfirmasi, AI berhenti meninjau permintaan sampel untuk toko-toko ini, dan pengecekan otomatis berdasarkan standar Anda ikut berhenti. Permintaan baru tetap di ruang kerja, di \"Permohonan sampel\", untuk Anda tangani. Standar peninjauan Anda tetap tersimpan dan berlaku lagi setelah opsi ini dicentang.",
+            messageShop: "Setelah dikonfirmasi, AI berhenti meninjau permintaan sampel untuk toko ini, dan pengecekan otomatis berdasarkan standar Anda ikut berhenti. Permintaan baru tetap di ruang kerja, di \"Permohonan sampel\", untuk Anda tangani. Standar peninjauan Anda tetap tersimpan dan berlaku lagi setelah opsi ini dicentang.",
+          },
+          creatorReply: {
+            title: "Hentikan AI membalas pesan kreator?",
+            message: "Setelah dikonfirmasi, AI berhenti membalas kreator untuk toko-toko ini. Pesan baru tetap di ruang kerja, di \"Pesan kreator\", untuk Anda balas. Jika tidak ada lagi toko yang mencentangnya, AI juga tidak lagi menanyakan identitas pengirim tak dikenal di WhatsApp dan email.",
+            messageShop: "Setelah dikonfirmasi, AI berhenti membalas kreator untuk toko ini. Pesan baru tetap di ruang kerja, di \"Pesan kreator\", untuk Anda balas. Jika tidak ada lagi toko yang mencentangnya, AI juga tidak lagi menanyakan identitas pengirim tak dikenal di WhatsApp dan email.",
+          },
+          proactiveFollowUp: {
+            title: "Hentikan AI menindaklanjuti sendiri?",
+            message: "Setelah dikonfirmasi, AI tidak lagi menulis lebih dulu kepada kreator toko-toko ini saat mereka belum menulis.",
+            messageShop: "Setelah dikonfirmasi, AI tidak lagi menulis lebih dulu kepada kreator toko ini saat mereka belum menulis.",
+          },
+        },
         turnOff: {
           title: "Nonaktifkan AI kreator?",
           message: "Setelah dinonaktifkan, AI berhenti membalas kreator dan meninjau permintaan sampel untuk toko-toko ini. Data kreator tetap disinkronkan, ruang kerja tetap tersedia, dan kampanye tetap menjangkau kreator.",
@@ -470,9 +716,50 @@ const it: AffiliateSettingGroupTranslations = {
       affiliateAiEnabled: {
         title: "IA per i creator",
         cardTitle: "IA per i creator · Impostazione dell'account",
-        cardHint: "Quando è attiva, l'IA risponde ai messaggi dei creator, esamina le richieste di campioni e segue le collaborazioni secondo le tue regole. Non contatta mai i creator protetti né quelli assegnati a un BD umano.",
+        cardHint: "Quando è attiva, l'IA gestisce l'attività con i creator entro l'ambito spuntato qui sotto. Non contatta mai i creator protetti né quelli assegnati a un BD umano.",
         editorLabel: "IA per i creator",
         editorNote: "In ogni caso: i dati dei creator continuano a sincronizzarsi, lo spazio di lavoro resta disponibile e le persone possono gestire tutto da sole. I contatti delle campagne non dipendono da questo interruttore.",
+        scopeSeparator: ", ",
+        describeSome: "Attiva · {{scopes}}",
+        allOff: "Spunta almeno una voce. Se non vuoi che l'IA gestisca i creator, disattiva sopra l'IA per i creator.",
+        channelsNote: "WhatsApp e e-mail non appartengono a un negozio: finché un negozio ha spuntato «Rispondere ai messaggi dei creator», l'IA risponde ai creator su questi due canali.",
+        scopes: {
+          sampleReview: {
+            label: "Esaminare le richieste di campioni",
+            description: "L'IA approva o rifiuta le richieste di campioni secondo il tuo criterio di revisione. Senza spunta, le richieste restano nello spazio di lavoro per essere gestite da una persona.",
+            short: "revisione campioni",
+          },
+          creatorReply: {
+            label: "Rispondere ai messaggi dei creator",
+            description: "L'IA risponde ai messaggi che i creator ti inviano su TikTok, WhatsApp o e-mail. Senza spunta, i messaggi restano nello spazio di lavoro per la risposta di una persona.",
+            short: "risposte",
+          },
+          proactiveFollowUp: {
+            label: "Fare follow-up di propria iniziativa",
+            description: "Quando un creator non scrive, l'IA sollecita i video e segue i campioni secondo le tue regole. Senza spunta, l'IA non scrive mai per prima.",
+            short: "follow-up",
+          },
+        },
+        scopeOff: {
+          titleMany: "Non affidare più queste attività all'IA?",
+          confirm: "Conferma",
+          unchanged: "Continuano come prima: {{scopes}}.",
+          sampleReview: {
+            title: "Non far più esaminare le richieste di campioni all'IA?",
+            message: "Una volta confermato, l'IA smette di esaminare le richieste di campioni di questi negozi, e si ferma anche il controllo automatico secondo il tuo criterio. Le nuove richieste restano nello spazio di lavoro, in «Richieste campione», da gestire tu. Il tuo criterio di revisione viene conservato e vale di nuovo quando rimetti la spunta.",
+            messageShop: "Una volta confermato, l'IA smette di esaminare le richieste di campioni di questo negozio, e si ferma anche il controllo automatico secondo il tuo criterio. Le nuove richieste restano nello spazio di lavoro, in «Richieste campione», da gestire tu. Il tuo criterio di revisione viene conservato e vale di nuovo quando rimetti la spunta.",
+          },
+          creatorReply: {
+            title: "Non far più rispondere l'IA ai messaggi dei creator?",
+            message: "Una volta confermato, l'IA smette di rispondere ai creator di questi negozi. I nuovi messaggi restano nello spazio di lavoro, in «Messaggi Creator», per la tua risposta. Quando nessun negozio lo ha più spuntato, l'IA non chiede più nemmeno l'identità ai mittenti sconosciuti su WhatsApp ed e-mail.",
+            messageShop: "Una volta confermato, l'IA smette di rispondere ai creator di questo negozio. I nuovi messaggi restano nello spazio di lavoro, in «Messaggi Creator», per la tua risposta. Quando nessun negozio lo ha più spuntato, l'IA non chiede più nemmeno l'identità ai mittenti sconosciuti su WhatsApp ed e-mail.",
+          },
+          proactiveFollowUp: {
+            title: "Non far più fare follow-up all'IA di propria iniziativa?",
+            message: "Una volta confermato, l'IA non scrive più per prima ai creator di questi negozi quando non hanno scritto.",
+            messageShop: "Una volta confermato, l'IA non scrive più per prima ai creator di questo negozio quando non hanno scritto.",
+          },
+        },
         turnOff: {
           title: "Disattivare l'IA per i creator?",
           message: "Una volta disattivata, l'IA smette di rispondere ai creator e di esaminare le richieste di campioni per questi negozi. I dati dei creator continuano a sincronizzarsi, lo spazio di lavoro resta disponibile e le campagne continuano a contattare.",
@@ -546,9 +833,50 @@ const th: AffiliateSettingGroupTranslations = {
       affiliateAiEnabled: {
         title: "AI ครีเอเตอร์",
         cardTitle: "AI ครีเอเตอร์ · การตั้งค่าบัญชี",
-        cardHint: "เมื่อเปิด AI จะตอบข้อความของครีเอเตอร์ ตรวจคำขอตัวอย่างสินค้า และติดตามความร่วมมือตามกฎของคุณ AI จะไม่ติดต่อครีเอเตอร์ที่ได้รับการป้องกันหรือครีเอเตอร์ที่มอบหมายให้ BD ที่เป็นคน",
+        cardHint: "เมื่อเปิด AI จะจัดการงานครีเอเตอร์ตามขอบเขตที่ติ๊กไว้ด้านล่าง AI จะไม่ติดต่อครีเอเตอร์ที่ได้รับการป้องกันหรือครีเอเตอร์ที่มอบหมายให้ BD ที่เป็นคน",
         editorLabel: "AI ครีเอเตอร์",
         editorNote: "ไม่ว่าเปิดหรือปิด: ข้อมูลครีเอเตอร์ยังซิงก์ตามปกติ พื้นที่ทำงานยังใช้งานได้ และทีมงานจัดการเองได้ทุกเมื่อ การติดต่อของแคมเปญไม่ขึ้นกับสวิตช์นี้",
+        scopeSeparator: ", ",
+        describeSome: "เปิด · {{scopes}}",
+        allOff: "ติ๊กอย่างน้อยหนึ่งข้อ ถ้าไม่ต้องการให้ AI จัดการงานครีเอเตอร์ ให้ปิด AI ครีเอเตอร์ด้านบน",
+        channelsNote: "WhatsApp และอีเมลไม่ขึ้นกับร้าน: ตราบใดที่ยังมีร้านหนึ่งติ๊ก \"ตอบข้อความครีเอเตอร์\" อยู่ AI ก็จะตอบครีเอเตอร์ในสองช่องทางนี้",
+        scopes: {
+          sampleReview: {
+            label: "ตรวจคำขอตัวอย่างสินค้า",
+            description: "AI อนุมัติหรือปฏิเสธคำขอตัวอย่างสินค้าตามเกณฑ์ตรวจของคุณ ถ้าไม่ติ๊ก คำขอจะค้างอยู่ในพื้นที่ทำงานให้คนจัดการ",
+            short: "ตรวจตัวอย่าง",
+          },
+          creatorReply: {
+            label: "ตอบข้อความครีเอเตอร์",
+            description: "AI ตอบข้อความที่ครีเอเตอร์ส่งมาทาง TikTok, WhatsApp หรืออีเมล ถ้าไม่ติ๊ก ข้อความจะค้างอยู่ในพื้นที่ทำงานให้คนตอบ",
+            short: "ตอบข้อความ",
+          },
+          proactiveFollowUp: {
+            label: "ติดตามเชิงรุก",
+            description: "เมื่อครีเอเตอร์ไม่ได้ส่งข้อความมา AI จะทวงวิดีโอและติดตามตัวอย่างสินค้าตามกฎของคุณ ถ้าไม่ติ๊ก AI จะไม่ส่งข้อความหาก่อน",
+            short: "ติดตามเชิงรุก",
+          },
+        },
+        scopeOff: {
+          titleMany: "ไม่ให้ AI จัดการเรื่องเหล่านี้อีกใช่ไหม?",
+          confirm: "ยืนยัน",
+          unchanged: "ที่ยังทำงานเหมือนเดิม: {{scopes}}",
+          sampleReview: {
+            title: "ไม่ให้ AI ตรวจคำขอตัวอย่างสินค้าอีกใช่ไหม?",
+            message: "เมื่อยืนยันแล้ว AI จะหยุดตรวจคำขอตัวอย่างสินค้าของร้านเหล่านี้ และการตรวจอัตโนมัติตามเกณฑ์ของคุณก็หยุดด้วย คำขอใหม่จะค้างอยู่ในพื้นที่ทำงานที่ \"คำขอตัวอย่าง\" ให้คุณจัดการ เกณฑ์ตรวจที่คุณเขียนไว้จะยังอยู่ และใช้ต่อเมื่อติ๊กกลับมา",
+            messageShop: "เมื่อยืนยันแล้ว AI จะหยุดตรวจคำขอตัวอย่างสินค้าของร้านนี้ และการตรวจอัตโนมัติตามเกณฑ์ของคุณก็หยุดด้วย คำขอใหม่จะค้างอยู่ในพื้นที่ทำงานที่ \"คำขอตัวอย่าง\" ให้คุณจัดการ เกณฑ์ตรวจที่คุณเขียนไว้จะยังอยู่ และใช้ต่อเมื่อติ๊กกลับมา",
+          },
+          creatorReply: {
+            title: "ไม่ให้ AI ตอบข้อความครีเอเตอร์อีกใช่ไหม?",
+            message: "เมื่อยืนยันแล้ว AI จะหยุดตอบครีเอเตอร์ของร้านเหล่านี้ ข้อความใหม่จะค้างอยู่ในพื้นที่ทำงานที่ \"ข้อความครีเอเตอร์\" ให้คุณตอบ เมื่อไม่มีร้านใดติ๊กไว้แล้ว AI จะไม่ถามตัวตนของผู้ส่งที่ไม่รู้จักบน WhatsApp และอีเมลด้วย",
+            messageShop: "เมื่อยืนยันแล้ว AI จะหยุดตอบครีเอเตอร์ของร้านนี้ ข้อความใหม่จะค้างอยู่ในพื้นที่ทำงานที่ \"ข้อความครีเอเตอร์\" ให้คุณตอบ เมื่อไม่มีร้านใดติ๊กไว้แล้ว AI จะไม่ถามตัวตนของผู้ส่งที่ไม่รู้จักบน WhatsApp และอีเมลด้วย",
+          },
+          proactiveFollowUp: {
+            title: "ไม่ให้ AI ติดตามเองอีกใช่ไหม?",
+            message: "เมื่อยืนยันแล้ว AI จะไม่ส่งข้อความหาครีเอเตอร์ของร้านเหล่านี้ก่อนอีก เมื่อครีเอเตอร์ไม่ได้ส่งข้อความมา",
+            messageShop: "เมื่อยืนยันแล้ว AI จะไม่ส่งข้อความหาครีเอเตอร์ของร้านนี้ก่อนอีก เมื่อครีเอเตอร์ไม่ได้ส่งข้อความมา",
+          },
+        },
         turnOff: {
           title: "ปิด AI ครีเอเตอร์?",
           message: "เมื่อปิดแล้ว AI จะหยุดตอบครีเอเตอร์และหยุดตรวจคำขอตัวอย่างสินค้าของร้านเหล่านี้ ข้อมูลครีเอเตอร์ยังซิงก์ตามปกติ พื้นที่ทำงานยังใช้งานได้ และแคมเปญยังติดต่อต่อไป",

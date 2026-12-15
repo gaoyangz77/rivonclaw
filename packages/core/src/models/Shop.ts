@@ -156,6 +156,13 @@ export const AffiliateSamplePerformanceFollowUpConfigModel = types.model(
 
 export const AffiliateServiceConfigModel = types.model("AffiliateServiceConfig", {
   enabled: types.optional(types.boolean, false),
+  /** The kinds of creator work the switch does not cover (ADR-175); empty means all three are on. */
+  disabledScopes: types.optional(
+    types.array(
+      types.enumeration<GQL.AffiliateAiScope>("AffiliateAiScope", Object.values(GQL.AffiliateAiScope)),
+    ),
+    [],
+  ),
   deviceId: types.maybeNull(types.string),
   /** Which runner serves this service (GQL.ServiceExecutor); null until the backend reports it. */
   executor: types.optional(types.maybeNull(types.string), null),
