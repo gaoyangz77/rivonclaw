@@ -1542,6 +1542,8 @@ export interface AffiliateBusinessDeveloper {
   provisioningSource: AffiliateBusinessDeveloperProvisioningSource;
   /** Dynamic shop grant: every shop of the account in these regions, including shops connected later. */
   regions: Array<ShopRegion>;
+  /** Whether this developer may create search Campaigns (MARKETPLACE_RULES, AI_PRE_APPROVAL) as well as Creator-list Campaigns (ADR-118, amended). Gates creating and copying only: the developer keeps managing every Campaign it created, and turning it off leaves running ones untouched. Off unless an admin turned it on. */
+  searchCampaignsAllowed: Scalars["Boolean"]["output"];
   /** Static shop grant: exactly these shops. With no regions either, the developer is unrestricted. */
   shopIds: Array<Scalars["ID"]["output"]>;
   updatedAt: Scalars["DateTimeISO"]["output"];
@@ -1737,7 +1739,7 @@ export interface AffiliateCampaign {
   editVersion: Scalars["Int"]["output"];
   /** How long a Target Collaboration created by this Campaign stays open, in whole days. Resolved against the moment each collaboration is created, not against the Campaign start. */
   endDays: Scalars["Int"]["output"];
-  /** ADR-137: whether this BD-created Creator-list Campaign skips Creators assigned to a different BD. Always false for any other Campaign. */
+  /** ADR-137: whether this BD-created Campaign (Creator list or search) skips Creators assigned to a different BD. Always false for a Campaign not created by a BD. */
   excludeOtherBusinessDevelopersCreators: Scalars["Boolean"]["output"];
   /** Whether the templated message is sent after the Creator is invited into the Target Collaboration. */
   firstTouchMode: AffiliateCampaignFirstTouchMode;
@@ -7648,6 +7650,8 @@ export interface AffiliateViewerCapabilities {
   kind: AffiliateViewerKind;
   /** The permissions the login's live region admin profile holds; empty without that profile. */
   regionAdminPermissions: Array<AffiliateStaffPermission>;
+  /** Business developer only: an admin allowed this login to create search Campaigns (MARKETPLACE_RULES, AI_PRE_APPROVAL) on top of Creator-list Campaigns (ADR-118, amended). Gates creating and copying only. False for every other kind of login, whose Campaign strategies the Panel derives from its role. */
+  searchCampaignsAllowed: Scalars["Boolean"]["output"];
   /** The permissions the login's live team lead profile holds; empty without that profile. */
   teamLeadPermissions: Array<AffiliateStaffPermission>;
 }
@@ -17198,6 +17202,8 @@ export interface Mutation {
   /** Enable or disable a business developer's login. Disabling ends its sessions; an archived developer's login cannot be enabled. */
   setAffiliateBusinessDeveloperLoginDisabled: AffiliateBusinessDeveloper;
   setAffiliateBusinessDeveloperPreferredAccount: AffiliateBusinessDeveloper;
+  /** Allow or forbid business developers to create search Campaigns (MARKETPLACE_RULES, AI_PRE_APPROVAL), for one or many at once (ADR-118, amended). Admins only: a region admin or team lead cannot change it. All or nothing: every id must name a developer of the account, and an archived developer cannot be allowed. It gates creating and copying a search Campaign only; turning it off leaves a developer's existing Campaigns running and editable. Refusals carry extensions.code: AFFILIATE_BUSINESS_DEVELOPER_NOT_FOUND, AFFILIATE_BUSINESS_DEVELOPER_ARCHIVED. */
+  setAffiliateBusinessDevelopersSearchCampaignsAllowed: Array<AffiliateBusinessDeveloper>;
   /** Activate, pause, complete, or archive an Affiliate Campaign. */
   setAffiliateCampaignStatus: AffiliateCampaign;
   /** Set the seller-wide Creator ownership automations: the two that follow a Business Developer's Sample review and the pre-deadline timeout release (all default off, only for Creators with no collaboration progress), and the scenarios that trigger random Business Developer assignment of a new Creator. */
@@ -18486,6 +18492,11 @@ export interface MutationSetAffiliateBusinessDeveloperLoginDisabledArgs {
 
 export interface MutationSetAffiliateBusinessDeveloperPreferredAccountArgs {
   input: SetAffiliateBusinessDeveloperPreferredAccountInput;
+}
+
+export interface MutationSetAffiliateBusinessDevelopersSearchCampaignsAllowedArgs {
+  allowed: Scalars["Boolean"]["input"];
+  ids: Array<Scalars["ID"]["input"]>;
 }
 
 export interface MutationSetAffiliateCampaignStatusArgs {
@@ -24809,7 +24820,7 @@ export interface WriteAffiliateCampaignInput {
   creatorUsernames?: InputMaybe<Array<Scalars["String"]["input"]>>;
   dailyOutreachTarget: Scalars["Int"]["input"];
   endDays?: InputMaybe<Scalars["Int"]["input"]>;
-  /** ADR-137: skip Creators assigned to another BD. Null keeps the stored value; a new BD list Campaign gets true. */
+  /** ADR-137: skip Creators assigned to another BD. Null keeps the stored value; a new BD Campaign (list or search) gets true. Refused for a Campaign not created by a BD. */
   excludeOtherBusinessDevelopersCreators?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Defaults to DIRECT_MESSAGE for a new Campaign; an existing Campaign keeps its stored mode when omitted. Under COLLABORATION_ONLY the message template may be empty. */
   firstTouchMode?: InputMaybe<AffiliateCampaignFirstTouchMode>;
