@@ -3536,7 +3536,7 @@ export interface AffiliateChatOperationalSettings {
   autoClaimOnSampleApproval: Scalars["Boolean"]["output"];
   /** A business developer who rejects or ignores a sample of their own creator with no progress releases the creator to the public pool. */
   autoReleaseOnSampleRejection: Scalars["Boolean"]["output"];
-  /** Days (0-30) in which a sample from a business developer's own campaign assigns the creator to them. 0: off. */
+  /** Days (0-30) after a business developer's own campaign reached a public creator in which the creator's sample application for the campaign's product, or new message, assigns the creator to that business developer. 0: off. */
   bdCampaignSampleAssignmentDays: Scalars["Int"]["output"];
   /** Most creators a business developer's creator list may hold. Null: no limit. */
   bdCreatorListMaxCreators?: Maybe<Scalars["Int"]["output"]>;
@@ -5998,7 +5998,7 @@ export interface AffiliateOperationalSettings {
   autoClaimOnSampleApproval: Scalars["Boolean"]["output"];
   /** When a Business Developer rejects or ignores a Sample Application of a Creator they own that has no collaboration progress, release the Creator to the public pool (default off). */
   autoReleaseOnSampleRejection: Scalars["Boolean"]["output"];
-  /** The seller's own window, in days (0–30), in which a new Sample Application from a Business Developer's own Campaign assigns the Creator to that Business Developer. Null while the default applies; 0 means off. */
+  /** The seller's own window, in days (0–30), after a reach-out by a Business Developer's own Campaign in which the Creator's new Sample Application for the Campaign's product, or new message, assigns the Creator to that Business Developer (ADR-119). Null while the default applies; 0 means off. */
   bdCampaignSampleAssignmentDays?: Maybe<Scalars["Int"]["output"]>;
   /** ADR-124: the most distinct Creators one list may hold on a Creator-list Campaign created by a Business Developer (1–5000), checked whenever that list is written. Null means no seller limit. Campaigns created by the seller account or an admin are never limited by it. */
   bdCreatorListMaxCreators?: Maybe<Scalars["Int"]["output"]>;
@@ -17001,6 +17001,8 @@ export interface Mutation {
   ecommerceStartCustomerServiceConversationFromOrder: CustomerServiceConversationInboxItem;
   /** Create a one-time TikTok Shop authorization link for the signed-in seller (MCP). */
   ecommerceStartShopAuthorization: ShopAuthorizationStart;
+  /** Create a one-time TikTok authorization link that adds the supplementary app this shop needs (ADR-176) next to its primary authorization. The backend picks the app from the shop's market and seller type; the shop's primary authorization is not changed. Fails when no supplementary app applies to the shop. */
+  ecommerceStartShopSupplementaryAuthorization: ShopReauthorizationStart;
   ecommerceStopCSUnpaidOrderConfigExperiment: CsUnpaidOrderConfigExperimentView;
   /** Translates a bulk follow-up message for review. Sends nothing. */
   ecommerceTranslateBadReviewBulkMessage: Array<EcomBadReviewBulkMessage>;
@@ -18017,6 +18019,10 @@ export interface MutationEcommerceStartCustomerServiceConversationFromOrderArgs 
 export interface MutationEcommerceStartShopAuthorizationArgs {
   market: PlatformMarket;
   sellerType?: InputMaybe<PlatformSellerType>;
+}
+
+export interface MutationEcommerceStartShopSupplementaryAuthorizationArgs {
+  shopId: Scalars["ID"]["input"];
 }
 
 export interface MutationEcommerceStopCsUnpaidOrderConfigExperimentArgs {
@@ -19125,6 +19131,14 @@ export interface PlatformApp {
   status: PlatformAppStatus;
 }
 
+/** A capability a supplementary TikTok app adds to a shop */
+export const PlatformAppFeature = {
+  Affiliate: "AFFILIATE",
+  CustomerService: "CUSTOMER_SERVICE",
+  Fbt: "FBT",
+} as const;
+
+export type PlatformAppFeature = (typeof PlatformAppFeature)[keyof typeof PlatformAppFeature];
 /** Platform app credentials (admin-only) */
 export interface PlatformAppSecretResult {
   /** Application key */
@@ -19575,7 +19589,7 @@ export interface Query {
   affiliateCampaignGuidanceRuleSet?: Maybe<AffiliateCampaignGuidanceRuleSet>;
   /** The facts for rendering the seller's default Campaign name (ADR-120): the template, the acting Business Developer's names and today's sequence for the lead product. Authorized like a Campaign write, because a Business Developer cannot read the seller settings. */
   affiliateCampaignNamingContext: AffiliateCampaignNamingContext;
-  /** Server-paginated Campaign list with filters (status, type, creator, creation time) and a creation/update-time sort. Scoped exactly like affiliateCampaigns. */
+  /** Server-paginated Campaign list with filters (status, type, creator, creation time, needs attention) and a creation/update-time sort. Campaigns that need attention (searchYield.needsAttention) come first, then the rest; each part follows the sort. Scoped exactly like affiliateCampaigns. */
   affiliateCampaignPage: AffiliateCampaignPage;
   /** Account-level Campaign totals and per-shop seller contact defaults, over everything the viewer manages (the scope of an unfiltered affiliateCampaignPage). Feeds the Campaign page's stat cards and new-Campaign defaults, which a single page cannot. */
   affiliateCampaignPortfolio: AffiliateCampaignPortfolio;
@@ -21414,6 +21428,8 @@ export interface ReadAffiliateCampaignPageInput {
   createdTo?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
   /** Page size. Defaults to 20, at most 100. */
   limit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** When true, keep only Campaigns that need attention because their search plans keep qualifying nobody (searchYield.needsAttention, ADR-142); the same set affiliateCampaignAttentionCount counts. */
+  needsAttentionOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
   offset?: InputMaybe<Scalars["Int"]["input"]>;
   shopId?: InputMaybe<Scalars["ID"]["input"]>;
   /** Defaults to UPDATED_AT. */
@@ -22490,6 +22506,8 @@ export interface Shop {
   /** One entry per setting group; OWN when the shop has no recorded source for it. */
   settingSources: Array<ShopSettingSourceView>;
   shopName: Scalars["String"]["output"];
+  /** The shop's supplementary TikTok app authorizations: one per grant it holds, plus a NOT_AUTHORIZED entry when its market offers a supplementary app the shop has not authorized. Empty for a shop that is not connected. */
+  supplementaryAuthorizations: Array<ShopSupplementaryAuthorization>;
   /** IANA timezone used for shop-local platform analytics dates */
   timezone: Scalars["String"]["output"];
   timezoneSource: ShopTimezoneSource;
@@ -22797,6 +22815,25 @@ export interface ShopSettingTextDefault {
   value: Scalars["String"]["output"];
 }
 
+/** One supplementary TikTok app authorization of a shop (ADR-176): what it adds and whether the shop has it. Carries no app, token or scope detail. */
+export interface ShopSupplementaryAuthorization {
+  authorizedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** When the authorization lapses unless the seller authorizes again. */
+  expiresAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  features: Array<PlatformAppFeature>;
+  status: ShopSupplementaryAuthorizationStatus;
+}
+
+/** State of one supplementary TikTok app authorization of a shop */
+export const ShopSupplementaryAuthorizationStatus = {
+  Authorized: "AUTHORIZED",
+  NotAuthorized: "NOT_AUTHORIZED",
+  Revoked: "REVOKED",
+  TokenExpired: "TOKEN_EXPIRED",
+} as const;
+
+export type ShopSupplementaryAuthorizationStatus =
+  (typeof ShopSupplementaryAuthorizationStatus)[keyof typeof ShopSupplementaryAuthorizationStatus];
 /** How the shop analytics timezone was resolved */
 export const ShopTimezoneSource = {
   Manual: "MANUAL",
