@@ -183,6 +183,22 @@ export const ShopServiceConfigModel = types.model("ShopServiceConfig", {
   affiliateService: types.optional(types.maybeNull(AffiliateServiceConfigModel), null),
 });
 
+/** One extra TikTok app a shop holds (or could hold) next to its main authorization (ADR-176). */
+export const ShopSupplementaryAuthorizationModel = types.model("ShopSupplementaryAuthorization", {
+  features: types.array(
+    types.enumeration<GQL.PlatformAppFeature>(
+      "PlatformAppFeature",
+      Object.values(GQL.PlatformAppFeature),
+    ),
+  ),
+  status: types.enumeration<GQL.ShopSupplementaryAuthorizationStatus>(
+    "ShopSupplementaryAuthorizationStatus",
+    Object.values(GQL.ShopSupplementaryAuthorizationStatus),
+  ),
+  authorizedAt: types.maybeNull(types.string),
+  expiresAt: types.maybeNull(types.string),
+});
+
 export const ShopModel = types
   .model("Shop", {
     id: types.identifier,
@@ -200,6 +216,10 @@ export const ShopModel = types
     accessTokenExpiresAt: types.maybeNull(types.string),
     refreshTokenExpiresAt: types.maybeNull(types.string),
     services: types.maybeNull(ShopServiceConfigModel),
+    supplementaryAuthorizations: types.optional(
+      types.array(ShopSupplementaryAuthorizationModel),
+      [],
+    ),
   })
   .views((self) => ({
     customerServiceDeviceAssignment(
@@ -233,4 +253,7 @@ export interface AffiliateSamplePerformanceFollowUpConfig extends Instance<
   typeof AffiliateSamplePerformanceFollowUpConfigModel
 > {}
 export interface AffiliateServiceConfig extends Instance<typeof AffiliateServiceConfigModel> {}
+export interface ShopSupplementaryAuthorization extends Instance<
+  typeof ShopSupplementaryAuthorizationModel
+> {}
 export interface ShopServiceConfig extends Instance<typeof ShopServiceConfigModel> {}

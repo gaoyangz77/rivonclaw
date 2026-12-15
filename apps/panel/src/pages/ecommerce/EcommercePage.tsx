@@ -21,6 +21,9 @@ import { ShopTable } from "./components/ShopTable.js";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
 import type { ShopConnectSelection } from "../../lib/shop-authorization-target.js";
 import { ShopDrawer } from "./components/ShopDrawer.js";
+import { SupplementaryAuthorizationDialog } from "./components/SupplementaryAuthorizationDialog.js";
+import { SupplementaryAuthorizationNotice } from "./components/SupplementaryAuthorizationNotice.js";
+import { pendingSupplementaryAuthorizations } from "./shop-supplementary-authorization.js";
 import { useWorkspaceTab, useWorkspaceViewWriter } from "../../lib/workspace-tab-context.js";
 
 export const EcommercePage = observer(function EcommercePage() {
@@ -50,6 +53,9 @@ export const EcommercePage = observer(function EcommercePage() {
   const [activeTab, setActiveTab] = useState<DrawerTab>(() =>
     drawerTabFromLink(linkedView.tab, true),
   );
+  // The shops just connected that may still need an extra TikTok authorization (ids only; the
+  // dialog reads the shop nodes from the store).
+  const [supplementaryPromptShopIds, setSupplementaryPromptShopIds] = useState<string[]>([]);
   const [confirmDeleteShopId, setConfirmDeleteShopId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [shopsLoading, setShopsLoading] = useState(false);
@@ -155,13 +161,46 @@ export const EcommercePage = observer(function EcommercePage() {
     setConnectModalOpen(false);
   }
 
+  /**
+   * A connect completed: refresh as for any authorization, then offer the extra TikTok
+   * authorization to the connected shops that still lack it (ADR-176). Only a connect offers it;
+   * reauthorizing a shop does not.
+   */
+  async function handleShopConnected(connectedShops: unknown[]) {
+    await handleShopAuthorized();
+    const connectedIds = connectedShops.flatMap((raw) => {
+      const id = (raw as { id?: unknown } | null)?.id;
+      return typeof id === "string" ? [id] : [];
+    });
+    setSupplementaryPromptShopIds(
+      entityStore.shops
+        .filter(
+          (shop) =>
+            connectedIds.includes(shop.id) && pendingSupplementaryAuthorizations(shop).length > 0,
+        )
+        .map((shop) => shop.id),
+    );
+  }
+
   function handleConnectShop({ market, sellerType }: ShopConnectSelection) {
     setUpgradePrompt(false);
     oauthFlow
-      .initiateOAuth({ kind: "connect", market, sellerType }, handleShopAuthorized, (err) =>
+      .initiateOAuth({ kind: "connect", market, sellerType }, handleShopConnected, (err) =>
         handleError(err, "ecommerce.oauthFailed"),
       )
       .catch(() => {}); // Error already handled by onError callback
+  }
+
+  async function handleAuthorizeSupplementary(shopId: string) {
+    setUpgradePrompt(false);
+    try {
+      await oauthFlow.initiateOAuth({ kind: "supplementary", shopId }, handleShopAuthorized, (err) =>
+        handleError(err, "ecommerce.oauthFailed"),
+      );
+      setConnectModalOpen(true);
+    } catch {
+      // Error already handled by the onError callback
+    }
   }
 
   async function handleReauthorize(shopId: string) {
@@ -254,6 +293,8 @@ export const EcommercePage = observer(function EcommercePage() {
 
       {upgradePrompt && <TkAlert tone="info">{t("ecommerce.upgradeRequired")}</TkAlert>}
 
+      <SupplementaryAuthorizationNotice shops={shops} />
+
       {/* Shop Table */}
       <ShopTable
         shops={shops}
@@ -270,6 +311,7 @@ export const EcommercePage = observer(function EcommercePage() {
         onUpdateAlias={handleUpdateAlias}
         onOpenDrawer={openDrawer}
         onReauthorize={handleReauthorize}
+        onAuthorizeSupplementary={handleAuthorizeSupplementary}
         onRequestDelete={setConfirmDeleteShopId}
       />
 
@@ -304,6 +346,17 @@ export const EcommercePage = observer(function EcommercePage() {
         onTabChange={setActiveTab}
         upgradePrompt={upgradePrompt}
         warehouseMappingAvailable={warehouseMappingAvailable}
+        oauthBusy={oauthFlow.oauthLoading || oauthFlow.oauthWaiting}
+        onReauthorize={handleReauthorize}
+        onAuthorizeSupplementary={handleAuthorizeSupplementary}
+      />
+
+      {/* One more step after connecting a shop that needs an extra TikTok authorization */}
+      <SupplementaryAuthorizationDialog
+        shopIds={supplementaryPromptShopIds}
+        hidden={connectModalOpen || oauthFlow.oauthWaiting}
+        onClose={() => setSupplementaryPromptShopIds([])}
+        onAuthorize={handleAuthorizeSupplementary}
       />
 
       {/* Delete Shop Confirm */}

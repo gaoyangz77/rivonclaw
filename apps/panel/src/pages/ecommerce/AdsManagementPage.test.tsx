@@ -84,6 +84,7 @@ const TestShopModel = types.model("TestShop", {
   authStatus: types.optional(types.string, "AUTHORIZED"),
   accessTokenExpiresAt: types.maybeNull(types.string),
   refreshTokenExpiresAt: types.maybeNull(types.string),
+  supplementaryAuthorizations: types.optional(types.array(types.frozen()), []),
   services: types.optional(
     types.model({
       customerService: types.optional(types.model({ enabled: types.boolean }), { enabled: false }),
@@ -522,6 +523,9 @@ describe("AdsManagementPage", () => {
         onTabChange={vi.fn()}
         upgradePrompt={false}
         warehouseMappingAvailable={false}
+        oauthBusy={false}
+        onReauthorize={vi.fn()}
+        onAuthorizeSupplementary={vi.fn()}
       />,
     );
 

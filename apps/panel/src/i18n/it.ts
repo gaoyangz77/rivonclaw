@@ -2819,7 +2819,6 @@ export default {
       },
       overview: {
         shopInfo: "Informazioni sul negozio",
-        tokenExpiry: "Scadenza del token",
         adsReadiness: "Stato annunci",
         services: "Stato AI",
         businessPromptHint:

@@ -224,4 +224,34 @@ describe("reconcileMstCollection", () => {
 
     expect(patches).toEqual([]);
   });
+
+  it("keeps the supplementary authorizations when a shop response omits them", () => {
+    const store = RootStoreModel.create({});
+    const authorizations = [
+      {
+        features: ["AFFILIATE"],
+        status: "NOT_AUTHORIZED",
+        authorizedAt: null,
+        expiresAt: null,
+      },
+    ];
+    store.replaceShopsFromGraphQL(
+      [{ ...makeRawShop("shop-1", "Shop One"), supplementaryAuthorizations: authorizations }],
+      "bootstrap",
+    );
+    expect(store.shops[0]!.supplementaryAuthorizations[0]!.status).toBe("NOT_AUTHORIZED");
+
+    // A document that does not select the field must not reset it ...
+    store.upsertShopFromGraphQL(makeRawShop("shop-1", "Shop One renamed"), "partial-document");
+    store.upsertShopsFromGraphQL([makeRawShop("shop-1", "Shop One again")], "partial-document");
+    store.replaceShopsFromGraphQL([makeRawShop("shop-1", "Shop One")], "partial-document");
+    expect(store.shops[0]!.supplementaryAuthorizations).toHaveLength(1);
+
+    // ... while a document that selects it, even as an empty list, replaces it.
+    store.upsertShopFromGraphQL(
+      { ...makeRawShop("shop-1", "Shop One"), supplementaryAuthorizations: [] },
+      "full-document",
+    );
+    expect(store.shops[0]!.supplementaryAuthorizations).toHaveLength(0);
+  });
 });

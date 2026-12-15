@@ -2697,7 +2697,6 @@ export default {
       },
       overview: {
         shopInfo: "ข้อมูลร้านค้า",
-        tokenExpiry: "โทเค็นหมดอายุ",
         adsReadiness: "สถานะโฆษณา",
         services: "สถานะเอไอ",
         businessPromptHint: "อธิบายบริบททางธุรกิจของคุณเพื่อช่วยให้ AI สามารถตอบสนองต่อการบริการลูกค้าได้ดียิ่งขึ้น",

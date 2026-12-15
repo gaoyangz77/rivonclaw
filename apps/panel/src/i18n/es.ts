@@ -2820,7 +2820,6 @@ export default {
       },
       overview: {
         shopInfo: "Información de la tienda",
-        tokenExpiry: "Vencimiento del token",
         adsReadiness: "Estado de anuncios",
         services: "Estado de la IA",
         businessPromptHint:

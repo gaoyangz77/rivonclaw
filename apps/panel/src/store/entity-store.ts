@@ -49,6 +49,7 @@ import {
   SHOP_QUERY,
   PLATFORM_APPS_QUERY,
   REAUTHORIZE_TIKTOK_SHOP_MUTATION,
+  START_SHOP_SUPPLEMENTARY_AUTHORIZATION_MUTATION,
   START_SHOP_AUTHORIZATION_MUTATION,
   PRESET_SKILLS_QUERY,
 } from "../api/shops-queries.js";
@@ -620,6 +621,17 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
         return { authUrl: result.data!.reauthorizeTikTokShop.authorizationUrl as string };
       }),
 
+      startShopSupplementaryAuthorization: flow(function* (shopId: string) {
+        const result = yield client().mutate({
+          mutation: START_SHOP_SUPPLEMENTARY_AUTHORIZATION_MUTATION,
+          variables: { shopId },
+        });
+        return {
+          authUrl: result.data!.ecommerceStartShopSupplementaryAuthorization
+            .authorizationUrl as string,
+        };
+      }),
+
       initiateTikTokAdsOAuth: flow(function* () {
         const result = yield client().mutate({
           mutation: INITIATE_TIKTOK_ADS_OAUTH_MUTATION,
@@ -1077,6 +1089,7 @@ interface PanelRootActions {
     sellerType: GQL.PlatformSellerType,
   ): Promise<{ authUrl: string }>;
   reauthorizeShop(shopId: string): Promise<{ authUrl: string }>;
+  startShopSupplementaryAuthorization(shopId: string): Promise<{ authUrl: string }>;
   initiateTikTokAdsOAuth(input?: unknown): Promise<{ authUrl: string; state: string }>;
   refreshBilling(): Promise<void>;
   refreshAccountLlmBilling(): Promise<void>;

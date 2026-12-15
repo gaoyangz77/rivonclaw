@@ -108,6 +108,27 @@ function preserveMissingShopSettingSources(
   return sanitizedShop;
 }
 
+/**
+ * `supplementaryAuthorizations` is selected by every Panel and web-host shop document, but a
+ * shop response from a document that omits it must not reset the stored list to empty (an
+ * authorized shop would flash back to "not authorized"). A response without the key keeps it.
+ */
+function preserveMissingShopSupplementaryAuthorizations(
+  rawShop: unknown,
+  sanitizedShop: Record<string, any>,
+  existingSnapshot: Record<string, any> | null | undefined,
+): Record<string, any> {
+  if (
+    !existingSnapshot ||
+    hasOwnObjectKey(rawShop, "supplementaryAuthorizations") ||
+    !hasOwnObjectKey(existingSnapshot, "supplementaryAuthorizations")
+  ) {
+    return sanitizedShop;
+  }
+  sanitizedShop.supplementaryAuthorizations = existingSnapshot.supplementaryAuthorizations;
+  return sanitizedShop;
+}
+
 const hasOwn = Object.prototype.hasOwnProperty;
 
 export function isSnapshotEqual(a: unknown, b: unknown): boolean {
@@ -230,7 +251,11 @@ export function graphQLIngestionActions(self: any) {
         (getSnapshot(self.shops) as Record<string, any>[]).map((shop) => [shop.id, shop]),
       );
       const rows = (sanitizeForMst(rawShops) as Record<string, any>[]).map((row, index) =>
-        preserveMissingShopSettingSources(rawShops[index], row, existingById.get(row?.id)),
+        preserveMissingShopSupplementaryAuthorizations(
+          rawShops[index],
+          preserveMissingShopSettingSources(rawShops[index], row, existingById.get(row?.id)),
+          existingById.get(row?.id),
+        ),
       );
       reconcileMstCollection(self.shops, rows);
       self.shopLifecycle.status = "ready";
@@ -249,9 +274,13 @@ export function graphQLIngestionActions(self: any) {
         const existing = getSnapshot(self.shops[idx]) as Record<string, any>;
         applySnapshot(
           self.shops[idx],
-          preserveMissingShopSettingSources(
+          preserveMissingShopSupplementaryAuthorizations(
             rawShop,
-            preserveMissingShopServiceFields(rawShop, sanitized, existing),
+            preserveMissingShopSettingSources(
+              rawShop,
+              preserveMissingShopServiceFields(rawShop, sanitized, existing),
+              existing,
+            ),
             existing,
           ),
         );
@@ -276,9 +305,13 @@ export function graphQLIngestionActions(self: any) {
           const existing = getSnapshot(self.shops[idx]) as Record<string, any>;
           applySnapshot(
             self.shops[idx],
-            preserveMissingShopSettingSources(
+            preserveMissingShopSupplementaryAuthorizations(
               rawShop,
-              preserveMissingShopServiceFields(rawShop, sanitized, existing),
+              preserveMissingShopSettingSources(
+                rawShop,
+                preserveMissingShopServiceFields(rawShop, sanitized, existing),
+                existing,
+              ),
               existing,
             ),
           );

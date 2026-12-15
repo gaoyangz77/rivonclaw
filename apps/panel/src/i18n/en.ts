@@ -3479,7 +3479,6 @@ export default {
       },
       overview: {
         shopInfo: "Store information",
-        tokenExpiry: "Token expiry",
         adsReadiness: "Ads readiness",
         services: "AI status",
         businessPromptHint:

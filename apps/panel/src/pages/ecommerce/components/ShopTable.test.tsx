@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Shop } from "@rivonclaw/core/models";
 import { ShopTable } from "./ShopTable.js";
@@ -27,11 +27,19 @@ const translations: Record<string, string> = {
   "ecommerce.view": "View",
   "ecommerce.disconnect": "Disconnect",
   "tiktokShops.authStatus_AUTHORIZED": "Authorized",
+  "tiktokShops.authStatus_TOKEN_EXPIRED": "Token expired",
+  "ecommerce.supplementaryAuth.features.affiliate": "creator features",
+  "ecommerce.supplementaryAuth.features.separator": ", ",
+  "ecommerce.supplementaryAuth.badge.notAuthorized": "{{feature}} not authorized",
+  "ecommerce.supplementaryAuth.badge.expired": "{{feature}} authorization expired",
+  "ecommerce.supplementaryAuth.button.authorize": "Authorize {{feature}}",
+  "ecommerce.supplementaryAuth.button.reauthorize": "Reauthorize {{feature}}",
 };
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => translations[key] ?? key,
+    t: (key: string, params?: Record<string, string>) =>
+      (translations[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_m, name: string) => params?.[name] ?? ""),
   }),
 }));
 
@@ -53,6 +61,7 @@ function createShop(input: {
   authStatus?: "AUTHORIZED" | "TOKEN_EXPIRED";
   customerServiceEnabled?: boolean;
   affiliateServiceEnabled?: boolean;
+  supplementaryAuthorizations?: Array<{ features: string[]; status: string }>;
 }): Shop {
   return {
     id: input.id,
@@ -62,6 +71,7 @@ function createShop(input: {
     platform: "TIKTOK_SHOP",
     region: "US",
     authStatus: input.authStatus ?? "AUTHORIZED",
+    supplementaryAuthorizations: input.supplementaryAuthorizations ?? [],
     services: {
       customerService: { enabled: input.customerServiceEnabled ?? true },
       affiliateService: { enabled: input.affiliateServiceEnabled ?? false },
@@ -90,6 +100,7 @@ describe("ShopTable collection hierarchy", () => {
         onUpdateAlias={vi.fn()}
         onOpenDrawer={vi.fn()}
         onReauthorize={vi.fn()}
+        onAuthorizeSupplementary={vi.fn()}
         onRequestDelete={vi.fn()}
       />,
     );
@@ -131,6 +142,7 @@ describe("ShopTable collection hierarchy", () => {
         onUpdateAlias={vi.fn()}
         onOpenDrawer={vi.fn()}
         onReauthorize={vi.fn()}
+        onAuthorizeSupplementary={vi.fn()}
         onRequestDelete={vi.fn()}
       />,
     );
@@ -166,6 +178,7 @@ describe("ShopTable collection hierarchy", () => {
         onUpdateAlias={vi.fn().mockResolvedValue(undefined)}
         onOpenDrawer={vi.fn()}
         onReauthorize={vi.fn()}
+        onAuthorizeSupplementary={vi.fn()}
         onRequestDelete={vi.fn()}
       />,
     );
@@ -213,6 +226,7 @@ describe("ShopTable collection hierarchy", () => {
         onUpdateAlias={vi.fn().mockResolvedValue(undefined)}
         onOpenDrawer={onOpenDrawer}
         onReauthorize={vi.fn()}
+        onAuthorizeSupplementary={vi.fn()}
         onRequestDelete={onRequestDelete}
       />,
     );
@@ -231,5 +245,70 @@ describe("ShopTable collection hierarchy", () => {
     expect(onOpenDrawer).toHaveBeenCalledTimes(3);
     expect(onRequestDelete).toHaveBeenCalledWith("solo");
     expect(tooltipTextOf(screen.getByText("Solo"))).toBe("Solo");
+  });
+});
+
+describe("ShopTable supplementary TikTok authorization (ADR-176)", () => {
+  function renderTable(onAuthorizeSupplementary = vi.fn()) {
+    render(
+      <ShopTable
+        shops={[
+          createShop({
+            id: "missing",
+            shopName: "Missing Store",
+            supplementaryAuthorizations: [{ features: ["AFFILIATE"], status: "NOT_AUTHORIZED" }],
+          }),
+          createShop({
+            id: "expired",
+            shopName: "Expired Store",
+            supplementaryAuthorizations: [{ features: ["AFFILIATE"], status: "TOKEN_EXPIRED" }],
+          }),
+          createShop({
+            id: "done",
+            shopName: "Done Store",
+            supplementaryAuthorizations: [{ features: ["AFFILIATE"], status: "AUTHORIZED" }],
+          }),
+          createShop({ id: "plain", shopName: "Plain Store" }),
+        ]}
+        oauthLoading={false}
+        oauthWaiting={false}
+        refreshing={false}
+        onRefresh={vi.fn()}
+        onAddShop={vi.fn()}
+        onUpdateAlias={vi.fn()}
+        onOpenDrawer={vi.fn()}
+        onReauthorize={vi.fn()}
+        onAuthorizeSupplementary={onAuthorizeSupplementary}
+        onRequestDelete={vi.fn()}
+      />,
+    );
+  }
+
+  it("shows a badge and a button only for shops with a pending entry", () => {
+    renderTable();
+
+    expect(screen.getAllByText("Creator features not authorized")).toHaveLength(1);
+    expect(screen.getAllByText("Creator features authorization expired")).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /authorize creator features/i })).toHaveLength(2);
+    // Authorized and plain shops look as before: one badge, no extra button.
+    const doneRow = screen.getByRole("row", { name: "View Done Store" });
+    expect(within(doneRow).queryByText(/creator features/i)).toBeNull();
+    expect(within(doneRow).queryByRole("button", { name: /authorize/i })).toBeNull();
+    const plainRow = screen.getByRole("row", { name: "View Plain Store" });
+    expect(within(plainRow).queryByRole("button", { name: /authorize/i })).toBeNull();
+  });
+
+  it("starts the authorization of the clicked shop", () => {
+    const onAuthorizeSupplementary = vi.fn();
+    renderTable(onAuthorizeSupplementary);
+
+    const missingRow = screen.getByRole("row", { name: "View Missing Store" });
+    fireEvent.click(within(missingRow).getByRole("button", { name: "Authorize creator features" }));
+    expect(onAuthorizeSupplementary).toHaveBeenCalledWith("missing");
+
+    const expiredRow = screen.getByRole("row", { name: "View Expired Store" });
+    expect(
+      within(expiredRow).getByRole("button", { name: "Reauthorize creator features" }),
+    ).toBeTruthy();
   });
 });

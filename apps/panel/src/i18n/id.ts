@@ -2783,7 +2783,6 @@ export default {
       },
       overview: {
         shopInfo: "Informasi Toko",
-        tokenExpiry: "Kedaluwarsa Token",
         adsReadiness: "Status iklan",
         services: "Status AI",
         businessPromptHint:

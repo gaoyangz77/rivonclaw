@@ -9,8 +9,18 @@ export { SurfaceModel } from "./Surface.js";
 export type { Surface } from "./Surface.js";
 export { RunProfileModel } from "./RunProfile.js";
 export type { RunProfile } from "./RunProfile.js";
-export { ShopModel, CustomerServiceConfigModel, ShopServiceConfigModel } from "./Shop.js";
-export type { Shop, CustomerServiceConfig, ShopServiceConfig } from "./Shop.js";
+export {
+  ShopModel,
+  ShopSupplementaryAuthorizationModel,
+  CustomerServiceConfigModel,
+  ShopServiceConfigModel,
+} from "./Shop.js";
+export type {
+  Shop,
+  ShopSupplementaryAuthorization,
+  CustomerServiceConfig,
+  ShopServiceConfig,
+} from "./Shop.js";
 export { ShopSettingDefaultsModel, shopSettingSourceOf } from "./ShopSetting.js";
 export type {
   ShopSettingDefaults,

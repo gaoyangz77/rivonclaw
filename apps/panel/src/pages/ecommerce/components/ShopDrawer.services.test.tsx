@@ -13,6 +13,7 @@ const { store } = vi.hoisted(() => ({
         platformShopId: "platform-shop",
         region: "IT",
         authStatus: "AUTHORIZED",
+        supplementaryAuthorizations: [],
         // Both AI services are off: the drawer reads the same for the shop.
         services: {
           customerService: { enabled: false },
@@ -53,6 +54,9 @@ function renderDrawer(
     onTabChange: vi.fn(),
     upgradePrompt: false,
     warehouseMappingAvailable: false,
+    oauthBusy: false,
+    onReauthorize: vi.fn(),
+    onAuthorizeSupplementary: vi.fn(),
     ...overrides,
   } as unknown as ComponentProps<typeof ShopDrawer>;
   return render(<ShopDrawer {...props} />);

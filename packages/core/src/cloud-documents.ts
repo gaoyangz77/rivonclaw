@@ -191,6 +191,7 @@ export const INIT_SHOPS_QUERY = `
       timezoneSource
       accessTokenExpiresAt
       refreshTokenExpiresAt
+      supplementaryAuthorizations { features status authorizedAt expiresAt }
       settingSources {
         group
         mode
@@ -600,6 +601,7 @@ export const OAUTH_COMPLETE_SUBSCRIPTION = `
         region
         accessTokenExpiresAt
         refreshTokenExpiresAt
+        supplementaryAuthorizations { features status authorizedAt expiresAt }
         services {
           customerService {
             enabled
@@ -698,6 +700,7 @@ export const SHOP_UPDATED_SUBSCRIPTION = `
       region
       accessTokenExpiresAt
       refreshTokenExpiresAt
+      supplementaryAuthorizations { features status authorizedAt expiresAt }
       services {
         customerService {
           enabled

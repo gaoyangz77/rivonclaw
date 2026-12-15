@@ -2829,7 +2829,6 @@ export default {
       },
       overview: {
         shopInfo: "Shop-Informationen",
-        tokenExpiry: "Token-Ablauf",
         adsReadiness: "Anzeigenstatus",
         services: "KI-Status",
         businessPromptHint:

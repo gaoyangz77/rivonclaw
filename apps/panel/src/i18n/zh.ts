@@ -3344,7 +3344,6 @@ export default {
       },
       overview: {
         shopInfo: "店铺信息",
-        tokenExpiry: "令牌过期",
         adsReadiness: "Ads 状态",
         services: "AI 状态",
         businessPromptHint: "描述你的业务背景，帮助 AI 提供更好的客服回复。",

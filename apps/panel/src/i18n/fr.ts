@@ -2833,7 +2833,6 @@ export default {
       },
       overview: {
         shopInfo: "Informations sur la boutique",
-        tokenExpiry: "Expiration du jeton",
         adsReadiness: "État des publicités",
         services: "État de l'IA",
         businessPromptHint:

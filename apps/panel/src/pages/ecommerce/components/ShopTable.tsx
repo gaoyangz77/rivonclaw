@@ -36,6 +36,13 @@ import {
   sortShopCollectionGroupsByName,
 } from "../../../lib/shop-collections.js";
 import { filterBarLabels } from "../../../lib/pattern-labels.js";
+import {
+  pendingSupplementaryAuthorizations,
+  supplementaryBadgeTone,
+  supplementaryButtonLabel,
+  supplementaryButtonVariant,
+  supplementaryListBadgeLabel,
+} from "../shop-supplementary-authorization.js";
 
 interface ShopTableProps {
   shops: Shop[];
@@ -49,6 +56,8 @@ interface ShopTableProps {
   onUpdateAlias: (shopId: string, alias: string) => Promise<void>;
   onOpenDrawer: (shopId: string) => void;
   onReauthorize: (shopId: string) => void;
+  /** Starts the authorization of the extra TikTok app the shop still lacks (ADR-176). */
+  onAuthorizeSupplementary: (shopId: string) => void;
   onRequestDelete: (shopId: string) => void;
 }
 
@@ -70,6 +79,7 @@ export const ShopTable = observer(function ShopTable({
   onUpdateAlias,
   onOpenDrawer,
   onReauthorize,
+  onAuthorizeSupplementary,
   onRequestDelete,
 }: ShopTableProps) {
   const { t } = useTranslation();
@@ -337,6 +347,7 @@ export const ShopTable = observer(function ShopTable({
                       group.shops.map((shop) => {
                         const shopId = shop.id;
                         const currentAlias = shop.alias ?? "";
+                        const pendingSupplementary = pendingSupplementaryAuthorizations(shop);
                         return (
                           <TkInteractiveTableRow
                             key={shopId}
@@ -393,9 +404,19 @@ export const ShopTable = observer(function ShopTable({
                               {formatShopRegionLabel(shop.region, t)}
                             </td>
                             <td className="tk-v1-table-cell-shrink">
-                              <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
-                                {t(`tiktokShops.authStatus_${shop.authStatus}`)}
-                              </TkBadge>
+                              <TkCluster nowrap>
+                                <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
+                                  {t(`tiktokShops.authStatus_${shop.authStatus}`)}
+                                </TkBadge>
+                                {pendingSupplementary.map((entry) => (
+                                  <TkBadge
+                                    key={entry.features.join("+")}
+                                    tone={supplementaryBadgeTone(entry.status)}
+                                  >
+                                    {supplementaryListBadgeLabel(t, entry)}
+                                  </TkBadge>
+                                ))}
+                              </TkCluster>
                             </td>
                             <td className="tk-v1-table-cell-shrink">
                               <BalanceBadge shop={shop} />
@@ -418,6 +439,17 @@ export const ShopTable = observer(function ShopTable({
                                     {t("ecommerce.reauthorize")}
                                   </TkButton>
                                 )}
+                                {pendingSupplementary.map((entry) => (
+                                  <TkButton
+                                    key={entry.features.join("+")}
+                                    variant={supplementaryButtonVariant(entry.status)}
+                                    size="sm"
+                                    onClick={() => onAuthorizeSupplementary(shopId)}
+                                    disabled={oauthLoading || oauthWaiting}
+                                  >
+                                    {supplementaryButtonLabel(t, entry)}
+                                  </TkButton>
+                                ))}
                                 <TkButton
                                   variant="danger"
                                   size="sm"

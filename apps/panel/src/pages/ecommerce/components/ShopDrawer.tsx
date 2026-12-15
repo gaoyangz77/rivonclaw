@@ -21,6 +21,14 @@ import { shopDisplayLabel } from "../../../lib/shop-display.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
 import { getAuthStatusBadgeTone } from "../ecommerce-utils.js";
 import {
+  supplementaryBadgeTone,
+  supplementaryButtonLabel,
+  supplementaryButtonVariant,
+  supplementaryFeatureLabel,
+  supplementaryPurpose,
+  supplementaryStatusLabel,
+} from "../shop-supplementary-authorization.js";
+import {
   createAdsReadinessIndex,
   navigateToAdsManagement,
   readinessBadgeTone,
@@ -43,6 +51,12 @@ interface ShopDrawerProps {
   upgradePrompt: boolean;
   /** Whether the warehouse-mapping tab exists: the account has a WMS connection and the plan feature. */
   warehouseMappingAvailable: boolean;
+  /** An authorization link is being made or waited for; its buttons wait too. */
+  oauthBusy: boolean;
+  /** Reauthorizes the shop's own TikTok authorization. */
+  onReauthorize: (shopId: string) => void;
+  /** Starts the authorization of the extra TikTok app the shop still lacks (ADR-176). */
+  onAuthorizeSupplementary: (shopId: string) => void;
 }
 
 export const ShopDrawer = observer(function ShopDrawer({
@@ -53,6 +67,9 @@ export const ShopDrawer = observer(function ShopDrawer({
   onTabChange,
   upgradePrompt,
   warehouseMappingAvailable,
+  oauthBusy,
+  onReauthorize,
+  onAuthorizeSupplementary,
 }: ShopDrawerProps) {
   const { t, i18n } = useTranslation();
   const entityStore = useEntityStore();
@@ -90,13 +107,6 @@ export const ShopDrawer = observer(function ShopDrawer({
   useEffect(() => {
     setAdsAccountsExpanded(false);
   }, [shopId]);
-
-  const isExpired = (value?: string | null) =>
-    Boolean(value && new Date(value).getTime() < Date.now());
-  const tokenExpiry = (value?: string | null) => {
-    const label = formatLocalizedDateTime(value, i18n.language);
-    return isExpired(value) ? <TkBadge tone="danger">{label}</TkBadge> : label;
-  };
 
   return (
     <TkModal
@@ -264,19 +274,82 @@ export const ShopDrawer = observer(function ShopDrawer({
                   </TkFormStack>
                 </TkSection>
 
-                <TkSection title={t("ecommerce.shopDrawer.overview.tokenExpiry")}>
+                <TkSection title={t("ecommerce.supplementaryAuth.section.title")}>
                   <TkKeyValueList
+                    columns="single"
                     items={[
                       {
-                        id: "access",
-                        label: t("tiktokShops.detail.accessTokenExpiry"),
-                        value: tokenExpiry(shop.accessTokenExpiresAt),
+                        id: "shopAuthorization",
+                        label: t("ecommerce.supplementaryAuth.section.shopTitle"),
+                        value: (
+                          <TkFormStack gap="sm">
+                            <div>
+                              <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
+                                {t(`tiktokShops.authStatus_${shop.authStatus}`)}
+                              </TkBadge>
+                            </div>
+                            <TkText as="p" tone="muted" size="supporting" measure>
+                              {t("ecommerce.supplementaryAuth.section.shopHint")}{" "}
+                              {shop.refreshTokenExpiresAt
+                                ? t("ecommerce.supplementaryAuth.section.validUntil", {
+                                    date: formatLocalizedDateTime(
+                                      shop.refreshTokenExpiresAt,
+                                      i18n.language,
+                                    ),
+                                  })
+                                : null}
+                            </TkText>
+                            {shop.authStatus === "TOKEN_EXPIRED" && (
+                              <div>
+                                <TkButton
+                                  variant="primary"
+                                  size="sm"
+                                  onClick={() => onReauthorize(shop.id)}
+                                  disabled={oauthBusy}
+                                >
+                                  {t("ecommerce.reauthorize")}
+                                </TkButton>
+                              </div>
+                            )}
+                          </TkFormStack>
+                        ),
                       },
-                      {
-                        id: "refresh",
-                        label: t("tiktokShops.detail.refreshTokenExpiry"),
-                        value: tokenExpiry(shop.refreshTokenExpiresAt),
-                      },
+                      ...shop.supplementaryAuthorizations.map((entry) => ({
+                        id: `supplementary-${entry.features.join("+")}`,
+                        label: t("ecommerce.supplementaryAuth.section.rowTitle", {
+                          feature: supplementaryFeatureLabel(t, entry.features, true),
+                        }),
+                        value: (
+                          <TkFormStack gap="sm">
+                            <div>
+                              <TkBadge tone={supplementaryBadgeTone(entry.status)}>
+                                {supplementaryStatusLabel(t, entry.status)}
+                              </TkBadge>
+                            </div>
+                            <TkText as="p" tone="muted" size="supporting" measure>
+                              {supplementaryPurpose(t, entry.features)}{" "}
+                              {t("ecommerce.supplementaryAuth.section.separateNote")}{" "}
+                              {entry.expiresAt
+                                ? t("ecommerce.supplementaryAuth.section.validUntil", {
+                                    date: formatLocalizedDateTime(entry.expiresAt, i18n.language),
+                                  })
+                                : null}
+                            </TkText>
+                            {entry.status !== "AUTHORIZED" && (
+                              <div>
+                                <TkButton
+                                  variant={supplementaryButtonVariant(entry.status)}
+                                  size="sm"
+                                  onClick={() => onAuthorizeSupplementary(shop.id)}
+                                  disabled={oauthBusy}
+                                >
+                                  {supplementaryButtonLabel(t, entry)}
+                                </TkButton>
+                              </div>
+                            )}
+                          </TkFormStack>
+                        ),
+                      })),
                     ]}
                   />
                 </TkSection>

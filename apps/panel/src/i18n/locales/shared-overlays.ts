@@ -74,6 +74,7 @@ import { ACCOUNT_MEMBERS_TRANSLATIONS } from "../account-members-translations.js
 import { PARTNER_TRANSLATIONS } from "../partner-translations.js";
 import { SHOP_LEVEL_RULES_TRANSLATIONS } from "../shop-level-rules-translations.js";
 import { COMMAND_PALETTE_TRANSLATIONS } from "../command-palette-translations.js";
+import { SHOP_SUPPLEMENTARY_AUTHORIZATION_TRANSLATIONS } from "../shop-supplementary-authorization-translations.js";
 
 export function applyPreTimelineOverlays(
   code: SupportedLanguageCode,
@@ -195,5 +196,6 @@ export function applyResourceOverlays(
     PARTNER_TRANSLATIONS[code],
     SHOP_LEVEL_RULES_TRANSLATIONS[code],
     COMMAND_PALETTE_TRANSLATIONS[code],
+    SHOP_SUPPLEMENTARY_AUTHORIZATION_TRANSLATIONS[code],
   );
 }

@@ -6,6 +6,9 @@ import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import type { ShopAuthorizationTarget } from "../../../lib/shop-authorization-target.js";
 import { OAUTH_TIMEOUT_MS } from "../ecommerce-utils.js";
 
+/** Called once an authorization completes, with the shops the backend reports as updated. */
+type OAuthCompleteHandler = (shops: unknown[]) => void | Promise<void>;
+
 export function useOAuthFlow() {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
@@ -41,7 +44,7 @@ export function useOAuthFlow() {
     };
   }, []);
 
-  function startOAuthSSEListener(onOAuthComplete: () => void | Promise<void>) {
+  function startOAuthSSEListener(onOAuthComplete: OAuthCompleteHandler) {
     unsubscribeOAuthRef.current = getHost().events.subscribe("oauth-complete", (raw) => {
       const data = raw as { shops?: unknown[] };
       if (!Array.isArray(data.shops) || data.shops.length === 0) {
@@ -49,8 +52,9 @@ export function useOAuthFlow() {
         showToast(t("ecommerce.oauthFailed"), "error");
         return;
       }
+      const connectedShops = data.shops;
       cleanupOAuthWait();
-      void Promise.resolve(onOAuthComplete())
+      void Promise.resolve(onOAuthComplete(connectedShops))
         .then(() => {
           showToast(t("ecommerce.oauthSuccess"), "success");
         })
@@ -65,17 +69,25 @@ export function useOAuthFlow() {
     }, OAUTH_TIMEOUT_MS);
   }
 
+  function startAuthorization(target: ShopAuthorizationTarget): Promise<{ authUrl: string }> {
+    switch (target.kind) {
+      case "connect":
+        return entityStore.startShopAuthorization(target.market, target.sellerType);
+      case "reauthorize":
+        return entityStore.reauthorizeShop(target.shopId);
+      case "supplementary":
+        return entityStore.startShopSupplementaryAuthorization(target.shopId);
+    }
+  }
+
   async function initiateOAuth(
     target: ShopAuthorizationTarget,
-    onOAuthComplete: () => void | Promise<void>,
+    onOAuthComplete: OAuthCompleteHandler,
     onError: (err: unknown) => void,
   ) {
     setOauthLoading(true);
     try {
-      const { authUrl } =
-        target.kind === "connect"
-          ? await entityStore.startShopAuthorization(target.market, target.sellerType)
-          : await entityStore.reauthorizeShop(target.shopId);
+      const { authUrl } = await startAuthorization(target);
       setOauthAuthUrl(authUrl);
       startOAuthSSEListener(onOAuthComplete);
       setOauthWaiting(true);

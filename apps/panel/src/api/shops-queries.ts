@@ -16,6 +16,12 @@ export const SHOP_FIELDS_FRAGMENT = gql`
     timezoneSource
     accessTokenExpiresAt
     refreshTokenExpiresAt
+    supplementaryAuthorizations {
+      features
+      status
+      authorizedAt
+      expiresAt
+    }
     settingSources {
       group
       mode
@@ -200,6 +206,15 @@ export const START_SHOP_AUTHORIZATION_MUTATION = gql`
 export const REAUTHORIZE_TIKTOK_SHOP_MUTATION = gql`
   mutation ReauthorizeTikTokShop($shopId: ID!) {
     reauthorizeTikTokShop(shopId: $shopId) {
+      authorizationUrl
+      expiresAt
+    }
+  }
+`;
+
+export const START_SHOP_SUPPLEMENTARY_AUTHORIZATION_MUTATION = gql`
+  mutation StartShopSupplementaryAuthorization($shopId: ID!) {
+    ecommerceStartShopSupplementaryAuthorization(shopId: $shopId) {
       authorizationUrl
       expiresAt
     }
