@@ -220,6 +220,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         isOwner={nux.isOwner}
         quickstartDone={nux.effectiveMilestones.affiliateQuickstartDone}
         justCreatedCampaignId={nux.lastCreatedCampaignId}
+        attentionCount={entityStore.sidebarCounts.count("affiliateCampaignAttention")}
         onSelect={setSelectedCampaignId}
         onCreate={wizard.openCreate}
       />

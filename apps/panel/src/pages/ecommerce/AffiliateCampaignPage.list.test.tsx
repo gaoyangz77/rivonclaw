@@ -37,6 +37,7 @@ const mockState = vi.hoisted(() => ({
     sellerContactDefaults: [] as Array<{ shopId: string; email: string }>,
   },
   rosterSkipped: [] as boolean[],
+  attentionCount: undefined as number | undefined,
 }));
 
 vi.mock("@apollo/client/react", () => ({
@@ -91,7 +92,11 @@ vi.mock("../../store/EntityStoreProvider.js", () => ({
     ensureShopsLoaded: async () => {},
     fetchShops: async () => {},
     currentUser: { email: "owner@brand.com", isOwner: true },
-    sidebarCounts: { refresh: vi.fn() },
+    sidebarCounts: {
+      refresh: vi.fn(),
+      count: (key: string) =>
+        key === "affiliateCampaignAttention" ? mockState.attentionCount : undefined,
+    },
   }),
 }));
 vi.mock("../../components/Toast.js", () => ({ useToast: () => ({ showToast: vi.fn() }) }));
@@ -136,6 +141,7 @@ beforeEach(async () => {
   mockState.viewerKind = "SUPERVISOR";
   mockState.pageVariables = [];
   mockState.rosterSkipped = [];
+  mockState.attentionCount = undefined;
   mockState.roster = [
     { id: "bd-2", displayName: "Zed" },
     { id: "bd-1", displayName: "Amy" },
@@ -186,6 +192,24 @@ describe("Campaign list filters", () => {
     expect(screen.getByText(/创建于/)).toBeTruthy();
     pick("排序", "最近创建");
     expect(lastInput()).toMatchObject({ sortBy: "CREATED_AT", sortOrder: "DESC" });
+  });
+
+  it("shows only the campaigns whose conditions look too strict, with the sidebar's count", async () => {
+    mockState.attentionCount = 2;
+    render(<AffiliateCampaignPage />);
+    await screen.findByText("第一个计划");
+    expect(lastInput().needsAttentionOnly).toBeUndefined();
+    fireEvent.click(screen.getByRole("checkbox", { name: "只看条件过严（2）" }));
+    expect(lastInput()).toMatchObject({ needsAttentionOnly: true, offset: 0 });
+    fireEvent.click(screen.getByRole("button", { name: /重置|Reset/ }));
+    expect(lastInput().needsAttentionOnly).toBeUndefined();
+  });
+
+  it("names the too-strict filter without a number when the count is unread or zero", async () => {
+    mockState.attentionCount = 0;
+    render(<AffiliateCampaignPage />);
+    await screen.findByText("第一个计划");
+    expect(screen.getByRole("checkbox", { name: "只看条件过严" })).toBeTruthy();
   });
 
   it("resets every filter and the sort to their defaults", async () => {

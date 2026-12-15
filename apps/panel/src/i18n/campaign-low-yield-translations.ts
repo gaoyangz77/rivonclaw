@@ -13,6 +13,8 @@ export const campaignLowYieldCopy = {
     edit: "Edit conditions",
     keep: "Keep as is",
     keptToast: "Kept as is. This notice will reappear only if another 10 search rounds find no matches.",
+    listFilter: "Only \"Filters too strict\"",
+    listFilterWithCount: "Only \"Filters too strict\" ({{count}})",
     listBadge: "Filters too strict",
     listBadgeTitle: "10 search rounds in a row found no new qualified creators. Open the campaign to review.",
   },
@@ -26,6 +28,8 @@ export const campaignLowYieldCopy = {
     edit: "修改条件",
     keep: "保持现状",
     keptToast: "已保持现状。再连续 10 轮搜索都没找到合格达人时，才会再次提醒。",
+    listFilter: "只看条件过严",
+    listFilterWithCount: "只看条件过严（{{count}}）",
     listBadge: "条件过严",
     listBadgeTitle: "连续 10 轮搜索没有找到新的合格达人，点开计划查看。",
   },
@@ -40,6 +44,8 @@ export const campaignLowYieldCopy = {
     keep: "Unverändert lassen",
     keptToast:
       "Unverändert gelassen. Dieser Hinweis erscheint erst wieder, wenn 10 weitere Suchrunden niemanden finden.",
+    listFilter: "Nur „Kriterien zu streng“",
+    listFilterWithCount: "Nur „Kriterien zu streng“ ({{count}})",
     listBadge: "Kriterien zu streng",
     listBadgeTitle:
       "10 Suchrunden in Folge haben keinen neuen qualifizierten Creator gefunden. Öffne die Kampagne zur Prüfung.",
@@ -55,6 +61,8 @@ export const campaignLowYieldCopy = {
     keep: "Mantener como está",
     keptToast:
       "Se mantiene como está. Este aviso solo volverá después de otras 10 rondas sin resultados.",
+    listFilter: "Solo «Condiciones demasiado estrictas»",
+    listFilterWithCount: "Solo «Condiciones demasiado estrictas» ({{count}})",
     listBadge: "Condiciones demasiado estrictas",
     listBadgeTitle:
       "10 rondas seguidas no encontraron ningún creator cualificado nuevo. Abre la campaña para revisarla.",
@@ -70,6 +78,8 @@ export const campaignLowYieldCopy = {
     keep: "Laisser tel quel",
     keptToast:
       "Laissé tel quel. Cet avis ne reviendra qu'après 10 nouvelles séries sans résultat.",
+    listFilter: "Uniquement « Critères trop stricts »",
+    listFilterWithCount: "Uniquement « Critères trop stricts » ({{count}})",
     listBadge: "Critères trop stricts",
     listBadgeTitle:
       "10 séries de recherche d'affilée n'ont trouvé aucun nouveau créateur qualifié. Ouvrez la campagne pour la vérifier.",
@@ -85,6 +95,8 @@ export const campaignLowYieldCopy = {
     keep: "Biarkan apa adanya",
     keptToast:
       "Dibiarkan apa adanya. Pemberitahuan ini baru muncul lagi setelah 10 putaran pencarian berikutnya tanpa hasil.",
+    listFilter: "Hanya \"Kriteria terlalu ketat\"",
+    listFilterWithCount: "Hanya \"Kriteria terlalu ketat\" ({{count}})",
     listBadge: "Kriteria terlalu ketat",
     listBadgeTitle:
       "10 putaran pencarian berturut-turut tidak menemukan Creator berkualifikasi baru. Buka kampanye untuk meninjau.",
@@ -100,6 +112,8 @@ export const campaignLowYieldCopy = {
     keep: "Lascia così",
     keptToast:
       "Lasciato così. L'avviso tornerà solo dopo altri 10 cicli di ricerca senza risultati.",
+    listFilter: "Solo «Criteri troppo rigidi»",
+    listFilterWithCount: "Solo «Criteri troppo rigidi» ({{count}})",
     listBadge: "Criteri troppo rigidi",
     listBadgeTitle:
       "10 cicli di ricerca consecutivi non hanno trovato nuovi creator qualificati. Apri la campagna per controllare.",
@@ -114,6 +128,8 @@ export const campaignLowYieldCopy = {
     edit: "แก้ไขเงื่อนไข",
     keep: "คงไว้ตามเดิม",
     keptToast: "คงไว้ตามเดิมแล้ว การแจ้งเตือนนี้จะกลับมาอีกครั้งเมื่อค้นหาไม่พบผู้ใดอีก 10 รอบ",
+    listFilter: "เฉพาะ \"เงื่อนไขเข้มเกินไป\"",
+    listFilterWithCount: "เฉพาะ \"เงื่อนไขเข้มเกินไป\" ({{count}})",
     listBadge: "เงื่อนไขเข้มเกินไป",
     listBadgeTitle: "การค้นหา 10 รอบติดต่อกันไม่พบครีเอเตอร์ที่ผ่านเกณฑ์รายใหม่ เปิดแคมเปญเพื่อตรวจสอบ",
   },

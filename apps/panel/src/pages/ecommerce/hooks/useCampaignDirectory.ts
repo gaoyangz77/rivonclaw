@@ -47,6 +47,7 @@ export function useCampaignDirectory(access: Access) {
   const [campaignCreatorFilter, setCampaignCreatorFilter] = useState("");
   const [campaignTimeFilter, setCampaignTimeFilter] =
     useState<CampaignTimeFilter>(ALL_TIME_WORKBENCH_FILTER);
+  const [campaignNeedsAttentionOnly, setCampaignNeedsAttentionOnly] = useState(false);
   const [campaignSortChoice, setCampaignSortChoice] = useState<CampaignSortChoice>(
     DEFAULT_CAMPAIGN_SORT_CHOICE,
   );
@@ -68,6 +69,7 @@ export function useCampaignDirectory(access: Access) {
             strategy: campaignStrategyFilter,
             creator: campaignCreatorFilter,
             createdTime: campaignTimeSelection,
+            needsAttentionOnly: campaignNeedsAttentionOnly,
             sort: campaignSortChoice,
           },
           campaignPage,
@@ -114,6 +116,7 @@ export function useCampaignDirectory(access: Access) {
     campaignStrategyFilter === "" &&
     campaignCreatorFilter === "" &&
     campaignTimeFilter.preset === "ALL" &&
+    !campaignNeedsAttentionOnly &&
     campaignSortChoice === DEFAULT_CAMPAIGN_SORT_CHOICE;
   const resetCampaignFilters = () =>
     changeCampaignFilter(() => {
@@ -121,6 +124,7 @@ export function useCampaignDirectory(access: Access) {
       setCampaignStrategyFilter("");
       setCampaignCreatorFilter("");
       setCampaignTimeFilter(ALL_TIME_WORKBENCH_FILTER);
+      setCampaignNeedsAttentionOnly(false);
       setCampaignSortChoice(DEFAULT_CAMPAIGN_SORT_CHOICE);
     });
 
@@ -155,6 +159,8 @@ export function useCampaignDirectory(access: Access) {
     setCampaignCreatorFilter,
     campaignTimeFilter,
     setCampaignTimeFilter,
+    campaignNeedsAttentionOnly,
+    setCampaignNeedsAttentionOnly,
     campaignSortChoice,
     setCampaignSortChoice,
     businessDeveloperViewer,

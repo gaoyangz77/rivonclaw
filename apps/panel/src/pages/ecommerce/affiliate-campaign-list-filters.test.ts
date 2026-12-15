@@ -16,6 +16,7 @@ const defaults: CampaignListFilters = {
   strategy: "",
   creator: "",
   createdTime: { state: "ALL_TIME" },
+  needsAttentionOnly: false,
   sort: "UPDATED_DESC",
 };
 const supervisor = { businessDeveloperViewer: false };
@@ -33,6 +34,13 @@ describe("campaignPageInput", () => {
 
   it("turns the page number into an offset of twenty rows", () => {
     expect(campaignPageInput(defaults, 3, supervisor)).toMatchObject({ offset: 40, limit: 20 });
+  });
+
+  it("asks for only the Campaigns whose conditions look too strict when that filter is on", () => {
+    expect(campaignPageInput({ ...defaults, needsAttentionOnly: true }, 1, supervisor)).toMatchObject({
+      needsAttentionOnly: true,
+    });
+    expect(campaignPageInput(defaults, 1, supervisor)).not.toHaveProperty("needsAttentionOnly");
   });
 
   it("maps each sort choice to a sort key and direction", () => {

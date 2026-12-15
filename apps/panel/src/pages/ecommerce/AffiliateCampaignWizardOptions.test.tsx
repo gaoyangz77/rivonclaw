@@ -123,6 +123,8 @@ const stored = {
 function renderCampaigns(access?: AffiliateAccess) {
   state.entityStore = {
     currentUser: OWNER,
+    // The list shows the sidebar's count of Campaigns whose conditions look too strict.
+    sidebarCounts: { refresh: vi.fn(async () => []), count: () => undefined },
     // The page reads the shop list from the entity store; these tests keep their shops in `data`.
     get shops() {
       return (state.data.shops as unknown[] | undefined) ?? [];

@@ -74,6 +74,7 @@ export function AffiliateCampaignDirectory({
   isOwner,
   quickstartDone,
   justCreatedCampaignId,
+  attentionCount,
   onSelect,
   onCreate,
 }: {
@@ -82,6 +83,8 @@ export function AffiliateCampaignDirectory({
   isOwner: boolean;
   quickstartDone: boolean;
   justCreatedCampaignId: string | null | undefined;
+  /** Campaigns whose conditions look too strict (the sidebar's count); undefined when unread. */
+  attentionCount: number | undefined;
   onSelect: (campaignId: string) => void;
   onCreate: (options?: { guided?: boolean }) => void;
 }) {
@@ -93,6 +96,8 @@ export function AffiliateCampaignDirectory({
     campaignTimeFilter,
     changeCampaignFilter,
     setCampaignTimeFilter,
+    campaignNeedsAttentionOnly,
+    setCampaignNeedsAttentionOnly,
     campaignTimeSelection,
     campaignSortChoice,
     setCampaignSortChoice,
@@ -264,6 +269,19 @@ export function AffiliateCampaignDirectory({
                     ))}
                   </TkCluster>
                 </div>
+                <TkCheckbox
+                  label={
+                    attentionCount
+                      ? t("ecommerce.affiliateCampaign.lowYield.listFilterWithCount", {
+                          count: attentionCount,
+                        })
+                      : t("ecommerce.affiliateCampaign.lowYield.listFilter")
+                  }
+                  checked={campaignNeedsAttentionOnly}
+                  onChange={() =>
+                    changeCampaignFilter(() => setCampaignNeedsAttentionOnly((current) => !current))
+                  }
+                />
                 {businessDeveloperViewer ? (
                   createdTimeFilter
                 ) : (

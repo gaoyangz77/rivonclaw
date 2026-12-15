@@ -142,7 +142,7 @@ vi.mock("../../store/EntityStoreProvider.js", () => ({
     ensureShopsLoaded: async () => {},
     fetchShops: async () => {},
     currentUser: { email: "owner@brand.com" },
-    sidebarCounts: { refresh: mockState.refreshSidebar },
+    sidebarCounts: { refresh: mockState.refreshSidebar, count: () => undefined },
   }),
 }));
 vi.mock("../../components/Toast.js", () => ({

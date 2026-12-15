@@ -50,6 +50,8 @@ export interface CampaignListFilters {
   /** Empty means everyone; {@link CAMPAIGN_CREATOR_ADMIN_VALUE} or a Business Developer id. */
   creator: string;
   createdTime: AffiliateWorkbenchTimeSelection;
+  /** Keep only Campaigns whose conditions look too strict (the sidebar's attention count). */
+  needsAttentionOnly: boolean;
   sort: CampaignSortChoice;
 }
 
@@ -76,6 +78,7 @@ export function campaignPageInput(
       : {}),
     ...creatorFilter,
     ...(created ? { createdFrom: created.geIso, createdTo: created.ltIso } : {}),
+    ...(filters.needsAttentionOnly ? { needsAttentionOnly: true } : {}),
     ...CAMPAIGN_SORT_INPUT[filters.sort],
     offset: (Math.max(1, Math.trunc(page)) - 1) * CAMPAIGNS_PER_PAGE,
     limit: CAMPAIGNS_PER_PAGE,

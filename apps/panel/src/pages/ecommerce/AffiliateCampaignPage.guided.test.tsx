@@ -49,6 +49,7 @@ const mockState = vi.hoisted(() => ({
     shopListLoadedAt: 1 as number | null,
     platformApps: [] as Array<{ id: string; market: string; sellerType: string }>,
     currentUser: { email: "owner@brand.com" } as { email: string; isOwner?: boolean },
+    sidebarCounts: { refresh: vi.fn(async () => []), count: () => undefined },
   } as Record<string, unknown>,
 }));
 
