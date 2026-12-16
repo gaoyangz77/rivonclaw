@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:560px;background:#f3f4f6;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1f2328}
+.wrap{padding:22px 22px 24px}
+h1{font-size:24px;font-weight:700;text-align:center;letter-spacing:.2px}
+.steps{display:flex;align-items:center;gap:10px;margin:14px 0 16px;font-size:13px;white-space:nowrap}
+.steps .on{font-weight:600}.steps .off{color:#8a9099}
+.steps .dots{flex:1;border-top:2px dotted #c9ccd1}
+.card{background:#fff;border-radius:12px;padding:16px 16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.lead{font-size:13px;color:#5b616b;margin-bottom:12px}
+.grp{border:1px solid #dfe2e6;border-radius:6px;margin-top:10px}
+.grp.open{border-color:#2f6f63}
+.head{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.globe{width:34px;height:34px;border-radius:50%;background:#2f7a6c;position:relative;overflow:hidden;flex:none}
+.globe:before{content:"";position:absolute;left:6px;top:7px;width:14px;height:11px;background:#a9d8cd;border-radius:40% 60% 50% 40%}
+.globe:after{content:"";position:absolute;right:5px;bottom:7px;width:10px;height:8px;background:#a9d8cd;border-radius:50% 40% 60% 50%}
+.t{font-size:15px;font-weight:600}.s{font-size:12px;color:#7b818a;margin-top:2px}
+.grow{flex:1}
+.chev{width:9px;height:9px;border-right:1.6px solid #6b7079;border-bottom:1.6px solid #6b7079;transform:rotate(45deg);margin-right:4px}
+.chev.up{transform:rotate(-135deg);margin-top:5px}
+.rows{border-top:1px solid #eceef1;margin:0 12px;padding:8px 0 4px}
+.row{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:10px 10px;border-radius:6px;border:2px solid transparent}
+.pin{width:12px;height:15px;border:1.6px solid #6b7079;border-radius:50% 50% 0 50%;transform:rotate(45deg);flex:none;margin:0 3px}
+.row.pick{border-color:#16a34a;background:#ecfdf3;font-weight:600}
+.ok{width:22px;height:22px;border-radius:50%;background:#16a34a;flex:none;position:relative;margin-left:auto}
+.ok:after{content:"";position:absolute;left:7px;top:4px;width:6px;height:11px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(45deg)}
+.grp.no{opacity:.5}
+.no-x{width:22px;height:22px;border-radius:50%;background:#dc2626;flex:none;position:relative}
+.no-x:before,.no-x:after{content:"";position:absolute;left:10px;top:5px;width:2.5px;height:12px;background:#fff;border-radius:1px;transform:rotate(45deg)}
+.no-x:after{transform:rotate(-45deg)}
+.grp.no .t{text-decoration:line-through;text-decoration-color:#dc2626;text-decoration-thickness:2px}
+</style></head><body><div class="wrap">
+<h1>Authorize</h1>
+<div class="steps"><span class="on">01 Select account type</span><span class="dots"></span><span class="off">02 Authorize an app or service</span></div>
+<div class="card">
+<div class="lead">Select your account type to start the authorization process</div>
+<div class="grp open">
+ <div class="head"><div class="globe"></div><div class="grow"><div class="t">Asia seller</div><div class="s">Regions included: 2</div></div><div class="chev up"></div></div>
+ <div class="rows">
+  <div class="row pick"><span class="pin"></span><span>Chinese mainland and the Hong Kong SAR (Cross-Border only)</span><span class="ok"></span></div>
+  <div class="row"><span class="pin"></span><span>South Korea</span></div>
+ </div>
+</div>
+<div class="grp no">
+ <div class="head"><div class="globe"></div><div class="grow"><div class="t">North America seller</div><div class="s">Regions included: 1</div></div><div class="no-x"></div></div>
+</div>
+</div></div></body></html>

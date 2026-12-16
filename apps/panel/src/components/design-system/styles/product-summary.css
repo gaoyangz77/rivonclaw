@@ -206,7 +206,7 @@ button.tk-v1-product-gallery-primary {
 }
 
 .tk-v1-modal.tk-v1-image-preview {
-  position: relative;
+  /* Keeps the shared modal's fixed centring (overlays.css); the close button is placed against it. */
   width: min(780px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   padding: var(--tk-v1-space-4);

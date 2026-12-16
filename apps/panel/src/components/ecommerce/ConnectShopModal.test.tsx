@@ -49,21 +49,36 @@ const platformApps = [
   },
 ] as unknown as PlatformApp[];
 
-function renderModal(onConnectShop = vi.fn()) {
-  render(
+const usCrossBorderApp = {
+  id: "us-cross-border-app",
+  market: "US",
+  platform: "TIKTOK_SHOP",
+  sellerType: "CROSS_BORDER",
+  status: "ACTIVE",
+  label: "TikTok Shop US Cross-Border",
+  apiBaseUrl: "https://open-api.tiktokglobalshop.com",
+  authLinkUrl: "https://services.tiktokshop.us/open/authorize",
+} as unknown as PlatformApp;
+
+function modalElement(oauthWaiting: boolean, apps = platformApps, onConnectShop = vi.fn()) {
+  return (
     <ConnectShopModal
       isOpen
       onClose={() => {}}
-      platformApps={platformApps}
+      platformApps={apps}
       oauthLoading={false}
-      oauthWaiting={false}
-      oauthAuthUrl={null}
+      oauthWaiting={oauthWaiting}
+      oauthAuthUrl={oauthWaiting ? "https://services.tiktokshop.us/open/authorize?x=1" : null}
       linkCopied={false}
       onConnectShop={onConnectShop}
       onCopyAuthUrl={() => {}}
       onCancelOAuth={() => {}}
-    />,
+    />
   );
+}
+
+function renderModal(onConnectShop = vi.fn()) {
+  render(modalElement(false, platformApps, onConnectShop));
   return onConnectShop;
 }
 
@@ -142,5 +157,39 @@ describe("ConnectShopModal", () => {
     fireEvent.change(searchInput, { target: { value: "墨西哥" } });
     expect(screen.getByRole("option", { name: "墨西哥" })).toBeTruthy();
     expect(screen.queryByRole("option", { name: "美国" })).toBeNull();
+  });
+
+  describe("cross-border account-type guide", () => {
+    const guideTitle = () => i18n.t("ecommerce.addShopModal.crossBorderGuide.title");
+
+    it("shows for US cross-border in the form and keeps showing while waiting for authorization", () => {
+      const apps = [...platformApps, usCrossBorderApp];
+      const { rerender } = render(modalElement(false, apps));
+      choose("地区 / 市场", "美国");
+      choose("卖家类型", "跨境卖家");
+
+      expect(screen.getByText(guideTitle())).toBeTruthy();
+      expect(screen.getByRole("button", { name: "查看大图" })).toBeTruthy();
+
+      rerender(modalElement(true, apps));
+      expect(screen.getByText(guideTitle())).toBeTruthy();
+    });
+
+    it("stays hidden for US local sellers", () => {
+      const apps = [...platformApps, usCrossBorderApp];
+      render(modalElement(false, apps));
+      choose("地区 / 市场", "美国");
+      choose("卖家类型", "本土卖家");
+
+      expect(screen.queryByText(guideTitle())).toBeNull();
+    });
+
+    it("stays hidden for Mexico cross-border sellers", () => {
+      render(modalElement(false));
+      choose("地区 / 市场", "墨西哥");
+      choose("卖家类型", "跨境卖家");
+
+      expect(screen.queryByText(guideTitle())).toBeNull();
+    });
   });
 });

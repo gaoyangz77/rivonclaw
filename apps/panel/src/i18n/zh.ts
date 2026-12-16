@@ -3275,6 +3275,12 @@ export default {
       copyButton: "复制链接",
       copySuccess: "链接已复制！",
       waitingAuth: "正在等待授权……",
+      crossBorderGuide: {
+        title: "在 TikTok 页面选 Asia seller",
+        body: "跳到 TikTok 后，先展开 Asia seller，再选 Chinese mainland and the Hong Kong SAR。选 North America seller 无法完成授权。",
+        imageAlt: "TikTok 授权页：选 Asia seller 下的 Chinese mainland and the Hong Kong SAR，不要选 North America seller",
+        enlarge: "查看大图",
+      },
       tooltip: "为避免多店环境关联风险，请复制此链接，粘贴到平时登录该店铺的紫鸟浏览器或战斧浏览器（等指纹浏览器）中打开完成授权。",
       noMatch: "此组合没有可用的平台应用。",
       multipleMatch: "发现多个平台应用 — 请联系技术支持。",

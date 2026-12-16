@@ -2637,6 +2637,12 @@ export default {
       copyButton: "คัดลอกลิงค์",
       copySuccess: "คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว!",
       waitingAuth: "กำลังรอการอนุญาต...",
+      crossBorderGuide: {
+        title: "บนหน้า TikTok ให้เลือก Asia seller",
+        body: "บน TikTok ให้เปิด Asia seller แล้วเลือก Chinese mainland and the Hong Kong SAR หากเลือก North America seller จะไม่สามารถทำการอนุญาตให้เสร็จสมบูรณ์ได้",
+        imageAlt: "หน้าอนุญาตของ TikTok: เลือก Chinese mainland and the Hong Kong SAR ใต้ Asia seller ไม่ใช่ North America seller",
+        enlarge: "ดูภาพขยาย",
+      },
       tooltip:
         "เพื่อหลีกเลี่ยงความเสี่ยงด้านการเชื่อมโยงสภาพแวดล้อมร้านค้า โปรดคัดลอกลิงก์นี้แล้วเปิดในเบราว์เซอร์เฉพาะที่ใช้จัดการบัญชีผู้ขาย TikTok Shop ของคุณ (เช่น Ziniao หรือ Zhanfu)",
       noMatch: "ไม่มีแอปแพลตฟอร์มสำหรับชุดค่าผสมนี้",

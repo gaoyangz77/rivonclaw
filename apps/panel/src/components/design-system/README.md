@@ -1910,6 +1910,19 @@ only places parts stays in `DesignSystemPage.css`. A specimen that wants a look 
 uses the part, not a copy. The Lab names no `.tk-v1-*` class in the page sheet: to space a part, give it
 a `tk-design-lab-*` class through its `className` prop.
 
+### 6.78 Guide image (`TkGuideImage`)
+
+A screenshot that shows the seller where to click on another site, for example the account-type choice
+on TikTok's authorize page. `src`, `alt`, `enlargeLabel` and `closeLabel` are worded by the caller.
+
+- The picture sits in a button with a subtle border, `--tk-v1-radius-3` and the surface background. It
+  is as wide as its container up to 480px and keeps its own height, so it does not grow in a wide
+  dialog. Click, Enter or Space opens it large in `TkImagePreview` (6.66); the button's name and
+  tooltip are `enlargeLabel`, never a native `title`.
+- Put it under the text it illustrates, inside the `TkAlert` that carries the instruction (in a
+  `TkStack gap="sm"`). Redraw the third-party page: show only the labels the seller must find, never a
+  raw screenshot with personal data.
+
 ## 7. AI interaction patterns
 
 AI state is expressed with a signal system rather than sparkles.

@@ -41,6 +41,10 @@ import {
 } from "../../lib/shop-onboarding-options.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { onboardingPricingWording } from "../../lib/onboarding-pricing-wording.js";
+import {
+  CrossBorderAccountTypeGuide,
+  needsCrossBorderAccountTypeGuide,
+} from "../ecommerce/CrossBorderAccountTypeGuide.js";
 import { ReassuranceList } from "./ReassuranceList.js";
 import { ShopSnapshot } from "./ShopSnapshot.js";
 import "./FirstRunActivationModal.css";
@@ -112,6 +116,11 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
       : (availableSellerTypes[0] ?? "");
 
   const canConnect = Boolean(activePlatform && activeMarket && activeSellerType);
+  const showCrossBorderGuide = needsCrossBorderAccountTypeGuide(
+    activePlatform,
+    activeMarket,
+    activeSellerType,
+  );
 
   function handleBrowseFirst() {
     oauthFlow.cleanupOAuthWait();
@@ -278,6 +287,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                     />
                   </TkFormRow>
 
+                  {showCrossBorderGuide && <CrossBorderAccountTypeGuide />}
                   <ReassuranceList />
                 </>
               ) : (
@@ -297,6 +307,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                   <TkAlert tone="warning" title={t("onboardingEntry.step2Label")}>
                     {t("onboardingEntry.browserHint")}
                   </TkAlert>
+                  {showCrossBorderGuide && <CrossBorderAccountTypeGuide />}
                   <div>{demoEscapeLink}</div>
                 </>
               )}

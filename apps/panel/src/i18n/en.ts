@@ -3407,6 +3407,12 @@ export default {
       copyButton: "Copy link",
       copySuccess: "Link copied.",
       waitingAuth: "Waiting for authorization...",
+      crossBorderGuide: {
+        title: "On the TikTok page, choose Asia seller",
+        body: "On TikTok, open Asia seller and choose Chinese mainland and the Hong Kong SAR. Choosing North America seller cannot complete the authorization.",
+        imageAlt: "TikTok authorization page: choose Chinese mainland and the Hong Kong SAR under Asia seller, not North America seller",
+        enlarge: "View larger",
+      },
       tooltip:
         "To keep store sessions isolated, copy this link and open it in your dedicated store browser or profile for this TikTok Shop store.",
       noMatch: "No platform app available for this combination.",

@@ -20,6 +20,10 @@ import {
 } from "../design-system/Primitives.js";
 import { TkLinkBox, TkNumberedStep } from "../design-system/NumberedStep.js";
 import { TkText } from "../design-system/Text.js";
+import {
+  CrossBorderAccountTypeGuide,
+  needsCrossBorderAccountTypeGuide,
+} from "./CrossBorderAccountTypeGuide.js";
 
 interface ConnectShopModalProps {
   isOpen: boolean;
@@ -78,6 +82,11 @@ export function ConnectShopModal({
   }, [isOpen, preferredPlatform, selectedPlatform]);
 
   const canConnect = Boolean(selectedPlatform && selectedMarket && selectedSellerType);
+  const showCrossBorderGuide = needsCrossBorderAccountTypeGuide(
+    selectedPlatform,
+    selectedMarket,
+    selectedSellerType,
+  );
 
   return (
     <Modal
@@ -152,6 +161,7 @@ export function ConnectShopModal({
                 label: t(`ecommerce.sellerType.${sellerType}`, { defaultValue: sellerType }),
               }))}
             />
+            {showCrossBorderGuide && <CrossBorderAccountTypeGuide />}
           </TkFormStack>
         </TkModalBody>
       ) : (
@@ -175,6 +185,7 @@ export function ConnectShopModal({
               {oauthAuthUrl}
             </TkLinkBox>
             <TkAlert tone="info">{t("ecommerce.addShopModal.tooltip")}</TkAlert>
+            {showCrossBorderGuide && <CrossBorderAccountTypeGuide />}
             <TkNumberedStep number={2}>{t("ecommerce.addShopModal.waitingAuth")}</TkNumberedStep>
             <TkLoadingState size="inline" label={t("ecommerce.addShopModal.waitingAuth")} />
           </TkModalBody>

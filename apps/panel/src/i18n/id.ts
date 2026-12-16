@@ -2723,6 +2723,12 @@ export default {
       copyButton: "Salin Tautan",
       copySuccess: "Tautan disalin ke papan klip!",
       waitingAuth: "Menunggu otorisasi...",
+      crossBorderGuide: {
+        title: "Di halaman TikTok, pilih Asia seller",
+        body: "Di TikTok, buka Asia seller lalu pilih Chinese mainland and the Hong Kong SAR. Jika memilih North America seller, otorisasi tidak dapat diselesaikan.",
+        imageAlt: "Halaman otorisasi TikTok: pilih Chinese mainland and the Hong Kong SAR di bawah Asia seller, bukan North America seller",
+        enlarge: "Lihat lebih besar",
+      },
       tooltip:
         "Untuk menghindari risiko keterkaitan lingkungan antar-toko, salin tautan ini dan buka di browser toko khusus yang biasa Anda pakai untuk akun Toko TikTok Anda (seperti Ziniao atau Zhanfu).",
       noMatch: "Tidak ada aplikasi platform yang tersedia untuk kombinasi ini.",

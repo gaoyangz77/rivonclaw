@@ -2769,6 +2769,12 @@ export default {
       copyButton: "Link kopieren",
       copySuccess: "Link in die Zwischenablage kopiert!",
       waitingAuth: "Warten auf Autorisierung...",
+      crossBorderGuide: {
+        title: "Wählen Sie auf der TikTok-Seite Asia seller",
+        body: "Öffnen Sie auf TikTok Asia seller und wählen Sie Chinese mainland and the Hong Kong SAR. Mit North America seller lässt sich die Autorisierung nicht abschließen.",
+        imageAlt: "TikTok-Autorisierungsseite: Chinese mainland and the Hong Kong SAR unter Asia seller wählen, nicht North America seller",
+        enlarge: "Vergrößern",
+      },
       tooltip:
         "Um Risiken durch Shop-Umgebungszuordnungen zu vermeiden, kopieren Sie diesen Link und öffnen Sie ihn in dem Shop-Browser, den Sie normalerweise für Ihr TikTok Shop-Konto verwenden (z. B. Ziniao oder Zhanfu).",
       noMatch: "Für diese Kombination ist keine Plattform-App verfügbar.",

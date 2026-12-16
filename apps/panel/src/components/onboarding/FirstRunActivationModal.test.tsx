@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
     // The backend's credit-plan switch: false = off (trial wording), true = on, null = not known yet.
     copilotPlan: { enabled: false as boolean | null },
   },
+  oauth: { oauthWaiting: false },
 }));
 
 vi.mock("../../store/EntityStoreProvider.js", () => ({
@@ -38,7 +39,8 @@ vi.mock("../../hooks/useShopDiagnosticSnapshot.js", () => ({
 
 vi.mock("../../hooks/useShopOAuthFlow.js", () => ({
   useShopOAuthFlow: () => ({
-    oauthWaiting: false,
+    oauthWaiting: mocks.oauth.oauthWaiting,
+    oauthAuthUrl: "https://services.tiktokshop.us/open/authorize?x=1",
     cleanupOAuthWait: vi.fn(),
     initiateOAuth: vi.fn(),
   }),
@@ -60,6 +62,8 @@ beforeEach(async () => {
     },
   ];
   mocks.store.copilotPlan.enabled = false;
+  mocks.store.platformApps = [];
+  mocks.oauth.oauthWaiting = false;
   await i18n.changeLanguage("en");
 });
 
@@ -170,5 +174,38 @@ describe("FirstRunActivationModal Free plan wording", () => {
     fireEvent.click(screen.getByRole("button", { name: i18n.t("common.close") }));
     expect(onRequestClose2).toHaveBeenCalledTimes(1);
     expect(getOnboardingStateSnapshot().firstRunModalDismissed).toBe(true);
+  });
+});
+
+describe("FirstRunActivationModal cross-border account-type guide", () => {
+  const usApp = (sellerType: string) => ({
+    id: `us-${sellerType}`,
+    market: "US",
+    platform: "TIKTOK_SHOP",
+    sellerType,
+    status: "ACTIVE",
+  });
+  const guideTitle = () => i18n.t("ecommerce.addShopModal.crossBorderGuide.title");
+
+  beforeEach(() => {
+    mocks.store.shops = [];
+  });
+
+  it("shows in the form and while waiting for a US cross-border seller", () => {
+    mocks.store.platformApps = [usApp("CROSS_BORDER")];
+    const { rerender } = render(
+      <FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={vi.fn()} />,
+    );
+    expect(screen.getByText(guideTitle())).toBeTruthy();
+
+    mocks.oauth.oauthWaiting = true;
+    rerender(<FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={vi.fn()} />);
+    expect(screen.getByText(guideTitle())).toBeTruthy();
+  });
+
+  it("stays hidden for a US local seller", () => {
+    mocks.store.platformApps = [usApp("LOCAL")];
+    render(<FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={vi.fn()} />);
+    expect(screen.queryByText(guideTitle())).toBeNull();
   });
 });

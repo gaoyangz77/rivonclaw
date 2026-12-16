@@ -1,0 +1,29 @@
+/* CSS ownership: Design System guide image (TkGuideImage; README 6.78). */
+
+.tk-v1-guide-image {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 0;
+  padding: var(--tk-v1-space-1);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+  cursor: zoom-in;
+}
+
+.tk-v1-guide-image:hover {
+  border-color: var(--tk-v1-border-strong);
+}
+
+.tk-v1-guide-image:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-guide-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--tk-v1-radius-2);
+}
