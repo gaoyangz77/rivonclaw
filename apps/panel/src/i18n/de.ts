@@ -2883,16 +2883,10 @@ export default {
         bridgeDisconnected: "CS-Brücke getrennt – Kundennachrichten werden nicht empfangen.",
         bridgeReconnecting: "CS-Brücke wird erneut verbunden (Versuch {{attempt}})…",
         unpaidReachout: "Kontaktaufnahme bei unbezahlten Bestellungen",
-        unpaidReachoutEnabled: "Kunden mit unbezahlten Bestellungen kontaktieren",
-        unpaidReachoutHint:
-          "Solange die Bestellung unbezahlt ist, werden bis zu drei geplante Erinnerungen gesendet.",
         unpaidReachoutDelay: "Verzögerung in Stunden",
         unpaidReachoutDelayHint:
           "Verwenden Sie eine ganze Zahl von 1 bis 47. TikTok erlaubt proaktive Kontaktaufnahme nur innerhalb von 48 Stunden.",
-        unpaidReachoutInvalidDelay: "Die Verzögerung muss eine ganze Zahl von 1 bis 47 sein.",
         unpaidReachoutTemplate: "Erinnerungsvorlage",
-        unpaidReachoutTemplatePlaceholder:
-          "Schreiben Sie die Erinnerung, die unbezahlten Käufern angezeigt wird.",
         unpaidReachoutTemplateHint:
           "Unterstützt {{order_id}}, {{product_count}} und {{shop_name}}. Leer bedeutet: keine Erinnerung senden.",
         unpaidReachoutTemplateTokens: "Variable einfügen",

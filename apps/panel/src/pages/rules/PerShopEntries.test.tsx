@@ -12,15 +12,15 @@ vi.mock("../../store/RuntimeStatusProvider.js", () => ({
   useRuntimeStatus: () => ({ appSettings: { privacyMode: false } }),
 }));
 vi.mock("./components/UnpaidOrderReachoutSettings.js", () => ({
-  UnpaidOrderReachoutSettings: ({ shop, enabled, stages }: any) => (
-    <div>{`Unpaid editor for ${shop.id}: ${enabled ? "on" : "off"}, ${stages.length} stage(s)`}</div>
+  UnpaidOrderReachoutSettings: ({ shop, evaluationEnabled, holdoutPercent }: any) => (
+    <div>{`Unpaid experiments for ${shop.id}: ${evaluationEnabled ? "control on" : "control off"}, ${holdoutPercent}%`}</div>
   ),
 }));
 
 import i18n from "../../i18n/index.js";
 import { CUSTOMER_SERVICE_PER_SHOP_ENTRIES } from "./per-shop-entries.js";
 
-const [unpaidEntry] = CUSTOMER_SERVICE_PER_SHOP_ENTRIES;
+const [unpaidExperimentEntry] = CUSTOMER_SERVICE_PER_SHOP_ENTRIES;
 
 function makeShop(id: string, services: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) {
   return {
@@ -50,22 +50,29 @@ afterEach(cleanup);
 describe("per-shop entries of the Customer Service rules page", () => {
   it("are registered as per-shop entries, after the groups", () => {
     expect(CUSTOMER_SERVICE_PER_SHOP_ENTRIES.map((entry) => [entry.group, entry.perShop])).toEqual([
-      ["csUnpaidReachout", true],
+      ["csUnpaidExperiment", true],
     ]);
   });
 
-  describe("unpaid-order reminders", () => {
-    const { Section } = unpaidEntry!;
+  describe("unpaid-order experiments", () => {
+    const { Section } = unpaidExperimentEntry!;
 
-    it("shows on with the number of stages, or off", () => {
+    it("shows the control group's share, or off", () => {
       hoisted.store.shops = [
-        makeShop("a", { unpaidOrderReachoutEnabled: true, unpaidOrderReachoutStages: [{}, {}] }),
-        makeShop("b", { unpaidOrderReachoutEnabled: false, unpaidOrderReachoutStages: [{}] }),
+        makeShop("a", { unpaidOrderReachoutExperiment: { enabled: true, holdoutPercent: 10 } }),
+        makeShop("b", { unpaidOrderReachoutExperiment: { enabled: false, holdoutPercent: 5 } }),
       ];
       render(<Section />);
 
-      expect(within(screen.getByText("Shop a").closest("tr")!).getByText("On · 2 reminder step(s)")).toBeTruthy();
+      expect(within(screen.getByText("Shop a").closest("tr")!).getByText("Control group · 10%")).toBeTruthy();
       expect(within(screen.getByText("Shop b").closest("tr")!).getByText("Off")).toBeTruthy();
+    });
+
+    it("no longer carries the note that reminders cannot be an account setting", () => {
+      hoisted.store.shops = [makeShop("a")];
+      render(<Section />);
+
+      expect(screen.queryByText(/configured per store rather than account-wide/)).toBeNull();
     });
 
     it("pages and searches a long shop list instead of rendering every shop", () => {
@@ -94,17 +101,14 @@ describe("per-shop entries of the Customer Service rules page", () => {
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     });
 
-    it("opens the reminder editor seeded from the shop", () => {
+    it("opens the experiments dialog seeded from the shop's control group", () => {
       hoisted.store.shops = [
-        makeShop("a", {
-          unpaidOrderReachoutEnabled: true,
-          unpaidOrderReachoutStages: [{ id: "x", enabled: true, delayMinutes: 3, messageTemplate: "Hi" }],
-        }),
+        makeShop("a", { unpaidOrderReachoutExperiment: { enabled: true, holdoutPercent: 10 } }),
       ];
       render(<Section />);
 
       fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-      expect(screen.getByText("Unpaid editor for a: on, 1 stage(s)")).toBeTruthy();
+      expect(screen.getByText("Unpaid experiments for a: control on, 10%")).toBeTruthy();
     });
   });
 });

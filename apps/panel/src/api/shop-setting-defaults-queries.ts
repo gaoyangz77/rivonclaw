@@ -81,6 +81,17 @@ export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
         deliveryFailureReminderEnabled
       }
     }
+    csUnpaidOrderReachout {
+      revision
+      updatedAt
+      value {
+        enabled
+        stages {
+          delayMinutes
+          messageTemplate
+        }
+      }
+    }
     csMessageAutoTranslation {
       revision
       updatedAt

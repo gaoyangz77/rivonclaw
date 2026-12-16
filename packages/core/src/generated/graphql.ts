@@ -22480,6 +22480,8 @@ export interface SetShopSettingDefaultInput {
   messageAutoTranslation?: InputMaybe<CustomerServiceMessageAutoTranslation>;
   /** AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP */
   samplePerformanceFollowUp?: InputMaybe<AffiliateSamplePerformanceFollowUpSettingsInput>;
+  /** CS_UNPAID_ORDER_REACHOUT (ADR-177): stages are the enabled reminders only. A custom messageTemplate is sent as written to every following shop, whatever its market. */
+  unpaidOrderReachout?: InputMaybe<ShopSettingUnpaidOrderReachoutInput>;
 }
 
 /** A connected e-commerce shop */
@@ -22708,6 +22710,7 @@ export interface ShopSettingDefaults {
   csEscalationRoute?: Maybe<ShopSettingEscalationRouteDefault>;
   csLogisticsReminders?: Maybe<ShopSettingLogisticsRemindersDefault>;
   csMessageAutoTranslation?: Maybe<ShopSettingMessageAutoTranslationDefault>;
+  csUnpaidOrderReachout?: Maybe<ShopSettingUnpaidOrderReachoutDefault>;
 }
 
 /** Where Customer Service escalations are delivered. Empty strings mean no route. */
@@ -22743,6 +22746,7 @@ export const ShopSettingGroup = {
   CsEscalationRoute: "CS_ESCALATION_ROUTE",
   CsLogisticsReminders: "CS_LOGISTICS_REMINDERS",
   CsMessageAutoTranslation: "CS_MESSAGE_AUTO_TRANSLATION",
+  CsUnpaidOrderReachout: "CS_UNPAID_ORDER_REACHOUT",
 } as const;
 
 export type ShopSettingGroup = (typeof ShopSettingGroup)[keyof typeof ShopSettingGroup];
@@ -22813,6 +22817,40 @@ export interface ShopSettingTextDefault {
   revision: Scalars["Int"]["output"];
   updatedAt: Scalars["DateTimeISO"]["output"];
   value: Scalars["String"]["output"];
+}
+
+/** Unpaid-order reminders as one setting (ADR-177): the switch and the enabled reminders, ordered by delay. No reminders while off. */
+export interface ShopSettingUnpaidOrderReachout {
+  enabled: Scalars["Boolean"]["output"];
+  stages: Array<ShopSettingUnpaidOrderReachoutStage>;
+}
+
+/** Account default of CS_UNPAID_ORDER_REACHOUT (ADR-177). */
+export interface ShopSettingUnpaidOrderReachoutDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: ShopSettingUnpaidOrderReachout;
+}
+
+export interface ShopSettingUnpaidOrderReachoutInput {
+  enabled: Scalars["Boolean"]["input"];
+  stages: Array<ShopSettingUnpaidOrderReachoutStageInput>;
+}
+
+/** One unpaid-order reminder of the account setting (ADR-177). */
+export interface ShopSettingUnpaidOrderReachoutStage {
+  /** Minutes after order creation. Valid range: 1-2879. */
+  delayMinutes: Scalars["Int"]["output"];
+  /** The wording sent as written to every following shop. Null or blank means the system wording in each shop's market language. */
+  messageTemplate?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface ShopSettingUnpaidOrderReachoutStageInput {
+  /** Minutes after order creation. Valid range: 1-2879. */
+  delayMinutes: Scalars["Int"]["input"];
+  /** The wording sent as written to every following shop. Null or blank means the system wording in each shop's market language. */
+  messageTemplate?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 /** One supplementary TikTok app authorization of a shop (ADR-176): what it adds and whether the shop has it. Carries no app, token or scope detail. */
@@ -23769,6 +23807,8 @@ export const TikTokSampleApplicationPlatformStatus = {
   OpsCancelled: "OPS_CANCELLED",
   OpsCompleted: "OPS_COMPLETED",
   OpsFailed: "OPS_FAILED",
+  OrderCreated: "ORDER_CREATED",
+  OrderCreating: "ORDER_CREATING",
   OverdueCancelled: "OVERDUE_CANCELLED",
   Pending: "PENDING",
   RejectCancelled: "REJECT_CANCELLED",

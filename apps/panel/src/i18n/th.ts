@@ -2748,15 +2748,10 @@ export default {
         bridgeDisconnected: "CS Bridge ถูกตัดการเชื่อมต่อ — จะไม่ได้รับข้อความจากลูกค้า",
         bridgeReconnecting: "กำลังเชื่อมต่อ CS Bridge ใหม่ (ลอง {{attempt}})...",
         unpaidReachout: "ติดต่อลูกค้าสำหรับคำสั่งซื้อที่ยังไม่ชำระเงิน",
-        unpaidReachoutEnabled: "ติดต่อคำสั่งซื้อที่ยังไม่ชำระเงิน",
-        unpaidReachoutHint:
-          "ส่งการเตือนตามกำหนดได้สูงสุดสามครั้งขณะที่ออเดอร์ยังไม่ชำระ",
         unpaidReachoutDelay: "เวลาหน่วงเป็นชั่วโมง",
         unpaidReachoutDelayHint:
           "ใช้จำนวนเต็มตั้งแต่ 1 ถึง 47 การติดต่อเชิงรุกของ TikTok จำกัดไว้ภายใน 48 ชั่วโมง",
-        unpaidReachoutInvalidDelay: "เวลาหน่วงต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 47",
         unpaidReachoutTemplate: "เทมเพลตข้อความเตือน",
-        unpaidReachoutTemplatePlaceholder: "เขียนข้อความเตือนที่จะแสดงให้ผู้ซื้อที่ยังไม่ชำระเงิน",
         unpaidReachoutTemplateHint:
           "รองรับ {{order_id}}, {{product_count}} และ {{shop_name}} เว้นว่างไว้หากไม่ต้องการส่งข้อความเตือน",
         unpaidReachoutTemplateTokens: "แทรกตัวแปร",

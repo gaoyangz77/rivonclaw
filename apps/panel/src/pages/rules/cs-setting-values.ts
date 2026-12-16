@@ -1,6 +1,7 @@
 import { GQL } from "@rivonclaw/core";
 import type { TFunction } from "i18next";
 import type { Shop } from "../../components/rules/rules-types.js";
+import { UNPAID_ORDER_SYSTEM_WORDING } from "./unpaid-system-wording.js";
 
 /**
  * The values of the Customer Service setting groups that are not text, as plain data, and the
@@ -404,4 +405,156 @@ export function validateCsAfterSale(value: CsAfterSaleValue, t: TFunction): stri
 
 export function describeCsAfterSale(value: CsAfterSaleValue, t: TFunction): string {
   return describeAfterSaleDecisionModes(value.modes, t);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Unpaid-order reminders (ADR-177): the switch and the reminders sent while an order stays unpaid
+
+/** One reminder: how long after the order it is sent, and its wording. */
+export interface UnpaidOrderReachoutStageValue {
+  /** Minutes after the order is created; NaN while the field holds something that is not a whole number. */
+  delayMinutes: number;
+  /**
+   * Null is the system wording, written in each shop's market language. Any text is custom wording,
+   * sent as written to every shop that gets the value; "" is custom wording not written yet.
+   */
+  messageTemplate: string | null;
+}
+
+export interface UnpaidOrderReachoutValue {
+  enabled: boolean;
+  stages: UnpaidOrderReachoutStageValue[];
+}
+
+export const EMPTY_UNPAID_ORDER_REACHOUT: UnpaidOrderReachoutValue = { enabled: false, stages: [] };
+
+/** The reminder a switch that is turned on with none set up starts from: the system wording, 3 minutes after the order. */
+export const FIRST_UNPAID_ORDER_REACHOUT_STAGE: UnpaidOrderReachoutStageValue = {
+  delayMinutes: 3,
+  messageTemplate: null,
+};
+
+/** The limits the backend enforces (`CUSTOMER_SERVICE_UNPAID_REACHOUT_*`). */
+export const UNPAID_REACHOUT_DELAY_RANGE = { min: 1, max: 2879 } as const;
+export const UNPAID_REACHOUT_MAX_STAGES = 3;
+
+/** A text the way the backend reads a stored wording: blank or any language's system wording is "the system wording" (null). */
+function storedWording(template: string | null | undefined): string | null {
+  const trimmed = (template ?? "").trim();
+  return trimmed === "" || UNPAID_ORDER_SYSTEM_WORDING.has(trimmed) ? null : trimmed;
+}
+
+/** Copy an account default (a GraphQL object or store node) into plain data. */
+export function unpaidOrderReachoutFromDefault(value: GQL.ShopSettingUnpaidOrderReachout): UnpaidOrderReachoutValue {
+  return {
+    enabled: value.enabled,
+    stages: value.stages.map((stage) => ({
+      delayMinutes: stage.delayMinutes,
+      messageTemplate: stage.messageTemplate ?? null,
+    })),
+  };
+}
+
+/**
+ * What a shop holds, read the way the backend does: the switch and its enabled reminders ordered
+ * by delay (a disabled reminder is dormant, not part of the setting); none while the switch is off.
+ * A stored text that is any language's system wording reads as the system wording.
+ */
+export function readShopUnpaidOrderReachout(shop: Shop): UnpaidOrderReachoutValue {
+  const cs = shop.services?.customerService;
+  if (!cs?.unpaidOrderReachoutEnabled) return EMPTY_UNPAID_ORDER_REACHOUT;
+  return {
+    enabled: true,
+    stages: (cs.unpaidOrderReachoutStages ?? [])
+      .filter((stage) => stage.enabled)
+      .map((stage) => ({ delayMinutes: stage.delayMinutes, messageTemplate: storedWording(stage.messageTemplate) }))
+      .sort((a, b) => a.delayMinutes - b.delayMinutes),
+  };
+}
+
+/** The wording as compared: the system wording (or text equal to it) is null, custom text is trimmed, an unwritten custom text stays "". */
+function comparableWording(template: string | null): string | null {
+  if (template === null) return null;
+  const trimmed = template.trim();
+  return trimmed === "" ? "" : storedWording(trimmed);
+}
+
+/** The same setting: a switch that is off has no reminders; otherwise the reminders match in order of delay. */
+export function sameUnpaidOrderReachout(a: UnpaidOrderReachoutValue, b: UnpaidOrderReachoutValue): boolean {
+  if (a.enabled !== b.enabled) return false;
+  if (!a.enabled) return true;
+  if (a.stages.length !== b.stages.length) return false;
+  const byDelay = (stages: UnpaidOrderReachoutStageValue[]) =>
+    [...stages].sort((x, y) => x.delayMinutes - y.delayMinutes);
+  const left = byDelay(a.stages);
+  const right = byDelay(b.stages);
+  return left.every(
+    (stage, index) =>
+      Object.is(stage.delayMinutes, right[index]!.delayMinutes) &&
+      comparableWording(stage.messageTemplate) === comparableWording(right[index]!.messageTemplate),
+  );
+}
+
+/** Why the draft cannot be saved, in the seller's words; null when it keeps every limit. A switch that is off has nothing to check. */
+export function validateUnpaidOrderReachout(value: UnpaidOrderReachoutValue, t: TFunction): string | null {
+  if (!value.enabled) return null;
+  if (value.stages.length === 0) return t("shopSettings.groups.csUnpaidOrderReachout.needsStage");
+  if (value.stages.length > UNPAID_REACHOUT_MAX_STAGES) {
+    return t("shopSettings.groups.csUnpaidOrderReachout.tooMany", { count: UNPAID_REACHOUT_MAX_STAGES });
+  }
+  const delays = value.stages.map((stage) => stage.delayMinutes);
+  if (
+    delays.some(
+      (delay) =>
+        !Number.isInteger(delay) || delay < UNPAID_REACHOUT_DELAY_RANGE.min || delay > UNPAID_REACHOUT_DELAY_RANGE.max,
+    )
+  ) {
+    return t("shopSettings.groups.csUnpaidOrderReachout.invalidDelay", {
+      min: UNPAID_REACHOUT_DELAY_RANGE.min,
+      max: UNPAID_REACHOUT_DELAY_RANGE.max,
+    });
+  }
+  if (new Set(delays).size !== delays.length) return t("shopSettings.groups.csUnpaidOrderReachout.duplicateDelay");
+  if (value.stages.some((stage) => stage.messageTemplate !== null && stage.messageTemplate.trim() === "")) {
+    return t("shopSettings.groups.csUnpaidOrderReachout.customBlank");
+  }
+  return null;
+}
+
+/** The mutation input of one value, for the account default: reminders ordered by delay, none while off. */
+export function unpaidOrderReachoutInput(value: UnpaidOrderReachoutValue): GQL.ShopSettingUnpaidOrderReachoutInput {
+  if (!value.enabled) return { enabled: false, stages: [] };
+  return {
+    enabled: true,
+    stages: [...value.stages]
+      .sort((a, b) => a.delayMinutes - b.delayMinutes)
+      .map((stage) => ({
+        delayMinutes: stage.delayMinutes,
+        messageTemplate: stage.messageTemplate === null ? null : stage.messageTemplate.trim(),
+      })),
+  };
+}
+
+/**
+ * The Customer Service part of a shop update that writes this value as the shop's own. Off writes
+ * only the switch and leaves the shop's reminders in place; on writes the reminders, with a blank
+ * text for the system wording (the shop then stores its own market's wording) and no ids (the
+ * backend keeps the id of a reminder whose delay the shop already has).
+ */
+export function unpaidOrderReachoutShopInput(value: UnpaidOrderReachoutValue): GQL.CustomerServiceSettingsInput {
+  if (!value.enabled) return { unpaidOrderReachoutEnabled: false };
+  return {
+    unpaidOrderReachoutEnabled: true,
+    unpaidOrderReachoutStages: unpaidOrderReachoutInput(value).stages.map((stage) => ({
+      enabled: true,
+      delayMinutes: stage.delayMinutes,
+      messageTemplate: stage.messageTemplate ?? "",
+    })),
+  };
+}
+
+export function describeUnpaidOrderReachout(value: UnpaidOrderReachoutValue, t: TFunction): string {
+  return value.enabled
+    ? t("shopSettings.groups.csUnpaidOrderReachout.describeOn", { count: value.stages.length })
+    : t("shopSettings.groups.csUnpaidOrderReachout.describeOff");
 }

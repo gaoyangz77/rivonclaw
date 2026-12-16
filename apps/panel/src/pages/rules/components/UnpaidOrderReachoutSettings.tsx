@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { FlaskConical, Info } from "lucide-react";
@@ -12,7 +12,6 @@ import {
   TkCluster,
   TkDisclosure,
   TkField,
-  TkFormGroup,
   TkFormStack,
   TkIconTile,
   TkInset,
@@ -26,7 +25,6 @@ import {
   TkSelectableList,
   TkSelectableListItem,
   TkSwitch,
-  TkSwitchControl,
   TkText,
   TkTextArea,
   tkTextRole,
@@ -43,12 +41,9 @@ import {
   UPDATE_UNPAID_CONFIG_EXPERIMENT,
   UPDATE_UNPAID_REACHOUT_SETTINGS,
 } from "../../../api/unpaid-experiment-queries.js";
-import type { UnpaidReachoutStageDraft } from "../hooks/useUnpaidReachoutDraft.js";
 import { shopDisplayLabel } from "../../../lib/shop-display.js";
-import { PlanFeatureNotice } from "../../../components/billing/PlanNotices.js";
-import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
+import { UnpaidTokenButtons, humanDelay } from "./UnpaidReachoutParts.js";
 
-const TOKENS = ["{{order_id}}", "{{product_count}}", "{{shop_name}}"] as const;
 const MAX_VARIANTS = 20;
 
 type DisplayStatus = "DRAFT" | "RUNNING" | "STOPPED_MATURING" | "FINAL" | "ARCHIVED";
@@ -117,23 +112,18 @@ type VariantDraft = UnpaidExperimentVariantDraft;
 
 interface Props {
   shop: Shop;
-  enabled: boolean;
-  stages: UnpaidReachoutStageDraft[];
   evaluationEnabled: boolean;
   holdoutPercent: string;
-  onEnabledChange: (value: boolean) => void;
-  onStagesChange: (value: UnpaidReachoutStageDraft[]) => void;
   onEvaluationEnabledChange: (value: boolean) => void;
   onHoldoutPercentChange: (value: string) => void;
 }
 
-function humanDelay(minutes: number, language: string): string {
-  if (!Number.isFinite(minutes)) return "";
-  if (minutes < 60) return language.startsWith("zh") ? `${minutes} 分钟` : `${minutes} min`;
-  if (minutes % 1440 === 0)
-    return language.startsWith("zh") ? `${minutes / 1440} 天` : `${minutes / 1440}d`;
-  const hours = Math.round((minutes / 60) * 10) / 10;
-  return language.startsWith("zh") ? `${hours} 小时` : `${hours}h`;
+/** One reminder stage as an experiment plan edits it: numbers stay text until they are saved. */
+export interface UnpaidReachoutStageDraft {
+  id?: string;
+  enabled: boolean;
+  delayMinutes: string;
+  messageTemplate: string;
 }
 
 interface ComparableStage {
@@ -264,19 +254,20 @@ export function validateUnpaidExperimentVariants(variants: VariantDraft[]): Map<
   return errors;
 }
 
+/**
+ * One shop's unpaid-order experiments: the control group (a share of orders gets no reminder) and
+ * the configuration experiment (several reminder plans side by side). The shop's reminders
+ * themselves (the switch and the stages) are the `CS_UNPAID_ORDER_REACHOUT` setting group (ADR-177);
+ * here they are read-only, and plan A of an experiment is always the shop's saved reminders.
+ */
 export function UnpaidOrderReachoutSettings({
   shop,
-  enabled,
-  stages,
   evaluationEnabled,
   holdoutPercent,
-  onEnabledChange,
-  onStagesChange,
   onEvaluationEnabledChange,
   onHoldoutPercentChange,
 }: Props) {
   const { t, i18n } = useTranslation();
-  const planLocked = usePlanFeature(GQL.PlanFeature.AbandonedCartFollowUp).state === "missing";
   const { showToast } = useToast();
   const entityStore = useEntityStore();
   const shopLabel = shopDisplayLabel(shop);
@@ -324,26 +315,21 @@ export function UnpaidOrderReachoutSettings({
   const savedEnabled = evaluation?.reachoutEnabled ?? shopEnabled;
   const savedEvaluationEnabled = evaluation?.holdout.enabled ?? shopEvaluationEnabled;
   const savedHoldout = evaluation?.holdout.holdoutPercent ?? shopHoldout;
+  // The shop's reminders as plain drafts; plan A of every experiment is bound to them.
+  const stages = toDraftStages(savedStages);
+  const enabled = savedEnabled;
   const settingsDirty =
-    enabled !== savedEnabled ||
-    evaluationEnabled !== savedEvaluationEnabled ||
-    holdoutPercent.trim() !== String(savedHoldout) ||
-    serializeUnpaidReachoutStages(stages) !== serializeUnpaidReachoutStages(savedStages);
+    evaluationEnabled !== savedEvaluationEnabled || holdoutPercent.trim() !== String(savedHoldout);
   const enabledStages = stages.filter((stage) => stage.enabled);
   const earliestDelay = enabledStages.length
     ? Math.min(...enabledStages.map((stage) => Number(stage.delayMinutes)))
     : null;
-  const workspaceVariants = useMemo(
-    () => (workspaceMode === "DRAFT" ? bindProductionVariant(variants, stages) : variants),
-    [variants, stages, workspaceMode],
-  );
-  const errors = useMemo(
-    () =>
-      workspaceMode === "DRAFT"
-        ? validateUnpaidExperimentVariants(workspaceVariants)
-        : new Map<string, string[]>(),
-    [workspaceVariants, workspaceMode],
-  );
+  const workspaceVariants =
+    workspaceMode === "DRAFT" ? bindProductionVariant(variants, stages) : variants;
+  const errors =
+    workspaceMode === "DRAFT"
+      ? validateUnpaidExperimentVariants(workspaceVariants)
+      : new Map<string, string[]>();
   const workspaceValid = [...errors.values()].every((items) => items.length === 0);
   const selectedVariant =
     workspaceVariants.find((variant) => variant.variantKey === selectedVariantKey) ??
@@ -357,10 +343,7 @@ export function UnpaidOrderReachoutSettings({
   useEffect(() => {
     if (!evaluation || hydratedShopRef.current === shop.id) return;
     const draftStillMatchesShop =
-      enabled === shopEnabled &&
-      evaluationEnabled === shopEvaluationEnabled &&
-      holdoutPercent.trim() === String(shopHoldout) &&
-      serializeUnpaidReachoutStages(stages) === serializeUnpaidReachoutStages(shopStages);
+      evaluationEnabled === shopEvaluationEnabled && holdoutPercent.trim() === String(shopHoldout);
     hydratedShopRef.current = shop.id;
     if (draftStillMatchesShop) applyAuthoritativeDraft(evaluation);
   }, [shop.id, evaluation]);
@@ -380,8 +363,6 @@ export function UnpaidOrderReachoutSettings({
   }, [workspaceOpen, workspaceDirty, workspaceMode, running?.id, serverDraft?.id]);
 
   function applyAuthoritativeDraft(view: EvaluationView) {
-    onEnabledChange(view.reachoutEnabled);
-    onStagesChange(toDraftStages(view.stages));
     onEvaluationEnabledChange(view.holdout.enabled);
     onHoldoutPercentChange(String(view.holdout.holdoutPercent));
   }
@@ -391,12 +372,6 @@ export function UnpaidOrderReachoutSettings({
       ecommerceGetCSUnpaidOrderEvaluation: view,
     }));
     applyAuthoritativeDraft(view);
-  }
-
-  function updateStage(index: number, patch: Partial<UnpaidReachoutStageDraft>) {
-    onStagesChange(
-      stages.map((stage, itemIndex) => (itemIndex === index ? { ...stage, ...patch } : stage)),
-    );
   }
 
   function openWorkspace(
@@ -447,18 +422,6 @@ export function UnpaidOrderReachoutSettings({
   }
 
   async function saveSettings() {
-    const allDelayValues = stages.map((stage) => Number(stage.delayMinutes));
-    const enabledDelayValues = stages
-      .filter((stage) => stage.enabled)
-      .map((stage) => Number(stage.delayMinutes));
-    if (
-      stages.length > 3 ||
-      allDelayValues.some((delay) => !Number.isInteger(delay) || delay < 1 || delay > 2879) ||
-      new Set(enabledDelayValues).size !== enabledDelayValues.length
-    ) {
-      showToast(t("ecommerce.shopDrawer.aiCS.unpaidReachoutInvalidDelay"), "error");
-      return;
-    }
     const holdout = Number(holdoutPercent);
     if (!Number.isInteger(holdout) || holdout < 1 || holdout > 20) {
       showToast(
@@ -470,20 +433,12 @@ export function UnpaidOrderReachoutSettings({
       return;
     }
     try {
-      const stagesChanged =
-        serializeUnpaidReachoutStages(stages) !== serializeUnpaidReachoutStages(savedStages);
       const evaluationChanged =
         evaluationEnabled !== savedEvaluationEnabled || holdout !== savedHoldout;
       const result = await updateSettings({
         variables: {
           input: {
             shopId: shop.id,
-            ...(enabled !== savedEnabled ? { reachoutEnabled: enabled } : {}),
-            ...(stagesChanged && evaluation?.locks.canEditBaseStages !== false
-              ? {
-                  stages: stages.map(toUnpaidReachoutStageInput),
-                }
-              : {}),
             ...(evaluationChanged
               ? { evaluation: { enabled: enabled && evaluationEnabled, holdoutPercent: holdout } }
               : {}),
@@ -669,121 +624,16 @@ export function UnpaidOrderReachoutSettings({
             )}
           </TkCluster>
 
-          <PlanFeatureNotice feature={GQL.PlanFeature.AbandonedCartFollowUp} />
-
-          <TkSwitch
-            label={t("ecommerce.shopDrawer.aiCS.unpaidReachoutEnabled")}
-            description={t("ecommerce.shopDrawer.aiCS.unpaidReachoutHint")}
-            checked={enabled}
-            // A plan without the feature cannot turn reminders on; one that is on can still be turned off.
-            disabled={planLocked && !enabled}
-            onChange={(checked) => {
-              onEnabledChange(checked);
-              if (!checked) onEvaluationEnabledChange(false);
-            }}
-          />
-
-          <TkFormGroup
-            title={t("ecommerce.shopDrawer.aiCS.unpaidSchedule", {
-              defaultValue: "Follow-up schedule",
-            })}
-            description={t("ecommerce.shopDrawer.aiCS.unpaidScheduleHint", {
-              defaultValue: "Messages run in chronological order while the order remains unpaid.",
-            })}
-          >
-            {running && (
-              <TkAlert tone="warning">
-                {t("ecommerce.shopDrawer.aiCS.unpaidRunningLock", {
-                  defaultValue: "Locked by running experiment",
-                })}
-              </TkAlert>
-            )}
-            {stages.map((stage, index) => {
-              const stageLabel = t("ecommerce.shopDrawer.aiCS.unpaidReachoutStage", {
-                index: index + 1,
-              });
-              return (
-                // One stage: its wait, its message, its switch and its remove action in one row, and
-                // the variables the message can use under it.
-                <TkFormStack gap="sm" key={stage.id ?? `new-${index}`}>
-                  <div className="tk-v1-form-action-row">
-                    <TkField
-                      type="number"
-                      width="sm"
-                      min={1}
-                      max={2879}
-                      label={stageLabel}
-                      hint={t("ecommerce.shopDrawer.aiCS.unpaidReachoutStageMinutes")}
-                      suffix={
-                        stage.delayMinutes.trim() === ""
-                          ? undefined
-                          : humanDelay(Number(stage.delayMinutes), i18n.language)
-                      }
-                      value={stage.delayMinutes}
-                      disabled={!!running}
-                      onChange={(event) => updateStage(index, { delayMinutes: event.target.value })}
-                    />
-                    <TkTextArea
-                      label={t("ecommerce.shopDrawer.aiCS.unpaidReachoutTemplate")}
-                      size="sm"
-                      rows={3}
-                      value={stage.messageTemplate}
-                      disabled={!!running}
-                      onChange={(event) =>
-                        updateStage(index, { messageTemplate: event.target.value })
-                      }
-                      placeholder={t("ecommerce.shopDrawer.aiCS.unpaidReachoutTemplatePlaceholder")}
-                    />
-                    <TkSwitchControl
-                      label={stageLabel}
-                      checked={stage.enabled}
-                      disabled={!!running}
-                      onChange={(checked) => updateStage(index, { enabled: checked })}
-                    />
-                    <TkButton
-                      variant="ghost"
-                      size="sm"
-                      disabled={!!running}
-                      onClick={() => onStagesChange(stages.filter((_, item) => item !== index))}
-                    >
-                      {t("common.delete")}
-                    </TkButton>
-                  </div>
-                  <TkCluster>
-                    {TOKENS.map((token) => (
-                      <TkButton
-                        key={token}
-                        size="sm"
-                        variant="ghost"
-                        disabled={!!running}
-                        onClick={() =>
-                          updateStage(index, {
-                            messageTemplate: `${stage.messageTemplate}${token}`,
-                          })
-                        }
-                      >
-                        {token}
-                      </TkButton>
-                    ))}
-                  </TkCluster>
-                </TkFormStack>
-              );
-            })}
-            {stages.length < 3 && !running && (
-              <TkButton
-                variant="secondary"
-                size="sm"
-                onClick={() =>
-                  onStagesChange([
-                    ...stages,
-                    { enabled: true, delayMinutes: "", messageTemplate: "" },
-                  ])
-                }
-              >
-                {t("ecommerce.shopDrawer.aiCS.unpaidReachoutAddStage")}
-              </TkButton>
-            )}
-          </TkFormGroup>
+          {running && (
+            <TkAlert tone="warning">
+              {t("ecommerce.shopDrawer.aiCS.unpaidRunningLock", {
+                defaultValue: "Locked by running experiment",
+              })}
+            </TkAlert>
+          )}
+          {!enabled && (
+            <TkAlert tone="info">{t("shopSettings.perShop.csUnpaidExperiment.needsReminders")}</TkAlert>
+          )}
 
           <TkDisclosure
             open={evaluationOpen}
@@ -1008,8 +858,6 @@ export function UnpaidOrderReachoutSettings({
             <TkButton
               disabled={updateState.loading}
               onClick={() => {
-                onEnabledChange(savedEnabled);
-                onStagesChange(toDraftStages(savedStages));
                 onEvaluationEnabledChange(savedEvaluationEnabled);
                 onHoldoutPercentChange(String(savedHoldout));
               }}
@@ -1306,22 +1154,12 @@ export function UnpaidOrderReachoutSettings({
                         disabled={stageLocked}
                         onChange={(event) => setStage({ messageTemplate: event.target.value })}
                       />
-                      <TkCluster>
-                        {TOKENS.map((token) => (
-                          <TkButton
-                            type="button"
-                            key={token}
-                            variant="ghost"
-                            size="sm"
-                            disabled={stageLocked}
-                            onClick={() =>
-                              setStage({ messageTemplate: `${stage.messageTemplate}${token}` })
-                            }
-                          >
-                            {token}
-                          </TkButton>
-                        ))}
-                      </TkCluster>
+                      <UnpaidTokenButtons
+                        disabled={stageLocked}
+                        onInsert={(token) =>
+                          setStage({ messageTemplate: `${stage.messageTemplate}${token}` })
+                        }
+                      />
                     </TkFormStack>
                   </TkInset>
                 );

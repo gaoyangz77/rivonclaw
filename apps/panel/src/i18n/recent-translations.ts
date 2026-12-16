@@ -7,8 +7,6 @@ const UNPAID_EXPERIMENT_TRANSLATIONS = {
   unpaidStatusDisabled: "Not enabled",
   unpaidStagesEnabled: "active stages",
   unpaidFirstReachout: "First reachout",
-  unpaidSchedule: "Follow-up schedule",
-  unpaidScheduleHint: "Messages run in chronological order while the order remains unpaid.",
   unpaidRunningLock: "Locked by running experiment",
   unpaidEvaluation: "Evaluation & optimization",
   unpaidEvaluationHint: "Measure incremental impact and compare complete reachout strategies.",

@@ -2,15 +2,16 @@ import type { SupportedLanguageCode } from "./languages.js";
 
 /**
  * The entries of the rules pages that have no shop exceptions (ADR-139/140): the settings that exist
- * only per shop (the label above them in the list, the table that lists every shop, and the two
- * Customer Service entry "unpaid-order reminders") and the account-wide
+ * only per shop (the label above them in the list, the table that lists every shop, and the
+ * Customer Service entry "unpaid-order experiments") and the account-wide
  * settings that hold the same for every shop (`accountOnly`). Kept as one typed table so every
  * locale carries all of them.
  */
 interface PerShopEntryCopy {
   title: string;
   description: string;
-  note: string;
+  /** Shown in the shop's dialog when the shop has no reminders to run an experiment on. */
+  needsReminders: string;
 }
 
 /** An account-wide entry without shop exceptions: its row in the list says what it is and what it decides. */
@@ -33,9 +34,9 @@ function copy(
   market: string,
   current: string,
   accountDefault: string,
-  reachoutOn: string,
+  experimentOn: string,
   off: string,
-  csUnpaidReachout: PerShopEntryCopy,
+  csUnpaidExperiment: PerShopEntryCopy,
   accountOnly: AccountOnlyCopy,
 ) {
   return {
@@ -47,9 +48,9 @@ function copy(
         market,
         current,
         accountDefault,
-        reachoutOn,
+        experimentOn,
         off,
-        csUnpaidReachout,
+        csUnpaidExperiment,
       },
       accountOnly,
     },
@@ -64,13 +65,12 @@ export const SHOP_LEVEL_RULES_TRANSLATIONS = {
     "Market",
     "Current setting",
     "Account default",
-    "On · {{count}} reminder step(s)",
+    "Control group · {{percent}}%",
     "Off",
     {
-      title: "Unpaid order follow-up",
-      description:
-        "When a buyer places an order without paying, AI sends follow-up reminders using the timing and copy you set.",
-      note: "Reminder copy must match the store's market language, so this is configured per store rather than account-wide.",
+      title: "Unpaid order experiments",
+      description: "Check whether reminders work: leave a small share of orders without a reminder for comparison, or try several reminder plans side by side. The reminders themselves are set under “Unpaid order reminders”.",
+      needsReminders: "Turn on unpaid order reminders for this store first. Experiments compare against its reminders.",
     },
     {
       listLabel: "Account-wide (same for every store)",
@@ -86,12 +86,12 @@ export const SHOP_LEVEL_RULES_TRANSLATIONS = {
     "市场",
     "当前设置",
     "账号默认",
-    "开 · {{count}} 段提醒",
+    "对照组 · {{percent}}%",
     "关",
     {
-      title: "催付",
-      description: "买家下单后没有付款时，AI 按你设的时间和话术提醒买家。",
-      note: "催付话术要跟着店铺所在市场的语言写，所以按店铺设置，不能定成账号设置。",
+      title: "催付实验",
+      description: "看催付有没有用：留一小部分订单不发提醒做对照，或者同时试几套提醒方案。提醒本身在「催付」里设置。",
+      needsReminders: "请先给这家店铺开启催付，实验要拿它的提醒来比较。",
     },
     {
       listLabel: "全账号统一，不分店铺",
@@ -107,13 +107,12 @@ export const SHOP_LEVEL_RULES_TRANSLATIONS = {
     "Markt",
     "Aktuelle Einstellung",
     "Kontostandard",
-    "An · {{count}} Erinnerungsstufe(n)",
+    "Vergleichsgruppe · {{percent}} %",
     "Aus",
     {
-      title: "Zahlungserinnerungen",
-      description:
-        "Wenn ein Käufer bestellt, aber nicht bezahlt, erinnert ihn die KI zu den Zeiten und mit dem Text, die Sie festlegen.",
-      note: "Der Erinnerungstext muss in der Sprache des Shop-Marktes verfasst sein. Deshalb wird er pro Shop eingestellt und kann keine Kontoeinstellung sein.",
+      title: "Zahlungserinnerungen testen",
+      description: "Prüfen Sie, ob Erinnerungen wirken: Lassen Sie einen kleinen Teil der Bestellungen ohne Erinnerung als Vergleich oder testen Sie mehrere Erinnerungspläne nebeneinander. Die Erinnerungen selbst stellen Sie unter „Zahlungserinnerungen“ ein.",
+      needsReminders: "Schalten Sie zuerst die Zahlungserinnerungen für diesen Shop ein. Die Tests vergleichen mit seinen Erinnerungen.",
     },
     {
       listLabel: "Kontoweit, für alle Shops gleich",
@@ -129,13 +128,12 @@ export const SHOP_LEVEL_RULES_TRANSLATIONS = {
     "Mercado",
     "Ajuste actual",
     "Predeterminado de la cuenta",
-    "Activado · {{count}} aviso(s)",
+    "Grupo de control · {{percent}} %",
     "Desactivado",
     {
-      title: "Recordatorios de pago",
-      description:
-        "Cuando un comprador hace un pedido y no paga, la IA se lo recuerda en los momentos y con el texto que usted defina.",
-      note: "El texto del recordatorio debe estar en el idioma del mercado de la tienda, por eso se configura por tienda y no puede ser un ajuste de cuenta.",
+      title: "Pruebas de recordatorios de pago",
+      description: "Comprueba si los recordatorios funcionan: deja una pequeña parte de los pedidos sin recordatorio para comparar, o prueba varios planes de recordatorios a la vez. Los recordatorios en sí se configuran en «Recordatorios de pago».",
+      needsReminders: "Activa primero los recordatorios de pago de esta tienda. Las pruebas se comparan con sus recordatorios.",
     },
     {
       listLabel: "Para toda la cuenta, igual en todas las tiendas",
@@ -151,13 +149,12 @@ export const SHOP_LEVEL_RULES_TRANSLATIONS = {
     "Marché",
     "Réglage actuel",
     "Par défaut du compte",
-    "Activé · {{count}} relance(s)",
+    "Groupe témoin · {{percent}} %",
     "Désactivé",
     {
-      title: "Relances de paiement",
-      description:
-        "Quand un acheteur passe commande sans payer, l’IA le relance aux moments et avec le message que vous définissez.",
-      note: "Le message de relance doit être rédigé dans la langue du marché de la boutique ; il se règle donc par boutique et ne peut pas être un réglage du compte.",
+      title: "Tests des relances de paiement",
+      description: "Vérifiez que les relances fonctionnent : laissez une petite part des commandes sans relance pour comparer, ou testez plusieurs plans de relance côte à côte. Les relances elles-mêmes se règlent dans « Relances de paiement ».",
+      needsReminders: "Activez d'abord les relances de paiement de cette boutique. Les tests se comparent à ses relances.",
     },
     {
       listLabel: "Pour tout le compte, identique pour chaque boutique",
@@ -173,13 +170,12 @@ export const SHOP_LEVEL_RULES_TRANSLATIONS = {
     "Pasar",
     "Pengaturan saat ini",
     "Default akun",
-    "Aktif · {{count}} tahap pengingat",
+    "Kelompok kontrol · {{percent}}%",
     "Nonaktif",
     {
-      title: "Pengingat pembayaran",
-      description:
-        "Saat pembeli membuat pesanan tetapi belum membayar, AI mengingatkan mereka sesuai waktu dan kata-kata yang Anda atur.",
-      note: "Kata-kata pengingat harus ditulis dalam bahasa pasar toko, jadi diatur per toko dan tidak bisa menjadi pengaturan akun.",
+      title: "Uji pengingat pembayaran",
+      description: "Cek apakah pengingat berhasil: sisakan sebagian kecil pesanan tanpa pengingat sebagai pembanding, atau coba beberapa rencana pengingat sekaligus. Pengingatnya sendiri diatur di «Pengingat pembayaran».",
+      needsReminders: "Aktifkan dulu pengingat pembayaran untuk toko ini. Uji coba membandingkan dengan pengingatnya.",
     },
     {
       listLabel: "Seluruh akun, sama untuk semua toko",
@@ -195,13 +191,12 @@ export const SHOP_LEVEL_RULES_TRANSLATIONS = {
     "Mercato",
     "Impostazione attuale",
     "Predefinito dell’account",
-    "Attivo · {{count}} promemoria",
+    "Gruppo di controllo · {{percent}}%",
     "Disattivato",
     {
-      title: "Solleciti di pagamento",
-      description:
-        "Quando un acquirente ordina ma non paga, l’IA glielo ricorda nei tempi e con il testo che hai impostato.",
-      note: "Il testo del sollecito va scritto nella lingua del mercato del negozio, quindi si imposta per negozio e non può essere un’impostazione dell’account.",
+      title: "Test dei solleciti di pagamento",
+      description: "Verifica se i solleciti funzionano: lascia una piccola parte degli ordini senza sollecito come confronto, oppure prova più piani di sollecito affiancati. I solleciti veri e propri si impostano in «Solleciti di pagamento».",
+      needsReminders: "Attiva prima i solleciti di pagamento di questo negozio. I test si confrontano con i suoi solleciti.",
     },
     {
       listLabel: "Per tutto l'account, uguale per ogni negozio",
@@ -217,13 +212,12 @@ export const SHOP_LEVEL_RULES_TRANSLATIONS = {
     "ตลาด",
     "การตั้งค่าปัจจุบัน",
     "ค่าเริ่มต้นของบัญชี",
-    "เปิด · เตือน {{count}} ครั้ง",
+    "กลุ่มควบคุม · {{percent}}%",
     "ปิด",
     {
-      title: "เตือนชำระเงิน",
-      description:
-        "เมื่อผู้ซื้อสั่งสินค้าแล้วยังไม่ชำระเงิน AI จะเตือนตามเวลาและข้อความที่คุณตั้งไว้",
-      note: "ข้อความเตือนต้องเขียนเป็นภาษาของตลาดที่ร้านค้าอยู่ จึงตั้งค่าแยกตามร้านค้า และกำหนดเป็นระดับบัญชีไม่ได้",
+      title: "ทดลองเตือนชำระเงิน",
+      description: "ดูว่าการเตือนได้ผลหรือไม่: เว้นออเดอร์ส่วนน้อยไว้ไม่เตือนเพื่อเปรียบเทียบ หรือลองหลายแผนการเตือนพร้อมกัน ส่วนการเตือนเองตั้งค่าที่ «เตือนชำระเงิน»",
+      needsReminders: "เปิดเตือนชำระเงินของร้านค้านี้ก่อน การทดลองจะเทียบกับการเตือนของร้านนี้",
     },
     {
       listLabel: "ใช้ทั้งบัญชี เหมือนกันทุกร้านค้า",

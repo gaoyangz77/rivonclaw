@@ -2873,16 +2873,10 @@ export default {
         bridgeDisconnected: "CS bridge disconnesso: i messaggi dei clienti non verranno ricevuti.",
         bridgeReconnecting: "Riconnessione del bridge CS (tentativo {{attempt}})…",
         unpaidReachout: "Contatto per ordini non pagati",
-        unpaidReachoutEnabled: "Contatta gli ordini non pagati",
-        unpaidReachoutHint:
-          "Finché l’ordine resta non pagato, vengono inviati fino a tre promemoria programmati.",
         unpaidReachoutDelay: "Ritardo in ore",
         unpaidReachoutDelayHint:
           "Usa un numero intero da 1 a 47. Il contatto proattivo TikTok è limitato a 48 ore.",
-        unpaidReachoutInvalidDelay: "Il ritardo deve essere un numero intero da 1 a 47.",
         unpaidReachoutTemplate: "Modello di promemoria",
-        unpaidReachoutTemplatePlaceholder:
-          "Scrivi il promemoria mostrato agli acquirenti che non hanno pagato.",
         unpaidReachoutTemplateHint:
           "Supporta {{order_id}}, {{product_count}} e {{shop_name}}. Se vuoto, non viene inviato alcun promemoria.",
         unpaidReachoutTemplateTokens: "Inserisci variabile",

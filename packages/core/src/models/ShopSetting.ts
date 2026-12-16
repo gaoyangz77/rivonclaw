@@ -19,6 +19,9 @@ export type ShopSettingTextDefaultValue = Omit<GQL.ShopSettingTextDefault, "__ty
 /** An account default of the logistics reminders group. */
 export type ShopSettingLogisticsRemindersDefaultValue = Omit<GQL.ShopSettingLogisticsRemindersDefault, "__typename">;
 
+/** An account default of the unpaid-order reminders group (ADR-177). */
+export type ShopSettingUnpaidOrderReachoutDefaultValue = Omit<GQL.ShopSettingUnpaidOrderReachoutDefault, "__typename">;
+
 /** An account default of the message auto-translation group. */
 export type ShopSettingMessageAutoTranslationDefaultValue = Omit<GQL.ShopSettingMessageAutoTranslationDefault, "__typename">;
 
@@ -80,6 +83,7 @@ export const ShopSettingDefaultsModel = types.model("ShopSettingDefaults", {
   csAfterSale: types.frozen<ShopSettingCsAfterSaleDefaultValue | null>(null),
   csBusinessPrompt: types.frozen<ShopSettingTextDefaultValue | null>(null),
   csLogisticsReminders: types.frozen<ShopSettingLogisticsRemindersDefaultValue | null>(null),
+  csUnpaidOrderReachout: types.frozen<ShopSettingUnpaidOrderReachoutDefaultValue | null>(null),
   csMessageAutoTranslation: types.frozen<ShopSettingMessageAutoTranslationDefaultValue | null>(null),
   csEscalationRoute: types.frozen<ShopSettingEscalationRouteDefaultValue | null>(null),
   csBadReviewFollowUp: types.frozen<ShopSettingBadReviewFollowUpDefaultValue | null>(null),

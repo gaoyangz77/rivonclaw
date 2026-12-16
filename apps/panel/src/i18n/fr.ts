@@ -2887,15 +2887,10 @@ export default {
         bridgeDisconnected: "Pont CS déconnecté: les messages client ne seront pas reçus.",
         bridgeReconnecting: "Reconnexion du pont CS (tentative {{attempt}})…",
         unpaidReachout: "Relance des commandes impayées",
-        unpaidReachoutEnabled: "Contacter les commandes impayées",
-        unpaidReachoutHint:
-          "Tant que la commande reste impayée, jusqu’à trois rappels planifiés sont envoyés.",
         unpaidReachoutDelay: "Délai en heures",
         unpaidReachoutDelayHint:
           "Utilisez un nombre entier de 1 à 47. La relance proactive TikTok est limitée à 48 heures.",
-        unpaidReachoutInvalidDelay: "Le délai doit être un nombre entier de 1 à 47.",
         unpaidReachoutTemplate: "Modèle de rappel",
-        unpaidReachoutTemplatePlaceholder: "Rédigez le rappel affiché aux acheteurs impayés.",
         unpaidReachoutTemplateHint:
           "Prend en charge {{order_id}}, {{product_count}} et {{shop_name}}. Vide signifie qu'aucun rappel n'est envoyé.",
         unpaidReachoutTemplateTokens: "Insérer une variable",

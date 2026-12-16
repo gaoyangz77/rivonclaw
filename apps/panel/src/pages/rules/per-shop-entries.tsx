@@ -3,21 +3,19 @@ import {
   registerPerShopEntry,
   type SettingGroupRegistration,
 } from "../../components/rules/setting-group-registration.js";
-import { UnpaidReachoutEditor } from "./components/UnpaidReachoutEditor.js";
+import { UnpaidExperimentEditor } from "./components/UnpaidExperimentEditor.js";
 
-/** Whether a shop reminds buyers of unpaid orders, and in how many stages. */
-function UnpaidReachoutSection() {
+/** A shop's unpaid-order experiments: the control group and the configuration experiment. */
+function UnpaidExperimentSection() {
   return (
     <PerShopSection
-      id="csUnpaidReachout"
-      Editor={UnpaidReachoutEditor}
+      id="csUnpaidExperiment"
+      Editor={UnpaidExperimentEditor}
       dialogSize="xl"
       describeCurrent={(shop, t) => {
-        const customerService = shop.services?.customerService;
-        return customerService?.unpaidOrderReachoutEnabled
-          ? t("shopSettings.perShop.reachoutOn", {
-              count: customerService.unpaidOrderReachoutStages?.length ?? 0,
-            })
+        const experiment = shop.services?.customerService?.unpaidOrderReachoutExperiment;
+        return experiment?.enabled
+          ? t("shopSettings.perShop.experimentOn", { percent: experiment.holdoutPercent })
           : t("shopSettings.perShop.off");
       }}
     />
@@ -26,5 +24,5 @@ function UnpaidReachoutSection() {
 
 /** The settings of the Customer Service rules page that exist only per shop, in list order. */
 export const CUSTOMER_SERVICE_PER_SHOP_ENTRIES: readonly SettingGroupRegistration[] = [
-  registerPerShopEntry("csUnpaidReachout", UnpaidReachoutSection),
+  registerPerShopEntry("csUnpaidExperiment", UnpaidExperimentSection),
 ];

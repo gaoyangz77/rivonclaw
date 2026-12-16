@@ -3,7 +3,6 @@ import type { TFunction } from "i18next";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
-  TkAlert,
   TkButton,
   TkEmptyState,
   TkField,
@@ -44,8 +43,8 @@ interface PerShopSectionProps {
 }
 
 /**
- * A setting that exists only per shop (no account setting, no exception list): what it is for, why
- * it is per shop, and every shop with its current value, searchable and paged like the exception
+ * A setting that exists only per shop (no account setting, no exception list): what it is for and
+ * every shop with its current value, searchable and paged like the exception
  * list, each opening a dialog with the entry's editor. The dialog is tied to a shop id, so a shop
  * that disappears closes it.
  */
@@ -81,9 +80,6 @@ export const PerShopSection = observer(function PerShopSection({
     <>
       <TkPanel as="section" padding="none" clip>
         <TkPanelHeader title={t(`${stem}.title`)} description={t(`${stem}.description`)} />
-        <TkPanelBody>
-          <TkAlert tone="info">{t(`${stem}.note`)}</TkAlert>
-        </TkPanelBody>
         {entityStore.shops.length === 0 ? (
           <TkPanelBody>
             <TkEmptyState title={t("shopSettings.perShop.noShops")} />

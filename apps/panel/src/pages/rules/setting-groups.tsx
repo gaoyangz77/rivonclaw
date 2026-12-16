@@ -18,12 +18,14 @@ import { CsAiTurnOffDialog } from "./components/CsAiTurnOffDialog.js";
 import { EscalationRouteEditor } from "./components/EscalationRouteEditor.js";
 import { LogisticsRemindersEditor } from "./components/LogisticsRemindersEditor.js";
 import { MessageAutoTranslationEditor } from "./components/MessageAutoTranslationEditor.js";
+import { UnpaidOrderReachoutEditor } from "./components/UnpaidOrderReachoutEditor.js";
 import {
   EMPTY_CS_AFTER_SALE,
   EMPTY_CS_AI_ENABLED,
   EMPTY_BAD_REVIEW_FOLLOW_UP,
   EMPTY_ESCALATION_ROUTE,
   EMPTY_LOGISTICS_REMINDERS,
+  EMPTY_UNPAID_ORDER_REACHOUT,
   afterSaleDecisionModesOf,
   badReviewFollowUpFromDefault,
   csAfterSaleFromDefault,
@@ -41,6 +43,7 @@ import {
   describeEscalationRoute,
   describeLogisticsReminders,
   describeMessageAutoTranslation,
+  describeUnpaidOrderReachout,
   isEmptyEscalationRoute,
   readShopBadReviewFollowUp,
   readShopCsAiEnabled,
@@ -53,12 +56,19 @@ import {
   validateBadReviewFollowUp,
   validateEscalationRoute,
   readShopMessageAutoTranslation,
+  readShopUnpaidOrderReachout,
+  sameUnpaidOrderReachout,
+  unpaidOrderReachoutFromDefault,
+  unpaidOrderReachoutInput,
+  unpaidOrderReachoutShopInput,
+  validateUnpaidOrderReachout,
   type BadReviewFollowUpValue,
   type CsAfterSaleValue,
   type CsAiEnabledValue,
   type EscalationRouteValue,
   type LogisticsRemindersValue,
   type MessageAutoTranslationValue,
+  type UnpaidOrderReachoutValue,
 } from "./cs-setting-values.js";
 
 /** Only a save that turns the switch off from on (or from nothing saved) asks. */
@@ -201,6 +211,40 @@ export const csLogisticsRemindersGroup: SettingGroupDescriptor<LogisticsReminder
   describeValue: describeLogisticsReminders,
 };
 
+/**
+ * 催付 (ADR-177): the switch and the reminders sent while an order stays unpaid. A shop's own value is
+ * its `unpaidOrderReachoutEnabled` and enabled `unpaidOrderReachoutStages`; the experiments on top of
+ * them stay per shop (see `per-shop-entries.tsx`).
+ */
+export const csUnpaidOrderReachoutGroup: SettingGroupDescriptor<UnpaidOrderReachoutValue> = {
+  group: GQL.ShopSettingGroup.CsUnpaidOrderReachout,
+  id: "csUnpaidOrderReachout",
+  modes: OWN_OR_FOLLOW,
+  emptyValue: EMPTY_UNPAID_ORDER_REACHOUT,
+  Editor: UnpaidOrderReachoutEditor,
+  readAccountSetting: (defaults) => {
+    const current = defaults?.csUnpaidOrderReachout;
+    return current
+      ? {
+          revision: current.revision,
+          updatedAt: current.updatedAt,
+          value: unpaidOrderReachoutFromDefault(current.value),
+        }
+      : null;
+  },
+  readShopValue: readShopUnpaidOrderReachout,
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.CsUnpaidOrderReachout,
+    unpaidOrderReachout: unpaidOrderReachoutInput(value),
+  }),
+  toShopServicesInput: (value) => ({ customerService: unpaidOrderReachoutShopInput(value) }),
+  // Off is a setting like any other.
+  isEmptyValue: () => false,
+  validate: validateUnpaidOrderReachout,
+  equal: sameUnpaidOrderReachout,
+  describeValue: describeUnpaidOrderReachout,
+};
+
 export const csMessageAutoTranslationGroup: SettingGroupDescriptor<MessageAutoTranslationValue> = {
   group: GQL.ShopSettingGroup.CsMessageAutoTranslation,
   id: "csMessageAutoTranslation",
@@ -296,6 +340,7 @@ export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[
   registerSettingGroup(csAiEnabledGroup),
   registerSettingGroup(csBusinessPromptGroup),
   registerSettingGroup(csLogisticsRemindersGroup),
+  registerSettingGroup(csUnpaidOrderReachoutGroup),
   registerSettingGroup(csEscalationRouteGroup),
   registerSettingGroup(csBadReviewFollowUpGroup),
   registerSettingGroup(csMessageAutoTranslationGroup),

@@ -28,6 +28,7 @@ vi.mock("../../lib/my-device-id.js", async (importOriginal) => ({
 
 import { entityStore } from "../../store/entity-store.js";
 import { CustomerServiceRulesPage } from "./CustomerServiceRulesPage.js";
+import { csUnpaidOrderReachoutGroup } from "./setting-groups.js";
 import i18n from "../../i18n/index.js";
 import { featureRefusal, seedPlan, signOut } from "../../../test/plan-notice-fixtures.js";
 
@@ -73,6 +74,7 @@ function productDefaults(): Record<string, unknown> {
         badReviewReachout: { enabled: false, mode: "AI", stars: 3, recentDays: 7, maxAttempts: 3 },
       },
     },
+    csUnpaidOrderReachout: { ...unsaved, value: { enabled: false, stages: [] } },
     csMessageAutoTranslation: { ...unsaved, value: "OFF" },
   };
 }
@@ -117,6 +119,9 @@ beforeEach(async () => {
       ...(input.csAfterSale && {
         csAfterSale: { __typename: "x", ...STAMP, value: { __typename: "CsAfterSaleSetting", ...input.csAfterSale } },
       }),
+      ...(input.unpaidOrderReachout && {
+        csUnpaidOrderReachout: { __typename: "x", ...STAMP, value: input.unpaidOrderReachout },
+      }),
       ...(input.messageAutoTranslation && {
         csMessageAutoTranslation: { __typename: "x", ...STAMP, value: input.messageAutoTranslation },
       }),
@@ -160,6 +165,50 @@ describe("the structured Customer Service groups on the rules page", () => {
       pickupReminderEnabled: true,
       deliveryFailureReminderEnabled: false,
     });
+  });
+
+  it("lists unpaid-order reminders with the groups, above the per-shop label, and no longer under it", async () => {
+    render(<CustomerServiceRulesPage />);
+    const nav = await screen.findByRole("navigation", { name: "Settings" });
+    const text = nav.textContent ?? "";
+    const reminders = text.indexOf("Unpaid order reminders");
+    const perShopLabel = text.indexOf("Set per store");
+    const experiments = text.indexOf("Unpaid order experiments");
+    expect(reminders).toBeGreaterThanOrEqual(0);
+    expect(reminders).toBeLessThan(perShopLabel);
+    expect(perShopLabel).toBeLessThan(experiments);
+  });
+
+  it("saves the unpaid-order reminders account setting: on starts with one reminder in the system wording", async () => {
+    await openGroup("Unpaid order reminders");
+    await screen.findByText("Unpaid order reminders · Account setting");
+    fireEvent.click(screen.getByRole("checkbox", { name: /Remind buyers about unpaid orders/ }));
+    expect(screen.getByText("Reminder 1")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await screen.findByText("Account setting saved. Stores that follow it will update shortly.");
+    const [options] = mocks.mutate.mock.calls.find(([o]) => o.mutation === SET_SHOP_SETTING_DEFAULT_MUTATION)!;
+    expect(options.variables.input).toEqual({
+      group: "CS_UNPAID_ORDER_REACHOUT",
+      unpaidOrderReachout: { enabled: true, stages: [{ delayMinutes: 3, messageTemplate: null }] },
+    });
+    // The store ingests a null as absent; the descriptor reads it back as the system wording (null).
+    expect(csUnpaidOrderReachoutGroup.readAccountSetting(entityStore.shopSettingDefaults)?.value).toEqual({
+      enabled: true,
+      stages: [{ delayMinutes: 3, messageTemplate: null }],
+    });
+  });
+
+  it("warns that custom wording on the account setting reaches every following shop, and refuses a blank one", async () => {
+    await openGroup("Unpaid order reminders");
+    await screen.findByText("Unpaid order reminders · Account setting");
+    fireEvent.click(screen.getByRole("checkbox", { name: /Remind buyers about unpaid orders/ }));
+    expect(screen.queryByText(/sent exactly as written to every store/)).toBeNull();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Custom wording" }));
+    expect(screen.getByText(/sent exactly as written to every store/)).toBeTruthy();
+    expect(screen.getByText("Write the custom wording, or switch back to the system wording.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("saves the refund and return rules and modes as ONE account setting, with one Save button", async () => {

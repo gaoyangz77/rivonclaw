@@ -3520,15 +3520,9 @@ export default {
         bridgeDisconnected: "Support connection lost — buyer messages won't be received.",
         bridgeReconnecting: "Reconnecting support (attempt {{attempt}})…",
         unpaidReachout: "Unpaid order follow-up",
-        unpaidReachoutEnabled: "Follow up on unpaid orders",
-        unpaidReachoutHint:
-          "Send up to three scheduled reminders while an order remains unpaid.",
         unpaidReachoutDelay: "Delay (minutes)",
         unpaidReachoutDelayHint: "Enter a whole number from 1 to 2879 minutes.",
-        unpaidReachoutInvalidDelay:
-          "Each delay must be a unique whole number from 1 to 2879 minutes.",
         unpaidReachoutTemplate: "Reminder template",
-        unpaidReachoutTemplatePlaceholder: "Write the reminder message sent to unpaid buyers.",
         unpaidReachoutTemplateHint:
           "Supports {{order_id}}, {{product_count}}, and {{shop_name}}. Leave blank to use the default template.",
         unpaidReachoutStage: "Stage {{index}}",
@@ -3552,8 +3546,6 @@ export default {
         unpaidStatusDisabled: "Not enabled",
         unpaidStagesEnabled: "active stages",
         unpaidFirstReachout: "First follow-up",
-        unpaidSchedule: "Follow-up schedule",
-        unpaidScheduleHint: "Messages send in order while the order remains unpaid.",
         unpaidRunningLock: "Locked while experiment is running",
         unpaidEvaluation: "Evaluation & optimization",
         unpaidEvaluationHint:

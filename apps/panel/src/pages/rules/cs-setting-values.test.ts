@@ -10,9 +10,11 @@ import {
   describeEscalationRoute,
   describeLogisticsReminders,
   describeMessageAutoTranslation,
+  describeUnpaidOrderReachout,
   isCompleteEscalationRoute,
   isValidBadReviewFollowUp,
   type BadReviewFollowUpValue,
+  type UnpaidOrderReachoutValue,
 } from "./cs-setting-values.js";
 import {
   csAiEnabledGroup,
@@ -21,6 +23,7 @@ import {
   csEscalationRouteGroup,
   csLogisticsRemindersGroup,
   csMessageAutoTranslationGroup,
+  csUnpaidOrderReachoutGroup,
 } from "./setting-groups.js";
 
 /** A validation context for groups that do not ask about other groups. */
@@ -305,5 +308,171 @@ describe("writing one shop's own value", () => {
     expect(csBadReviewFollowUpGroup.toShopServicesInput!(EMPTY_BAD_REVIEW_FOLLOW_UP)).toEqual({
       customerService: { reviewOptimization: csBadReviewFollowUpGroup.toDefaultInput(EMPTY_BAD_REVIEW_FOLLOW_UP).badReviewFollowUp },
     });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Unpaid-order reminders (ADR-177)
+
+const DE_REMINDER =
+  "Hallo, ich sehe, dass Ihre Bestellung {{order_id}} mit {{product_count}} Artikel(n) noch unbezahlt ist. Wenn es beim Checkout oder Bezahlen ein Problem gab oder Sie noch Fragen zum Produkt haben, helfe ich gern.";
+const FR_REMINDER =
+  "Bonjour, j’ai remarqué que votre commande {{order_id}} avec {{product_count}} article(s) n’est pas encore payée. Si vous avez eu un souci au paiement, ou si vous avez encore des questions sur le produit, je peux vous aider.";
+
+function unpaidShop(enabled: boolean, stages: Array<{ enabled?: boolean; delayMinutes: number; messageTemplate: string }>) {
+  return shopWith({
+    unpaidOrderReachoutEnabled: enabled,
+    unpaidOrderReachoutStages: stages.map((stage, index) => ({ id: `s${index}`, enabled: true, ...stage })),
+  });
+}
+
+describe("unpaid-order reminders", () => {
+  const group = csUnpaidOrderReachoutGroup;
+
+  it("is a group with an account setting that a shop follows or owns", () => {
+    expect(group.group).toBe(GQL.ShopSettingGroup.CsUnpaidOrderReachout);
+    expect(group.modes).toEqual([GQL.ShopSettingSourceMode.Inherit, GQL.ShopSettingSourceMode.Own]);
+    expect(group.emptyValue).toEqual({ enabled: false, stages: [] });
+    expect(group.isEmptyValue(group.emptyValue)).toBe(false);
+  });
+
+  it("reads a shop the way the backend does: enabled stages by delay, the system wording of any market as null", () => {
+    const custom = group.readShopValue(unpaidShop(true, [{ delayMinutes: 3, messageTemplate: "Bonjour, quelque chose de nouveau" }]));
+    expect(custom).toEqual({ enabled: true, stages: [{ delayMinutes: 3, messageTemplate: "Bonjour, quelque chose de nouveau" }] });
+
+    const de = group.readShopValue(
+      unpaidShop(true, [
+        { delayMinutes: 60, messageTemplate: `  ${DE_REMINDER} ` },
+        { delayMinutes: 3, messageTemplate: "" },
+        { delayMinutes: 10, enabled: false, messageTemplate: "dormant" },
+      ]),
+    );
+    expect(de).toEqual({
+      enabled: true,
+      stages: [
+        { delayMinutes: 3, messageTemplate: null },
+        { delayMinutes: 60, messageTemplate: null },
+      ],
+    });
+    expect(group.readShopValue(unpaidShop(false, [{ delayMinutes: 3, messageTemplate: "x" }]))).toEqual({
+      enabled: false,
+      stages: [],
+    });
+    expect(group.readShopValue(shopWith(null))).toEqual({ enabled: false, stages: [] });
+  });
+
+  it("treats an FR shop and a DE shop that both use the system wording as the same setting", () => {
+    const fr = group.readShopValue(unpaidShop(true, [{ delayMinutes: 3, messageTemplate: FR_REMINDER }]));
+    const de = group.readShopValue(unpaidShop(true, [{ delayMinutes: 3, messageTemplate: DE_REMINDER }]));
+    expect(fr.stages[0]!.messageTemplate).toBeNull();
+    expect(group.equal!(fr, de)).toBe(true);
+  });
+
+  it("tells custom wording apart, and ignores the stages of a switch that is off", () => {
+    const system = { enabled: true, stages: [{ delayMinutes: 3, messageTemplate: null }] };
+    const custom = { enabled: true, stages: [{ delayMinutes: 3, messageTemplate: "Hello there" }] };
+    const otherCustom = { enabled: true, stages: [{ delayMinutes: 3, messageTemplate: "Hello you" }] };
+    const later = { enabled: true, stages: [{ delayMinutes: 30, messageTemplate: null }] };
+    expect(group.equal!(system, custom)).toBe(false);
+    expect(group.equal!(custom, { ...custom, stages: [{ delayMinutes: 3, messageTemplate: " Hello there " }] })).toBe(true);
+    expect(group.equal!(custom, otherCustom)).toBe(false);
+    expect(group.equal!(system, later)).toBe(false);
+    expect(group.equal!({ enabled: false, stages: system.stages }, { enabled: false, stages: later.stages })).toBe(true);
+    expect(group.equal!({ enabled: false, stages: [] }, system)).toBe(false);
+    // The order the seller entered them in does not matter, and custom text left blank is not the system wording yet.
+    const two = [
+      { delayMinutes: 5, messageTemplate: null },
+      { delayMinutes: 50, messageTemplate: "Late" },
+    ];
+    expect(group.equal!({ enabled: true, stages: two }, { enabled: true, stages: [...two].reverse() })).toBe(true);
+    expect(group.equal!(system, { enabled: true, stages: [{ delayMinutes: 3, messageTemplate: "" }] })).toBe(false);
+    // The system wording of another market, typed in, is still the system wording.
+    expect(group.equal!(system, { enabled: true, stages: [{ delayMinutes: 3, messageTemplate: FR_REMINDER }] })).toBe(true);
+  });
+
+  it("sends the account setting as ordered, trimmed stages and none while off", () => {
+    const stages = [
+      { delayMinutes: 60, messageTemplate: " Custom " },
+      { delayMinutes: 3, messageTemplate: null },
+    ];
+    expect(group.toDefaultInput({ enabled: true, stages })).toEqual({
+      group: GQL.ShopSettingGroup.CsUnpaidOrderReachout,
+      unpaidOrderReachout: {
+        enabled: true,
+        stages: [
+          { delayMinutes: 3, messageTemplate: null },
+          { delayMinutes: 60, messageTemplate: "Custom" },
+        ],
+      },
+    });
+    expect(group.toDefaultInput({ enabled: false, stages })).toEqual({
+      group: GQL.ShopSettingGroup.CsUnpaidOrderReachout,
+      unpaidOrderReachout: { enabled: false, stages: [] },
+    });
+  });
+
+  it("writes a shop's own value as the switch and stages with blank system wording and no ids; off writes only the switch", () => {
+    expect(
+      group.toShopServicesInput!({
+        enabled: true,
+        stages: [
+          { delayMinutes: 60, messageTemplate: "Custom" },
+          { delayMinutes: 3, messageTemplate: null },
+        ],
+      }),
+    ).toEqual({
+      customerService: {
+        unpaidOrderReachoutEnabled: true,
+        unpaidOrderReachoutStages: [
+          { enabled: true, delayMinutes: 3, messageTemplate: "" },
+          { enabled: true, delayMinutes: 60, messageTemplate: "Custom" },
+        ],
+      },
+    });
+    expect(group.toShopServicesInput!({ enabled: false, stages: [{ delayMinutes: 3, messageTemplate: null }] })).toEqual({
+      customerService: { unpaidOrderReachoutEnabled: false },
+    });
+  });
+
+  it("reads the account setting back as plain values, null wording included", () => {
+    const defaults = {
+      csUnpaidOrderReachout: {
+        ...stamp,
+        value: {
+          __typename: "ShopSettingUnpaidOrderReachout",
+          enabled: true,
+          stages: [{ __typename: "ShopSettingUnpaidOrderReachoutStage", delayMinutes: 3, messageTemplate: null }],
+        },
+      },
+    } as unknown as ShopSettingDefaults;
+    expect(group.readAccountSetting(defaults)).toEqual({
+      ...stamp,
+      value: { enabled: true, stages: [{ delayMinutes: 3, messageTemplate: null }] },
+    });
+    expect(group.readAccountSetting(null)).toBeNull();
+  });
+
+  it("explains each limit the backend enforces, and checks nothing while off", () => {
+    const t = i18n.t.bind(i18n);
+    const on = (stages: UnpaidOrderReachoutValue["stages"]) => group.validate!({ enabled: true, stages }, t, NO_CONTEXT);
+    const stage = (delayMinutes: number, messageTemplate: string | null = null) => ({ delayMinutes, messageTemplate });
+    expect(on([stage(3)])).toBeNull();
+    expect(group.validate!({ enabled: false, stages: [] }, t, NO_CONTEXT)).toBeNull();
+    expect(on([])).toBe("Add at least one reminder, or turn reminders off.");
+    expect(on([stage(1), stage(2), stage(3), stage(4)])).toBe("Use at most 3 reminders.");
+    expect(on([stage(0)])).toBe("Each delay must be a whole number of minutes from 1 to 2879.");
+    expect(on([stage(2880)])).toBe("Each delay must be a whole number of minutes from 1 to 2879.");
+    expect(on([stage(Number.NaN)])).toBe("Each delay must be a whole number of minutes from 1 to 2879.");
+    expect(on([stage(1.5)])).toBe("Each delay must be a whole number of minutes from 1 to 2879.");
+    expect(on([stage(5), stage(5)])).toBe("Two reminders can't go out at the same time. Give each a different delay.");
+    expect(on([stage(5, "  ")])).toBe("Write the custom wording, or switch back to the system wording.");
+  });
+
+  it("describes the value for the list", () => {
+    const t = i18n.t.bind(i18n);
+    expect(describeUnpaidOrderReachout({ enabled: false, stages: [] }, t)).toBe("Off");
+    expect(describeUnpaidOrderReachout({ enabled: true, stages: [{ delayMinutes: 3, messageTemplate: null }, { delayMinutes: 9, messageTemplate: null }] }, t)).toBe(
+      "On · 2 reminder(s)",
+    );
   });
 });

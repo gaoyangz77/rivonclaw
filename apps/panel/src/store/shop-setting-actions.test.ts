@@ -125,6 +125,18 @@ describe("shop setting actions on the Desktop host (event stream)", () => {
       data: {
         shopSettingDefaults: {
           __typename: "ShopSettingDefaults",
+          csUnpaidOrderReachout: {
+            __typename: "ShopSettingUnpaidOrderReachoutDefault",
+            revision: 2,
+            updatedAt: "2026-12-03T08:00:00.000Z",
+            value: {
+              __typename: "ShopSettingUnpaidOrderReachout",
+              enabled: true,
+              stages: [
+                { __typename: "ShopSettingUnpaidOrderReachoutStage", delayMinutes: 3, messageTemplate: null },
+              ],
+            },
+          },
           csLogisticsReminders: {
             __typename: "ShopSettingLogisticsRemindersDefault",
             revision: 1,
@@ -142,6 +154,10 @@ describe("shop setting actions on the Desktop host (event stream)", () => {
     expect(entityStore.shopSettingDefaults?.csLogisticsReminders?.value).toEqual({
       pickupReminderEnabled: true,
       deliveryFailureReminderEnabled: false,
+    });
+    expect(entityStore.shopSettingDefaults?.csUnpaidOrderReachout?.value).toMatchObject({
+      enabled: true,
+      stages: [{ delayMinutes: 3 }],
     });
   });
 

@@ -2874,16 +2874,10 @@ export default {
         bridgeDisconnected: "Puente CS desconectado: no se recibirán mensajes de los clientes.",
         bridgeReconnecting: "Puente CS reconectándose (intento {{attempt}})…",
         unpaidReachout: "Contacto para pedidos sin pagar",
-        unpaidReachoutEnabled: "Contactar pedidos sin pagar",
-        unpaidReachoutHint:
-          "Mientras el pedido siga sin pagar, se envían hasta tres recordatorios programados.",
         unpaidReachoutDelay: "Horas de retraso",
         unpaidReachoutDelayHint:
           "Use un número entero de 1 a 47. El contacto proactivo de TikTok está limitado a 48 horas.",
-        unpaidReachoutInvalidDelay: "Las horas de retraso deben ser un número entero de 1 a 47.",
         unpaidReachoutTemplate: "Plantilla de recordatorio",
-        unpaidReachoutTemplatePlaceholder:
-          "Escribe el recordatorio que se mostrará a compradores sin pagar.",
         unpaidReachoutTemplateHint:
           "Admite {{order_id}}, {{product_count}} y {{shop_name}}. Si está vacío, no se enviará recordatorio.",
         unpaidReachoutTemplateTokens: "Insertar variable",
