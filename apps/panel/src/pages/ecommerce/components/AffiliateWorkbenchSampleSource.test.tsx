@@ -186,7 +186,7 @@ const BD_OPTIONS = [
   { value: "bd-9", label: "孙浩鹏" },
 ];
 
-function renderSamples(mocks: unknown[], businessDeveloperOnly = false) {
+function renderSamples(mocks: unknown[]) {
   render(
     <MockedProvider mocks={mocks as never[]}>
       <ToastProvider>
@@ -198,7 +198,6 @@ function renderSamples(mocks: unknown[], businessDeveloperOnly = false) {
           businessDeveloperOptions={BD_OPTIONS}
           selectedBusinessDeveloperId=""
           onSelectBusinessDeveloper={vi.fn()}
-          businessDeveloperOnly={businessDeveloperOnly}
           refreshRevision={0}
           onOpen={vi.fn()}
         />
@@ -276,20 +275,12 @@ describe("workbench source BD filter", () => {
     );
   });
 
-  it("is hidden for a BD-only login and shown otherwise", async () => {
-    const supervisor = pageMock([]);
-    renderSamples([supervisor, PRODUCT_SUMMARY_MOCK]);
-    await waitFor(() => expect(supervisor.result).toHaveBeenCalledOnce());
+  it("sits beside the Creator-owner BD filter as a separate control", async () => {
+    const page = pageMock([]);
+    renderSamples([page, PRODUCT_SUMMARY_MOCK]);
+    await waitFor(() => expect(page.result).toHaveBeenCalledOnce());
     openMoreFilters();
     expect(screen.queryByRole("button", { name: sourceFilterLabel() })).not.toBeNull();
-    cleanup();
-
-    const bdOnly = pageMock([]);
-    renderSamples([bdOnly, PRODUCT_SUMMARY_MOCK], true);
-    await waitFor(() => expect(bdOnly.result).toHaveBeenCalledOnce());
-    openMoreFilters();
-    expect(screen.queryByRole("button", { name: sourceFilterLabel() })).toBeNull();
-    // The Creator-owner filter stays: this is a separate control.
     expect(
       screen.queryByRole("button", {
         name: i18n.t("ecommerce.affiliateWorkspace.businessDeveloperFilter"),

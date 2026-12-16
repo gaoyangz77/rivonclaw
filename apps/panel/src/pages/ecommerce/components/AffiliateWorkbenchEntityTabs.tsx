@@ -157,11 +157,6 @@ interface Props {
   businessDeveloperOptions: FilterOption[];
   selectedBusinessDeveloperId: string;
   onSelectBusinessDeveloper: (businessDeveloperId: string) => void;
-  /**
-   * A BD-only login sees only its own work, so the Sample queue offers it no
-   * source-BD filter. Defaults to false: supervisors and staff get the filter.
-   */
-  businessDeveloperOnly?: boolean;
   refreshRevision: number;
   onOpen: (target: AffiliateWorkbenchEntityOpenTarget) => void;
 }
@@ -186,7 +181,6 @@ export function AffiliateWorkbenchEntityTabs({
   businessDeveloperOptions,
   selectedBusinessDeveloperId,
   onSelectBusinessDeveloper,
-  businessDeveloperOnly,
   refreshRevision,
   onOpen,
 }: Props) {
@@ -202,7 +196,6 @@ export function AffiliateWorkbenchEntityTabs({
       businessDeveloperOptions={businessDeveloperOptions}
       selectedBusinessDeveloperId={selectedBusinessDeveloperId}
       onSelectBusinessDeveloper={onSelectBusinessDeveloper}
-      businessDeveloperOnly={businessDeveloperOnly}
       refreshRevision={refreshRevision}
       onOpen={onOpen}
     />
@@ -248,7 +241,6 @@ function AffiliateWorkbenchSampleList({
   businessDeveloperOptions,
   selectedBusinessDeveloperId,
   onSelectBusinessDeveloper,
-  businessDeveloperOnly = false,
   onOpen,
   refreshRevision,
 }: Omit<Props, "tab">) {
@@ -263,7 +255,10 @@ function AffiliateWorkbenchSampleList({
   const [protection, setProtection] = useState("ALL");
   const search = useWorkbenchCreatorSearch();
   const creatorSearch = search.value;
-  /** The BD who created the source Campaign. Independent of the Creator-owner BD filter. */
+  /**
+   * The BD who created the source Campaign. Independent of the Creator-owner BD filter, and offered to
+   * BD-only logins too: since BDs create their own Campaigns, a BD filters by them here.
+   */
   const [sourceBusinessDeveloperId, setSourceBusinessDeveloperId] = useState("");
   const sourceBusinessDeveloperOptions =
     affiliateWorkbenchSourceBdOptions(businessDeveloperOptions);
@@ -324,7 +319,7 @@ function AffiliateWorkbenchSampleList({
   const sampleFilterInput: GQL.AffiliateWorkbenchSamplePageInput = {
     ...shopFilter,
     ...affiliateWorkbenchBdInput(selectedBusinessDeveloperId),
-    ...affiliateWorkbenchSourceBdInput(businessDeveloperOnly ? "" : sourceBusinessDeveloperId),
+    ...affiliateWorkbenchSourceBdInput(sourceBusinessDeveloperId),
     ...(sourceKinds.length ? { sourceKinds } : {}),
     protected: workbenchProtectionValue(protection),
     statusFilter,
@@ -494,7 +489,7 @@ function AffiliateWorkbenchSampleList({
   const hiddenFilterCount = [
     selectedBusinessDeveloperId !== (businessDeveloperOptions[0]?.value ?? ""),
     protection !== "ALL",
-    !businessDeveloperOnly && sourceBusinessDeveloperId !== "",
+    sourceBusinessDeveloperId !== "",
     sampleSource !== "",
     products.length > 0 || Boolean(productKnowledgeId),
     sortChoice !== "SOONEST_DEADLINE",
@@ -570,19 +565,17 @@ function AffiliateWorkbenchSampleList({
                 )}
               />
               <AffiliateProtectionFilter value={protection} onChange={setProtection} />
-              {businessDeveloperOnly ? null : (
-                <TkChoiceSelect
-                  value={sourceBusinessDeveloperId}
-                  onChange={setSourceBusinessDeveloperId}
-                  options={sourceBusinessDeveloperOptions}
-                  width="md"
-                  label={t("ecommerce.affiliateWorkspace.workbench.sourceBusinessDeveloperFilter")}
-                  searchable
-                  searchPlaceholder={t(
-                    "ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder",
-                  )}
-                />
-              )}
+              <TkChoiceSelect
+                value={sourceBusinessDeveloperId}
+                onChange={setSourceBusinessDeveloperId}
+                options={sourceBusinessDeveloperOptions}
+                width="md"
+                label={t("ecommerce.affiliateWorkspace.workbench.sourceBusinessDeveloperFilter")}
+                searchable
+                searchPlaceholder={t(
+                  "ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder",
+                )}
+              />
               <TkChoiceSelect
                 value={sampleSource}
                 onChange={setSampleSource}

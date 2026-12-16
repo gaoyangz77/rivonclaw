@@ -1788,7 +1788,6 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
           businessDeveloperOptions={businessDeveloperOptions}
           selectedBusinessDeveloperId={selectedBusinessDeveloperId}
           onSelectBusinessDeveloper={setSelectedBusinessDeveloperId}
-          businessDeveloperOnly={businessDeveloperOnly}
           refreshRevision={workbenchEntityRefreshRevision}
           onOpen={(target) => {
             setSelectedEntityTarget(target);
