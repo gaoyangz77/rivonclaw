@@ -579,9 +579,9 @@ function AffiliateWorkbenchSampleList({
               <TkChoiceSelect
                 value={sampleSource}
                 onChange={setSampleSource}
-                options={affiliateSampleSourceSelectOptions(t)}
+                options={affiliateSampleSourceSelectOptions(t, { includeSellerUnmanaged: false })}
                 width="md"
-                labelInfo={affiliateSampleSourceHelp(t)}
+                labelInfo={affiliateSampleSourceHelp(t, { includeSellerUnmanaged: false })}
                 label={t("ecommerce.affiliateWorkspace.sampleSource.filterLabel")}
               />
               <div className="tk-v1-field">

@@ -115,7 +115,7 @@ export function AffiliateAnalyticsPage() {
       ) : tab === "EXPLORE" ? (
         <AffiliateExploreTab shops={shops} />
       ) : (
-        <AffiliateDetailsTab shops={shops} />
+        <AffiliateDetailsTab shops={shops} businessDeveloperOnly={detailsOnly} />
       )}
     </AffiliatePageFrame>
   );

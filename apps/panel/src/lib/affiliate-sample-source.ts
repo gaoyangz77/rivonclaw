@@ -3,8 +3,13 @@ import type { TFunction } from "i18next";
 
 /**
  * The stored source of a Sample Application (ADR-157), as the seller filters it.
- * Both the workbench Sample tab and the analytics Details tab offer the same
- * list; a group option stands for several kinds and sends all of them.
+ * Both the workbench Sample tab and the analytics Details tab offer this list;
+ * a group option stands for several kinds and sends all of them.
+ *
+ * The service-provider and refundable kinds are offered only where those
+ * Samples can appear (ADR-095 addendum 2026-12-16): never in the workbench,
+ * which does not list them, and not in the Details tab of a business developer,
+ * who is not shown them.
  */
 type Kind = GQL.AffiliateSampleSourceKind;
 const K = GQL.AffiliateSampleSourceKind;
@@ -26,6 +31,20 @@ const SINGLE_KINDS: readonly Kind[] = [
   K.Unknown,
 ];
 
+/** Kinds that are not the seller's to work: a service provider's and a refundable Sample. */
+const SELLER_UNMANAGED_KINDS: ReadonlySet<Kind> = new Set([K.Partner, K.Refundable]);
+
+export interface AffiliateSampleSourceOfferOptions {
+  /** Whether the list offers the service-provider and refundable kinds. */
+  includeSellerUnmanaged: boolean;
+}
+
+function offeredKinds({ includeSellerUnmanaged }: AffiliateSampleSourceOfferOptions): Kind[] {
+  return includeSellerUnmanaged
+    ? [...SINGLE_KINDS]
+    : SINGLE_KINDS.filter((kind) => !SELLER_UNMANAGED_KINDS.has(kind));
+}
+
 /** The kinds a filter option sends; empty for "all sources". */
 export function affiliateSampleSourceKinds(value: string): Kind[] {
   if (value === AFFILIATE_SAMPLE_SOURCE_ALL_CAMPAIGNS) return [...CAMPAIGN_KINDS];
@@ -39,6 +58,7 @@ export function affiliateSampleSourceKindLabel(t: TFunction, kind: string): stri
 
 export function affiliateSampleSourceSelectOptions(
   t: TFunction,
+  offer: AffiliateSampleSourceOfferOptions,
 ): Array<{ value: string; label: string }> {
   return [
     { value: "", label: t("ecommerce.affiliateWorkspace.sampleSource.filterAll") },
@@ -46,7 +66,7 @@ export function affiliateSampleSourceSelectOptions(
       value: AFFILIATE_SAMPLE_SOURCE_ALL_CAMPAIGNS,
       label: t("ecommerce.affiliateWorkspace.sampleSource.filterCampaignAll"),
     },
-    ...SINGLE_KINDS.map((kind) => ({
+    ...offeredKinds(offer).map((kind) => ({
       value: kind,
       label: affiliateSampleSourceKindLabel(t, kind),
     })),
@@ -57,9 +77,12 @@ export function affiliateSampleSourceSelectOptions(
  * The text behind the info tip on the source filter: one line per offered source, in filter
  * order, then a closing note. Lines are separated by line breaks, which the tooltip keeps.
  */
-export function affiliateSampleSourceHelp(t: TFunction): string {
+export function affiliateSampleSourceHelp(
+  t: TFunction,
+  offer: AffiliateSampleSourceOfferOptions,
+): string {
   const base = "ecommerce.affiliateWorkspace.sampleSource.help";
-  const lines = SINGLE_KINDS.map((kind) =>
+  const lines = offeredKinds(offer).map((kind) =>
     t(`${base}.line`, {
       label: affiliateSampleSourceKindLabel(t, kind),
       text: t(`${base}.${kind}`),

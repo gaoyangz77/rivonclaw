@@ -14,12 +14,15 @@ type Props = {
   value: AffiliateDetailFilterDraft;
   onChange: (next: AffiliateDetailFilterDraft) => void;
   reviewerOptions: readonly Pick<GQL.AffiliateSampleReviewerOption, "key" | "actor">[];
+  /** A business developer is not shown service-provider or refundable Samples (ADR-095, 2026-12-16). */
+  businessDeveloperOnly: boolean;
 };
 
-function CommonFilters({ value, onChange, reviewerOptions }: Props) {
+function CommonFilters({ value, onChange, reviewerOptions, businessDeveloperOnly }: Props) {
   const { t } = useTranslation();
   const set = (key: keyof AffiliateDetailFilterDraft, next: string) =>
     onChange({ ...value, [key]: next });
+  const sourceOffer = { includeSellerUnmanaged: !businessDeveloperOnly };
   return (
     <>
       <TkChoiceSelect
@@ -45,8 +48,8 @@ function CommonFilters({ value, onChange, reviewerOptions }: Props) {
         label={t("ecommerce.affiliateWorkspace.sampleSource.filterLabel")}
         value={value.source}
         onChange={(next) => set("source", next)}
-        options={affiliateSampleSourceSelectOptions(t)}
-        labelInfo={affiliateSampleSourceHelp(t)}
+        options={affiliateSampleSourceSelectOptions(t, sourceOffer)}
+        labelInfo={affiliateSampleSourceHelp(t, sourceOffer)}
       />
       <TkField
         width="md"

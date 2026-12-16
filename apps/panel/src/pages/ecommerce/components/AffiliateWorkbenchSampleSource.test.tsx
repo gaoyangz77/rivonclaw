@@ -315,7 +315,7 @@ describe("workbench Sample source kind", () => {
       sourceKinds: ["CAMPAIGN_CREATOR_LIST", "CAMPAIGN_SEARCH"],
     });
     const single = pageMock([sampleRow(2, { campaign: null, bd: null })], {
-      sourceKinds: ["REFUNDABLE"],
+      sourceKinds: ["OPEN_COLLABORATION"],
     });
     renderSamples([all, group, single, PRODUCT_SUMMARY_MOCK]);
     await waitFor(() => expect(all.result).toHaveBeenCalledOnce());
@@ -335,11 +335,11 @@ describe("workbench Sample source kind", () => {
     };
     choose("定邀计划（全部）");
     await waitFor(() => expect(group.result).toHaveBeenCalledOnce());
-    choose("买返样品");
+    choose("开放合作");
     await waitFor(() => expect(single.result).toHaveBeenCalledOnce());
   });
 
-  it("offers the ingest-time kinds in order, without the retired one", async () => {
+  it("offers the ingest-time kinds in order, without the retired one or the kinds the workbench never lists", async () => {
     renderSamples([pageMock([sampleRow(0, { campaign: null, bd: null })]), PRODUCT_SUMMARY_MOCK]);
     await waitFor(() => expect(document.querySelectorAll("tbody tr")).toHaveLength(1));
     openMoreFilters();
@@ -359,8 +359,6 @@ describe("workbench Sample source kind", () => {
       "定向邀约 · 手动",
       "其他定向邀约",
       "开放合作",
-      "服务商申样",
-      "买返样品",
       "来源未知",
     ]);
   });
@@ -377,8 +375,6 @@ describe("workbench Sample source kind", () => {
       "定向邀约 · 手动：在 TK Copilot 里单独发出的定向邀约，包括让 AI 帮你发的，不属于任何定邀计划。",
       "其他定向邀约：在 TikTok 卖家中心或其他服务商软件里发出的定向邀约。",
       "开放合作：达人通过你的开放合作申请的样品。",
-      "服务商申样：服务商替达人提交的申样。",
-      "买返样品：达人自己下单、之后由你返款的样品。",
       "来源未知：申样进来时无法判断来源。",
       "",
       "来源按达人、商品和佣金推断，个别申样可能归错。",

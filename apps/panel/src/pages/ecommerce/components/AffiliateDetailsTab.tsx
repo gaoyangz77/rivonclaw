@@ -65,7 +65,13 @@ type Row = Record<string, unknown>;
 
 const SENSITIVE_TEXT_FIELDS = new Set(["CREATOR_USERNAME", "PRODUCT_NAME"]);
 
-export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[] }) {
+export function AffiliateDetailsTab({
+  shops,
+  businessDeveloperOnly,
+}: {
+  shops: AffiliateAnalyticsShop[];
+  businessDeveloperOnly: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const [entity, setEntity] = useState<AffiliateDetailEntity>("REVIEW");
   const [shopSelection, setShopSelection] = useState<string[]>(shops.map((shop) => shop.id));
@@ -252,12 +258,14 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
                   value={filters}
                   onChange={setFilters}
                   reviewerOptions={reviewerOptions}
+                  businessDeveloperOnly={businessDeveloperOnly}
                 />
               ) : (
                 <AffiliateFulfillmentFilters
                   value={filters}
                   onChange={setFilters}
                   reviewerOptions={reviewerOptions}
+                  businessDeveloperOnly={businessDeveloperOnly}
                 />
               ),
           }}

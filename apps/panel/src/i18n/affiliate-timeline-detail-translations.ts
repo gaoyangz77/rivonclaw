@@ -6,6 +6,8 @@
 type SampleStatusLabels = {
   PENDING: string;
   AWAITING_SHIPMENT: string;
+  ORDER_CREATING: string;
+  ORDER_CREATED: string;
   SHIPPED: string;
   CONTENT_PENDING: string;
   REJECT_CANCELLED: string;
@@ -38,6 +40,8 @@ export const AFFILIATE_TIMELINE_DETAIL_TRANSLATIONS = {
     samplePlatformStatuses: {
       PENDING: "Waiting for your review",
       AWAITING_SHIPMENT: "Approved, waiting to ship",
+      ORDER_CREATING: "Approved, creating the sample order",
+      ORDER_CREATED: "Creator placed the order",
       SHIPPED: "Shipped",
       CONTENT_PENDING: "Received, waiting for content",
       REJECT_CANCELLED: "Rejected",
@@ -61,6 +65,8 @@ export const AFFILIATE_TIMELINE_DETAIL_TRANSLATIONS = {
     samplePlatformStatuses: {
       PENDING: "等待你审核",
       AWAITING_SHIPMENT: "已同意，待发货",
+      ORDER_CREATING: "已同意，正在创建样品订单",
+      ORDER_CREATED: "达人已下单",
       SHIPPED: "已发货",
       CONTENT_PENDING: "达人已收货，待发内容",
       REJECT_CANCELLED: "已拒绝",
@@ -84,6 +90,8 @@ export const AFFILIATE_TIMELINE_DETAIL_TRANSLATIONS = {
     samplePlatformStatuses: {
       PENDING: "Wartet auf deine Prüfung",
       AWAITING_SHIPMENT: "Genehmigt, wartet auf Versand",
+      ORDER_CREATING: "Genehmigt, Musterbestellung wird erstellt",
+      ORDER_CREATED: "Creator hat bestellt",
       SHIPPED: "Versendet",
       CONTENT_PENDING: "Erhalten, wartet auf Inhalt",
       REJECT_CANCELLED: "Abgelehnt",
@@ -107,6 +115,8 @@ export const AFFILIATE_TIMELINE_DETAIL_TRANSLATIONS = {
     samplePlatformStatuses: {
       PENDING: "Esperando tu revisión",
       AWAITING_SHIPMENT: "Aprobada, pendiente de envío",
+      ORDER_CREATING: "Aprobada, creando el pedido de muestra",
+      ORDER_CREATED: "El creador hizo el pedido",
       SHIPPED: "Enviada",
       CONTENT_PENDING: "Recibida, esperando contenido",
       REJECT_CANCELLED: "Rechazada",
@@ -130,6 +140,8 @@ export const AFFILIATE_TIMELINE_DETAIL_TRANSLATIONS = {
     samplePlatformStatuses: {
       PENDING: "En attente de votre validation",
       AWAITING_SHIPMENT: "Acceptée, en attente d'expédition",
+      ORDER_CREATING: "Acceptée, commande d'échantillon en cours de création",
+      ORDER_CREATED: "Le créateur a passé commande",
       SHIPPED: "Expédiée",
       CONTENT_PENDING: "Reçue, en attente de contenu",
       REJECT_CANCELLED: "Refusée",
@@ -153,6 +165,8 @@ export const AFFILIATE_TIMELINE_DETAIL_TRANSLATIONS = {
     samplePlatformStatuses: {
       PENDING: "Menunggu peninjauan Anda",
       AWAITING_SHIPMENT: "Disetujui, menunggu dikirim",
+      ORDER_CREATING: "Disetujui, pesanan sampel sedang dibuat",
+      ORDER_CREATED: "Kreator sudah memesan",
       SHIPPED: "Dikirim",
       CONTENT_PENDING: "Diterima, menunggu konten",
       REJECT_CANCELLED: "Ditolak",
@@ -176,6 +190,8 @@ export const AFFILIATE_TIMELINE_DETAIL_TRANSLATIONS = {
     samplePlatformStatuses: {
       PENDING: "In attesa della tua revisione",
       AWAITING_SHIPMENT: "Approvata, in attesa di spedizione",
+      ORDER_CREATING: "Approvata, ordine del campione in creazione",
+      ORDER_CREATED: "Il creator ha effettuato l'ordine",
       SHIPPED: "Spedita",
       CONTENT_PENDING: "Ricevuta, in attesa di contenuto",
       REJECT_CANCELLED: "Rifiutata",
@@ -199,6 +215,8 @@ export const AFFILIATE_TIMELINE_DETAIL_TRANSLATIONS = {
     samplePlatformStatuses: {
       PENDING: "รอคุณตรวจสอบ",
       AWAITING_SHIPMENT: "อนุมัติแล้ว รอจัดส่ง",
+      ORDER_CREATING: "อนุมัติแล้ว กำลังสร้างคำสั่งซื้อตัวอย่าง",
+      ORDER_CREATED: "ครีเอเตอร์สั่งซื้อแล้ว",
       SHIPPED: "จัดส่งแล้ว",
       CONTENT_PENDING: "ได้รับแล้ว รอคอนเทนต์",
       REJECT_CANCELLED: "ปฏิเสธแล้ว",
