@@ -287,7 +287,6 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                     />
                   </TkFormRow>
 
-                  {showCrossBorderGuide && <CrossBorderAccountTypeGuide />}
                   <ReassuranceList />
                 </>
               ) : (
@@ -304,10 +303,10 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                         : t("onboardingEntry.copyAuthLink")}
                     </TkButton>
                   </div>
+                  {showCrossBorderGuide && <CrossBorderAccountTypeGuide />}
                   <TkAlert tone="warning" title={t("onboardingEntry.step2Label")}>
                     {t("onboardingEntry.browserHint")}
                   </TkAlert>
-                  {showCrossBorderGuide && <CrossBorderAccountTypeGuide />}
                   <div>{demoEscapeLink}</div>
                 </>
               )}

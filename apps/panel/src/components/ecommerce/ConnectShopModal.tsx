@@ -161,7 +161,6 @@ export function ConnectShopModal({
                 label: t(`ecommerce.sellerType.${sellerType}`, { defaultValue: sellerType }),
               }))}
             />
-            {showCrossBorderGuide && <CrossBorderAccountTypeGuide />}
           </TkFormStack>
         </TkModalBody>
       ) : (
@@ -184,8 +183,8 @@ export function ConnectShopModal({
             >
               {oauthAuthUrl}
             </TkLinkBox>
-            <TkAlert tone="info">{t("ecommerce.addShopModal.tooltip")}</TkAlert>
             {showCrossBorderGuide && <CrossBorderAccountTypeGuide />}
+            <TkAlert tone="info">{t("ecommerce.addShopModal.tooltip")}</TkAlert>
             <TkNumberedStep number={2}>{t("ecommerce.addShopModal.waitingAuth")}</TkNumberedStep>
             <TkLoadingState size="inline" label={t("ecommerce.addShopModal.waitingAuth")} />
           </TkModalBody>

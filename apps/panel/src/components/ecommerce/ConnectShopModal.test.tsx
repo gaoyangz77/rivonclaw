@@ -162,33 +162,35 @@ describe("ConnectShopModal", () => {
   describe("cross-border account-type guide", () => {
     const guideTitle = () => i18n.t("ecommerce.addShopModal.crossBorderGuide.title");
 
-    it("shows for US cross-border in the form and keeps showing while waiting for authorization", () => {
+    it("shows for US cross-border on the copy-link step only, not in the form", () => {
       const apps = [...platformApps, usCrossBorderApp];
       const { rerender } = render(modalElement(false, apps));
       choose("地区 / 市场", "美国");
       choose("卖家类型", "跨境卖家");
 
-      expect(screen.getByText(guideTitle())).toBeTruthy();
-      expect(screen.getByRole("button", { name: "查看大图" })).toBeTruthy();
+      expect(screen.queryByText(guideTitle())).toBeNull();
 
       rerender(modalElement(true, apps));
       expect(screen.getByText(guideTitle())).toBeTruthy();
+      expect(screen.getByRole("button", { name: "查看大图" })).toBeTruthy();
     });
 
-    it("stays hidden for US local sellers", () => {
+    it("stays hidden for US local sellers while waiting", () => {
       const apps = [...platformApps, usCrossBorderApp];
-      render(modalElement(false, apps));
+      const { rerender } = render(modalElement(false, apps));
       choose("地区 / 市场", "美国");
       choose("卖家类型", "本土卖家");
 
+      rerender(modalElement(true, apps));
       expect(screen.queryByText(guideTitle())).toBeNull();
     });
 
-    it("stays hidden for Mexico cross-border sellers", () => {
-      render(modalElement(false));
+    it("stays hidden for Mexico cross-border sellers while waiting", () => {
+      const { rerender } = render(modalElement(false));
       choose("地区 / 市场", "墨西哥");
       choose("卖家类型", "跨境卖家");
 
+      rerender(modalElement(true));
       expect(screen.queryByText(guideTitle())).toBeNull();
     });
   });

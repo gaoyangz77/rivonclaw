@@ -191,20 +191,21 @@ describe("FirstRunActivationModal cross-border account-type guide", () => {
     mocks.store.shops = [];
   });
 
-  it("shows in the form and while waiting for a US cross-border seller", () => {
+  it("shows for a US cross-border seller on the copy-link step only, not in the form", () => {
     mocks.store.platformApps = [usApp("CROSS_BORDER")];
     const { rerender } = render(
       <FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={vi.fn()} />,
     );
-    expect(screen.getByText(guideTitle())).toBeTruthy();
+    expect(screen.queryByText(guideTitle())).toBeNull();
 
     mocks.oauth.oauthWaiting = true;
     rerender(<FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={vi.fn()} />);
     expect(screen.getByText(guideTitle())).toBeTruthy();
   });
 
-  it("stays hidden for a US local seller", () => {
+  it("stays hidden for a US local seller while waiting", () => {
     mocks.store.platformApps = [usApp("LOCAL")];
+    mocks.oauth.oauthWaiting = true;
     render(<FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={vi.fn()} />);
     expect(screen.queryByText(guideTitle())).toBeNull();
   });
