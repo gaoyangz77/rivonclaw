@@ -53,6 +53,10 @@ export interface StatusOptions {
   usageByCategory?: Array<{ category: string; credits: number; count: number }>;
   coupon?: { percentOfList: number; validUntil: string | null; planIds: string[] } | null;
   subAccounts?: { active: number; limit: number };
+  /** Plan features switched on that the plan does not include. */
+  pausedFeatures?: string[];
+  /** The plan that lapsed, when the account's plan has expired. */
+  lapsedPlanId?: string | null;
 }
 
 export function planStatus(options: StatusOptions = {}) {
@@ -87,6 +91,8 @@ export function planStatus(options: StatusOptions = {}) {
     },
     subAccounts: { __typename: "CopilotSubAccountStatus", ...(options.subAccounts ?? { active: 1, limit: level?.subAccountLimit ?? 30 }) },
     coupon: options.coupon ? { __typename: "CopilotAccountCoupon", ...options.coupon } : null,
+    pausedFeatures: options.pausedFeatures ?? [],
+    lapsedPlanId: options.lapsedPlanId ?? null,
   };
 }
 

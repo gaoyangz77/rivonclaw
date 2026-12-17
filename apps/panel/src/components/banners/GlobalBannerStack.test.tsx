@@ -70,6 +70,10 @@ vi.mock("./CloudLlmQuotaBanner.js", () => ({
   CloudLlmQuotaBanner: () => null,
 }));
 
+vi.mock("./PlanPausedFeaturesBanner.js", () => ({
+  PlanPausedFeaturesBanner: () => null,
+}));
+
 vi.mock("./UpdateBanner.js", () => ({
   UpdateBanner: () => null,
 }));

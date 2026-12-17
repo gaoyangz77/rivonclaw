@@ -18,6 +18,8 @@ import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useDeviceBinding } from "../../../components/affiliate-team/hooks/useDeviceBinding.js";
 import { useEscalation } from "../hooks/useEscalation.js";
 import { hasUpgradeRequired } from "../ecommerce-utils.js";
+import { PlanRefusalAlert, isPlanRefusal } from "../../../components/billing/PlanNotices.js";
+import { PlanFeatureLockLine, PlanGatedSwitch } from "../../../components/billing/PlanPausedNotices.js";
 import {
   CsRuleTemplateBuilder,
   DEFAULT_CS_ESCALATION_TRIGGERS,
@@ -514,6 +516,9 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
   const [localBindBusy, setLocalBindBusy] = useState(false);
   const [localBindConflict, setLocalBindConflict] = useState(false);
   const [upgradePrompt, setUpgradePrompt] = useState(false);
+  // The plan refusal of the step-3 save, kept as the failed request's error so the notice can name
+  // the feature group; it is a plain error object, never an MST node.
+  const [planRefusal, setPlanRefusal] = useState<unknown>(null);
 
   const [ruleMeta, setRuleMeta] = useState<CsRuleTemplateMeta>({
     category: "general",
@@ -662,6 +667,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
     setSaveError(null);
     setActivateError(null);
     setUpgradePrompt(false);
+    setPlanRefusal(null);
     setLocalBindConflict(false);
 
     const nextShop = shop ?? availableShops[0] ?? null;
@@ -1011,6 +1017,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
   async function handleSaveStep3AndNext() {
     setSaveError(null);
     setUpgradePrompt(false);
+    setPlanRefusal(null);
     setSavingStep(true);
 
     const reviewPayload = {
@@ -1077,7 +1084,13 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
       markStepSaved(3);
       goToStep(4);
     } catch (err) {
-      if (!hasUpgradeRequired(err)) {
+      if (isPlanRefusal(err)) {
+        // Name the plan the booster needs instead of the generic hint.
+        setPlanRefusal(err);
+        setUpgradePrompt(false);
+      } else if (hasUpgradeRequired(err)) {
+        setUpgradePrompt(true);
+      } else {
         setSaveError(t("onboardingCs.savePromptError"));
       }
     } finally {
@@ -1568,6 +1581,8 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                   {t("onboardingCs.stepIntro3")}
                 </TkStepIntro>
 
+                {planRefusal !== null && <PlanRefusalAlert error={planRefusal} />}
+
                 <TkFormRow>
                   <TkGuidedFocus
                     active={stepFocusIndex === 0}
@@ -1588,18 +1603,22 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                   >
                     <TkFormGroup title={t("onboardingCs.logisticsCardTitle")} divider={false}>
                       <TkFormStack gap="sm">
-                        <TkSwitch
+                        {/* A booster the plan lacks cannot be turned on; one already on from the account defaults stays clickable and shows as paused. */}
+                        <PlanGatedSwitch
+                          feature={GQL.PlanFeature.DeliveryReminder}
                           label={t("onboardingCs.pickupReminderLabel")}
                           description={t("onboardingCs.pickupReminderDesc")}
                           checked={pickupReminderEnabled}
                           onChange={setPickupReminderEnabled}
                         />
-                        <TkSwitch
+                        <PlanGatedSwitch
+                          feature={GQL.PlanFeature.DeliveryReminder}
                           label={t("onboardingCs.deliveryFailureReminderLabel")}
                           description={t("onboardingCs.deliveryFailureReminderDesc")}
                           checked={deliveryFailureReminderEnabled}
                           onChange={setDeliveryFailureReminderEnabled}
                         />
+                        <PlanFeatureLockLine feature={GQL.PlanFeature.DeliveryReminder} />
                       </TkFormStack>
                     </TkFormGroup>
                   </TkGuidedFocus>
@@ -1622,12 +1641,14 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                     className={stepFocusIndex === 1 ? "cs-nux-focus-group" : undefined}
                   >
                     <TkFormGroup title={t("onboardingCs.badReviewCardTitle")} divider={false}>
-                      <TkSwitch
+                      <PlanGatedSwitch
+                        feature={GQL.PlanFeature.BadReviewFollowUp}
                         label={t("onboardingCs.badReviewSwitchLabel")}
                         description={t("onboardingCs.badReviewSwitchDesc")}
                         checked={badReviewFollowUpEnabled}
                         onChange={setBadReviewFollowUpEnabled}
                       />
+                      <PlanFeatureLockLine feature={GQL.PlanFeature.BadReviewFollowUp} />
                     </TkFormGroup>
                   </TkGuidedFocus>
                 </TkFormRow>

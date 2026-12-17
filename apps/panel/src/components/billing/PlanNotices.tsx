@@ -25,7 +25,8 @@ export function useCanOpenPlanPage(): boolean {
   );
 }
 
-function useWayOut() {
+/** The way to the plan page for the viewer: a button for those who can open it, "ask the owner" for the rest. */
+export function useWayOut() {
   const canOpen = useCanOpenPlanPage();
   return canOpen
     ? { onViewPlans: openPlanBillingPage, contactOwner: false }

@@ -817,7 +817,8 @@ compact width the header stacks as before.
 ### 6.16 Checkbox
 
 `TkCheckbox` marks items for a later action: a row of a table, or "all rows" in its header
-(`indeterminate` while only some are marked). A switch (`TkSwitch`) applies a setting at once; a
+(`indeterminate` while only some are marked). A switch (`TkSwitch`, optional `status` badge after its label
+when the setting is on but not doing its work, e.g. paused by the plan) applies a setting at once; a
 checkbox never does. It is a native checkbox named by `label`; inside a table cell the name stays
 with `hideLabel`. Its root carries `data-tk-row-action-exempt`, so a `TkInteractiveTableRow` does
 not take its clicks. A header checkbox marks the rows shown; marking rows that are not shown is

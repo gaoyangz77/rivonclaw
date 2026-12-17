@@ -1,3 +1,4 @@
+import { types } from "mobx-state-tree";
 import { describe, expect, it, vi } from "vitest";
 import { ShopModel } from "./ShopModel.js";
 import { print } from "graphql";
@@ -242,5 +243,41 @@ describe("ShopModel service lifecycle actions", () => {
       "Current device ID is unavailable",
     );
     expect(mutate).not.toHaveBeenCalled();
+  });
+});
+
+describe("ShopModel.update and the plan status", () => {
+  function createRootedShop() {
+    const refreshStatus = vi.fn(async () => {});
+    const mutate = vi.fn().mockResolvedValue({ data: { updateShop: { id: "shop-1" } } });
+    const Root = types
+      .model({ shop: ShopModel })
+      .volatile(() => ({ copilotPlan: { refreshStatus } }));
+    const root = Root.create(
+      {
+        shop: {
+          id: "shop-1",
+          platform: "TIKTOK_SHOP",
+          platformShopId: "platform-shop-1",
+          shopName: "Test Shop",
+          accessTokenExpiresAt: null,
+          refreshTokenExpiresAt: null,
+        },
+      },
+      { apolloClient: { mutate } },
+    );
+    return { root, refreshStatus };
+  }
+
+  it("re-reads the plan status after a write to a plan-gated setting", async () => {
+    const { root, refreshStatus } = createRootedShop();
+    await root.shop.update({ services: { customerService: { pickupReminderEnabled: false } } } as never);
+    expect(refreshStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the plan status alone for other writes", async () => {
+    const { root, refreshStatus } = createRootedShop();
+    await root.shop.update({ services: { customerService: { businessPrompt: "Be kind." } } });
+    expect(refreshStatus).not.toHaveBeenCalled();
   });
 });

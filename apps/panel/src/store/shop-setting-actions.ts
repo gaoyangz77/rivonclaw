@@ -14,7 +14,19 @@ import type { PanelStoreEnv } from "./types.js";
 /** What these actions need from the store they are attached to. */
 interface ShopSettingActionsSelf {
   ingestGraphQLResponse(data: Record<string, unknown>): void;
+  copilotPlan: { refreshStatus(): Promise<void> };
 }
+
+/**
+ * The groups behind a plan-gated feature (ADR-136 §4): unpaid-order reminders, logistics reminders
+ * and bad-review follow-up. The plan status lists the gated features that are switched on but not in
+ * the plan, so a write to one of these groups can change it.
+ */
+export const PLAN_GATED_SETTING_GROUPS: ReadonlySet<GQL.ShopSettingGroup> = new Set([
+  GQL.ShopSettingGroup.CsUnpaidOrderReachout,
+  GQL.ShopSettingGroup.CsLogisticsReminders,
+  GQL.ShopSettingGroup.CsBadReviewFollowUp,
+]);
 
 /**
  * Account setting defaults and per-shop setting sources (ADR-139): the query and the four
@@ -39,6 +51,20 @@ export function shopSettingActions(self: ShopSettingActionsSelf) {
   const ingest = (operation: string, data: Record<string, unknown> | null | undefined) =>
     ingestAnswer(self, operation, data);
 
+  /**
+   * Re-read the plan status after a write to a plan-gated group, so the "paused" banner does not
+   * keep naming a feature the seller just turned off. The write has already succeeded; a failed
+   * status read is logged and does not fail it.
+   */
+  const refreshPlanStatus = async (group: GQL.ShopSettingGroup): Promise<void> => {
+    if (!PLAN_GATED_SETTING_GROUPS.has(group)) return;
+    try {
+      await self.copilotPlan.refreshStatus();
+    } catch (error) {
+      console.error("[copilot-plan] could not refresh the plan status after a setting write", error);
+    }
+  };
+
   return {
     /** Read the account's setting defaults. */
     fetchShopSettingDefaults: flow(function* () {
@@ -56,6 +82,7 @@ export function shopSettingActions(self: ShopSettingActionsSelf) {
         variables: { input },
       });
       ingest("SetShopSettingDefault", result.data);
+      yield refreshPlanStatus(input.group);
     }),
 
     /** Switch to INHERIT every OWN shop whose value already equals the default. */
@@ -79,6 +106,7 @@ export function shopSettingActions(self: ShopSettingActionsSelf) {
         variables: { group, shopIds },
       });
       ingest("FollowShopSettingDefault", result.data);
+      yield refreshPlanStatus(group);
     }),
 
     /**
@@ -97,6 +125,7 @@ export function shopSettingActions(self: ShopSettingActionsSelf) {
         variables: input,
       });
       ingest("SetShopSettingSource", result.data);
+      yield refreshPlanStatus(input.group);
     }),
 
     /**
@@ -126,6 +155,7 @@ export function shopSettingActions(self: ShopSettingActionsSelf) {
         });
         ingest("UpdateShop", updated.data);
       }
+      yield refreshPlanStatus(input.group);
     }),
   };
 }

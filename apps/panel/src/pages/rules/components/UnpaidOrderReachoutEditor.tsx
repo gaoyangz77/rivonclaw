@@ -12,8 +12,11 @@ import {
   TkText,
   TkTextArea,
 } from "../../../components/design-system/index.js";
-import { PlanFeatureNotice } from "../../../components/billing/PlanNotices.js";
-import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
+import {
+  PlanFeatureStatusNotice,
+  PlanPausedBadge,
+  usePlanFeatureSwitch,
+} from "../../../components/billing/PlanPausedNotices.js";
 import type { SettingEditorProps } from "../../../components/rules/rules-types.js";
 import {
   FIRST_UNPAID_ORDER_REACHOUT_STAGE,
@@ -81,8 +84,8 @@ export function UnpaidOrderReachoutEditor({
 }: SettingEditorProps<UnpaidOrderReachoutValue>) {
   const { t } = useTranslation();
   // Only turning the reminders ON needs the abandoned-cart feature of the plan (ADR-136 §4);
-  // one that is already on can still be turned off and edited.
-  const locked = usePlanFeature(GQL.PlanFeature.AbandonedCartFollowUp).state === "missing";
+  // one that is already on stays clickable so it can be turned off and edited, and shows as paused.
+  const { missing, paused } = usePlanFeatureSwitch(GQL.PlanFeature.AbandonedCartFollowUp, value.enabled);
   const setStage = (index: number, patch: Partial<UnpaidOrderReachoutStageValue>) =>
     onChange({
       ...value,
@@ -92,10 +95,11 @@ export function UnpaidOrderReachoutEditor({
 
   return (
     <TkFormStack gap="sm">
-      <PlanFeatureNotice feature={GQL.PlanFeature.AbandonedCartFollowUp} />
+      <PlanFeatureStatusNotice feature={GQL.PlanFeature.AbandonedCartFollowUp} on={value.enabled} />
       <TkSwitch
         label={t(`${STEM}.switchLabel`)}
         description={t(`${STEM}.switchHint`, { count: UNPAID_REACHOUT_MAX_STAGES })}
+        status={paused ? <PlanPausedBadge /> : undefined}
         checked={value.enabled}
         onChange={(enabled) =>
           onChange({
@@ -104,7 +108,7 @@ export function UnpaidOrderReachoutEditor({
             stages: enabled && value.stages.length === 0 ? [FIRST_UNPAID_ORDER_REACHOUT_STAGE] : value.stages,
           })
         }
-        disabled={disabled || (locked && !value.enabled)}
+        disabled={disabled || (missing && !value.enabled)}
       />
       {value.enabled && (
         <>

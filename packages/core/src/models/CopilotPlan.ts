@@ -50,6 +50,10 @@ export const CopilotPlanStatusModel = types.model("CopilotPlanStatus", {
   credits: CopilotCreditStatusModel,
   subAccounts: CopilotSubAccountStatusModel,
   coupon: types.maybeNull(CopilotAccountCouponModel),
+  /** Plan features switched on that the current plan does not include; the system does not run them. */
+  pausedFeatures: types.optional(types.array(types.string), []),
+  /** The plan that last covered the account when it no longer does (expired); null otherwise. */
+  lapsedPlanId: types.maybeNull(types.string),
 });
 
 /** The list price of one level in one currency, in minor units (fen for CNY, cents for USD). */

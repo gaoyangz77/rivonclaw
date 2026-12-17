@@ -25,6 +25,7 @@ const mockEntityStore: {
   shops: QuickstartShopHandle[];
   channelAccounts: Array<Record<string, unknown>>;
   billingOverview: null | { shops: Array<{ shopId: string; customerService: null }> };
+  currentUser?: { isOwner: boolean; permissionScopes: string[] };
   shopSettingDefaults?: Record<string, unknown> | null;
   fetchShopSettingDefaults?: ReturnType<typeof vi.fn>;
   setShopSettingDefault?: ReturnType<typeof vi.fn>;
@@ -61,6 +62,14 @@ const mockEscalation = {
   handleDraftEscalationChannelChange: vi.fn(async (_value: string) => {}),
   handleEscalationRecipientChange: vi.fn(async (_value: string) => {}),
 };
+
+// What the plan includes, per plan feature; a feature that is not listed is included.
+const planAccess = vi.hoisted(() => ({
+  missing: {} as Record<string, { state: "missing"; currentFeatureGroup: string; requiredFeatureGroup: string }>,
+}));
+vi.mock("../../../components/billing/usePlanAccess.js", () => ({
+  usePlanFeature: (feature: string) => planAccess.missing[feature] ?? { state: "included" },
+}));
 
 vi.mock("../../../store/EntityStoreProvider.js", () => ({
   useEntityStore: () => mockEntityStore,
@@ -233,6 +242,8 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     installMockHost(["channels", "csBridge"]);
     openPanelRouteMock.mockReset();
     mockEntityStore.shops = [];
+    mockEntityStore.currentUser = { isOwner: true, permissionScopes: [] };
+    planAccess.missing = {};
     mockEntityStore.shopSettingDefaults = undefined;
     mockEntityStore.fetchShopSettingDefaults = undefined;
     mockEntityStore.setShopSettingDefault = undefined;
@@ -843,4 +854,75 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     fireEvent.click(screen.getByRole("button", { name: "刷新渠道状态" }));
     expect(mockEscalation.refreshChannels).toHaveBeenCalledTimes(1);
   });
+  describe("plan-gated boosters in Step 3", () => {
+    const FREE_PLAN = {
+      DELIVERY_REMINDER: { state: "missing", currentFeatureGroup: "STARTER", requiredFeatureGroup: "GROWTH" },
+      BAD_REVIEW_FOLLOW_UP: { state: "missing", currentFeatureGroup: "STARTER", requiredFeatureGroup: "BUSINESS" },
+    } as const;
+    const switchOf = (name: RegExp) => screen.getByRole("checkbox", { name }) as HTMLInputElement;
+
+    it("locks the switches the plan does not include and says which plan they need", () => {
+      planAccess.missing = { ...FREE_PLAN };
+      const { shop } = createMockShop();
+      mockEntityStore.shops = [shop];
+      render(
+        <CustomerServiceQuickstartWizard isOpen onClose={vi.fn()} shop={shop} isDemo={false} initialStep={3} />,
+      );
+      expect(switchOf(/^取件提醒/).disabled).toBe(true);
+      expect(switchOf(/^派送失败提醒/).disabled).toBe(true);
+      expect(screen.getByText("成长版及以上套餐可用。")).toBeTruthy();
+      expect(screen.getByText("商业版及以上套餐可用。")).toBeTruthy();
+      expect(screen.getAllByRole("button", { name: "查看套餐" })).toHaveLength(2);
+      expect(screen.queryByText("已暂停")).toBeNull();
+    });
+
+    it("keeps a switch that is already on clickable and marks it paused", () => {
+      planAccess.missing = { ...FREE_PLAN };
+      const { shop } = createMockShop({ pickupReminderEnabled: true });
+      mockEntityStore.shops = [shop];
+      render(
+        <CustomerServiceQuickstartWizard isOpen onClose={vi.fn()} shop={shop} isDemo={false} initialStep={3} />,
+      );
+      expect(switchOf(/^取件提醒/).disabled).toBe(false);
+      expect(switchOf(/^取件提醒/).checked).toBe(true);
+      expect(switchOf(/^派送失败提醒/).disabled).toBe(true);
+      expect(screen.getAllByText("已暂停")).toHaveLength(1);
+    });
+
+    it("offers every switch to a plan that includes the features", () => {
+      const { shop } = createMockShop();
+      mockEntityStore.shops = [shop];
+      render(
+        <CustomerServiceQuickstartWizard isOpen onClose={vi.fn()} shop={shop} isDemo={false} initialStep={3} />,
+      );
+      expect(switchOf(/^取件提醒/).disabled).toBe(false);
+      expect(screen.queryByText(/及以上套餐可用/)).toBeNull();
+    });
+
+    it("shows the plan notice when the save is refused for the plan, on a single shop too", async () => {
+      const { shop, update } = createMockShop({ pickupReminderEnabled: true });
+      update.mockRejectedValue({
+        graphQLErrors: [
+          {
+            message: "Upgrade required",
+            extensions: {
+              upgradeRequired: true,
+              resource: "DELIVERY_REMINDER",
+              resourceType: "planFeature",
+              currentFeatureGroup: "STARTER",
+              requiredFeatureGroup: "GROWTH",
+            },
+          },
+        ],
+      });
+      mockEntityStore.shops = [shop];
+      render(
+        <CustomerServiceQuickstartWizard isOpen onClose={vi.fn()} shop={shop} isDemo={false} initialStep={3} />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "保存并下一步：预览与开启" }));
+      expect(await screen.findByText("当前套餐不包含此功能")).toBeTruthy();
+      expect(screen.getByTestId("cs-wizard-step-3")).toBeTruthy();
+    });
+  });
+
 });

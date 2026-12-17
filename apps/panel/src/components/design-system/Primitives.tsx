@@ -1446,6 +1446,7 @@ function useSwitchedOnSignal(checked: boolean): boolean {
 export function TkSwitch({
   label,
   description,
+  status,
   checked,
   onChange,
   disabled = false,
@@ -1453,6 +1454,8 @@ export function TkSwitch({
 }: {
   label: string;
   description?: string;
+  /** A badge after the label that says the switch is not doing its work (a `TkBadge`). */
+  status?: ReactNode;
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
@@ -1470,7 +1473,10 @@ export function TkSwitch({
       data-tk-row-action-exempt
     >
       <span>
-        <span className="tk-v1-switch-label">{label}</span>
+        <span className="tk-v1-switch-label">
+          {label}
+          {status ? <span className="tk-v1-switch-status">{status}</span> : null}
+        </span>
         {description && <span className="tk-v1-switch-description">{description}</span>}
       </span>
       <input

@@ -41,6 +41,10 @@ export interface SeedPlanOptions {
   catalog?: boolean;
   isOwner?: boolean;
   permissionScopes?: string[];
+  /** Plan features switched on that the plan does not include (the banner lists them). */
+  pausedFeatures?: string[];
+  /** The plan that lapsed when the account's plan has expired. */
+  lapsedPlanId?: string;
 }
 
 export const TEST_USER_ID = "user-plan";
@@ -88,6 +92,8 @@ export function seedPlan(store: typeof EntityStore, options: SeedPlanOptions): v
       },
       subAccounts: options.subAccounts ?? { active: 0, limit: 0 },
       coupon: null,
+      pausedFeatures: options.pausedFeatures ?? [],
+      lapsedPlanId: options.lapsedPlanId ?? null,
     },
     catalog: options.catalog ? TEST_PLAN_CATALOG : [],
     quotes: [],

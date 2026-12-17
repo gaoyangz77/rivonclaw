@@ -1,4 +1,4 @@
-import { flow, getEnv, types } from "mobx-state-tree";
+import { flow, getEnv, getRoot, types } from "mobx-state-tree";
 import type { GQL } from "@rivonclaw/core";
 import {
   ShopModel as ShopModelBase,
@@ -20,6 +20,23 @@ export interface ChannelAccountForRouting {
   status?: {
     hasContextToken?: boolean | null;
   };
+}
+
+/** The customer-service fields behind the plan-gated features (ADR-136 §4): unpaid-order reminders, logistics reminders, bad-review follow-up. */
+const PLAN_GATED_CUSTOMER_SERVICE_FIELDS = [
+  "unpaidOrderReachoutEnabled",
+  "unpaidOrderReachoutStages",
+  "pickupReminderEnabled",
+  "deliveryFailureReminderEnabled",
+  "reviewOptimization",
+];
+
+function touchesPlanGatedSetting(input: ShopUpdateInput): boolean {
+  const customerService = input.services?.customerService;
+  return (
+    customerService !== undefined &&
+    PLAN_GATED_CUSTOMER_SERVICE_FIELDS.some((field) => field in customerService)
+  );
 }
 
 export type CustomerServiceRoutingIssue = "invalid_channel" | "missing_context_token";
@@ -180,7 +197,19 @@ export const ShopModel = ShopModelBase.props({
 
   return {
     update: flow(function* (input: ShopUpdateInput) {
-      return yield updateShop(input);
+      // The root outlives this shop node, which a refresh can replace while the request is in flight.
+      const root = getRoot(self) as unknown as { copilotPlan: { refreshStatus(): Promise<void> } };
+      const updated = yield updateShop(input);
+      if (touchesPlanGatedSetting(input)) {
+        // The write has succeeded; a failed status read must not fail it. It keeps the "paused"
+        // banner from naming a feature the seller just turned off.
+        try {
+          yield root.copilotPlan.refreshStatus();
+        } catch (error) {
+          console.error("[copilot-plan] could not refresh the plan status after a shop update", error);
+        }
+      }
+      return updated;
     }),
 
     setCustomerServiceEnabled: flow(function* (enabled: boolean, currentDeviceId?: string | null) {

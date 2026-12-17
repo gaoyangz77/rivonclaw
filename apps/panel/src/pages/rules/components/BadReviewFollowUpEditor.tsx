@@ -11,8 +11,11 @@ import {
   TkSwitch,
   TkText,
 } from "../../../components/design-system/index.js";
-import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
-import { PlanFeatureNotice } from "../../../components/billing/PlanNotices.js";
+import {
+  PlanFeatureStatusNotice,
+  PlanPausedBadge,
+  usePlanFeatureSwitch,
+} from "../../../components/billing/PlanPausedNotices.js";
 import type { SettingEditorProps } from "../../../components/rules/rules-types.js";
 import {
   BAD_REVIEW_MAX_ATTEMPTS_OPTIONS,
@@ -80,15 +83,16 @@ export function BadReviewFollowUpEditor({
   const { t } = useTranslation();
   const reachout = value.badReviewReachout;
   // Only turning the follow-up ON needs the bad-review follow-up feature of the plan (ADR-136 §4);
-  // one that is already on can still be turned off and edited.
-  const locked = usePlanFeature(GQL.PlanFeature.BadReviewFollowUp).state === "missing";
+  // one that is already on stays clickable so it can be turned off and edited, and shows as paused.
+  const followUpOn = value.enabled && reachout.enabled;
+  const { missing, paused } = usePlanFeatureSwitch(GQL.PlanFeature.BadReviewFollowUp, followUpOn);
   const modeDisabled = disabled || !value.enabled || !reachout.enabled;
   const setReachout = (patch: Partial<BadReviewFollowUpValue["badReviewReachout"]>) =>
     onChange({ ...value, badReviewReachout: { ...reachout, ...patch } });
 
   return (
     <TkFormStack gap="sm">
-      <PlanFeatureNotice feature={GQL.PlanFeature.BadReviewFollowUp} />
+      <PlanFeatureStatusNotice feature={GQL.PlanFeature.BadReviewFollowUp} on={followUpOn} />
       <TkSwitch
         label={t(`${AI_STEM}.reviewOptimizationEnabled`)}
         description={t(`${AI_STEM}.reviewOptimizationHint`)}
@@ -99,9 +103,10 @@ export function BadReviewFollowUpEditor({
       <TkSwitch
         label={t(`${AI_STEM}.badReviewReachoutTitle`)}
         description={t(`${AI_STEM}.badReviewReachoutHint`)}
+        status={paused ? <PlanPausedBadge /> : undefined}
         checked={reachout.enabled}
         onChange={(enabled) => setReachout({ enabled })}
-        disabled={disabled || !value.enabled || (locked && !reachout.enabled)}
+        disabled={disabled || !value.enabled || (missing && !reachout.enabled)}
       />
       <div className="tk-v1-field">
         <span className="tk-v1-label">{t(`${AI_STEM}.badReviewModeLabel`)}</span>

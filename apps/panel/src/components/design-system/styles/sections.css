@@ -142,6 +142,10 @@
   line-height: var(--tk-v1-line-body);
 }
 
+.tk-v1-switch-status {
+  margin-inline-start: var(--tk-v1-space-2);
+}
+
 .tk-v1-switch-description {
   /* Read, not scanned: a reading measure however far away the switch itself sits. */
   max-width: 76ch;

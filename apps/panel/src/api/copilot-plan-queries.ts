@@ -39,6 +39,8 @@ const COPILOT_PLAN_STATUS_FIELDS = gql`
       validUntil
       planIds
     }
+    pausedFeatures
+    lapsedPlanId
   }
 `;
 

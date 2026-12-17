@@ -1,3 +1,4 @@
+import { applyPatch } from "mobx-state-tree";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import { getHost, installHost, type HostAdapter } from "../host/index.js";
@@ -15,6 +16,8 @@ vi.mock("../api/apollo-client.js", () => ({
 }));
 
 import { entityStore } from "./entity-store.js";
+import { COPILOT_PLAN_STATUS_QUERY } from "../api/copilot-plan-queries.js";
+import { planStatus } from "../../test/copilot-plan-fixtures.js";
 
 const desktopHost = getHost();
 
@@ -89,6 +92,63 @@ describe("shop setting actions on the Desktop host (event stream)", () => {
       revision: 2,
       updatedAt: "2026-12-03T08:00:00.000Z",
       value: "Be kind.",
+    });
+  });
+
+  describe("plan status refresh after a write to a plan-gated group", () => {
+    const statusReads = () =>
+      mocks.query.mock.calls.filter(([options]) => options.query === COPILOT_PLAN_STATUS_QUERY);
+
+    beforeEach(() => {
+      applyPatch(entityStore, {
+        op: "replace",
+        path: "/currentUser",
+        value: {
+          userId: "user-a",
+          email: "a@test.com",
+          name: null,
+          createdAt: "2026-01-01T00:00:00.000Z",
+          defaultRunProfileId: null,
+          roleName: null,
+        },
+      });
+      mocks.mutate.mockResolvedValue({ data: { setShopSettingDefault: defaultsAnswer(TEXT_DEFAULT) } });
+    });
+    afterEach(() => {
+      entityStore.copilotPlan.clear();
+      applyPatch(entityStore, { op: "replace", path: "/currentUser", value: null });
+    });
+
+    it("re-reads the plan status so the paused banner drops a feature just turned off", async () => {
+      mocks.query.mockResolvedValue({
+        data: { copilotPlanStatus: planStatus({ pausedFeatures: [] }) },
+      });
+      await entityStore.setShopSettingDefault({
+        group: GQL.ShopSettingGroup.CsLogisticsReminders,
+        logisticsReminders: { pickupReminderEnabled: false, deliveryFailureReminderEnabled: false },
+      });
+      expect(statusReads()).toHaveLength(1);
+      expect(entityStore.copilotPlan.accountStatus?.pausedFeatures.length).toBe(0);
+    });
+
+    it("leaves the plan status alone for a group no plan feature gates", async () => {
+      await entityStore.setShopSettingDefault({ group: GROUP, csBusinessPrompt: "Be kind." });
+      expect(statusReads()).toHaveLength(0);
+    });
+
+    it("does not fail a saved setting when the status read fails", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      mocks.query.mockRejectedValue(new Error("offline"));
+      await expect(
+        entityStore.setShopSettingDefault({
+          group: GQL.ShopSettingGroup.CsBadReviewFollowUp,
+          badReviewFollowUp: {
+            enabled: false,
+            badReviewReachout: { enabled: false, mode: GQL.BadReviewFollowUpMode.Ai, stars: 3, recentDays: 14, maxAttempts: 3 },
+          },
+        }),
+      ).resolves.toBeUndefined();
+      vi.restoreAllMocks();
     });
   });
 

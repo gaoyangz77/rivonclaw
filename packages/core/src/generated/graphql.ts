@@ -9589,6 +9589,10 @@ export interface CopilotPlanStatus {
   credits: CopilotCreditStatus;
   /** Whether Copilot plans are on sale and metering credits. */
   enabled: Scalars["Boolean"]["output"];
+  /** The plan that last covered the account, when it no longer does (expired and not renewed); absent while a plan covers the account and for an account that never had one. */
+  lapsedPlanId?: Maybe<BillingPlanId>;
+  /** Plan features switched on for the account (its account setting or a connected shop's own setting) that the current plan does not include; the system does not run them until the plan includes them again. */
+  pausedFeatures: Array<PlanFeature>;
   plan: CopilotPlanSummary;
   subAccounts: CopilotSubAccountStatus;
 }

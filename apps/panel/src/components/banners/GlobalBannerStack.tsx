@@ -16,6 +16,7 @@ import {
   type CustomerServiceRoutingProblem,
 } from "./CustomerServiceBanners.js";
 import { LlmUnavailableBanner } from "./LlmUnavailableBanner.js";
+import { PlanPausedFeaturesBanner } from "./PlanPausedFeaturesBanner.js";
 import { PanelReleaseBanner } from "./PanelReleaseBanner.js";
 import { UpdateBanner } from "./UpdateBanner.js";
 import { AccountSwitchBanner } from "./AccountSwitchBanner.js";
@@ -110,6 +111,7 @@ export const GlobalBannerStack = observer(function GlobalBannerStack({
         <UpdateBanner onCurrentVersionChange={onCurrentVersionChange} />
       )}
       <CloudLlmQuotaBanner onNavigate={onNavigate} />
+      <PlanPausedFeaturesBanner onNavigate={onNavigate} />
       {/* Everything below reports on this machine: the local gateway, the CS bridge
           and the devices that hold WhatsApp/email accounts. A browser has none. */}
       {supportsLocalGateway && (
