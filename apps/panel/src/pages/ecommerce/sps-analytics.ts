@@ -24,7 +24,10 @@ export interface SpsScopeShop {
   authStatus: string;
 }
 
-export const SPS_LIVE_SHOP_LIMIT = 50;
+/** Most shops one SPS query may cover; the backend `MAX_SHOPS` in SpsAnalyticsService.ts must match. */
+export const SPS_LIVE_SHOP_LIMIT = 200;
+/** Accounts with at most this many shops load all of them at first; larger ones choose (each shop costs two live TikTok calls). */
+export const SPS_DEFAULT_SELECTION_LIMIT = 50;
 export const SPS_CHART_SERIES_LIMIT = 6;
 
 export function isSpsLiveCandidate(shop: SpsScopeShop): boolean {
@@ -35,7 +38,7 @@ export function isSpsLiveCandidate(shop: SpsScopeShop): boolean {
 
 export function defaultSpsShopSelection(
   shops: readonly SpsScopeShop[],
-  maxShops = SPS_LIVE_SHOP_LIMIT,
+  maxShops = SPS_DEFAULT_SELECTION_LIMIT,
 ): string[] {
   return shops.length <= maxShops ? shops.map((shop) => shop.id) : [];
 }

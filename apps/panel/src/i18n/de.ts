@@ -1255,7 +1255,8 @@ export default {
       selectionRequired:
         "{{total}} Shops sind für Live-SPS verfügbar. Wählen Sie bis zu {{max}} aus.",
       requiredTitle: "Shops für die Analyse auswählen",
-      selectVisible: "Sichtbare auswählen (bis {{max}})",
+      selectAll: "Alle angezeigten auswählen (bis {{max}})",
+      limitReached: "Es sind höchstens {{max}} Shops wählbar. Das Limit ist erreicht.",
       clear: "Löschen",
       noMatches: "Keine passenden Shops",
       loadError: "Die Shop-Liste konnte nicht geladen werden. Versuchen Sie es erneut.",

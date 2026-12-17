@@ -1297,7 +1297,8 @@ export default {
       selectionRequired:
         "{{total}} stores are eligible for live SPS. Select up to {{max}} to continue.",
       requiredTitle: "Choose stores to analyze",
-      selectVisible: "Select visible (up to {{max}})",
+      selectAll: "Select all shown (up to {{max}})",
+      limitReached: "You can select up to {{max}} stores. The limit is reached.",
       clear: "Clear",
       noMatches: "No matching stores",
       loadError: "Couldn't load your store list. Try again before requesting SPS data.",

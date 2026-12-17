@@ -1257,7 +1257,8 @@ export default {
       selectionRequired:
         "{{total}} boutiques sont éligibles au SPS en direct. Sélectionnez-en jusqu’à {{max}}.",
       requiredTitle: "Choisissez les boutiques à analyser",
-      selectVisible: "Sélectionner les visibles (jusqu’à {{max}})",
+      selectAll: "Tout sélectionner (jusqu’à {{max}})",
+      limitReached: "Vous pouvez choisir jusqu’à {{max}} boutiques. La limite est atteinte.",
       clear: "Effacer",
       noMatches: "Aucune boutique correspondante",
       loadError: "Impossible de charger la liste des boutiques. Réessayez.",

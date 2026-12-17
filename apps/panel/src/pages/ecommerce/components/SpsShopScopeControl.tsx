@@ -14,8 +14,8 @@ import { SPS_LIVE_SHOP_LIMIT, type SpsScopeShop } from "../sps-analytics.js";
 
 /**
  * The shop-scope filter of shop analytics: a field in the page's filter bar whose control opens a
- * popover with a search, "select visible" / "clear", and one checkbox per live shop (at most
- * {@link SPS_LIVE_SHOP_LIMIT} chosen).
+ * popover with a search, a select-all checkbox for the shops the search shows, "clear", and one
+ * checkbox per live shop (at most {@link SPS_LIVE_SHOP_LIMIT} chosen).
  */
 export function SpsShopScopeControl({
   shops,
@@ -45,6 +45,26 @@ export function SpsShopScopeControl({
     selected: selectedIds.length,
     total: shops.length,
   });
+
+  const visibleSelectedCount = visibleShops.filter((shop) => selected.has(shop.id)).length;
+  const allVisibleSelected =
+    visibleShops.length > 0 && visibleSelectedCount === visibleShops.length;
+  const limitReached = selectedIds.length >= SPS_LIVE_SHOP_LIMIT;
+
+  // Ticks every shown shop (keeping the ones already chosen, up to the limit); unticks them when
+  // all are chosen, or when the limit is full and only some are, so the box never gets stuck.
+  const toggleVisible = () => {
+    if (allVisibleSelected || (limitReached && visibleSelectedCount > 0)) {
+      const visibleIds = new Set(visibleShops.map((shop) => shop.id));
+      onChange(selectedIds.filter((id) => !visibleIds.has(id)));
+      return;
+    }
+    const merged = [
+      ...selectedIds,
+      ...visibleShops.filter((shop) => !selected.has(shop.id)).map((shop) => shop.id),
+    ];
+    onChange(merged.slice(0, SPS_LIVE_SHOP_LIMIT));
+  };
 
   const toggleShop = (shopId: string) => {
     if (selected.has(shopId)) {
@@ -84,16 +104,13 @@ export function SpsShopScopeControl({
             placeholder={t("common.searchShops")}
           />
           <TkCluster justify="between">
-            <TkButton
-              variant="ghost"
-              size="sm"
-              onClick={() =>
-                onChange(visibleShops.slice(0, SPS_LIVE_SHOP_LIMIT).map((shop) => shop.id))
-              }
+            <TkCheckbox
+              label={t("shopAnalytics.scope.selectAll", { max: SPS_LIVE_SHOP_LIMIT })}
+              checked={allVisibleSelected}
+              indeterminate={visibleSelectedCount > 0 && !allVisibleSelected}
               disabled={visibleShops.length === 0}
-            >
-              {t("shopAnalytics.scope.selectVisible", { max: SPS_LIVE_SHOP_LIMIT })}
-            </TkButton>
+              onChange={toggleVisible}
+            />
             <TkButton
               variant="ghost"
               size="sm"
@@ -103,6 +120,11 @@ export function SpsShopScopeControl({
               {t("shopAnalytics.scope.clear")}
             </TkButton>
           </TkCluster>
+          {limitReached && (
+            <TkText as="p" tone="muted" size="supporting">
+              {t("shopAnalytics.scope.limitReached", { max: SPS_LIVE_SHOP_LIMIT })}
+            </TkText>
+          )}
           <div className="sps-shop-picker-list">
             {visibleShops.length ? (
               visibleShops.map((shop) => {
