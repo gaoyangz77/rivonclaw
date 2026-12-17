@@ -194,6 +194,20 @@ describe("BillingPage with credit plans on", () => {
     expect((await rowOf("L3")).textContent).toContain("Custom contract");
   });
 
+  it("shows a trial with its end date and days left, offers upgrade and every level, never renew", async () => {
+    const validUntil = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
+    open({ planId: "COPILOT_ENTERPRISE_TRIAL", validUntil, provider: "MANUAL", used: 20 });
+    const panel = (await screen.findByText("Current plan", { selector: "h3" })).closest("section")!;
+    expect(within(panel).getByText("Enterprise trial")).toBeTruthy();
+    expect(within(panel).getByText("Free trial")).toBeTruthy();
+    expect(within(panel).getByText("5d left")).toBeTruthy();
+    expect(within(panel).getByText("Every feature is available during the trial")).toBeTruthy();
+    expect(within(panel).queryByRole("button", { name: "Renew" })).toBeNull();
+    expect(within(panel).getByRole("button", { name: "Upgrade" })).toBeTruthy();
+    expect(within(await rowOf("L0")).getByRole("button", { name: "Buy" })).toBeTruthy();
+    expect(within(await rowOf("L8")).getByRole("button", { name: "Buy" })).toBeTruthy();
+  });
+
   it("lets only the account owner buy", async () => {
     open(paidOnL2(), { isOwner: false });
     await screen.findByText("All plans");

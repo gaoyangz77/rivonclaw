@@ -38,6 +38,15 @@ export function defaultCopilotCurrency(
 
 export const COPILOT_FREE_PLAN_ID = "COPILOT_FREE";
 export const COPILOT_ENTERPRISE_PLAN_ID = "COPILOT_ENTERPRISE";
+/** The 14-day trial of every feature an operator starts (ADR-178); it is bought over like Free, never renewed. */
+export const COPILOT_ENTERPRISE_TRIAL_PLAN_ID = "COPILOT_ENTERPRISE_TRIAL";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Whole days left until `validUntil` (an ISO time), counting a started day; never below 1 while the period still runs. */
+export function trialDaysLeft(validUntil: string, now: number): number {
+  return Math.max(1, Math.ceil((Date.parse(validUntil) - now) / DAY_MS));
+}
 
 /** Remaining credits at or below this share of the allowance raise the low-credits warning. */
 export const LOW_CREDITS_REMAINING_FRACTION = 0.1;
@@ -48,7 +57,7 @@ export type CopilotCheckoutKind = "START" | "RENEWAL" | "UPGRADE";
 
 /**
  * What a catalog row offers the account:
- * - `current`: the account's plan; `checkout` is RENEWAL while a paid period runs, absent on Free.
+ * - `current`: the account's plan; `checkout` is RENEWAL while a paid period runs, absent on Free and on a trial.
  * - `purchasable`: a level the account can pay for now (START from Free, UPGRADE inside a paid period).
  * - `later`: a lower level than the paid plan; buyable only after the period ends (the account is then on Free).
  * - `contract`: the account is on an Enterprise contract; its plan changes through our team.
@@ -69,7 +78,10 @@ export interface PlanRowFacts {
 
 export function planRowOffer(facts: PlanRowFacts): PlanRowOffer {
   if (facts.currentPlanId === COPILOT_ENTERPRISE_PLAN_ID) return { state: "contract" };
-  const onFree = facts.currentPlanId === COPILOT_FREE_PLAN_ID;
+  // A trial offers every level exactly as Free does (ADR-178 §3): the purchase replaces it.
+  const onFree =
+    facts.currentPlanId === COPILOT_FREE_PLAN_ID ||
+    facts.currentPlanId === COPILOT_ENTERPRISE_TRIAL_PLAN_ID;
   if (facts.rowPlanId === facts.currentPlanId) {
     return { state: "current", checkout: onFree ? null : "RENEWAL" };
   }

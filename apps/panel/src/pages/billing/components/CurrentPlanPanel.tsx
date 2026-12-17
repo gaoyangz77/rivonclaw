@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import {
   TkAlert,
+  TkBadge,
   TkButton,
   TkFormStack,
   TkKeyValueList,
@@ -12,10 +13,12 @@ import {
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import {
   COPILOT_ENTERPRISE_PLAN_ID,
+  COPILOT_ENTERPRISE_TRIAL_PLAN_ID,
   COPILOT_FREE_PLAN_ID,
   defaultCopilotCurrency,
   formatCredits,
   formatMoneyMinor,
+  trialDaysLeft,
 } from "../../../lib/copilot-plan.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
 
@@ -45,6 +48,7 @@ export const CurrentPlanPanel = observer(function CurrentPlanPanel({
   const interval = plan.billingInterval === "YEAR" ? "YEAR" : "MONTH";
   const onFree = plan.planId === COPILOT_FREE_PLAN_ID;
   const onContract = plan.planId === COPILOT_ENTERPRISE_PLAN_ID;
+  const onTrial = plan.planId === COPILOT_ENTERPRISE_TRIAL_PLAN_ID;
   // The price in the currency the subscription was paid in; an assigned plan has none, so it is
   // shown in the language's currency.
   const currency = defaultCopilotCurrency(plan.provider, locale);
@@ -52,6 +56,7 @@ export const CurrentPlanPanel = observer(function CurrentPlanPanel({
 
   let price: string;
   if (onFree) price = t("copilotPlan.free");
+  else if (onTrial) price = t("copilotPlan.current.priceTrial");
   else if (!listPrice) price = t("copilotPlan.catalog.contract");
   else {
     price = t(`copilotPlan.perInterval.${interval}`, {
@@ -76,7 +81,7 @@ export const CurrentPlanPanel = observer(function CurrentPlanPanel({
   const manageActions =
     canManage && !onContract ? (
       <>
-        {!onFree && (
+        {!onFree && !onTrial && (
           <TkButton variant="secondary" onClick={onRenew}>
             {t("copilotPlan.current.renew")}
           </TkButton>
@@ -121,14 +126,27 @@ export const CurrentPlanPanel = observer(function CurrentPlanPanel({
               {
                 id: "interval",
                 label: t("copilotPlan.current.interval"),
-                value: onFree || onContract ? "—" : t(`copilotPlan.intervals.${interval}`),
+                value: onFree || onContract || onTrial ? "—" : t(`copilotPlan.intervals.${interval}`),
               },
               {
                 id: "periodEnd",
                 label: t("copilotPlan.current.periodEnd"),
-                value: plan.validUntil
-                  ? formatLocalizedDate(plan.validUntil, locale)
-                  : t("copilotPlan.current.noPeriodEnd"),
+                value: plan.validUntil ? (
+                  onTrial ? (
+                    <>
+                      {formatLocalizedDate(plan.validUntil, locale)}{" "}
+                      <TkBadge tone="info">
+                        {t("copilotPlan.current.trialDaysLeft", {
+                          days: trialDaysLeft(plan.validUntil, Date.now()),
+                        })}
+                      </TkBadge>
+                    </>
+                  ) : (
+                    formatLocalizedDate(plan.validUntil, locale)
+                  )
+                ) : (
+                  t("copilotPlan.current.noPeriodEnd")
+                ),
               },
               {
                 id: "subAccounts",
@@ -143,6 +161,11 @@ export const CurrentPlanPanel = observer(function CurrentPlanPanel({
           {couponText && (
             <TkAlert tone="info" title={t("copilotPlan.current.coupon")}>
               {couponText}
+            </TkAlert>
+          )}
+          {onTrial && (
+            <TkAlert tone="info" title={t("copilotPlan.current.trialNoticeTitle")}>
+              {t("copilotPlan.current.trialNoticeBody")}
             </TkAlert>
           )}
           {onContract && <TkAlert tone="info">{t("copilotPlan.current.contract")}</TkAlert>}

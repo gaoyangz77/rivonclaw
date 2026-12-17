@@ -10,6 +10,7 @@ import {
   formatCredits,
   offeredCheckout,
   planRowOffer,
+  trialDaysLeft,
 } from "./copilot-plan.js";
 
 const price = { L0: 23_900, L1: 34_500, L2: 57_500, L3: 88_000 };
@@ -17,6 +18,7 @@ const price = { L0: 23_900, L1: 34_500, L2: 57_500, L3: 88_000 };
 function offer(currentPlanId: string, rowPlanId: string) {
   const prices: Record<string, number> = {
     COPILOT_FREE: 0,
+    COPILOT_ENTERPRISE_TRIAL: 0,
     COPILOT_L0: price.L0,
     COPILOT_L1: price.L1,
     COPILOT_L2: price.L2,
@@ -31,6 +33,12 @@ function offer(currentPlanId: string, rowPlanId: string) {
 }
 
 describe("planRowOffer", () => {
+  it("offers a trial account every paid level as a first purchase, and never a renewal", () => {
+    expect(offer("COPILOT_ENTERPRISE_TRIAL", "COPILOT_L0")).toEqual({ state: "purchasable", checkout: "START" });
+    expect(offer("COPILOT_ENTERPRISE_TRIAL", "COPILOT_L3")).toEqual({ state: "purchasable", checkout: "START" });
+    expect(offer("COPILOT_ENTERPRISE_TRIAL", "COPILOT_FREE")).toEqual({ state: "later" });
+  });
+
   it("offers every paid level to a Free account as a first purchase, and none for Free itself", () => {
     expect(offer("COPILOT_FREE", "COPILOT_FREE")).toEqual({ state: "current", checkout: null });
     expect(offer("COPILOT_FREE", "COPILOT_L0")).toEqual({ state: "purchasable", checkout: "START" });
@@ -136,5 +144,16 @@ describe("currency", () => {
     expect(defaultCopilotCurrency(null, "zh")).toBe("CNY");
     expect(defaultCopilotCurrency(null, "zh-CN")).toBe("CNY");
     expect(defaultCopilotCurrency("MANUAL", "de")).toBe("USD");
+  });
+});
+
+describe("trialDaysLeft", () => {
+  const now = Date.parse("2026-12-17T10:00:00.000Z");
+  it("counts a started day and reads exactly 14 days as 14", () => {
+    expect(trialDaysLeft("2026-12-31T10:00:00.000Z", now)).toBe(14);
+    expect(trialDaysLeft("2026-12-18T09:00:00.000Z", now)).toBe(1);
+  });
+  it("never goes below 1 while the period runs", () => {
+    expect(trialDaysLeft("2026-12-17T10:00:00.001Z", now)).toBe(1);
   });
 });

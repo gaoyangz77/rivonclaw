@@ -9105,6 +9105,7 @@ export interface BillingPlanDefinition {
 
 export const BillingPlanId = {
   CopilotEnterprise: "COPILOT_ENTERPRISE",
+  CopilotEnterpriseTrial: "COPILOT_ENTERPRISE_TRIAL",
   CopilotFree: "COPILOT_FREE",
   CopilotL0: "COPILOT_L0",
   CopilotL1: "COPILOT_L1",

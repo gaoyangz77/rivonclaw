@@ -1,6 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { TkUsageCard } from "../components/design-system/index.js";
-import { COPILOT_FREE_PLAN_ID, creditLevel, formatCredits } from "../lib/copilot-plan.js";
+import {
+  COPILOT_ENTERPRISE_TRIAL_PLAN_ID,
+  COPILOT_FREE_PLAN_ID,
+  creditLevel,
+  formatCredits,
+  trialDaysLeft,
+} from "../lib/copilot-plan.js";
 import "./SidebarCredits.css";
 
 export const SIDEBAR_CREDITS_TARGET_PATH = "/account/billing";
@@ -8,6 +14,8 @@ export const SIDEBAR_CREDITS_TARGET_PATH = "/account/billing";
 export interface SidebarCreditsProps {
   /** The account's plan id (`COPILOT_L3`); its name is `copilotPlan.plans.<planId>`. */
   planId: string;
+  /** The end of the period (ISO time); the sidebar shows the days left for a trial. */
+  validUntil?: string | null;
   allowanceCredits: number;
   usedCredits: number;
   remainingCredits: number;
@@ -23,6 +31,7 @@ export interface SidebarCreditsProps {
  */
 export function SidebarCredits({
   planId,
+  validUntil,
   allowanceCredits,
   usedCredits,
   remainingCredits,
@@ -36,7 +45,14 @@ export function SidebarCredits({
   const allowance = formatCredits(allowanceCredits, locale);
   const title = t("copilotPlan.credits.title");
   const normalizedPlanId = planId === "FREE" ? COPILOT_FREE_PLAN_ID : planId;
-  const planName = t(`copilotPlan.plans.${normalizedPlanId}`);
+  const baseName = t(`copilotPlan.plans.${normalizedPlanId}`);
+  const planName =
+    normalizedPlanId === COPILOT_ENTERPRISE_TRIAL_PLAN_ID && validUntil
+      ? t("copilotPlan.sidebar.trialValue", {
+          plan: baseName,
+          days: trialDaysLeft(validUntil, Date.now()),
+        })
+      : baseName;
   const detail = t("copilotPlan.sidebar.usedOfAllowance", { used, allowance });
 
   return (

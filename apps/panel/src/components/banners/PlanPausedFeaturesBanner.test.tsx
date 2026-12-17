@@ -45,6 +45,35 @@ describe("PlanPausedFeaturesBanner", () => {
     expect(onNavigate).toHaveBeenCalledWith("/account/billing");
   });
 
+  it("says the Enterprise trial ended and offers the plan table, not renewal", () => {
+    seedPlan(entityStore, {
+      enabled: true,
+      group: "STARTER",
+      pausedFeatures: ["ABANDONED_CART_FOLLOW_UP"],
+      lapsedPlanId: "COPILOT_ENTERPRISE_TRIAL",
+    });
+    const onNavigate = vi.fn();
+    render(<PlanPausedFeaturesBanner onNavigate={onNavigate} />);
+    expect(screen.getByText("催付已暂停：")).toBeTruthy();
+    expect(screen.getByText("企业试用已结束。升级后自动恢复。")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "续费" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "查看套餐" }));
+    expect(onNavigate).toHaveBeenCalledWith("/account/billing");
+  });
+
+  it("tells a member without billing access to ask the owner after a trial ended", () => {
+    seedPlan(entityStore, {
+      enabled: true,
+      group: "STARTER",
+      pausedFeatures: ["DELIVERY_REMINDER", "BAD_REVIEW_FOLLOW_UP"],
+      lapsedPlanId: "COPILOT_ENTERPRISE_TRIAL",
+      isOwner: false,
+    });
+    render(<PlanPausedFeaturesBanner onNavigate={vi.fn()} />);
+    expect(screen.getByText("企业试用已结束。请联系账号所有者升级。")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("tells a member without the plan page to ask the account owner, with no button", () => {
     seedPlan(entityStore, {
       enabled: true,

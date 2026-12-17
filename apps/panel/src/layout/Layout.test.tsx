@@ -564,6 +564,19 @@ describe("Layout credit plans (ADR-136)", () => {
     expect(card.className).not.toMatch(/usage-card-(warning|danger)/);
   });
 
+  it("names an Enterprise trial with its days left", () => {
+    useCreditPlans(0, 100);
+    const base = status(0, 100, "COPILOT_ENTERPRISE_TRIAL");
+    storeState.copilotStatus = {
+      ...base,
+      plan: { ...base.plan, validUntil: new Date(Date.now() + 3 * 86_400_000).toISOString() },
+    };
+    renderShell();
+
+    const card = document.querySelector<HTMLElement>(".sidebar-credits")!;
+    expect(card.textContent).toContain("copilotPlan.sidebar.trialValue");
+  });
+
   it("normalizes legacy FREE planId to copilotPlan.plans.COPILOT_FREE", () => {
     useCreditPlans(0, 1000);
     const freeStatus = status(0, 1000);

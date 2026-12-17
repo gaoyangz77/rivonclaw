@@ -239,6 +239,7 @@ export const Layout = observer(function Layout({
     creditPlans && hasBillingEntry && planStatus
       ? {
           planId: planStatus.plan.planId,
+          validUntil: planStatus.plan.validUntil ?? null,
           allowanceCredits: planStatus.credits.allowanceCredits,
           usedCredits: planStatus.credits.usedCredits,
           remainingCredits: planStatus.credits.remainingCredits,
