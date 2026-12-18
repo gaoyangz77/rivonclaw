@@ -11,6 +11,7 @@ import {
   affiliateProposalPageQueryKey,
   appendAffiliateProposalPageBuffer,
   creatorTikTokProfileUrl,
+  creatorSellerUidLockedHintKey,
   initialAffiliateProposalPageCursorStack,
   parseAffiliateProposalPageSize,
   resetAffiliateProposalPageCursorStack,
@@ -2657,6 +2658,36 @@ describe("Creator timeline messages without text", () => {
         const label = affiliateHistoryPartLabel({ kind }, t);
         expect(label).toBeTruthy();
         expect(label).not.toContain("ecommerce.");
+      }
+    }
+    await i18n.changeLanguage("en");
+  });
+});
+
+describe("creatorSellerUidLockedHintKey", () => {
+  const base = { detailLoaded: true, canEdit: false, viewerIsBusinessDeveloper: true, hasOwner: false, isProtected: false };
+
+  it("tells a business developer to claim a public creator first", () => {
+    expect(creatorSellerUidLockedHintKey(base)).toBe("ecommerce.affiliateWorkspace.sellerProvidedUidClaimFirst");
+  });
+
+  it("says who may edit when the creator cannot be claimed or the viewer is not a business developer", () => {
+    const ownerOnly = "ecommerce.affiliateWorkspace.sellerProvidedUidOwnerOnly";
+    expect(creatorSellerUidLockedHintKey({ ...base, hasOwner: true })).toBe(ownerOnly);
+    expect(creatorSellerUidLockedHintKey({ ...base, isProtected: true })).toBe(ownerOnly);
+    expect(creatorSellerUidLockedHintKey({ ...base, viewerIsBusinessDeveloper: false })).toBe(ownerOnly);
+  });
+
+  it("shows no hint while the detail loads or when the viewer may edit", () => {
+    expect(creatorSellerUidLockedHintKey({ ...base, detailLoaded: false })).toBeNull();
+    expect(creatorSellerUidLockedHintKey({ ...base, canEdit: true })).toBeNull();
+  });
+
+  it("has both hints in every locale", async () => {
+    for (const lng of ["en", "zh", "de", "es", "fr", "id", "it", "th"]) {
+      await i18n.changeLanguage(lng);
+      for (const key of ["sellerProvidedUidClaimFirst", "sellerProvidedUidOwnerOnly"]) {
+        expect(i18n.exists(`ecommerce.affiliateWorkspace.${key}`), `${lng} ${key}`).toBe(true);
       }
     }
     await i18n.changeLanguage("en");

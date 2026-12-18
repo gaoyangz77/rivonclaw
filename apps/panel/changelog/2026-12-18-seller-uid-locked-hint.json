@@ -1,0 +1,41 @@
+{
+  "kind": "IMPROVEMENT",
+  "area": "AFFILIATE",
+  "text": {
+    "en": {
+      "title": "“Add UID” now says why it is unavailable",
+      "body": "In a creator’s details, hover over a greyed-out “UID note” to see why. For a creator in the public pool, a BD clicks “Claim creator” under Management first, then adds the UID."
+    },
+    "zh": {
+      "title": "「添加 UID」点不了时会说明原因",
+      "body": "达人详情里的「备注 UID」灰掉时，鼠标移上去会说明原因。公海达人要由 BD 先在「关系管理」里点「认领给我」，再填写备注 UID。"
+    },
+    "de": {
+      "title": "„UID hinzufügen“ zeigt jetzt, warum es nicht verfügbar ist",
+      "body": "Fahren Sie in den Creator-Details über eine ausgegraute „UID-Notiz“, um den Grund zu sehen. Bei einem Creator im Pool klickt ein BD zuerst unter „Verwaltung“ auf „Selbst übernehmen“ und trägt dann die UID ein."
+    },
+    "es": {
+      "title": "«Añadir UID» ahora explica por qué no está disponible",
+      "body": "En los detalles de un creador, pasa el ratón sobre un «UID anotado» atenuado para ver el motivo. Si el creador está en el pool, un BD pulsa primero «Asignarme este creador» en «Gestión» y luego añade el UID."
+    },
+    "fr": {
+      "title": "« Ajouter l’UID » indique désormais pourquoi il est indisponible",
+      "body": "Dans les détails d’un créateur, survolez un « UID noté » grisé pour voir pourquoi. Pour un créateur du pool, un BD clique d’abord sur « Me l’attribuer » dans « Gestion », puis ajoute l’UID."
+    },
+    "id": {
+      "title": "“Tambah UID” kini menjelaskan kenapa tidak tersedia",
+      "body": "Di detail kreator, arahkan kursor ke “Catatan UID” yang abu-abu untuk melihat alasannya. Untuk kreator di kolam, BD klik “Ambil untuk saya” di “Pengelolaan” dulu, lalu menambahkan UID."
+    },
+    "it": {
+      "title": "«Aggiungi UID» ora spiega perché non è disponibile",
+      "body": "Nei dettagli di un creator, passa il mouse su un «UID annotato» in grigio per vedere il motivo. Per un creator nel pool, un BD fa prima clic su «Assegna a me» in «Gestione», poi aggiunge l’UID."
+    },
+    "th": {
+      "title": "“เพิ่ม UID” บอกเหตุผลเมื่อใช้ไม่ได้แล้ว",
+      "body": "ในรายละเอียดครีเอเตอร์ วางเมาส์บน “UID ที่บันทึก” ที่เป็นสีเทาเพื่อดูเหตุผล ครีเอเตอร์ที่อยู่ในพูล BD ต้องคลิก “รับผิดชอบเอง” ใน “การจัดการ” ก่อน แล้วจึงเพิ่ม UID"
+    }
+  },
+  "reportedByAccountIds": [
+    "6a0b4911742d6e2d499c5a0b"
+  ]
+}

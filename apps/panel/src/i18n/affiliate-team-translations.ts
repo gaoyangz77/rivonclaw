@@ -1977,6 +1977,8 @@ const sellerRelationshipMetadataCopy = {
   en: {
     sellerProvidedUid: "UID note",
     addSellerProvidedUid: "Add UID",
+    sellerProvidedUidClaimFirst: "This creator is in the public pool. Click “Claim creator” under Management, then add the UID.",
+    sellerProvidedUidOwnerOnly: "Only the creator’s BD and supervisors can add the UID note.",
     sellerNote: "Seller note",
     sellerNotePlaceholder: "Add internal notes about this creator…",
     sellerNoteEmpty: "No seller note yet.",
@@ -1985,6 +1987,8 @@ const sellerRelationshipMetadataCopy = {
   zh: {
     sellerProvidedUid: "备注 UID",
     addSellerProvidedUid: "添加 UID",
+    sellerProvidedUidClaimFirst: "这位达人在公海。先在「关系管理」里点「认领给我」，再填写备注 UID。",
+    sellerProvidedUidOwnerOnly: "只有负责这位达人的 BD 和主管能填写备注 UID。",
     sellerNote: "备注",
     sellerNotePlaceholder: "记录这段达人关系的内部信息…",
     sellerNoteEmpty: "暂无备注。",
@@ -1993,6 +1997,8 @@ const sellerRelationshipMetadataCopy = {
   de: {
     sellerProvidedUid: "UID-Notiz",
     addSellerProvidedUid: "UID hinzufügen",
+    sellerProvidedUidClaimFirst: "Dieser Creator ist im Pool. Klicken Sie unter „Verwaltung“ auf „Selbst übernehmen“ und tragen Sie dann die UID ein.",
+    sellerProvidedUidOwnerOnly: "Nur der zuständige BD und Vorgesetzte können die UID-Notiz eintragen.",
     sellerNote: "Verkäufernotiz",
     sellerNotePlaceholder: "Interne Hinweise zu dieser Creator-Beziehung…",
     sellerNoteEmpty: "Noch keine Notiz.",
@@ -2001,6 +2007,8 @@ const sellerRelationshipMetadataCopy = {
   es: {
     sellerProvidedUid: "UID anotado",
     addSellerProvidedUid: "Añadir UID",
+    sellerProvidedUidClaimFirst: "Este creador está en el pool. Pulsa «Asignarme este creador» en «Gestión» y luego añade el UID.",
+    sellerProvidedUidOwnerOnly: "Solo el BD de este creador y los supervisores pueden añadir el UID anotado.",
     sellerNote: "Nota del vendedor",
     sellerNotePlaceholder: "Añade contexto interno sobre esta relación…",
     sellerNoteEmpty: "Aún no hay nota.",
@@ -2009,6 +2017,8 @@ const sellerRelationshipMetadataCopy = {
   fr: {
     sellerProvidedUid: "UID noté",
     addSellerProvidedUid: "Ajouter l’UID",
+    sellerProvidedUidClaimFirst: "Ce créateur est dans le pool. Cliquez sur « Me l’attribuer » dans « Gestion », puis ajoutez l’UID.",
+    sellerProvidedUidOwnerOnly: "Seuls le BD de ce créateur et les superviseurs peuvent ajouter l’UID noté.",
     sellerNote: "Note vendeur",
     sellerNotePlaceholder: "Ajoutez un contexte interne sur cette relation…",
     sellerNoteEmpty: "Aucune note.",
@@ -2017,6 +2027,8 @@ const sellerRelationshipMetadataCopy = {
   id: {
     sellerProvidedUid: "Catatan UID",
     addSellerProvidedUid: "Tambah UID",
+    sellerProvidedUidClaimFirst: "Kreator ini ada di kolam. Klik “Ambil untuk saya” di “Pengelolaan”, lalu tambahkan UID.",
+    sellerProvidedUidOwnerOnly: "Hanya BD kreator ini dan supervisor yang bisa menambah catatan UID.",
     sellerNote: "Catatan penjual",
     sellerNotePlaceholder: "Tambahkan konteks internal tentang relasi ini…",
     sellerNoteEmpty: "Belum ada catatan.",
@@ -2025,6 +2037,8 @@ const sellerRelationshipMetadataCopy = {
   it: {
     sellerProvidedUid: "UID annotato",
     addSellerProvidedUid: "Aggiungi UID",
+    sellerProvidedUidClaimFirst: "Questo creator è nel pool. Fai clic su «Assegna a me» in «Gestione», poi aggiungi l’UID.",
+    sellerProvidedUidOwnerOnly: "Solo il BD di questo creator e i supervisori possono aggiungere l’UID annotato.",
     sellerNote: "Nota venditore",
     sellerNotePlaceholder: "Aggiungi contesto interno su questa relazione…",
     sellerNoteEmpty: "Nessuna nota.",
@@ -2033,6 +2047,8 @@ const sellerRelationshipMetadataCopy = {
   th: {
     sellerProvidedUid: "UID ที่บันทึก",
     addSellerProvidedUid: "เพิ่ม UID",
+    sellerProvidedUidClaimFirst: "ครีเอเตอร์นี้อยู่ในพูล คลิก “รับผิดชอบเอง” ใน “การจัดการ” แล้วจึงเพิ่ม UID",
+    sellerProvidedUidOwnerOnly: "เฉพาะ BD ที่ดูแลครีเอเตอร์นี้และหัวหน้าเท่านั้นที่เพิ่ม UID ที่บันทึกได้",
     sellerNote: "หมายเหตุผู้ขาย",
     sellerNotePlaceholder: "เพิ่มบริบทภายในเกี่ยวกับความสัมพันธ์นี้…",
     sellerNoteEmpty: "ยังไม่มีหมายเหตุ",

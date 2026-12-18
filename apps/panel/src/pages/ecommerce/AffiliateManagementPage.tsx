@@ -10746,6 +10746,24 @@ export function CreatorRelationshipDetailModal(
   return <CreatorRelationshipDetailContent key={id} {...props} />;
 }
 
+/**
+ * Why the seller UID cannot be edited, as an i18n key, or null when it can (or the detail is still loading).
+ * A business developer looking at a public, unprotected creator can claim it first; everyone else is told who may edit.
+ */
+export function creatorSellerUidLockedHintKey(input: {
+  detailLoaded: boolean;
+  canEdit: boolean;
+  viewerIsBusinessDeveloper: boolean;
+  hasOwner: boolean;
+  isProtected: boolean;
+}): string | null {
+  if (!input.detailLoaded || input.canEdit) return null;
+  if (input.viewerIsBusinessDeveloper && !input.hasOwner && !input.isProtected) {
+    return "ecommerce.affiliateWorkspace.sellerProvidedUidClaimFirst";
+  }
+  return "ecommerce.affiliateWorkspace.sellerProvidedUidOwnerOnly";
+}
+
 const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDetailContent({
   item,
   relationshipId: relationshipIdOverride,
@@ -11003,6 +11021,15 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
     setRelationshipOwnerId(relationship?.businessDeveloperId ?? "");
   }, [relationship?.businessDeveloperId]);
   const relationshipProtection = relationshipDetail?.protection ?? null;
+  // The disabled "Add UID" button says why: the tag carries the tip, because a disabled button gets no hover.
+  const sellerUidLockedHintKey = creatorSellerUidLockedHintKey({
+    detailLoaded: relationshipDetail != null,
+    canEdit: canEditCreatorConfiguration,
+    viewerIsBusinessDeveloper: businessDeveloperOnly,
+    hasOwner: Boolean(relationshipOwnerId),
+    isProtected: relationshipProtection != null,
+  });
+  const sellerUidLockedHint = sellerUidLockedHintKey ? t(sellerUidLockedHintKey) : undefined;
   const { data: developerData } = useQuery<{
     affiliateBusinessDevelopers: GQL.AffiliateBusinessDeveloper[];
   }>(AFFILIATE_BUSINESS_DEVELOPERS_QUERY, {
@@ -12103,7 +12130,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                   </form>
                 </div>
               ) : (
-                <TkTag tone="neutral">
+                <TkTag tone="neutral" title={sellerUidLockedHint}>
                   {t("ecommerce.affiliateWorkspace.sellerProvidedUid")}{" "}
                   <TkButton
                     variant="link"
