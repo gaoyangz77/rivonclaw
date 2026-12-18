@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { useId, type HTMLAttributes, type ReactNode } from "react";
 import "./tk-v1.css";
 
 function cx(...values: Array<string | false | null | undefined>) {
@@ -11,6 +11,8 @@ export interface TkItemListProps extends HTMLAttributes<HTMLUListElement> {
    * (a member with a meta line and chips); short one-line rows stay undivided.
    */
   divided?: boolean;
+  /** Cap each row's line at a readable width, for rows that are prose (README 6.85). */
+  measure?: boolean;
 }
 
 /**
@@ -18,10 +20,21 @@ export interface TkItemListProps extends HTMLAttributes<HTMLUListElement> {
  * (pick, open, remove). For a list whose rows are themselves the selection use
  * `TkSelectableList`; for comparable records with several columns use `TkTableFrame`.
  */
-export function TkItemList({ divided = false, className, children, ...props }: TkItemListProps) {
+export function TkItemList({
+  divided = false,
+  measure = false,
+  className,
+  children,
+  ...props
+}: TkItemListProps) {
   return (
     <ul
-      className={cx("tk-v1-item-list", divided && "tk-v1-item-list-divided", className)}
+      className={cx(
+        "tk-v1-item-list",
+        divided && "tk-v1-item-list-divided",
+        measure && "tk-v1-item-list-measure",
+        className,
+      )}
       {...props}
     >
       {children}
@@ -66,5 +79,43 @@ export function TkItemListRow({
       </div>
       {action ? <div className="tk-v1-item-list-action">{action}</div> : null}
     </li>
+  );
+}
+
+export interface TkItemListGroupProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+  /** The heading text (a release day). */
+  title: ReactNode;
+  /** A quiet word after the title (the weekday). */
+  aside?: ReactNode;
+  /** A short run after the aside, such as a `TkCountPill` and its words. */
+  trailing?: ReactNode;
+}
+
+/**
+ * One heading and the `TkItemList` under it (README 6.85): records grouped by day, owner or kind.
+ * The section is named by its own heading.
+ */
+export function TkItemListGroup({
+  title,
+  aside,
+  trailing,
+  className,
+  children,
+  ...props
+}: TkItemListGroupProps) {
+  const headingId = useId();
+  return (
+    <section
+      aria-labelledby={headingId}
+      className={cx("tk-v1-item-list-group", className)}
+      {...props}
+    >
+      <h4 id={headingId} className="tk-v1-item-list-group-title">
+        <span>{title}</span>
+        {aside ? <span className="tk-v1-item-list-group-aside">{aside}</span> : null}
+        {trailing}
+      </h4>
+      {children}
+    </section>
   );
 }

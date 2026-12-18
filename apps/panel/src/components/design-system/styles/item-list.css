@@ -73,3 +73,36 @@
 .tk-v1-item-list-footer {
   margin-top: var(--tk-v1-space-1);
 }
+
+/* Rows that are prose keep a readable line however wide the container is. */
+.tk-v1-item-list-measure > .tk-v1-item-list-row {
+  max-width: 760px;
+}
+
+/* A heading and the list under it; consecutive groups stack with a block gap. */
+.tk-v1-item-list-group {
+  display: grid;
+  gap: var(--tk-v1-space-3);
+}
+
+.tk-v1-item-list-group + .tk-v1-item-list-group {
+  margin-top: var(--tk-v1-space-6);
+}
+
+.tk-v1-item-list-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-control);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-control);
+}
+
+.tk-v1-item-list-group-aside {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 400;
+}

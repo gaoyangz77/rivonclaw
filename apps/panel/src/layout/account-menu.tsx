@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { TkHierarchicalNavEntry } from "../components/design-system/index.js";
 import { getHelpLink } from "../components/HelpLink.js";
 import {
+  ChangelogIcon,
   ExternalLinkIcon,
   GlobeIcon,
   GuideIcon,
@@ -16,8 +17,17 @@ import { LANGUAGE_META, type SupportedLanguageCode } from "../i18n/meta.js";
 import { openOnboardingAssistant } from "../lib/onboarding-state.js";
 import { useEntityStore } from "../store/EntityStoreProvider.js";
 
+/** The web changelog's place in the account menu (ADR-182): where it opens and how many updates are unread. */
+export interface AccountMenuChangelog {
+  unseenCount: number;
+  open: () => void;
+}
+
 /** The icon size every account-menu entry uses; the flyout gives it a 24px cell. */
 const ENTRY_ICON_SIZE = 16;
+
+/** The changelog page (`routes.tsx`). */
+export const CHANGELOG_PATH = "/account/changelog";
 
 /**
  * What the account flyout offers besides its pages (ADR-140): a separator, then language, theme,
@@ -27,6 +37,7 @@ const ENTRY_ICON_SIZE = 16;
  * - language and theme are choices that show their current value and set it through the same
  *   hooks the old controls used;
  * - help is a link, opened through Desktop when there is one;
+ * - the changelog, right under help, on the web host only (`changelog`), carries the unread count;
  * - the setup guide is for a signed-in owner (the condition the old guide button used);
  * - "open in browser" exists only where Desktop does.
  *
@@ -34,7 +45,7 @@ const ENTRY_ICON_SIZE = 16;
  * mounts `usePanelTheme`, which applies the theme to the document, so the shell needs no theme
  * control to be visible for the theme to hold.
  */
-export function useAccountMenuEntries(): TkHierarchicalNavEntry[] {
+export function useAccountMenuEntries(changelog?: AccountMenuChangelog): TkHierarchicalNavEntry[] {
   const { t } = useTranslation();
   const user = useEntityStore().currentUser;
   const { activeLanguage, choose: chooseLanguage } = useLanguageChoice();
@@ -74,6 +85,25 @@ export function useAccountMenuEntries(): TkHierarchicalNavEntry[] {
       onSelect: help.onSelect,
     },
   ];
+
+  if (changelog) {
+    entries.push({
+      type: "action",
+      id: "account-menu:changelog",
+      label: t("nav.accountMenu.changelog"),
+      icon: <ChangelogIcon size={ENTRY_ICON_SIZE} />,
+      href: CHANGELOG_PATH,
+      onSelect: changelog.open,
+      badge:
+        changelog.unseenCount > 0
+          ? {
+              count: changelog.unseenCount,
+              tone: "accent",
+              label: t("changelog.unreadLabel", { number: changelog.unseenCount }),
+            }
+          : undefined,
+    });
+  }
 
   // A signed-in owner (a login that carries no owner flag counts as one) may reopen the guide anytime.
   if (user && (user.isOwner ?? true)) {

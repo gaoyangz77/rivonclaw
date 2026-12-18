@@ -127,6 +127,12 @@ export const AppSettingsModel = AppSettingsModelBase.actions(() => ({
     invalidateCache("settings");
   }),
 
+  /** The newest web changelog entry this browser has seen, by release time (ISO). */
+  setChangelogLastSeenAt: flow(function* (releasedAt: string) {
+    yield getHost().settings.update({ changelog_last_seen_at: releasedAt });
+    invalidateCache("settings");
+  }),
+
   setSidebarCollapsed: flow(function* (collapsed: boolean) {
     yield getHost().settings.update({ sidebar_collapsed: collapsed ? "true" : "false" });
     invalidateCache("settings");

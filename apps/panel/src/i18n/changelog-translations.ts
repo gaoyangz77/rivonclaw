@@ -1,0 +1,322 @@
+import type { SupportedLanguageCode } from "./languages.js";
+
+/**
+ * The web changelog (ADR-182): the 更新日志 page, its account-menu entry and the marker on it. The
+ * words follow the Panel wording rules: what the page shows first, the seller's own words, no
+ * mention of how entries are released. The names of the Panel sections an update belongs to are the
+ * sidebar's own (`nav.*`); only "General" is new here.
+ */
+interface ChangelogWords {
+  menu: string;
+  unreadLabel: string;
+  title: string;
+  description: string;
+  panelTitle: string;
+  filters: string;
+  kindLabel: string;
+  kindAll: string;
+  kindFeature: string;
+  kindImprovement: string;
+  kindFix: string;
+  areaLabel: string;
+  areaAll: string;
+  areaGeneral: string;
+  sourceLabel: string;
+  sourceAll: string;
+  sourceReported: string;
+  badgeNew: string;
+  badgeReported: string;
+  dayUnread: string;
+  loadEarlier: string;
+  loading: string;
+  loadFailed: string;
+  retry: string;
+  emptyTitle: string;
+  emptyDescription: string;
+  noMatchTitle: string;
+  noMatchDescription: string;
+}
+
+function words(w: ChangelogWords) {
+  return {
+    nav: { accountMenu: { changelog: w.menu } },
+    changelog: {
+      unreadLabel: w.unreadLabel,
+      title: w.title,
+      description: w.description,
+      panelTitle: w.panelTitle,
+      filters: w.filters,
+      kindLabel: w.kindLabel,
+      kindAll: w.kindAll,
+      kind: { FEATURE: w.kindFeature, IMPROVEMENT: w.kindImprovement, FIX: w.kindFix },
+      areaLabel: w.areaLabel,
+      areaAll: w.areaAll,
+      areaGeneral: w.areaGeneral,
+      sourceLabel: w.sourceLabel,
+      sourceAll: w.sourceAll,
+      sourceReported: w.sourceReported,
+      badgeNew: w.badgeNew,
+      badgeReported: w.badgeReported,
+      dayUnread: w.dayUnread,
+      loadEarlier: w.loadEarlier,
+      loading: w.loading,
+      loadFailed: w.loadFailed,
+      retry: w.retry,
+      emptyTitle: w.emptyTitle,
+      emptyDescription: w.emptyDescription,
+      noMatchTitle: w.noMatchTitle,
+      noMatchDescription: w.noMatchDescription,
+    },
+  };
+}
+
+export const CHANGELOG_TRANSLATIONS = {
+  en: words({
+    menu: "Changelog",
+    unreadLabel: "Unread updates: {{number}}",
+    title: "Changelog",
+    description:
+      "New features, improvements and fixes, listed by the day they went live. Updates for problems you reported or features you asked for are marked here.",
+    panelTitle: "All updates",
+    filters: "Filter updates",
+    kindLabel: "Type",
+    kindAll: "All types",
+    kindFeature: "New feature",
+    kindImprovement: "Improvement",
+    kindFix: "Fix",
+    areaLabel: "Page",
+    areaAll: "All pages",
+    areaGeneral: "General",
+    sourceLabel: "Source",
+    sourceAll: "All sources",
+    sourceReported: "Reported by you",
+    badgeNew: "New",
+    badgeReported: "Reported by you",
+    dayUnread: "unread",
+    loadEarlier: "Show earlier updates",
+    loading: "Loading updates...",
+    loadFailed: "The updates could not be loaded. Try again.",
+    retry: "Try again",
+    emptyTitle: "No updates yet",
+    emptyDescription: "New features, improvements and fixes appear here as they are released.",
+    noMatchTitle: "No updates match these filters",
+    noMatchDescription: "Change or reset the filters, or show earlier updates.",
+  }),
+  zh: words({
+    menu: "更新日志",
+    unreadLabel: "未读更新：{{number}}",
+    title: "更新日志",
+    description:
+      "产品新增的功能、改进和修复，按上线日期列出。你反馈过的问题或提过的需求有了更新，也会在这里标出。",
+    panelTitle: "全部更新",
+    filters: "筛选更新",
+    kindLabel: "类型",
+    kindAll: "全部类型",
+    kindFeature: "新功能",
+    kindImprovement: "改进",
+    kindFix: "修复",
+    areaLabel: "页面",
+    areaAll: "全部页面",
+    areaGeneral: "通用",
+    sourceLabel: "来源",
+    sourceAll: "全部来源",
+    sourceReported: "你反馈的",
+    badgeNew: "新",
+    badgeReported: "你反馈的",
+    dayUnread: "条未读",
+    loadEarlier: "查看更早的更新",
+    loading: "正在加载更新...",
+    loadFailed: "更新没有加载出来，请重试。",
+    retry: "重试",
+    emptyTitle: "还没有更新",
+    emptyDescription: "新功能、改进和修复上线后，会列在这里。",
+    noMatchTitle: "没有符合筛选条件的更新",
+    noMatchDescription: "换个筛选条件或重置，也可以查看更早的更新。",
+  }),
+  de: words({
+    menu: "Änderungsprotokoll",
+    unreadLabel: "Ungelesene Neuerungen: {{number}}",
+    title: "Änderungsprotokoll",
+    description:
+      "Neue Funktionen, Verbesserungen und Korrekturen, nach dem Tag der Veröffentlichung geordnet. Neuerungen zu Problemen oder Wünschen, die Sie gemeldet haben, sind hier markiert.",
+    panelTitle: "Alle Neuerungen",
+    filters: "Neuerungen filtern",
+    kindLabel: "Art",
+    kindAll: "Alle Arten",
+    kindFeature: "Neue Funktion",
+    kindImprovement: "Verbesserung",
+    kindFix: "Korrektur",
+    areaLabel: "Seite",
+    areaAll: "Alle Seiten",
+    areaGeneral: "Allgemein",
+    sourceLabel: "Quelle",
+    sourceAll: "Alle Quellen",
+    sourceReported: "Von Ihnen gemeldet",
+    badgeNew: "Neu",
+    badgeReported: "Von Ihnen gemeldet",
+    dayUnread: "ungelesen",
+    loadEarlier: "Frühere Neuerungen anzeigen",
+    loading: "Neuerungen werden geladen...",
+    loadFailed: "Die Neuerungen konnten nicht geladen werden. Bitte erneut versuchen.",
+    retry: "Erneut versuchen",
+    emptyTitle: "Noch keine Neuerungen",
+    emptyDescription: "Neue Funktionen, Verbesserungen und Korrekturen erscheinen hier, sobald sie veröffentlicht sind.",
+    noMatchTitle: "Keine Neuerungen für diese Filter",
+    noMatchDescription: "Ändern oder setzen Sie die Filter zurück, oder zeigen Sie frühere Neuerungen an.",
+  }),
+  es: words({
+    menu: "Novedades",
+    unreadLabel: "Novedades sin leer: {{number}}",
+    title: "Novedades",
+    description:
+      "Nuevas funciones, mejoras y correcciones, ordenadas por el día en que se publicaron. Aquí se marcan las novedades sobre los problemas o peticiones que usted comunicó.",
+    panelTitle: "Todas las novedades",
+    filters: "Filtrar novedades",
+    kindLabel: "Tipo",
+    kindAll: "Todos los tipos",
+    kindFeature: "Nueva función",
+    kindImprovement: "Mejora",
+    kindFix: "Corrección",
+    areaLabel: "Página",
+    areaAll: "Todas las páginas",
+    areaGeneral: "General",
+    sourceLabel: "Origen",
+    sourceAll: "Todos los orígenes",
+    sourceReported: "Comunicado por usted",
+    badgeNew: "Nuevo",
+    badgeReported: "Comunicado por usted",
+    dayUnread: "sin leer",
+    loadEarlier: "Ver novedades anteriores",
+    loading: "Cargando novedades...",
+    loadFailed: "No se pudieron cargar las novedades. Inténtelo de nuevo.",
+    retry: "Reintentar",
+    emptyTitle: "Aún no hay novedades",
+    emptyDescription: "Las nuevas funciones, mejoras y correcciones aparecerán aquí cuando se publiquen.",
+    noMatchTitle: "Ninguna novedad coincide con los filtros",
+    noMatchDescription: "Cambie o restablezca los filtros, o vea novedades anteriores.",
+  }),
+  fr: words({
+    menu: "Journal des mises à jour",
+    unreadLabel: "Mises à jour non lues : {{number}}",
+    title: "Journal des mises à jour",
+    description:
+      "Nouvelles fonctions, améliorations et corrections, classées par jour de mise en ligne. Les mises à jour liées à un problème ou une demande que vous avez signalés sont repérées ici.",
+    panelTitle: "Toutes les mises à jour",
+    filters: "Filtrer les mises à jour",
+    kindLabel: "Type",
+    kindAll: "Tous les types",
+    kindFeature: "Nouvelle fonction",
+    kindImprovement: "Amélioration",
+    kindFix: "Correction",
+    areaLabel: "Page",
+    areaAll: "Toutes les pages",
+    areaGeneral: "Général",
+    sourceLabel: "Origine",
+    sourceAll: "Toutes les origines",
+    sourceReported: "Signalé par vous",
+    badgeNew: "Nouveau",
+    badgeReported: "Signalé par vous",
+    dayUnread: "non lues",
+    loadEarlier: "Voir les mises à jour précédentes",
+    loading: "Chargement des mises à jour...",
+    loadFailed: "Impossible de charger les mises à jour. Réessayez.",
+    retry: "Réessayer",
+    emptyTitle: "Aucune mise à jour pour l'instant",
+    emptyDescription: "Les nouvelles fonctions, améliorations et corrections apparaissent ici dès leur mise en ligne.",
+    noMatchTitle: "Aucune mise à jour ne correspond aux filtres",
+    noMatchDescription: "Modifiez ou réinitialisez les filtres, ou affichez les mises à jour précédentes.",
+  }),
+  id: words({
+    menu: "Catatan pembaruan",
+    unreadLabel: "Pembaruan belum dibaca: {{number}}",
+    title: "Catatan pembaruan",
+    description:
+      "Fitur baru, peningkatan, dan perbaikan, diurutkan menurut hari rilisnya. Pembaruan untuk masalah atau permintaan yang Anda laporkan diberi tanda di sini.",
+    panelTitle: "Semua pembaruan",
+    filters: "Filter pembaruan",
+    kindLabel: "Jenis",
+    kindAll: "Semua jenis",
+    kindFeature: "Fitur baru",
+    kindImprovement: "Peningkatan",
+    kindFix: "Perbaikan",
+    areaLabel: "Halaman",
+    areaAll: "Semua halaman",
+    areaGeneral: "Umum",
+    sourceLabel: "Sumber",
+    sourceAll: "Semua sumber",
+    sourceReported: "Dilaporkan oleh Anda",
+    badgeNew: "Baru",
+    badgeReported: "Dilaporkan oleh Anda",
+    dayUnread: "belum dibaca",
+    loadEarlier: "Lihat pembaruan sebelumnya",
+    loading: "Memuat pembaruan...",
+    loadFailed: "Pembaruan tidak dapat dimuat. Coba lagi.",
+    retry: "Coba lagi",
+    emptyTitle: "Belum ada pembaruan",
+    emptyDescription: "Fitur baru, peningkatan, dan perbaikan akan muncul di sini setelah dirilis.",
+    noMatchTitle: "Tidak ada pembaruan yang cocok dengan filter",
+    noMatchDescription: "Ubah atau atur ulang filter, atau lihat pembaruan sebelumnya.",
+  }),
+  it: words({
+    menu: "Novità",
+    unreadLabel: "Novità da leggere: {{number}}",
+    title: "Novità",
+    description:
+      "Nuove funzioni, miglioramenti e correzioni, ordinati per giorno di rilascio. Le novità relative a problemi o richieste che hai segnalato sono contrassegnate qui.",
+    panelTitle: "Tutte le novità",
+    filters: "Filtra le novità",
+    kindLabel: "Tipo",
+    kindAll: "Tutti i tipi",
+    kindFeature: "Nuova funzione",
+    kindImprovement: "Miglioramento",
+    kindFix: "Correzione",
+    areaLabel: "Pagina",
+    areaAll: "Tutte le pagine",
+    areaGeneral: "Generale",
+    sourceLabel: "Origine",
+    sourceAll: "Tutte le origini",
+    sourceReported: "Segnalato da te",
+    badgeNew: "Nuovo",
+    badgeReported: "Segnalato da te",
+    dayUnread: "da leggere",
+    loadEarlier: "Mostra le novità precedenti",
+    loading: "Caricamento delle novità...",
+    loadFailed: "Impossibile caricare le novità. Riprova.",
+    retry: "Riprova",
+    emptyTitle: "Ancora nessuna novità",
+    emptyDescription: "Nuove funzioni, miglioramenti e correzioni compaiono qui dopo il rilascio.",
+    noMatchTitle: "Nessuna novità corrisponde ai filtri",
+    noMatchDescription: "Cambia o reimposta i filtri, oppure mostra le novità precedenti.",
+  }),
+  th: words({
+    menu: "บันทึกการอัปเดต",
+    unreadLabel: "อัปเดตที่ยังไม่ได้อ่าน: {{number}}",
+    title: "บันทึกการอัปเดต",
+    description:
+      "ฟีเจอร์ใหม่ การปรับปรุง และการแก้ไข เรียงตามวันที่เผยแพร่ อัปเดตที่เกี่ยวกับปัญหาหรือคำขอที่คุณแจ้งจะมีป้ายกำกับไว้ที่นี่",
+    panelTitle: "อัปเดตทั้งหมด",
+    filters: "กรองการอัปเดต",
+    kindLabel: "ประเภท",
+    kindAll: "ทุกประเภท",
+    kindFeature: "ฟีเจอร์ใหม่",
+    kindImprovement: "ปรับปรุง",
+    kindFix: "แก้ไข",
+    areaLabel: "หน้า",
+    areaAll: "ทุกหน้า",
+    areaGeneral: "ทั่วไป",
+    sourceLabel: "แหล่งที่มา",
+    sourceAll: "ทุกแหล่งที่มา",
+    sourceReported: "คุณแจ้งไว้",
+    badgeNew: "ใหม่",
+    badgeReported: "คุณแจ้งไว้",
+    dayUnread: "ยังไม่ได้อ่าน",
+    loadEarlier: "ดูอัปเดตก่อนหน้า",
+    loading: "กำลังโหลดอัปเดต...",
+    loadFailed: "โหลดอัปเดตไม่สำเร็จ โปรดลองอีกครั้ง",
+    retry: "ลองอีกครั้ง",
+    emptyTitle: "ยังไม่มีอัปเดต",
+    emptyDescription: "ฟีเจอร์ใหม่ การปรับปรุง และการแก้ไขจะแสดงที่นี่เมื่อเผยแพร่",
+    noMatchTitle: "ไม่มีอัปเดตที่ตรงกับตัวกรอง",
+    noMatchDescription: "เปลี่ยนหรือรีเซ็ตตัวกรอง หรือดูอัปเดตก่อนหน้า",
+  }),
+} satisfies Record<SupportedLanguageCode, ReturnType<typeof words>>;

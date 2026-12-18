@@ -521,6 +521,9 @@ actions.
   is the browser's, and without `onSelect` it opens `href` itself (in a new tab if `external`).
   All focusable entries, options included, take part in the arrow-key traversal; the separator
   does not. After an action or choice finishes from the keyboard, focus returns to the parent row.
+  An `action` may carry a `badge` too (unread updates): its pill sits at the row's trailing edge and
+  its `label` joins the action's accessible name; the caller adds it to the group's count, since the
+  component never sums (the sidebar builder does it for the account group's footer).
 - An entry, a destination or a group, may carry a `badge` (`TkCountPill`): how many things wait
   behind it, red (`attention`) for work waiting for a person and amber (`warning`) for something
   that needs a look. Zero shows nothing and more than 99 reads "99+". The pill is `aria-hidden`; the
@@ -2069,6 +2072,19 @@ above the sidebar and the page, with the icon, a bold lead plus message, and one
 inverted colours. It has `role="status"` and no close button: it is for news every open window must
 act on (a new release is out) and stays until the person does. Put it first in
 `GlobalBannerStack`. `TkBanner` (6.72) is the quieter, tone-coloured strip for everything else.
+
+### 6.85 Item list groups and reading measure (`TkItemListGroup`, `TkItemList measure`)
+
+A list of records that belong under headings (the changelog's entries by release day) is one
+`TkItemListGroup` per heading, each holding a `TkItemList divided`. The group is a `section` named by
+its own heading (`h4`, `aria-labelledby`): `title` is the heading text, `aside` a quiet word after it
+(the weekday), `trailing` a short run after that (a `TkCountPill` and its words, "3 unread"). Groups
+stack 24px apart; a group never draws a surface of its own, so it sits directly in a `TkPanelBody`
+(or any padded container). `TkItemList measure` caps each row's line at a readable 760px, for rows
+that are prose (a title and one to three sentences); without it a row spans its container. List-page
+pattern (6.19) with a grouped feed: `TkPageHeader` · `TkPanel padding="none"` with `TkPanelHeader` ·
+`TkFilterBar` · `TkPanelBody` of `TkItemListGroup`s · `TkPanelFooter align="center"` holding one
+`TkButton` ("Show earlier") when the feed pages by appending instead of by page number.
 
 ### 6.10 Segmented meter
 

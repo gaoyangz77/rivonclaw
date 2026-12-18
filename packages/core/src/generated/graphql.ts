@@ -9412,6 +9412,48 @@ export interface ChangeAffiliateCampaignStatusInput {
   guidanceRuleSetId?: InputMaybe<Scalars["ID"]["input"]>;
 }
 
+/** The Panel section where the seller finds the change */
+export const ChangelogArea = {
+  Account: "ACCOUNT",
+  Ads: "ADS",
+  Affiliate: "AFFILIATE",
+  Channels: "CHANNELS",
+  Chat: "CHAT",
+  CustomerService: "CUSTOMER_SERVICE",
+  General: "GENERAL",
+  Inventory: "INVENTORY",
+  Knowledge: "KNOWLEDGE",
+  Members: "MEMBERS",
+  ScheduledTasks: "SCHEDULED_TASKS",
+  Shops: "SHOPS",
+  ShopAnalytics: "SHOP_ANALYTICS",
+} as const;
+
+export type ChangelogArea = (typeof ChangelogArea)[keyof typeof ChangelogArea];
+/** One seller-visible change, released on a channel */
+export interface ChangelogEntry {
+  area: ChangelogArea;
+  /** One to three short sentences, in the requested locale */
+  body: Scalars["String"]["output"];
+  /** The entry id: YYYY-MM-DD-<slug> */
+  id: Scalars["ID"]["output"];
+  kind: ChangelogEntryKind;
+  /** When the change went live on the requested channel */
+  releasedAt: Scalars["DateTimeISO"]["output"];
+  /** The caller's account reported this problem or asked for this feature */
+  reportedByViewer: Scalars["Boolean"]["output"];
+  /** One short line, in the requested locale */
+  title: Scalars["String"]["output"];
+}
+
+/** What a changelog entry tells the seller */
+export const ChangelogEntryKind = {
+  Feature: "FEATURE",
+  Fix: "FIX",
+  Improvement: "IMPROVEMENT",
+} as const;
+
+export type ChangelogEntryKind = (typeof ChangelogEntryKind)[keyof typeof ChangelogEntryKind];
 /** State of a backend channel account's connection */
 export const ChannelConnectionStatus = {
   Connected: "CONNECTED",
@@ -19869,6 +19911,8 @@ export interface Query {
   browserToDesktopLoginAttempt: BrowserToDesktopLoginAttempt;
   /** Read campaign product setup rows from Mongo state. */
   campaignProducts: Array<CampaignProduct>;
+  /** Entries released on the channel, newest first, in the given language */
+  changelogEntries: Array<ChangelogEntry>;
   /** Check if a newer version is available (public, no auth required) */
   checkUpdate?: Maybe<UpdatePayload>;
   /** Every Copilot plan level, Free included, with its list price in CNY (fen) and USD (cents). */
@@ -20660,6 +20704,14 @@ export interface QueryBrowserToDesktopLoginAttemptArgs {
 
 export interface QueryCampaignProductsArgs {
   campaignId: Scalars["String"]["input"];
+}
+
+export interface QueryChangelogEntriesArgs {
+  before?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
+  beforeId?: InputMaybe<Scalars["String"]["input"]>;
+  channel: PanelReleaseChannel;
+  first?: Scalars["Int"]["input"];
+  locale: AppLocale;
 }
 
 export interface QueryCheckUpdateArgs {

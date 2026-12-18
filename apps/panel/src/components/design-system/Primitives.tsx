@@ -236,7 +236,7 @@ export function TkPanelBody({
 }
 
 export interface TkPanelFooterProps extends HTMLAttributes<HTMLElement> {
-  align?: "between" | "end";
+  align?: "between" | "end" | "center";
 }
 
 export function TkPanelFooter({

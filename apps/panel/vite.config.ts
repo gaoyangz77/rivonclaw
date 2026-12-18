@@ -6,6 +6,7 @@ import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { DEFAULT_PANEL_DEV_PORT, DEFAULTS } from "@rivonclaw/core";
 import { SUPPORTED_LANGUAGE_CODES } from "./src/i18n/meta.js";
+import { panelChangelogFile } from "./vite-changelog.js";
 import { panelLocaleBundles } from "./vite-locale-bundles.js";
 
 // The browser build ships its own V3 web brand mark rather than Desktop's
@@ -148,7 +149,9 @@ export default defineConfig(({ mode, command }) => {
         react(),
         panelLocaleBundles(SUPPORTED_LANGUAGE_CODES),
         webPublicFiles(),
-        ...(webBuild ? [panelReleaseFile(panelReleaseId)] : []),
+        ...(webBuild
+          ? [panelReleaseFile(panelReleaseId), panelChangelogFile(resolve(__dirname, "changelog"))]
+          : []),
       ]
     : [react(), panelLocaleBundles(SUPPORTED_LANGUAGE_CODES)],
   publicDir: web ? false : "../desktop/build",

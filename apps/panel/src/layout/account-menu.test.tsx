@@ -49,8 +49,8 @@ function useHost(kind: "desktop" | "web", capabilities?: HostCapability[]) {
   );
 }
 
-function entries(): TkHierarchicalNavEntry[] {
-  return renderHook(() => useAccountMenuEntries()).result.current;
+function entries(changelog?: { unseenCount: number; open: () => void }): TkHierarchicalNavEntry[] {
+  return renderHook(() => useAccountMenuEntries(changelog)).result.current;
 }
 
 function entry<T extends TkHierarchicalNavEntry>(list: TkHierarchicalNavEntry[], id: string): T {
@@ -164,5 +164,28 @@ describe("account flyout entries that are not pages (ADR-140)", () => {
     store.theme = "system"; // matchMedia says light
     entries();
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+  });
+});
+
+describe("web changelog entry (ADR-182)", () => {
+  it("is absent unless the layout passes it, and sits right under help when it does", () => {
+    expect(entries().some((e) => e.id === "account-menu:changelog")).toBe(false);
+    const ids = entries({ unseenCount: 0, open: () => {} }).map((e) => e.id.replace("account-menu:", ""));
+    expect(ids.indexOf("changelog")).toBe(ids.indexOf("help") + 1);
+  });
+
+  it("carries the unread count as an accent badge with its words, and none at zero", () => {
+    const counted = entry<TkHierarchicalNavAction>(entries({ unseenCount: 4, open: () => {} }), "changelog");
+    expect(counted.badge).toEqual({ count: 4, tone: "accent", label: "changelog.unreadLabel" });
+    const seen = entry<TkHierarchicalNavAction>(entries({ unseenCount: 0, open: () => {} }), "changelog");
+    expect(seen.badge).toBeUndefined();
+  });
+
+  it("is a link to the page that opens it in the app", () => {
+    const open = vi.fn();
+    const changelog = entry<TkHierarchicalNavAction>(entries({ unseenCount: 0, open }), "changelog");
+    expect(changelog.href).toBe("/account/changelog");
+    changelog.onSelect!();
+    expect(open).toHaveBeenCalledTimes(1);
   });
 });

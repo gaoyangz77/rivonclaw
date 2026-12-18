@@ -432,6 +432,10 @@
   justify-content: flex-end;
 }
 
+.tk-v1-panel-footer-center {
+  justify-content: center;
+}
+
 .tk-v1-panel:is(.section-card, .panel-card)::before {
   display: none;
 }

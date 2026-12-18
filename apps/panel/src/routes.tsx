@@ -59,6 +59,9 @@ const AccountPage = lazyRoute(() =>
 const AccountMembersPage = lazyRoute(() =>
   import("./pages/account/AccountMembersPage.js").then((m) => m.AccountMembersPage),
 );
+const ChangelogPage = lazyRoute(() =>
+  import("./pages/changelog/ChangelogPage.js").then((m) => m.ChangelogPage),
+);
 const BillingPage = lazyRoute(() =>
   import("./pages/billing/BillingPage.js").then((m) => m.BillingPage),
 );
@@ -794,6 +797,18 @@ export const ROUTES: RouteEntry[] = [
     forAgentOnlyAccount: true,
     navGroupKey: "nav.group.account",
     navPlacement: "bottom",
+  },
+  // The web changelog (ADR-182). No sidebar entry of its own: it is reached from the account menu,
+  // under Help, where its unread count shows.
+  {
+    path: "/account/changelog",
+    requires: [],
+    pageKey: "changelog",
+    component: ChangelogPage,
+    navLabelKey: "changelog.title",
+    navHidden: true,
+    authRequired: true,
+    forAgentOnlyAccount: true,
   },
   {
     path: "/design-system",

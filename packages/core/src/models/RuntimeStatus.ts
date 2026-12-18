@@ -99,6 +99,11 @@ export const AppSettingsModel = types.model("AppSettings", {
   chatTabOrder: types.optional(types.string, ""),
   /** Whether the sidebar is collapsed (isTrue → absent = false). */
   sidebarCollapsed: types.optional(types.boolean, false),
+  /**
+   * Release time (ISO) of the newest web changelog entry this browser has seen (ADR-182); "" when the
+   * visitor has not been seen yet. Web host only, kept in the browser's localStorage.
+   */
+  changelogLastSeenAt: types.optional(types.string, ""),
 });
 
 export const RuntimeStatusStoreModel = types.model("RuntimeStatusStore", {

@@ -19,6 +19,7 @@ import * as copilotPlanDocuments from "./copilot-plan-queries.js";
 import * as sampleReviewRuleSetDocuments from "./affiliate-sample-review-rule-set-queries.js";
 import * as toolCatalogDocuments from "./tool-catalog-queries.js";
 import * as accountMemberDocuments from "./account-members-queries.js";
+import * as changelogDocuments from "./changelog-queries.js";
 import { INIT_ME_QUERY, INIT_SHOPS_QUERY, ME_FIELDS } from "@rivonclaw/core";
 
 function isDocumentNode(value: unknown): value is DocumentNode {
@@ -69,7 +70,7 @@ describe("Panel shop GraphQL documents", () => {
     );
     const failures: string[] = [];
 
-    for (const [name, document] of Object.entries({ ...documents, ...knowledgeDocuments, ...afterSaleDocuments, ...shopSettingDocuments, ...copilotPlanDocuments, ...sampleReviewRuleSetDocuments, ...toolCatalogDocuments, ...accountMemberDocuments,
+    for (const [name, document] of Object.entries({ ...documents, ...knowledgeDocuments, ...afterSaleDocuments, ...shopSettingDocuments, ...copilotPlanDocuments, ...sampleReviewRuleSetDocuments, ...toolCatalogDocuments, ...accountMemberDocuments, ...changelogDocuments,
       // The web host's startup shop list, which pages open on instead of reading their own.
       INIT_SHOPS_QUERY: parse(INIT_SHOPS_QUERY),
       // The account the web host takes from the session refresh, and the query it falls back to.

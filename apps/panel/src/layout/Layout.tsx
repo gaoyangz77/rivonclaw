@@ -36,7 +36,8 @@ import {
   selectSidebarRoutes,
   splitSidebarRoutes,
 } from "./sidebar-navigation.js";
-import { useAccountMenuEntries } from "./account-menu.js";
+import { CHANGELOG_PATH, useAccountMenuEntries } from "./account-menu.js";
+import { useChangelogUnseenCount } from "../hooks/useChangelogUnseenCount.js";
 import { useSidebarCounts } from "./useSidebarCounts.js";
 import { useShopAlertCount } from "./useShopAlertCount.js";
 import { useCopilotPlanSwitch } from "./useCopilotPlanSwitch.js";
@@ -287,7 +288,14 @@ export const Layout = observer(function Layout({
     return <UserPlusIcon />;
   }
 
-  const accountMenuEntries = useAccountMenuEntries();
+  // The web changelog (ADR-182) is reached from the account menu; its unread count also marks the
+  // sidebar's account item, since the menu is closed.
+  const changelogUnseenCount = useChangelogUnseenCount(isWebHost ? (user?.userId ?? null) : null);
+  const accountMenuEntries = useAccountMenuEntries(
+    isWebHost && user
+      ? { unseenCount: changelogUnseenCount, open: () => handleCommandNavigate(CHANGELOG_PATH) }
+      : undefined,
+  );
   const nuxHints: Record<string, { label: string; tooltip?: string }> = {};
   if (
     shouldShowRulesNuxHighlight(onboarding, {

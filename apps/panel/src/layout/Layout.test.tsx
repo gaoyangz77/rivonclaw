@@ -18,6 +18,12 @@ const storeState = vi.hoisted(() => ({
   copilotEnabled: null as boolean | null,
   copilotStatus: null as unknown,
   refreshPlanStatus: vi.fn(() => Promise.resolve()),
+  // How many web changelog entries the browser has not seen (ADR-182).
+  changelogUnseen: 0,
+}));
+
+vi.mock("../hooks/useChangelogUnseenCount.js", () => ({
+  useChangelogUnseenCount: (userId: string | null) => (userId ? storeState.changelogUnseen : 0),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -86,7 +92,7 @@ vi.mock("../routes.js", () => ({
       navPlacement: "bottom",
     },
   ],
-  ROUTE_MAP: new Map(),
+  ROUTE_MAP: new Map([["/account/changelog", { path: "/account/changelog", pageKey: "changelog", requires: [] }]]),
   isRouteAvailableOnHost: () => true,
 }));
 
@@ -140,6 +146,7 @@ beforeEach(() => {
   storeState.copilotEnabled = null;
   storeState.copilotStatus = null;
   storeState.refreshPlanStatus.mockClear();
+  storeState.changelogUnseen = 0;
   // jsdom has no matchMedia; the shell reads the colour scheme (theme) and the viewport width.
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: false,
@@ -305,6 +312,42 @@ describe("Layout sidebar placement (ADR-140)", () => {
 
     fireEvent.click(within(flyout).getByRole("link", { name: "nav.account" }));
     expect(onNavigate).toHaveBeenCalledWith("/account/profile");
+  });
+
+  describe("web changelog entry (ADR-182)", () => {
+    const desktop = getHost();
+    afterEach(() => installHost(desktop));
+
+    function openAccountFlyout() {
+      installHost({ ...desktop, kind: "web" });
+      storeState.currentUser = { userId: "u1", isOwner: true, permissionScopes: [] };
+      const shell = renderShell("/");
+      fireEvent.click(within(shell.pinned).getByRole("button", { name: /^nav\.group\.account/ }));
+      return { ...shell, flyout: screen.getByRole("navigation", { name: "nav.secondaryNavigation" }) };
+    }
+
+    it("puts the changelog right under help, with the unread count, and marks the account row", () => {
+      storeState.changelogUnseen = 3;
+      const { pinned, flyout } = openAccountFlyout();
+      const stops = Array.from(flyout.querySelectorAll<HTMLElement>("[data-tk-nav-child]")).map(
+        (node) => node.getAttribute("href") ?? node.textContent,
+      );
+      expect(stops.indexOf("/account/changelog")).toBe(stops.indexOf(EXTERNAL_LINKS.homepage) + 1);
+      const entry = within(flyout).getByRole("link", { name: "nav.accountMenu.changelog, changelog.unreadLabel" });
+      expect(entry.querySelector(".tk-v1-count-pill")?.textContent).toBe("3");
+      // The menu is closed most of the time, so the same count rides on the account row.
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      const row = within(pinned).getByRole("button", { name: /^nav\.group\.account/ });
+      expect(row.querySelector(".tk-v1-count-pill")?.textContent).toBe("3");
+    });
+
+    it("shows no count once everything is seen, and opens the page when picked", () => {
+      const { flyout, onNavigate } = openAccountFlyout();
+      const entry = within(flyout).getByRole("link", { name: "nav.accountMenu.changelog" });
+      expect(entry.querySelector(".tk-v1-count-pill")).toBeNull();
+      fireEvent.click(entry);
+      expect(onNavigate).toHaveBeenCalledWith("/account/changelog");
+    });
   });
 
   it("names the page open inside the account group on its row", () => {

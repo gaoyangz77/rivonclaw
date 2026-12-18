@@ -1,0 +1,38 @@
+{
+  "kind": "FEATURE",
+  "area": "ACCOUNT",
+  "text": {
+    "en": {
+      "title": "New “Changelog” page",
+      "body": "Open it from the account menu, under Help. It lists new features, improvements and fixes by release day, and marks updates to problems or requests you reported. A number on the account menu shows updates you have not read."
+    },
+    "zh": {
+      "title": "新增「更新日志」页面",
+      "body": "在账号菜单「帮助」下面打开。按上线日期列出新功能、改进和修复，你反馈过的问题有了更新会单独标出。账号菜单上的数字是你还没看过的更新。"
+    },
+    "de": {
+      "title": "Neue Seite „Änderungsprotokoll“",
+      "body": "Sie öffnen sie im Kontomenü unter „Hilfe“. Sie listet neue Funktionen, Verbesserungen und Korrekturen nach Veröffentlichungstag und markiert Neuerungen zu Problemen oder Wünschen, die Sie gemeldet haben. Eine Zahl am Kontomenü zeigt ungelesene Neuerungen."
+    },
+    "es": {
+      "title": "Nueva página «Novedades»",
+      "body": "Ábrela desde el menú de la cuenta, debajo de «Ayuda». Muestra las funciones nuevas, mejoras y correcciones por día de lanzamiento, y marca las novedades sobre problemas o peticiones que nos enviaste. Un número en el menú de la cuenta indica las novedades sin leer."
+    },
+    "fr": {
+      "title": "Nouvelle page « Journal des mises à jour »",
+      "body": "Ouvrez-la depuis le menu du compte, sous « Aide ». Elle liste les nouvelles fonctionnalités, améliorations et corrections par jour de mise en ligne, et signale les mises à jour liées aux problèmes ou demandes que vous avez remontés. Un chiffre sur le menu du compte indique les mises à jour non lues."
+    },
+    "id": {
+      "title": "Halaman baru “Catatan pembaruan”",
+      "body": "Buka dari menu akun, di bawah “Bantuan”. Halaman ini mencantumkan fitur baru, peningkatan, dan perbaikan menurut tanggal rilis, serta menandai pembaruan untuk masalah atau permintaan yang Anda laporkan. Angka di menu akun menunjukkan pembaruan yang belum dibaca."
+    },
+    "it": {
+      "title": "Nuova pagina «Novità»",
+      "body": "Si apre dal menu dell’account, sotto «Aiuto». Elenca nuove funzioni, miglioramenti e correzioni per giorno di rilascio e segnala gli aggiornamenti sui problemi o le richieste che hai inviato. Un numero sul menu dell’account indica gli aggiornamenti non letti."
+    },
+    "th": {
+      "title": "หน้าใหม่ “บันทึกการอัปเดต”",
+      "body": "เปิดได้จากเมนูบัญชี ใต้ “ความช่วยเหลือ” แสดงฟีเจอร์ใหม่ การปรับปรุง และการแก้ไขตามวันที่เผยแพร่ และทำเครื่องหมายการอัปเดตของปัญหาหรือคำขอที่คุณแจ้งไว้ ตัวเลขบนเมนูบัญชีคือการอัปเดตที่คุณยังไม่ได้อ่าน"
+    }
+  }
+}

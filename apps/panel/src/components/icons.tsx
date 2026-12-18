@@ -32,6 +32,7 @@ import {
   Puzzle,
   Radio,
   RefreshCw,
+  ScrollText,
   Settings,
   ShoppingBag,
   Store,
@@ -151,6 +152,10 @@ export function GlobeIcon(props: IconProps) {
 
 export function HelpCircleIcon(props: IconProps) {
   return renderIcon(CircleHelp, props);
+}
+
+export function ChangelogIcon(props: IconProps) {
+  return renderIcon(ScrollText, props);
 }
 
 export function UserIcon(props: IconProps) {

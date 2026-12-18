@@ -151,10 +151,20 @@ export function buildSidebarNavigationItems(
   }
 
   /** A group shows the sum of what its entries show, so the number says where work is waiting. */
-  function groupBadge(children: readonly RouteEntry[]): TkHierarchicalNavBadge | undefined {
-    const badges = children
-      .map(routeBadge)
-      .filter((badge): badge is TkHierarchicalNavBadge => badge !== undefined);
+  function groupBadge(
+    children: readonly RouteEntry[],
+    footer: readonly TkHierarchicalNavEntry[] = [],
+  ): TkHierarchicalNavBadge | undefined {
+    // A counted action in the group's footer (unread updates) counts toward the group as well.
+    const footerBadges = footer.flatMap((entry) =>
+      entry.type === "action" && entry.badge && entry.badge.count > 0 ? [entry.badge] : [],
+    );
+    const badges = [
+      ...children
+        .map(routeBadge)
+        .filter((badge): badge is TkHierarchicalNavBadge => badge !== undefined),
+      ...footerBadges,
+    ];
     const count = badges.reduce((sum, badge) => sum + badge.count, 0);
     if (count <= 0) return undefined;
     const tone = mostUrgentCountTone(badges.map((badge) => badge.tone ?? "attention"));
@@ -207,7 +217,7 @@ export function buildSidebarNavigationItems(
           getGroupIcon?.(route.navGroupKey, groupRoutes) ??
           getIcon(route),
         flyoutLabel: getFlyoutLabel?.(label),
-        badge: groupBadge(groupRoutes),
+        badge: groupBadge(groupRoutes, groupFooters?.[route.navGroupKey]),
         children: [
           ...groupRoutes.map(childEntry),
           ...(groupFooters?.[route.navGroupKey] ?? []),

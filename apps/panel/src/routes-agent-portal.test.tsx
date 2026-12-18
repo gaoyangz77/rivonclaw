@@ -112,7 +112,8 @@ describe("agent portal navigation (ADR-153)", () => {
     const user = { ...owner, agentAccount: "agentOnly" as const };
     const visible = ROUTES.filter((route) => canSeeRoute(route, user)).map((route) => route.path);
     expect(visible.sort()).toEqual(
-      ["/account/profile", "/account/settings", "/partner/customers"].sort(),
+      // The changelog (ADR-182) is an account page too: the account menu offers it to everyone.
+      ["/account/changelog", "/account/profile", "/account/settings", "/partner/customers"].sort(),
     );
     expect(canSeeRoute(ROUTE_MAP.get("/")!, user)).toBe(false);
   });

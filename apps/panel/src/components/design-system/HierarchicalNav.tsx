@@ -92,6 +92,8 @@ export interface TkHierarchicalNavAction {
   /** Opens `href` in a new browsing context when the entry has no `onSelect`. */
   external?: boolean;
   onSelect?: () => void;
+  /** How many things wait behind the action (unread updates): a count pill after the label. */
+  badge?: TkHierarchicalNavBadge;
 }
 
 export interface TkHierarchicalNavChoiceOption {
@@ -786,11 +788,23 @@ export function TkHierarchicalNav({
                               {child.value && (
                                 <span className="tk-v1-nav-flyout-value">{child.value}</span>
                               )}
+                              {child.badge && (
+                                <TkCountPill
+                                  count={child.badge.count}
+                                  tone={child.badge.tone}
+                                  className="tk-v1-nav-flyout-count"
+                                />
+                              )}
                             </>
                           );
                           const actionProps = {
                             "data-tk-nav-child": true,
                             className: cx("tk-v1-nav-flyout-link", "tk-v1-nav-flyout-action"),
+                            // Only a counted action names itself: the pill is hidden from assistive technology.
+                            "aria-label":
+                              child.badge && child.badge.count > 0
+                                ? nameWithBadge(child.label, child.badge)
+                                : undefined,
                           };
                           return (
                             <div key={child.id} className="tk-v1-nav-flyout-entry">

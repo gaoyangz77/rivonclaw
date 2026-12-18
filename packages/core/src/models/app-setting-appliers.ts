@@ -111,6 +111,9 @@ export const SETTING_APPLIERS: Record<string, Applier> = {
   sidebar_collapsed: (s, v) => {
     s.sidebarCollapsed = isTrue(v);
   },
+  changelog_last_seen_at: (s, v) => {
+    s.changelogLastSeenAt = v ?? "";
+  },
 };
 
 
