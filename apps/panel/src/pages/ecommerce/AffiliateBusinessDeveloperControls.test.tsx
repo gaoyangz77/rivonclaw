@@ -254,7 +254,7 @@ describe("Creators list shop picker", () => {
     fireEvent.click(option!);
   }
 
-  it("narrows the shop options by region without filtering by region itself", () => {
+  it("picks a region's shops, then lets single shops be left out", () => {
     signInWithShops();
     render(
       <ToastProvider>
@@ -263,31 +263,24 @@ describe("Creators list shop picker", () => {
         </TestWorkspaceTab>
       </ToastProvider>,
     );
-    const unitedStates = `${i18n.t("ecommerce.market.US")} (2)`;
+    // Every shop: the list is not narrowed.
+    expect(state.creatorInputs.at(-1)).not.toHaveProperty("shopIds");
+    expect(state.creatorInputs.at(-1)).not.toHaveProperty("shopId");
 
-    openPicker(shopPickerLabel());
-    pickOption("MXTK-05");
-    expect(state.creatorInputs.at(-1)).toMatchObject({ shopId: "shop-mx-1" });
+    fireEvent.click(screen.getByRole("button", { name: regionPickerLabel() }));
+    pickOption("US");
+    expect(state.creatorInputs.at(-1)).toMatchObject({ shopIds: ["shop-us-1", "shop-us-3"] });
 
-    // The selected shop is outside the new region, so the picker falls back to All shops.
-    openPicker(regionPickerLabel());
-    pickOption(unitedStates);
-    expect(state.creatorInputs.at(-1)).toMatchObject({ shopId: null });
-    expect(state.creatorInputs.at(-1)).not.toHaveProperty("region");
+    // The shop list holds only the region's shops; unticking one leaves it out.
+    fireEvent.click(screen.getByRole("button", { name: shopPickerLabel() }));
+    expect(screen.queryByRole("checkbox", { name: /MXTK-05/ })).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: /USTK-01/ }));
+    expect(state.creatorInputs.at(-1)).toMatchObject({ shopIds: ["shop-us-3"] });
 
-    openPicker(shopPickerLabel());
-    expect(optionLabels()).toEqual([
-      i18n.t("ecommerce.affiliateWorkspace.allShops"),
-      "USTK-01",
-      "USTK-03",
-    ]);
-    pickOption("USTK-03");
-    expect(state.creatorInputs.at(-1)).toMatchObject({ shopId: "shop-us-3" });
-
-    // A shop already inside the picked region stays selected.
-    openPicker(regionPickerLabel());
+    // Back to all regions selects every shop again, which is no shop filter at all.
+    fireEvent.click(screen.getByRole("button", { name: regionPickerLabel() }));
     pickOption(i18n.t("ecommerce.affiliateAnalytics.allRegions"));
-    expect(state.creatorInputs.at(-1)).toMatchObject({ shopId: "shop-us-3" });
+    expect(state.creatorInputs.at(-1)).not.toHaveProperty("shopIds");
   });
 
   it("hides the region picker when every shop is in one region", () => {

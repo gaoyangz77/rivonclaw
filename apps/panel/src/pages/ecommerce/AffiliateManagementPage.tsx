@@ -12,6 +12,7 @@ import {
 import { AffiliateSampleShipment } from "./components/AffiliateSampleShipment.js";
 import { AffiliateSampleContentSection } from "./components/AffiliateSampleContentSection.js";
 import { AffiliateCreatorContentsPanel } from "./components/AffiliateCreatorContentsPanel.js";
+import { AffiliateShopScopeControl } from "./components/AffiliateShopScopeControl.js";
 import { groupContentPreviewsBySample } from "./affiliate-sample-content.js";
 import {
   affiliateTimelinePageInfo,
@@ -52,7 +53,6 @@ import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
 import { GQL } from "@rivonclaw/core";
 import { getSnapshot, isStateTreeNode } from "mobx-state-tree";
 import { Select } from "../../components/inputs/Select.js";
-import { formatShopRegionLabel } from "../../lib/ecommerce-labels.js";
 import { MessageEmojiButton } from "../../components/inputs/MessageEmojiButton.js";
 import { MessageAttachmentPreviews } from "../../components/inputs/MessageAttachmentPreviews.js";
 import { MediaGallery } from "../../components/media/MediaGallery.js";
@@ -3592,10 +3592,8 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
       shop.platform === GQL.ShopPlatform.TiktokShop &&
       shop.authStatus === GQL.ShopAuthStatus.Authorized,
   );
-  const [selectedShopId, setSelectedShopId] = useState("");
-  // Narrows the shop picker's options only; it is not a filter of its own, so
-  // "All shops" stays all shops whichever region is picked.
-  const [shopPickerRegion, setShopPickerRegion] = useState("");
+  // The picked shops; null is every shop. The region-then-shops control picks them.
+  const [selectedShopIds, setSelectedShopIds] = useState<string[] | null>(null);
   const [selectedManualTagIds, setSelectedManualTagIds] = useState<string[]>([]);
   const [manualTagMatchMode, setManualTagMatchMode] = useState<GQL.TagMatchMode>(
     GQL.TagMatchMode.Any,
@@ -3628,40 +3626,16 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
     }
   }, [entityStore, user]);
 
-  const shopRegions = [
-    ...new Set(affiliateShops.map((shop) => shop.region?.toUpperCase()).filter(Boolean) as string[]),
-  ].sort();
-  const shopRegionOptions = [
-    { value: "", label: t("ecommerce.affiliateAnalytics.allRegions") },
-    ...shopRegions.map((region) => ({
-      value: region,
-      label: `${formatShopRegionLabel(region, t)} (${
-        affiliateShops.filter((shop) => shop.region?.toUpperCase() === region).length
-      })`,
-    })),
-  ];
-  const shopOptions = [
-    { value: "", label: t("ecommerce.affiliateWorkspace.allShops") },
-    ...affiliateShops
-      .filter((shop) => !shopPickerRegion || shop.region?.toUpperCase() === shopPickerRegion)
-      .map((shop) => {
-        const label = shopDisplayLabel(shop, shop.id);
-        return {
-          value: shop.id,
-          label: label.text,
-          sensitive: label.sensitive,
-          searchTerms: shopSelectSearchTerms(shop, shop.id),
-        };
-      }),
-  ];
-  function selectShopPickerRegion(region: string) {
-    setShopPickerRegion(region);
-    // Keep the selected shop only when the narrowed list still offers it.
-    const selectedShop = affiliateShops.find((shop) => shop.id === selectedShopId);
-    if (region && selectedShop && selectedShop.region?.toUpperCase() !== region) {
-      setSelectedShopId("");
-    }
-  }
+  const affiliateShopRegionCount = new Set(
+    affiliateShops.map((shop) => shop.region).filter(Boolean),
+  ).size;
+  // A shop that has left the list (deauthorized, removed) no longer filters it.
+  const creatorShopIds =
+    selectedShopIds?.filter((shopId) => affiliateShops.some((shop) => shop.id === shopId)) ?? null;
+  const creatorShopScope = JSON.stringify(creatorShopIds);
+  // Sync status, performance freshness, the per-shop progress filter and a creator's shop
+  // details name one shop: they follow the pick only when it is a single shop.
+  const singleShopId = creatorShopIds?.length === 1 ? creatorShopIds[0] : "";
   function shopLabel(shopId: string): ShopDisplayLabel {
     return shopDisplayLabel(
       entityStore.shops.find((candidate) => candidate.id === shopId),
@@ -3716,10 +3690,10 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
     { affiliateOperationalProjectionHealth: GQL.AffiliateOperationalProjectionHealthPayload },
     { shopId: string }
   >(AFFILIATE_OPERATIONAL_PROJECTION_HEALTH_QUERY, {
-    variables: { shopId: selectedShopId },
+    variables: { shopId: singleShopId },
     fetchPolicy: "cache-and-network",
     // Projection health is a work view: staff read it with VIEW (ADR-113).
-    skip: !user || !selectedShopId || (staffAccess && !access.canView),
+    skip: !user || !singleShopId || (staffAccess && !access.canView),
   });
   const projectionHealth = projectionHealthData?.affiliateOperationalProjectionHealth;
   const projectionHistoryIncomplete =
@@ -3761,8 +3735,8 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
 
   useEffect(() => {
     // The per-shop tier filter only exists while a shop is selected.
-    if (!selectedShopId) setSelectedShopSampleTiers([]);
-  }, [selectedShopId]);
+    if (!singleShopId) setSelectedShopSampleTiers([]);
+  }, [singleShopId]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -3772,14 +3746,14 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
   }, [creatorSearch]);
 
   const creatorFilters: GQL.ReadAffiliateCreatorsInput = {
-    shopId: selectedShopId || null,
+    ...(creatorShopIds !== null ? { shopIds: creatorShopIds } : {}),
     manualTagIds: selectedManualTagIds.length ? selectedManualTagIds : undefined,
     manualTagMatchMode: selectedManualTagIds.length ? manualTagMatchMode : undefined,
     systemTags: selectedSystemTags.length ? selectedSystemTags : undefined,
     systemTagMatchMode: selectedSystemTags.length ? systemTagMatchMode : undefined,
     sampleTiers: selectedSampleTiers.length ? selectedSampleTiers : undefined,
     shopSampleTiers:
-      selectedShopId && selectedShopSampleTiers.length ? selectedShopSampleTiers : undefined,
+      singleShopId && selectedShopSampleTiers.length ? selectedShopSampleTiers : undefined,
     needsAttentionOnly,
     includeCreatorsWithoutUsername: includeCreatorsWithoutUsername || undefined,
     ...affiliateWorkbenchBdInput(selectedBusinessDeveloperId),
@@ -3837,7 +3811,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
     selectedManualTagIds,
     selectedSystemTags,
     selectedSampleTiers,
-    selectedShopId,
+    creatorShopScope,
     selectedShopSampleTiers,
   ]);
 
@@ -3958,28 +3932,15 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
               />
             }
             filters={[
-              ...(shopRegions.length > 1
-                ? [
-                    <TkChoiceSelect
-                      key="region"
-                      label={t("ecommerce.affiliateAnalytics.region")}
-                      width="sm"
-                      value={shopPickerRegion}
-                      onChange={selectShopPickerRegion}
-                      options={shopRegionOptions}
-                    />,
-                  ]
-                : []),
-              <TkChoiceSelect
+              <AffiliateShopScopeControl
                 key="shop"
                 label={t("ecommerce.affiliateWorkspace.workbench.colShop")}
-                width="md"
-                value={selectedShopId}
-                onChange={setSelectedShopId}
-                options={shopOptions}
-                disabled={shopOptions.length === 0}
-                searchable
-                searchPlaceholder={t("common.searchShops")}
+                shops={affiliateShops}
+                selected={creatorShopIds ?? affiliateShops.map((shop) => shop.id)}
+                onChange={(next) =>
+                  setSelectedShopIds(next.length === affiliateShops.length ? null : next)
+                }
+                showRegion={affiliateShopRegionCount > 1}
               />,
               <AffiliateBusinessDeveloperSelect
                 key="businessDeveloper"
@@ -4026,7 +3987,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
                   selectedSystemTags={selectedSystemTags}
                   selectedSampleTiers={selectedSampleTiers}
                   selectedShopSampleTiers={selectedShopSampleTiers}
-                  shopSelected={Boolean(selectedShopId)}
+                  shopSelected={Boolean(singleShopId)}
                   onManualTagMatchModeChange={setManualTagMatchMode}
                   onSystemTagMatchModeChange={setSystemTagMatchMode}
                   onNeedsAttentionOnlyChange={setNeedsAttentionOnly}
@@ -4042,7 +4003,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
               label: filterBarLabels(t).refresh,
               onClick: () => {
                 void refetch();
-                if (selectedShopId) void refetchProjectionHealth();
+                if (singleShopId) void refetchProjectionHealth();
               },
               loading,
             }}
@@ -4074,7 +4035,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
                   <span>{t("ecommerce.affiliateTeam.businessDeveloper")}</span>
                 </TkRowListHeader>
                 <div className="affiliate-creator-compact-list-caption">
-                  <CreatorPerformanceCaption scopeShopId={selectedShopId} />
+                  <CreatorPerformanceCaption scopeShopId={singleShopId} />
                 </div>
                 {creatorItems.map((item) => (
                   <CreatorRelationshipCompactCard
@@ -4093,7 +4054,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
                       setSelectedRelationship(relationship);
                       linkCreator(creatorRelationshipIdOf(relationship));
                     }}
-                    scopeShopId={selectedShopId}
+                    scopeShopId={singleShopId}
                     allocation={
                       access.canAllocate ? { onChanged: async () => void (await refetch()) } : null
                     }
@@ -4123,7 +4084,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
         <CreatorRelationshipDetailModal
           item={selectedRelationship ?? undefined}
           relationshipId={selectedRelationship ? undefined : (linkedCreatorId ?? undefined)}
-          selectedShopId={selectedShopId}
+          selectedShopId={singleShopId}
           businessDeveloperOnly={businessDeveloperOnly}
           onClose={() => {
             setSelectedRelationship(null);

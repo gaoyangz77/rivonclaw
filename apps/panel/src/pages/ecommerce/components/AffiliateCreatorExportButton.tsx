@@ -58,7 +58,7 @@ export function AffiliateCreatorExportButton({ input }: { input: GQL.ReadAffilia
         return;
       }
       // The export is scoped to one shop only when the list filter names one.
-      const scopeShopId = scope.shopId ?? "";
+      const scopeShopId = scope.shopId ?? (scope.shopIds?.length === 1 ? scope.shopIds[0] : "");
       const [catalog, projection, { default: ExcelJS }] = await Promise.all([
         client.query<{ creatorManualTags: GQL.CreatorManualTag[] }>({
           query: CREATOR_MANUAL_TAGS_QUERY,

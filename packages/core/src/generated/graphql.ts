@@ -21657,7 +21657,9 @@ export interface ReadAffiliateCreatorsInput {
   sampleTiers?: InputMaybe<Array<CreatorSampleTier>>;
   search?: InputMaybe<Scalars["String"]["input"]>;
   shopId?: InputMaybe<Scalars["ID"]["input"]>;
-  /** Exact tiers within the selected shopId. Ignored when no shopId is given. */
+  /** Return only Creator Relationships in any of these shops. Cannot be combined with shopId; an empty list matches nothing. */
+  shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  /** Exact tiers within the selected shops (shopId or shopIds), matched in any one of them. Ignored when no shop is selected. */
   shopSampleTiers?: InputMaybe<Array<CreatorSampleTier>>;
   /** How systemTags combine. Defaults to ANY. */
   systemTagMatchMode?: InputMaybe<TagMatchMode>;

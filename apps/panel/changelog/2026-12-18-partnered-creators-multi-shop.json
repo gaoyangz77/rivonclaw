@@ -1,0 +1,38 @@
+{
+  "kind": "IMPROVEMENT",
+  "area": "AFFILIATE",
+  "text": {
+    "en": {
+      "title": "Partnered creators can be filtered by several stores",
+      "body": "In Creators › Partnered creators, pick a store region to list creators from all its stores. Untick the stores you don’t want; the list covers the rest."
+    },
+    "zh": {
+      "title": "合作达人可以按多家店铺筛选",
+      "body": "在 达人 › 合作达人 里，选了店铺区域，就列出这个区域所有店铺的达人。不要的店铺取消勾选，列表只看剩下的店铺。"
+    },
+    "de": {
+      "title": "Kooperations-Creator lassen sich nach mehreren Shops filtern",
+      "body": "Wählen Sie in Creator › Kooperations-Creator eine Shop-Region, um die Creator aller ihrer Shops zu sehen. Entfernen Sie den Haken bei Shops, die Sie nicht brauchen; die Liste zeigt die übrigen."
+    },
+    "es": {
+      "title": "Creadores colaboradores se puede filtrar por varias tiendas",
+      "body": "En Creadores › Creadores colaboradores, elige una región de tienda para ver los creadores de todas sus tiendas. Desmarca las tiendas que no quieras; la lista muestra el resto."
+    },
+    "fr": {
+      "title": "Créateurs partenaires se filtre désormais par plusieurs boutiques",
+      "body": "Dans Créateurs › Créateurs partenaires, choisissez une région boutique pour voir les créateurs de toutes ses boutiques. Décochez celles dont vous n’avez pas besoin ; la liste montre les autres."
+    },
+    "id": {
+      "title": "Kreator kerja sama bisa difilter berdasarkan beberapa toko",
+      "body": "Di Kreator › Kreator kerja sama, pilih wilayah toko untuk melihat kreator dari semua tokonya. Hapus centang toko yang tidak diperlukan; daftar menampilkan sisanya."
+    },
+    "it": {
+      "title": "Creator collaboratori si può filtrare per più negozi",
+      "body": "In Creator › Creator collaboratori, scegli una regione negozio per vedere i creator di tutti i suoi negozi. Togli la spunta ai negozi che non ti servono; l’elenco mostra gli altri."
+    },
+    "th": {
+      "title": "ครีเอเตอร์ที่ร่วมงานกรองตามหลายร้านค้าได้แล้ว",
+      "body": "ใน ครีเอเตอร์ › ครีเอเตอร์ที่ร่วมงาน เลือกภูมิภาคร้านเพื่อดูครีเอเตอร์จากทุกร้านในภูมิภาคนั้น ยกเลิกการเลือกร้านที่ไม่ต้องการ รายการจะแสดงเฉพาะร้านที่เหลือ"
+    }
+  }
+}

@@ -2376,8 +2376,9 @@ describe("creator tag catalog wiring", () => {
     expect(page).toMatch(/systemTags:\s*selectedSystemTags\.length/u);
     expect(page).toMatch(/systemTagMatchMode:\s*selectedSystemTags\.length/u);
     expect(page).toContain("sampleTiers: selectedSampleTiers.length");
+    expect(page).toContain("...(creatorShopIds !== null ? { shopIds: creatorShopIds } : {})");
     expect(page).toMatch(
-      /shopSampleTiers:\s*selectedShopId\s*&&\s*selectedShopSampleTiers\.length/u,
+      /shopSampleTiers:\s*singleShopId\s*&&\s*selectedShopSampleTiers\.length/u,
     );
     expect(page).toContain("businessDeveloperId:");
     expect(page).toContain("...affiliateWorkbenchBdInput(selectedBusinessDeveloperId)");
