@@ -29,6 +29,11 @@ export interface SaveConfirmationProps<TValue> {
    * same own value of several shops. Only `"shop"` is worded for a single shop.
    */
   scope: "account" | "shop" | "shops";
+  /**
+   * How many shops the save reaches now: the shops following the account setting, the chosen shops,
+   * or 1 for one shop. A question may say "these 12 stores" with it.
+   */
+  shopCount: number;
   /** The value about to be saved. */
   value: TValue;
   /** What is saved now (null when nothing is), for a question about what the save changes. */

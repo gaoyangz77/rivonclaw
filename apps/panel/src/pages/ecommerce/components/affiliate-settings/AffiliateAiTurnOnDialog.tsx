@@ -34,7 +34,7 @@ const CREATORS_PATH = "/commerce/affiliate/creators";
  * otherwise the ticked ones by name. A kind this save unticks while the AI was already on is
  * explained here too, so one save never asks twice; so is sending video reminders without review (ADR-181).
  */
-export function AffiliateAiTurnOnDialog({ scope, value, saved, onConfirm, onCancel }: SaveConfirmationProps<AffiliateAiValue>) {
+export function AffiliateAiTurnOnDialog({ scope, shopCount, value, saved, onConfirm, onCancel }: SaveConfirmationProps<AffiliateAiValue>) {
   const { t } = useTranslation();
   const { confirmation, confirm } = useAffiliateProtectedListConfirmation();
   const [checked, setChecked] = useState(false);
@@ -76,7 +76,7 @@ export function AffiliateAiTurnOnDialog({ scope, value, saved, onConfirm, onCanc
               {t(`shopSettings.groups.affiliateAiEnabled.scopeOff.${AFFILIATE_AI_SCOPE_KEYS[item]}.message${shopSuffix}`)}
             </TkText>
           ))}
-          {newlyDirectSend(value, saved) && <AffiliateAiDirectSendNotice scope={scope} />}
+          {newlyDirectSend(value, saved) && <AffiliateAiDirectSendNotice scope={scope} shopCount={shopCount} />}
           {!alreadyConfirmed && (
             <TkFormStack gap="sm">
               <TkText as="p" tone="muted">

@@ -185,6 +185,7 @@ export function ShopSourceDialog<TValue>({
       {confirming && saveConfirmation && (
         <saveConfirmation.Dialog
           scope="shop"
+          shopCount={1}
           value={ownValue}
           saved={row.value}
           onCancel={() => setConfirming(false)}

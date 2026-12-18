@@ -175,6 +175,7 @@ export function BulkShopDialog<TValue>({
       {confirming && saveConfirmation && (
         <saveConfirmation.Dialog
           scope="shops"
+          shopCount={rows.length}
           value={value}
           // The shops differ in what they hold now; a question about what changes treats them as unknown.
           saved={null}

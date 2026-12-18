@@ -129,6 +129,7 @@ export function AccountSettingPanel<TValue>({
       {confirming && descriptor.saveConfirmation && (
         <descriptor.saveConfirmation.Dialog
           scope="account"
+          shopCount={tally.following}
           value={draft}
           saved={account.value}
           onCancel={() => setConfirming(false)}

@@ -18,6 +18,7 @@ import { AffiliateAiDirectSendNotice } from "./AffiliateAiDirectSendNotice.js";
  */
 export function AffiliateAiScopeOffDialog({
   scope,
+  shopCount,
   value,
   saved,
   onConfirm,
@@ -43,7 +44,7 @@ export function AffiliateAiScopeOffDialog({
               {t(`${stem}.${AFFILIATE_AI_SCOPE_KEYS[item]}.${message}`)}
             </TkText>
           ))}
-          {newlyDirectSend(value, saved) && <AffiliateAiDirectSendNotice scope={scope} />}
+          {newlyDirectSend(value, saved) && <AffiliateAiDirectSendNotice scope={scope} shopCount={shopCount} />}
           <TkText as="p" tone="muted">
             {t(`${stem}.unchanged`, { scopes: describeScopes(enabledScopes(value), t) })}
           </TkText>

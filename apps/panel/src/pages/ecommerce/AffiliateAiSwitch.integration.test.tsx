@@ -313,6 +313,15 @@ describe("sending video reminders without review (ADR-181)", () => {
     expect(option()).toBeNull();
   });
 
+  it("names how many stores follow the account setting in its question", async () => {
+    followers = ["a", "b"];
+    await renderSection();
+    fireEvent.click(option()!);
+    fireEvent.click(saveButton());
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByText(/for creators in these 2 stores who received a sample but haven't posted a video/)).toBeTruthy();
+  });
+
   it("asks once before saving it on, says what happens, and saves it with the switch", async () => {
     await renderSection();
     fireEvent.click(option()!);

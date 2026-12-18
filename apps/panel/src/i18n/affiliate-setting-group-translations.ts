@@ -45,6 +45,8 @@ const en = {
           confirm: {
             title: "Let the AI send video reminders directly?",
             message: "Once confirmed, for creators in these stores who received a sample but haven't posted a video, the AI writes a reminder on day 3, 7 and 12 and sends it directly, with no review.",
+            messageCount_one: "Once confirmed, for creators in {{count}} store who received a sample but haven't posted a video, the AI writes a reminder on day 3, 7 and 12 and sends it directly, with no review.",
+            messageCount_other: "Once confirmed, for creators in these {{count}} stores who received a sample but haven't posted a video, the AI writes a reminder on day 3, 7 and 12 and sends it directly, with no review.",
             messageShop: "Once confirmed, for creators in this store who received a sample but haven't posted a video, the AI writes a reminder on day 3, 7 and 12 and sends it directly, with no review.",
             pace: "Reminders already due will go out over the next few hours.",
             note: "Replies to creators and sample reviews still follow your approval rules. The AI never contacts protected creators or creators assigned to a Creator Manager. If a creator still has an AI action waiting for review, the reminder waits until it's handled.",
@@ -179,6 +181,8 @@ const zh: AffiliateSettingGroupTranslations = {
           confirm: {
             title: "让 AI 直接发出催发视频的消息？",
             message: "确认后，这些店铺里收到样品、还没发视频的达人，AI 会在第 3、7、12 天写好消息直接发出，不经过审核。",
+            messageCount_one: "确认后，这 {{count}} 个店铺里收到样品、还没发视频的达人，AI 会在第 3、7、12 天写好消息直接发出，不经过审核。",
+            messageCount_other: "确认后，这 {{count}} 个店铺里收到样品、还没发视频的达人，AI 会在第 3、7、12 天写好消息直接发出，不经过审核。",
             messageShop: "确认后，这家店里收到样品、还没发视频的达人，AI 会在第 3、7、12 天写好消息直接发出，不经过审核。",
             pace: "已经到时间的催发，会在接下来几个小时里陆续发出。",
             note: "回复达人消息和审样照常按审批规则。受保护的达人和分配给人工 BD 的达人，AI 不会联系。达人还有待审核的 AI 操作时，催发等它处理完再发。",
@@ -309,6 +313,8 @@ const de: AffiliateSettingGroupTranslations = {
           confirm: {
             title: "Soll die KI Video-Erinnerungen direkt senden?",
             message: "Nach der Bestätigung schreibt die KI für Creator in diesen Shops, die ein Sample erhalten, aber noch kein Video gepostet haben, an Tag 3, 7 und 12 eine Erinnerung und sendet sie direkt, ohne Prüfung.",
+            messageCount_one: "Nach der Bestätigung schreibt die KI für Creator in {{count}} Shop, die ein Sample erhalten, aber noch kein Video gepostet haben, an Tag 3, 7 und 12 eine Erinnerung und sendet sie direkt, ohne Prüfung.",
+            messageCount_other: "Nach der Bestätigung schreibt die KI für Creator in diesen {{count}} Shops, die ein Sample erhalten, aber noch kein Video gepostet haben, an Tag 3, 7 und 12 eine Erinnerung und sendet sie direkt, ohne Prüfung.",
             messageShop: "Nach der Bestätigung schreibt die KI für Creator in diesem Shop, die ein Sample erhalten, aber noch kein Video gepostet haben, an Tag 3, 7 und 12 eine Erinnerung und sendet sie direkt, ohne Prüfung.",
             pace: "Bereits fällige Erinnerungen werden in den nächsten Stunden nach und nach gesendet.",
             note: "Antworten an Creator und Sample-Prüfungen folgen weiterhin Ihren Freigaberegeln. Die KI kontaktiert keine geschützten Creator und keine Creator, die einem Creator-Manager zugewiesen sind. Hat ein Creator noch eine KI-Aktion in der Prüfung, wartet die Erinnerung, bis diese erledigt ist.",
@@ -441,6 +447,8 @@ const es: AffiliateSettingGroupTranslations = {
           confirm: {
             title: "¿Dejar que la IA envíe los recordatorios de vídeo directamente?",
             message: "Tras confirmar, para los creadores de estas tiendas que recibieron una muestra y aún no han publicado un vídeo, la IA escribe un recordatorio los días 3, 7 y 12 y lo envía directamente, sin revisión.",
+            messageCount_one: "Tras confirmar, para los creadores de {{count}} tienda que recibieron una muestra y aún no han publicado un vídeo, la IA escribe un recordatorio los días 3, 7 y 12 y lo envía directamente, sin revisión.",
+            messageCount_other: "Tras confirmar, para los creadores de estas {{count}} tiendas que recibieron una muestra y aún no han publicado un vídeo, la IA escribe un recordatorio los días 3, 7 y 12 y lo envía directamente, sin revisión.",
             messageShop: "Tras confirmar, para los creadores de esta tienda que recibieron una muestra y aún no han publicado un vídeo, la IA escribe un recordatorio los días 3, 7 y 12 y lo envía directamente, sin revisión.",
             pace: "Los recordatorios que ya les toca salir se enviarán poco a poco en las próximas horas.",
             note: "Las respuestas a creadores y la revisión de muestras siguen tus reglas de aprobación. La IA no contacta con creadores protegidos ni con creadores asignados a un Creator Manager. Si un creador aún tiene una acción de la IA pendiente de revisión, el recordatorio espera a que se resuelva.",
@@ -573,6 +581,8 @@ const fr: AffiliateSettingGroupTranslations = {
           confirm: {
             title: "Laisser l'IA envoyer directement les rappels vidéo ?",
             message: "Après confirmation, pour les créateurs de ces boutiques qui ont reçu un échantillon sans avoir publié de vidéo, l'IA rédige un rappel aux jours 3, 7 et 12 et l'envoie directement, sans validation.",
+            messageCount_one: "Après confirmation, pour les créateurs d'{{count}} boutique qui ont reçu un échantillon sans avoir publié de vidéo, l'IA rédige un rappel aux jours 3, 7 et 12 et l'envoie directement, sans validation.",
+            messageCount_other: "Après confirmation, pour les créateurs de ces {{count}} boutiques qui ont reçu un échantillon sans avoir publié de vidéo, l'IA rédige un rappel aux jours 3, 7 et 12 et l'envoie directement, sans validation.",
             messageShop: "Après confirmation, pour les créateurs de cette boutique qui ont reçu un échantillon sans avoir publié de vidéo, l'IA rédige un rappel aux jours 3, 7 et 12 et l'envoie directement, sans validation.",
             pace: "Les rappels déjà dus partiront progressivement dans les prochaines heures.",
             note: "Les réponses aux créateurs et la validation des échantillons suivent toujours vos règles d'approbation. L'IA ne contacte pas les créateurs protégés ni ceux confiés à un Creator Manager. Si un créateur a encore une action de l'IA en attente de validation, le rappel attend qu'elle soit traitée.",
@@ -705,6 +715,8 @@ const id: AffiliateSettingGroupTranslations = {
           confirm: {
             title: "Biarkan AI mengirim pengingat video langsung?",
             message: "Setelah dikonfirmasi, untuk kreator di toko-toko ini yang sudah menerima sampel tetapi belum memposting video, AI menulis pengingat pada hari ke-3, 7, dan 12 lalu langsung mengirimnya, tanpa peninjauan.",
+            messageCount_one: "Setelah dikonfirmasi, untuk kreator di {{count}} toko ini yang sudah menerima sampel tetapi belum memposting video, AI menulis pengingat pada hari ke-3, 7, dan 12 lalu langsung mengirimnya, tanpa peninjauan.",
+            messageCount_other: "Setelah dikonfirmasi, untuk kreator di {{count}} toko ini yang sudah menerima sampel tetapi belum memposting video, AI menulis pengingat pada hari ke-3, 7, dan 12 lalu langsung mengirimnya, tanpa peninjauan.",
             messageShop: "Setelah dikonfirmasi, untuk kreator di toko ini yang sudah menerima sampel tetapi belum memposting video, AI menulis pengingat pada hari ke-3, 7, dan 12 lalu langsung mengirimnya, tanpa peninjauan.",
             pace: "Pengingat yang sudah jatuh tempo akan dikirim bertahap dalam beberapa jam ke depan.",
             note: "Balasan ke kreator dan peninjauan sampel tetap mengikuti aturan persetujuan Anda. AI tidak menghubungi kreator yang dilindungi atau kreator yang ditugaskan ke Creator Manager. Jika kreator masih punya tindakan AI yang menunggu peninjauan, pengingat menunggu sampai itu selesai.",
@@ -837,6 +849,8 @@ const it: AffiliateSettingGroupTranslations = {
           confirm: {
             title: "Lasciare che l'IA invii direttamente i promemoria video?",
             message: "Dopo la conferma, per i creator di questi negozi che hanno ricevuto un campione ma non hanno ancora pubblicato un video, l'IA scrive un promemoria ai giorni 3, 7 e 12 e lo invia direttamente, senza revisione.",
+            messageCount_one: "Dopo la conferma, per i creator di {{count}} negozio che hanno ricevuto un campione ma non hanno ancora pubblicato un video, l'IA scrive un promemoria ai giorni 3, 7 e 12 e lo invia direttamente, senza revisione.",
+            messageCount_other: "Dopo la conferma, per i creator di questi {{count}} negozi che hanno ricevuto un campione ma non hanno ancora pubblicato un video, l'IA scrive un promemoria ai giorni 3, 7 e 12 e lo invia direttamente, senza revisione.",
             messageShop: "Dopo la conferma, per i creator di questo negozio che hanno ricevuto un campione ma non hanno ancora pubblicato un video, l'IA scrive un promemoria ai giorni 3, 7 e 12 e lo invia direttamente, senza revisione.",
             pace: "I promemoria già in scadenza partiranno gradualmente nelle prossime ore.",
             note: "Le risposte ai creator e la revisione dei campioni seguono sempre le tue regole di approvazione. L'IA non contatta i creator protetti né quelli assegnati a un Creator Manager. Se un creator ha ancora un'azione dell'IA in attesa di revisione, il promemoria aspetta che sia gestita.",
@@ -969,6 +983,8 @@ const th: AffiliateSettingGroupTranslations = {
           confirm: {
             title: "ให้ AI ส่งข้อความเตือนวิดีโอทันทีใช่ไหม?",
             message: "เมื่อยืนยันแล้ว สำหรับครีเอเตอร์ในร้านค้าเหล่านี้ที่ได้รับตัวอย่างแต่ยังไม่โพสต์วิดีโอ AI จะเขียนข้อความเตือนในวันที่ 3, 7 และ 12 แล้วส่งทันทีโดยไม่ต้องตรวจสอบ",
+            messageCount_one: "เมื่อยืนยันแล้ว สำหรับครีเอเตอร์ในร้านค้า {{count}} ร้านนี้ที่ได้รับตัวอย่างแต่ยังไม่โพสต์วิดีโอ AI จะเขียนข้อความเตือนในวันที่ 3, 7 และ 12 แล้วส่งทันทีโดยไม่ต้องตรวจสอบ",
+            messageCount_other: "เมื่อยืนยันแล้ว สำหรับครีเอเตอร์ในร้านค้า {{count}} ร้านนี้ที่ได้รับตัวอย่างแต่ยังไม่โพสต์วิดีโอ AI จะเขียนข้อความเตือนในวันที่ 3, 7 และ 12 แล้วส่งทันทีโดยไม่ต้องตรวจสอบ",
             messageShop: "เมื่อยืนยันแล้ว สำหรับครีเอเตอร์ในร้านค้านี้ที่ได้รับตัวอย่างแต่ยังไม่โพสต์วิดีโอ AI จะเขียนข้อความเตือนในวันที่ 3, 7 และ 12 แล้วส่งทันทีโดยไม่ต้องตรวจสอบ",
             pace: "ข้อความเตือนที่ถึงกำหนดแล้วจะทยอยส่งออกในอีกไม่กี่ชั่วโมงข้างหน้า",
             note: "การตอบครีเอเตอร์และการตรวจสอบตัวอย่างยังเป็นไปตามกฎการอนุมัติ AI จะไม่ติดต่อครีเอเตอร์ที่ได้รับการคุ้มครองหรือครีเอเตอร์ที่มอบหมายให้ Creator Manager หากครีเอเตอร์ยังมีการดำเนินการของ AI ที่รอตรวจสอบ ข้อความเตือนจะรอจนกว่าจะจัดการเสร็จ",
