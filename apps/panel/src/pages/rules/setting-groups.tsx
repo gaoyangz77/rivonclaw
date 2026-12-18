@@ -15,11 +15,13 @@ import { CsPlatformNote } from "./components/CsPlatformNote.js";
 import { CsAfterSaleEditor } from "./components/CsAfterSaleEditor.js";
 import { CsAiEnabledEditor } from "./components/CsAiEnabledEditor.js";
 import { CsAiTurnOffDialog } from "./components/CsAiTurnOffDialog.js";
+import { CloseOutReviewRequestEditor } from "./components/CloseOutReviewRequestEditor.js";
 import { EscalationRouteEditor } from "./components/EscalationRouteEditor.js";
 import { LogisticsRemindersEditor } from "./components/LogisticsRemindersEditor.js";
 import { MessageAutoTranslationEditor } from "./components/MessageAutoTranslationEditor.js";
 import { UnpaidOrderReachoutEditor } from "./components/UnpaidOrderReachoutEditor.js";
 import {
+  EMPTY_CLOSE_OUT_REVIEW_REQUEST,
   EMPTY_CS_AFTER_SALE,
   EMPTY_CS_AI_ENABLED,
   EMPTY_BAD_REVIEW_FOLLOW_UP,
@@ -40,6 +42,7 @@ import {
   csAiEnabledShopInput,
   describeBadReviewFollowUp,
   describeCsAiEnabled,
+  describeCloseOutReviewRequest,
   describeEscalationRoute,
   describeLogisticsReminders,
   describeMessageAutoTranslation,
@@ -48,6 +51,7 @@ import {
   readShopBadReviewFollowUp,
   readShopCsAiEnabled,
   sameCsAiEnabled,
+  readShopCloseOutReviewRequest,
   readShopEscalationRoute,
   readShopLogisticsReminders,
   sameBadReviewFollowUp,
@@ -245,6 +249,33 @@ export const csUnpaidOrderReachoutGroup: SettingGroupDescriptor<UnpaidOrderReach
   describeValue: describeUnpaidOrderReachout,
 };
 
+/**
+ * 收尾时邀请好评 (ADR-179): whether the AI sends the review request line before ending a chat. The
+ * shop's own value is `closeOutReviewRequestEnabled`; off skips only that line.
+ */
+export const csCloseOutReviewRequestGroup: SettingGroupDescriptor<boolean> = {
+  group: GQL.ShopSettingGroup.CsCloseOutReviewRequest,
+  id: "csCloseOutReviewRequest",
+  modes: OWN_OR_FOLLOW,
+  emptyValue: EMPTY_CLOSE_OUT_REVIEW_REQUEST,
+  Editor: CloseOutReviewRequestEditor,
+  readAccountSetting: (defaults) => {
+    const current = defaults?.csCloseOutReviewRequest;
+    return current
+      ? { revision: current.revision, updatedAt: current.updatedAt, value: current.value.enabled }
+      : null;
+  },
+  readShopValue: readShopCloseOutReviewRequest,
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.CsCloseOutReviewRequest,
+    closeOutReviewRequest: { enabled: value },
+  }),
+  toShopServicesInput: (value) => ({ customerService: { closeOutReviewRequestEnabled: value } }),
+  // Off is a setting like any other.
+  isEmptyValue: () => false,
+  describeValue: describeCloseOutReviewRequest,
+};
+
 export const csMessageAutoTranslationGroup: SettingGroupDescriptor<MessageAutoTranslationValue> = {
   group: GQL.ShopSettingGroup.CsMessageAutoTranslation,
   id: "csMessageAutoTranslation",
@@ -333,7 +364,7 @@ export const csBadReviewFollowUpGroup: SettingGroupDescriptor<BadReviewFollowUpV
  * The Customer Service setting groups, in order. Adding a group is: its field in the defaults
  * document and model, a descriptor and an editor like the one above, its translations, and a
  * line here. The page shell, the list and the section do not change. The approved order is AI Customer
- * Service, business prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation, refund and return (the rules and the decision modes, as one setting); the per-shop entry (unpaid-order reminders)
+ * Service, business prompt, logistics reminders, close-out review request, escalation route, bad-review follow-up, message auto-translation, refund and return (the rules and the decision modes, as one setting); the per-shop entry (unpaid-order reminders)
  * comes last, under their own label.
  */
 export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[] = [
@@ -341,6 +372,7 @@ export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[
   registerSettingGroup(csBusinessPromptGroup),
   registerSettingGroup(csLogisticsRemindersGroup),
   registerSettingGroup(csUnpaidOrderReachoutGroup),
+  registerSettingGroup(csCloseOutReviewRequestGroup),
   registerSettingGroup(csEscalationRouteGroup),
   registerSettingGroup(csBadReviewFollowUpGroup),
   registerSettingGroup(csMessageAutoTranslationGroup),

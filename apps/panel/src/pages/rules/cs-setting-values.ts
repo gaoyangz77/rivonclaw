@@ -100,6 +100,20 @@ export function describeLogisticsReminders(value: LogisticsRemindersValue, t: TF
 }
 
 // ---------------------------------------------------------------------------------------------
+// Close-out review request (ADR-179): the one line asking the buyer to rate the chat
+
+/** A shop with no recorded value asks (the backend reads an absent field as on). */
+export const EMPTY_CLOSE_OUT_REVIEW_REQUEST = true;
+
+export function readShopCloseOutReviewRequest(shop: Shop): boolean {
+  return shop.services?.customerService?.closeOutReviewRequestEnabled ?? EMPTY_CLOSE_OUT_REVIEW_REQUEST;
+}
+
+export function describeCloseOutReviewRequest(value: boolean, t: TFunction): string {
+  return t(value ? "shopSettings.values.on" : "shopSettings.values.off");
+}
+
+// ---------------------------------------------------------------------------------------------
 // Message auto-translation (ADR-109)
 
 export type MessageAutoTranslationValue = GQL.CustomerServiceMessageAutoTranslation;

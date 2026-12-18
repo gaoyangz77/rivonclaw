@@ -75,6 +75,7 @@ function productDefaults(): Record<string, unknown> {
       },
     },
     csUnpaidOrderReachout: { ...unsaved, value: { enabled: false, stages: [] } },
+    csCloseOutReviewRequest: { ...unsaved, value: { enabled: true } },
     csMessageAutoTranslation: { ...unsaved, value: "OFF" },
   };
 }
@@ -122,6 +123,9 @@ beforeEach(async () => {
       ...(input.unpaidOrderReachout && {
         csUnpaidOrderReachout: { __typename: "x", ...STAMP, value: input.unpaidOrderReachout },
       }),
+      ...(input.closeOutReviewRequest && {
+        csCloseOutReviewRequest: { __typename: "x", ...STAMP, value: input.closeOutReviewRequest },
+      }),
       ...(input.messageAutoTranslation && {
         csMessageAutoTranslation: { __typename: "x", ...STAMP, value: input.messageAutoTranslation },
       }),
@@ -164,6 +168,20 @@ describe("the structured Customer Service groups on the rules page", () => {
     expect(entityStore.shopSettingDefaults?.csLogisticsReminders?.value).toEqual({
       pickupReminderEnabled: true,
       deliveryFailureReminderEnabled: false,
+    });
+  });
+
+  it("saves the close-out review request account setting from its switch (ADR-179)", async () => {
+    await openGroup("Ask for a rating at the end");
+    await screen.findByText("Ask for a rating at the end · Account setting");
+    fireEvent.click(screen.getByRole("checkbox", { name: /Ask for a rating at the end/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await screen.findByText("Account setting saved. Stores that follow it will update shortly.");
+    const [options] = mocks.mutate.mock.calls.find(([o]) => o.mutation === SET_SHOP_SETTING_DEFAULT_MUTATION)!;
+    expect(options.variables.input).toEqual({
+      group: "CS_CLOSE_OUT_REVIEW_REQUEST",
+      closeOutReviewRequest: { enabled: false },
     });
   });
 

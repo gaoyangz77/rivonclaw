@@ -35,6 +35,8 @@ export const CustomerServiceConfigModel = types
     ),
     pickupReminderEnabled: types.optional(types.boolean, false),
     deliveryFailureReminderEnabled: types.optional(types.boolean, false),
+    /** ADR-179: absent reads as on; off skips only the review request at close-out. */
+    closeOutReviewRequestEnabled: types.optional(types.boolean, true),
     messageAutoTranslation: types.optional(
       types.enumeration<GQL.CustomerServiceMessageAutoTranslation>(
         "CustomerServiceMessageAutoTranslation",

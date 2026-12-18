@@ -202,13 +202,14 @@ describe("Customer Service rules page for a group the account never saved", () =
       "Business prompt",
       "Delivery reminders",
       "Unpaid order reminders",
+      "Ask for a rating at the end",
       "Escalation alerts",
       "Low-rating review follow-up",
       "Auto-translate messages",
       "Refunds and returns",
       "Unpaid order experiments",
     ]);
-    expect(within(buttons[8]!).getByText("Set per store")).toBeTruthy();
+    expect(within(buttons[9]!).getByText("Set per store")).toBeTruthy();
     expect(within(nav).getByText("Set per store", { selector: ".tk-v1-selectable-list-label" })).toBeTruthy();
     // Customer Service registers no account-only entry, so the list has no label for them.
     expect([...nav.querySelectorAll(".tk-v1-selectable-list-label")].map((label) => label.textContent)).toEqual([

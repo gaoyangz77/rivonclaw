@@ -36,6 +36,7 @@ export const SHOP_FIELDS_FRAGMENT = gql`
         enabled
         pickupReminderEnabled
         deliveryFailureReminderEnabled
+        closeOutReviewRequestEnabled
         aiAfterSaleDecisionsEnabled
         afterSaleDecisionModes {
           cancellation

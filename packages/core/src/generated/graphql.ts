@@ -8174,6 +8174,8 @@ export interface AgentCsSettingsInput {
   aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Store instructions. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
   businessPrompt?: InputMaybe<Scalars["String"]["input"]>;
+  /** Close-out review request flag (ADR-179). When selected by updateMask, requires true/false. Otherwise unchanged. */
+  closeOutReviewRequestEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Actual Desktop device ID handling CS; never invent it. When selected by updateMask, null or empty string unbinds without disabling CS. Otherwise unchanged. */
   csDeviceId?: InputMaybe<Scalars["String"]["input"]>;
   /**
@@ -8854,7 +8856,7 @@ export interface AssignCopilotPlanInput {
   ownerUserId: Scalars["String"]["input"];
   periodEnd: Scalars["DateTimeISO"]["input"];
   periodStart: Scalars["DateTimeISO"]["input"];
-  /** A level L0..L8 or COPILOT_ENTERPRISE; Free is a revoke. */
+  /** A level L0..L8 or COPILOT_ENTERPRISE; Free is a revoke, the trial is startEnterpriseTrial. */
   planId: BillingPlanId;
   /** Contract price in fen, for the record. */
   priceMinor?: InputMaybe<Scalars["Int"]["input"]>;
@@ -11807,6 +11809,8 @@ export interface CustomerServiceSettings {
    */
   aiAfterSaleDecisionsEnabled: Scalars["Boolean"]["output"];
   businessPrompt?: Maybe<Scalars["String"]["output"]>;
+  /** Whether the closing step of a CS conversation sends the buyer a review request (ADR-179). Off skips only that message: the closing question is still asked and the session is still ended. Absent on shops from before the setting existed, which means true. */
+  closeOutReviewRequestEnabled: Scalars["Boolean"]["output"];
   csDeviceId?: Maybe<Scalars["String"]["output"]>;
   /**
    * Removed. Always null.
@@ -11853,6 +11857,8 @@ export interface CustomerServiceSettingsInput {
   aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Store instructions. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
   businessPrompt?: InputMaybe<Scalars["String"]["input"]>;
+  /** Close-out review request flag (ADR-179). When selected by updateMask, requires true/false. Otherwise unchanged. */
+  closeOutReviewRequestEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Actual Desktop device ID handling CS; never invent it. When selected by updateMask, null or empty string unbinds without disabling CS. Otherwise unchanged. */
   csDeviceId?: InputMaybe<Scalars["String"]["input"]>;
   /** Removed. Accepted and ignored. */
@@ -17264,6 +17270,8 @@ export interface Mutation {
   startCopilotPlanCheckout: Payment;
   /** Start the one-time 7-day / 100 conversation customer-service trial for a shop. */
   startCustomerServiceTrial: EntitlementGrant;
+  /** Admin-only: start a 14-day Enterprise trial (all features, Free's credits); a running trial restarts. Refused while a paid plan covers the account. */
+  startEnterpriseTrial: BillingSubscription;
   /** Start creating a Feishu app by scan: returns a QR code (qrcodeUrl) to scan with the Feishu or Lark app. Feishu's page creates a brand-new self-built app with the permissions, the message event and the card callback the backend needs; the person can rename it there. It never overwrites an existing app. The new app must not be connected on Desktop. Poll with pollFeishuChannelRegistration. */
   startFeishuChannelRegistration: AgentChannelLoginStart;
   /** Start Outlook/Microsoft Graph OAuth onboarding for a seller mailbox. */
@@ -18624,6 +18632,11 @@ export interface MutationStartCopilotPlanCheckoutArgs {
 
 export interface MutationStartCustomerServiceTrialArgs {
   shopId: Scalars["ID"]["input"];
+}
+
+export interface MutationStartEnterpriseTrialArgs {
+  note?: InputMaybe<Scalars["String"]["input"]>;
+  ownerUserId: Scalars["String"]["input"];
 }
 
 export interface MutationStartMicrosoftEmailOAuthArgs {
@@ -22466,6 +22479,8 @@ export interface SetShopSettingDefaultInput {
   affiliateSampleReviewInstructions?: InputMaybe<Scalars["String"]["input"]>;
   /** CS_BAD_REVIEW_FOLLOW_UP. Omitted nested fields take the shop defaults. */
   badReviewFollowUp?: InputMaybe<ReviewOptimizationSettingsInput>;
+  /** CS_CLOSE_OUT_REVIEW_REQUEST (ADR-179): whether closing a conversation sends the buyer a review request. */
+  closeOutReviewRequest?: InputMaybe<ShopSettingCloseOutReviewRequestInput>;
   /** CS_AFTER_SALE: the after-sale rules and the three decision modes, set together. */
   csAfterSale?: InputMaybe<CsAfterSaleSettingInput>;
   /** CS_AI_ENABLED */
@@ -22660,6 +22675,23 @@ export interface ShopSettingBadReviewFollowUpDefault {
   value: ReviewOptimizationSettings;
 }
 
+/** The close-out review request switch (ADR-179). */
+export interface ShopSettingCloseOutReviewRequest {
+  enabled: Scalars["Boolean"]["output"];
+}
+
+/** Account default of CS_CLOSE_OUT_REVIEW_REQUEST (ADR-179). */
+export interface ShopSettingCloseOutReviewRequestDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: ShopSettingCloseOutReviewRequest;
+}
+
+export interface ShopSettingCloseOutReviewRequestInput {
+  enabled: Scalars["Boolean"]["input"];
+}
+
 /** Account default of CS_AFTER_SALE: the after-sale rules and the decision modes as one value. */
 export interface ShopSettingCsAfterSaleDefault {
   /** Bumped by one on every change of the value. */
@@ -22712,6 +22744,7 @@ export interface ShopSettingDefaults {
   csAiEnabled?: Maybe<ShopSettingCsAiEnabledDefault>;
   csBadReviewFollowUp?: Maybe<ShopSettingBadReviewFollowUpDefault>;
   csBusinessPrompt?: Maybe<ShopSettingTextDefault>;
+  csCloseOutReviewRequest?: Maybe<ShopSettingCloseOutReviewRequestDefault>;
   csEscalationRoute?: Maybe<ShopSettingEscalationRouteDefault>;
   csLogisticsReminders?: Maybe<ShopSettingLogisticsRemindersDefault>;
   csMessageAutoTranslation?: Maybe<ShopSettingMessageAutoTranslationDefault>;
@@ -22748,6 +22781,7 @@ export const ShopSettingGroup = {
   CsAiEnabled: "CS_AI_ENABLED",
   CsBadReviewFollowUp: "CS_BAD_REVIEW_FOLLOW_UP",
   CsBusinessPrompt: "CS_BUSINESS_PROMPT",
+  CsCloseOutReviewRequest: "CS_CLOSE_OUT_REVIEW_REQUEST",
   CsEscalationRoute: "CS_ESCALATION_ROUTE",
   CsLogisticsReminders: "CS_LOGISTICS_REMINDERS",
   CsMessageAutoTranslation: "CS_MESSAGE_AUTO_TRANSLATION",

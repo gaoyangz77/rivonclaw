@@ -148,6 +148,13 @@ const en = {
         describeAi: "AI follows up on reviews of {{stars}} stars or fewer from the last {{days}} days, up to {{attempts}} attempts",
         describeManual: "Manual follow-up on reviews of {{stars}} stars or fewer from the last {{days}} days",
       },
+      csCloseOutReviewRequest: {
+        title: "Ask for a rating at the end",
+        cardTitle: "Ask for a rating at the end · Account setting",
+        cardHint: "Whether the AI asks buyers to rate the chat before ending it. Changes here apply to every store that follows the account setting.",
+        switchHint: "When on, the AI sends one line before ending the chat, asking the buyer to rate this support chat. When off, chats still end normally, just without that line.",
+        platformNote: "TikTok's own rating request to buyers is not affected by this switch.",
+      },
       csMessageAutoTranslation: {
         title: "Auto-translate messages",
         cardTitle: "Auto-translate messages · Account setting",
@@ -415,6 +422,13 @@ const zh: ShopSettingTranslations = {
         describeAi: "AI 跟进最近 {{days}} 天内 {{stars}} 星及以下的评价，最多联系 {{attempts}} 次",
         describeManual: "由真人跟进最近 {{days}} 天内 {{stars}} 星及以下的评价",
       },
+      csCloseOutReviewRequest: {
+        title: "收尾时邀请好评",
+        cardTitle: "收尾时邀请好评 · 账号设置",
+        cardHint: "AI 结束对话前，是否请买家给这次对话好评。改这里，所有跟随的店铺一起变。",
+        switchHint: "开着时，AI 结束对话前会发一句话，请买家给这次客服对话好评。关掉后照常结束对话，只是不发这句话。",
+        platformNote: "TikTok 自己发给买家的评价邀请不受这个开关影响。",
+      },
       csMessageAutoTranslation: {
         title: "消息自动翻译",
         cardTitle: "消息自动翻译 · 账号设置",
@@ -678,6 +692,13 @@ const de: ShopSettingTranslations = {
         describeOff: "Nachverfolgung negativer Bewertungen ist aus",
         describeAi: "Die KI verfolgt Bewertungen mit höchstens {{stars}} Sternen der letzten {{days}} Tage nach, bis zu {{attempts}} Kontakte",
         describeManual: "Ein Mensch verfolgt Bewertungen mit höchstens {{stars}} Sternen der letzten {{days}} Tage nach",
+      },
+      csCloseOutReviewRequest: {
+        title: "Um Bewertung bitten, wenn der Chat endet",
+        cardTitle: "Um Bewertung bitten, wenn der Chat endet · Kontoeinstellung",
+        cardHint: "Ob die KI Käufer vor dem Ende des Chats um eine Bewertung bittet. Ändern Sie sie hier, ändern sich alle folgenden Shops mit.",
+        switchHint: "Wenn an, sendet die KI vor dem Ende des Chats einen Satz und bittet den Käufer, diesen Support-Chat zu bewerten. Wenn aus, endet der Chat wie gewohnt, nur ohne diesen Satz.",
+        platformNote: "Die eigene Bewertungsanfrage von TikTok an Käufer bleibt von diesem Schalter unberührt.",
       },
       csMessageAutoTranslation: {
         title: "Automatische Nachrichtenübersetzung",
@@ -945,6 +966,13 @@ const es: ShopSettingTranslations = {
         describeAi: "La IA hace seguimiento de las reseñas de {{stars}} estrellas o menos de los últimos {{days}} días, hasta {{attempts}} contactos",
         describeManual: "Una persona hace seguimiento de las reseñas de {{stars}} estrellas o menos de los últimos {{days}} días",
       },
+      csCloseOutReviewRequest: {
+        title: "Pedir una valoración al terminar",
+        cardTitle: "Pedir una valoración al terminar · Ajuste de la cuenta",
+        cardHint: "Si la IA pide al comprador que valore el chat antes de terminarlo. Los cambios aquí se aplican a todas las tiendas que siguen el ajuste de la cuenta.",
+        switchHint: "Si está activado, la IA envía una frase antes de terminar el chat para pedir al comprador que valore esta conversación de atención al cliente. Si está desactivado, el chat termina igual, solo que sin esa frase.",
+        platformNote: "La solicitud de valoración que TikTok envía por su cuenta a los compradores no depende de este interruptor.",
+      },
       csMessageAutoTranslation: {
         title: "Traducción automática de mensajes",
         cardTitle: "Traducción automática de mensajes · Configuración de la cuenta",
@@ -1209,6 +1237,13 @@ const fr: ShopSettingTranslations = {
         describeOff: "Le suivi des avis négatifs est désactivé",
         describeAi: "L'IA suit les avis de {{stars}} étoiles ou moins des {{days}} derniers jours, jusqu'à {{attempts}} contacts",
         describeManual: "Une personne suit les avis de {{stars}} étoiles ou moins des {{days}} derniers jours",
+      },
+      csCloseOutReviewRequest: {
+        title: "Demander une évaluation en fin de conversation",
+        cardTitle: "Demander une évaluation en fin de conversation · Réglage du compte",
+        cardHint: "Si l'IA demande à l'acheteur d'évaluer la conversation avant de la clore. Les changements ici s'appliquent à toutes les boutiques qui suivent le réglage du compte.",
+        switchHint: "Activé, l'IA envoie une phrase avant de clore la conversation pour demander à l'acheteur d'évaluer cet échange avec le service client. Désactivé, la conversation se termine normalement, sans cette phrase.",
+        platformNote: "La demande d'évaluation que TikTok envoie lui-même aux acheteurs n'est pas affectée par ce réglage.",
       },
       csMessageAutoTranslation: {
         title: "Traduction automatique des messages",
@@ -1477,6 +1512,13 @@ const id: ShopSettingTranslations = {
         describeAi: "AI menindaklanjuti ulasan {{stars}} bintang ke bawah dalam {{days}} hari terakhir, hingga {{attempts}} kali kontak",
         describeManual: "Manusia menindaklanjuti ulasan {{stars}} bintang ke bawah dalam {{days}} hari terakhir",
       },
+      csCloseOutReviewRequest: {
+        title: "Minta penilaian di akhir chat",
+        cardTitle: "Minta penilaian di akhir chat · Pengaturan akun",
+        cardHint: "Apakah AI meminta pembeli menilai chat sebelum mengakhirinya. Perubahan di sini berlaku untuk semua toko yang mengikuti pengaturan akun.",
+        switchHint: "Jika aktif, AI mengirim satu kalimat sebelum mengakhiri chat, meminta pembeli menilai chat layanan pelanggan ini. Jika nonaktif, chat tetap berakhir seperti biasa, hanya tanpa kalimat itu.",
+        platformNote: "Permintaan penilaian yang dikirim TikTok sendiri kepada pembeli tidak terpengaruh oleh pengaturan ini.",
+      },
       csMessageAutoTranslation: {
         title: "Terjemahan pesan otomatis",
         cardTitle: "Terjemahan pesan otomatis · Pengaturan akun",
@@ -1741,6 +1783,13 @@ const it: ShopSettingTranslations = {
         describeOff: "La gestione delle recensioni negative è disattivata",
         describeAi: "L'IA segue le recensioni da {{stars}} stelle o meno degli ultimi {{days}} giorni, fino a {{attempts}} contatti",
         describeManual: "Una persona segue le recensioni da {{stars}} stelle o meno degli ultimi {{days}} giorni",
+      },
+      csCloseOutReviewRequest: {
+        title: "Chiedere una valutazione a fine chat",
+        cardTitle: "Chiedere una valutazione a fine chat · Impostazione dell'account",
+        cardHint: "Se l'IA chiede all'acquirente di valutare la chat prima di chiuderla. Le modifiche qui valgono per tutti i negozi che seguono l'impostazione dell'account.",
+        switchHint: "Se attivo, l'IA invia una frase prima di chiudere la chat, chiedendo all'acquirente di valutare questa conversazione con l'assistenza. Se disattivo, la chat si chiude comunque, solo senza quella frase.",
+        platformNote: "La richiesta di valutazione che TikTok invia agli acquirenti non è influenzata da questa opzione.",
       },
       csMessageAutoTranslation: {
         title: "Traduzione automatica dei messaggi",
@@ -2007,6 +2056,13 @@ const th: ShopSettingTranslations = {
         describeOff: "การติดตามรีวิวแย่ปิดอยู่",
         describeAi: "AI ติดตามรีวิวที่ได้ {{stars}} ดาวหรือต่ำกว่าใน {{days}} วันล่าสุด ติดต่อได้สูงสุด {{attempts}} ครั้ง",
         describeManual: "คนติดตามรีวิวที่ได้ {{stars}} ดาวหรือต่ำกว่าใน {{days}} วันล่าสุด",
+      },
+      csCloseOutReviewRequest: {
+        title: "ขอคะแนนรีวิวตอนจบแชท",
+        cardTitle: "ขอคะแนนรีวิวตอนจบแชท · การตั้งค่าบัญชี",
+        cardHint: "ให้ AI ขอให้ผู้ซื้อให้คะแนนแชทก่อนจบหรือไม่ การเปลี่ยนที่นี่มีผลกับทุกร้านที่ใช้การตั้งค่าบัญชี",
+        switchHint: "เมื่อเปิด AI จะส่งข้อความหนึ่งประโยคก่อนจบแชท เพื่อขอให้ผู้ซื้อให้คะแนนแชทบริการลูกค้านี้ เมื่อปิด แชทยังจบตามปกติ เพียงแต่ไม่ส่งประโยคนี้",
+        platformNote: "คำขอให้คะแนนที่ TikTok ส่งถึงผู้ซื้อเองไม่ได้รับผลจากสวิตช์นี้",
       },
       csMessageAutoTranslation: {
         title: "การแปลข้อความอัตโนมัติ",

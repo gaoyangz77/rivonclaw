@@ -81,6 +81,13 @@ export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
         deliveryFailureReminderEnabled
       }
     }
+    csCloseOutReviewRequest {
+      revision
+      updatedAt
+      value {
+        enabled
+      }
+    }
     csUnpaidOrderReachout {
       revision
       updatedAt
