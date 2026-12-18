@@ -17,6 +17,7 @@ import { WmsAccountModel, WarehouseModel, ShopWarehouseModel } from "./Warehouse
 import { InventoryGoodModel } from "./InventoryGood.js";
 import { AffiliateWorkspaceModel } from "./Affiliate.js";
 import { graphQLIngestionActions } from "./graphql-ingestion.js";
+import { adsEntityDeltaActions } from "./ads-entity-delta.js";
 import {
   SystemRunProfile,
   SystemSurface,
@@ -326,6 +327,7 @@ export const RootStoreModel = types
       return self.toolCapability.availableTools;
     },
   }))
-  .actions(graphQLIngestionActions);
+  .actions(graphQLIngestionActions)
+  .actions(adsEntityDeltaActions);
 
 export interface RootStore extends Instance<typeof RootStoreModel> {}

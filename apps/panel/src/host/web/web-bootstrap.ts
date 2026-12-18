@@ -4,6 +4,7 @@ import {
   INIT_PLATFORM_APPS_QUERY,
   INIT_SHOPS_QUERY,
 } from "@rivonclaw/core";
+import type { AdsEntityDelta } from "@rivonclaw/core/models";
 import type { GraphQLRequester } from "./web-graphql.js";
 import type { WebSessionUser } from "./web-session.js";
 
@@ -18,6 +19,8 @@ export interface WebHostStore {
   clearCloudDataExceptUser(options?: { preserveShops?: boolean }): void;
   setAuthBootstrap(status: "signed_out" | "loading" | "ready" | "error", error?: string | null): void;
   ingestGraphQLResponse(data: Record<string, unknown>): void;
+  /** Replace only the named Ads accounts' rows (see `applyAdsEntityDelta` in core). */
+  applyAdsEntityDelta(advertiserIds: readonly string[], data: AdsEntityDelta): void;
   removeEntity(typeName: string, id: string): void;
   upsertShopsFromGraphQL(rawShops: unknown[], reason: string): void;
   /** Ids of the shops the user can see, read at call time. */

@@ -8,7 +8,6 @@ import {
   AFFILIATE_WORK_ITEM_CHANGED_SUBSCRIPTION,
   CS_CONVERSATION_CHANGED_SUBSCRIPTION,
   CS_ESCALATION_EVENT_SUBSCRIPTION,
-  INIT_ADS_ADVERTISERS_QUERY,
   OAUTH_COMPLETE_SUBSCRIPTION,
   SHOP_UPDATED_SUBSCRIPTION,
 } from "@rivonclaw/core";
@@ -18,6 +17,7 @@ import type { GraphQLRequester } from "./web-graphql.js";
 import type { WebHostStore } from "./web-bootstrap.js";
 import { PANEL_RELEASE_AVAILABLE_SUBSCRIPTION, panelReleaseChannel } from "./panel-release.js";
 import type { PageLocation } from "./web-api-origin.js";
+import { fetchAdsEntityDelta } from "./web-ads-delta.js";
 
 const AFFILIATE_WORKBENCH_CHANGED_SUBSCRIPTION =
   "subscription AffiliateWorkbenchChanged { affiliateWorkbenchChanged { creatorRelationshipId shopIds } }";
@@ -79,8 +79,13 @@ export const SUBSCRIPTION_SPECS: SubscriptionSpec[] = [
   {
     field: "adsOAuthComplete",
     query: ADS_OAUTH_COMPLETE_SUBSCRIPTION,
+    // Read and replace only the accounts the push names. Reloading every account here made each
+    // open tab of a seller with thousands of Ads accounts re-read all of them on every push.
     async handle(payload, { store, request, emit }) {
-      store.ingestGraphQLResponse(await request(INIT_ADS_ADVERTISERS_QUERY));
+      const advertiserIds: string[] = Array.isArray(payload?.advertiserIds) ? payload.advertiserIds : [];
+      if (advertiserIds.length > 0) {
+        store.applyAdsEntityDelta(advertiserIds, await fetchAdsEntityDelta(request, advertiserIds));
+      }
       emit("ads-oauth-complete", payload);
     },
   },

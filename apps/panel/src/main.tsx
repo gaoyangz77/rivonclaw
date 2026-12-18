@@ -58,6 +58,7 @@ async function selectHost(): Promise<boolean> {
         clearCloudDataExceptUser: (options) => entityStore.clearCloudDataExceptUser(options),
         setAuthBootstrap: (status, error) => entityStore.setAuthBootstrap(status, error ?? null),
         ingestGraphQLResponse: (data) => entityStore.ingestGraphQLResponse(data),
+        applyAdsEntityDelta: (ids, data) => entityStore.applyAdsEntityDelta(ids, data),
         removeEntity: (typeName, id) => entityStore.removeEntity(typeName, id),
         upsertShopsFromGraphQL: (shops, reason) => entityStore.upsertShopsFromGraphQL(shops, reason),
         shopIds: () => entityStore.shops.map((shop) => shop.id),

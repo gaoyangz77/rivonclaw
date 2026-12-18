@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { ADS_ENTITY_DELTA_QUERY } from "@rivonclaw/core";
 import { HOST_SHARED_EVENTS, type HostCapability } from "../host-adapter.js";
 import { SUBSCRIPTION_SPECS, createWebSubscriptions } from "./web-subscriptions.js";
 import type { WebHostStore } from "./web-bootstrap.js";
@@ -15,6 +16,7 @@ function setup(capabilities: HostCapability[] = ["backendChat"], hostname = "loc
   };
   const store = {
     ingestGraphQLResponse: vi.fn(),
+    applyAdsEntityDelta: vi.fn(),
     upsertShopsFromGraphQL: vi.fn(),
     shopIds: () => ["shop-1", "shop-2"],
   } as unknown as WebHostStore;
@@ -148,13 +150,40 @@ describe("backend subscriptions to host events", () => {
     expect(emit).toHaveBeenCalledWith("affiliate-workbench-changed", { creatorRelationshipId: "r", shopIds: [] });
   });
 
-  it("refreshes the Ads accounts before announcing an Ads authorization", async () => {
+  it("replaces only the pushed Ads accounts before announcing the change", async () => {
     const { subscriptions, store, request, emit, push } = setup();
-    request.mockResolvedValue({ adsAdvertisers: [{ id: "a" }] });
+    const delta = { adsAdvertisers: [{ id: "a" }], adsStoreAccesses: [{ id: "s", adsAdvertiserId: "a" }] };
+    request.mockResolvedValue(delta);
     subscriptions.start();
     push("adsOAuthComplete", { advertiserIds: ["a"] });
     await vi.waitFor(() => expect(emit).toHaveBeenCalledWith("ads-oauth-complete", { advertiserIds: ["a"] }));
-    expect(store.ingestGraphQLResponse).toHaveBeenCalledWith({ adsAdvertisers: [{ id: "a" }] });
+    expect(request).toHaveBeenCalledWith(ADS_ENTITY_DELTA_QUERY, { ids: ["a"] });
+    expect(store.applyAdsEntityDelta).toHaveBeenCalledWith(["a"], delta);
+    expect(store.ingestGraphQLResponse).not.toHaveBeenCalled();
+  });
+
+  it("reads Ads accounts in chunks of 100 and applies them once", async () => {
+    const { subscriptions, store, request, emit, push } = setup();
+    const ids = Array.from({ length: 150 }, (_, i) => `ads-${i}`);
+    request.mockImplementation(async (_query: string, vars: { ids: string[] }) => ({
+      adsAdvertisers: vars.ids.map((id) => ({ id })),
+      adsStoreAccesses: [],
+    }));
+    subscriptions.start();
+    push("adsOAuthComplete", { advertiserIds: ids });
+    await vi.waitFor(() => expect(emit).toHaveBeenCalledWith("ads-oauth-complete", { advertiserIds: ids }));
+    expect(request.mock.calls.map((call) => call[1].ids.length)).toEqual([100, 50]);
+    expect(store.applyAdsEntityDelta).toHaveBeenCalledOnce();
+    expect((store.applyAdsEntityDelta as ReturnType<typeof vi.fn>).mock.calls[0]![1].adsAdvertisers).toHaveLength(150);
+  });
+
+  it("reads nothing for a push without accounts (a failed authorization)", async () => {
+    const { subscriptions, store, request, emit, push } = setup();
+    subscriptions.start();
+    push("adsOAuthComplete", { advertiserIds: [], advertiserCount: 0 });
+    await vi.waitFor(() => expect(emit).toHaveBeenCalledWith("ads-oauth-complete", { advertiserIds: [], advertiserCount: 0 }));
+    expect(request).not.toHaveBeenCalled();
+    expect(store.applyAdsEntityDelta).not.toHaveBeenCalled();
   });
 
   it("authenticates the socket with the current token and reports a reconnect, not the first connect", async () => {

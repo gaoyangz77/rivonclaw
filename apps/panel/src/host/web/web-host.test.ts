@@ -14,6 +14,7 @@ function setup(fetchImpl: typeof fetch, overrides: Partial<WebHostOptions> = {})
     clearCloudDataExceptUser: vi.fn(),
     setAuthBootstrap: vi.fn(),
     ingestGraphQLResponse: vi.fn(),
+    applyAdsEntityDelta: vi.fn(),
     removeEntity: vi.fn(),
     upsertShopsFromGraphQL: vi.fn(),
     shopIds: () => [],

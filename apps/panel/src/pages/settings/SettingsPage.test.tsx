@@ -33,6 +33,7 @@ async function installWebHost() {
       clearCloudDataExceptUser: vi.fn(),
       setAuthBootstrap: vi.fn(),
       ingestGraphQLResponse: vi.fn(),
+      applyAdsEntityDelta: vi.fn(),
       removeEntity: vi.fn(),
       upsertShopsFromGraphQL: vi.fn(),
       shopIds: () => [],

@@ -128,4 +128,5 @@ export type { OpenClawConnector } from "./OpenClawConnector.js";
 import "./type-guards.js";
 
 export { sanitizeForMst } from "./graphql-ingestion.js";
+export type { AdsEntityDelta } from "./ads-entity-delta.js";
 export { applyAppSetting, loadAppSettings, SETTING_APPLIERS } from "./app-setting-appliers.js";

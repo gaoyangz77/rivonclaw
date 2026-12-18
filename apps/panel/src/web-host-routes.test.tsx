@@ -153,6 +153,7 @@ function installWebHost() {
       clearCloudDataExceptUser: (o) => entityStore.clearCloudDataExceptUser(o),
       setAuthBootstrap: (s, e) => entityStore.setAuthBootstrap(s, e ?? null),
       ingestGraphQLResponse: (d) => entityStore.ingestGraphQLResponse(d),
+      applyAdsEntityDelta: (ids, d) => entityStore.applyAdsEntityDelta(ids, d),
       removeEntity: (t, id) => entityStore.removeEntity(t, id),
       upsertShopsFromGraphQL: (s, r) => entityStore.upsertShopsFromGraphQL(s, r),
       shopIds: () => entityStore.shops.map((s) => s.id),
