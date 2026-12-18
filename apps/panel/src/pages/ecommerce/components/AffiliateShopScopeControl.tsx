@@ -14,8 +14,21 @@ import { shopDisplayLabel, shopSelectSearchTerms } from "../../../lib/shop-displ
 import "./AffiliateShopScopeControl.css";
 import type { AffiliateAnalyticsShop } from "../affiliate-analytics-scope.js";
 
-const CUSTOM_SCOPE = "__CUSTOM__";
+/**
+ * The region every selected shop belongs to, or "" (all regions) when the selection is empty,
+ * spans regions, or names a shop this control does not offer.
+ */
+function regionOfSelection(shops: AffiliateAnalyticsShop[], selected: string[]): string {
+  const selectedShops = shops.filter((shop) => selected.includes(shop.id));
+  if (selectedShops.length === 0 || selectedShops.length !== selected.length) return "";
+  const regions = new Set(selectedShops.map((shop) => shop.region ?? ""));
+  return regions.size === 1 ? [...regions][0] : "";
+}
 
+/**
+ * Region, then shops: picking a region selects its shops and narrows the shop list to that
+ * region, where single shops can be unticked without leaving the region.
+ */
 export function AffiliateShopScopeControl({
   shops,
   selected,
@@ -32,33 +45,37 @@ export function AffiliateShopScopeControl({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [shopSearch, setShopSearch] = useState("");
+  const regions = [...new Set(shops.map((shop) => shop.region).filter(Boolean) as string[])].sort();
+  const shopsInRegion = (region: string) =>
+    region ? shops.filter((shop) => shop.region === region) : shops;
+  // The region is the control's own choice: unticking shops inside it keeps it. A selection set
+  // from outside that leaves the region (a reset, a restored filter) falls back to the region the
+  // selection itself spans.
+  const [pickedRegion, setPickedRegion] = useState(() => regionOfSelection(shops, selected));
+  const pickedRegionShopIds = new Set(shopsInRegion(pickedRegion).map((shop) => shop.id));
+  const scopeRegion = !showRegion
+    ? ""
+    : (pickedRegion === "" || regions.includes(pickedRegion)) &&
+        selected.every((shopId) => pickedRegionShopIds.has(shopId))
+      ? pickedRegion
+      : regionOfSelection(shops, selected);
+  // Adopt the fallback, so a later untick inside "all regions" never snaps back to a stale pick.
+  if (showRegion && scopeRegion !== pickedRegion) setPickedRegion(scopeRegion);
+  const regionShops = shopsInRegion(scopeRegion);
   const normalizedShopSearch = shopSearch.trim().toLocaleLowerCase();
   const visibleShops = normalizedShopSearch
-    ? shops.filter((shop) =>
+    ? regionShops.filter((shop) =>
         shopSelectSearchTerms(shop, shop.id).some((term) =>
           term.toLocaleLowerCase().includes(normalizedShopSearch),
         ),
       )
-    : shops;
-  const regions = [...new Set(shops.map((shop) => shop.region).filter(Boolean) as string[])].sort();
-  const allSelected =
-    selected.length === shops.length && shops.every((shop) => selected.includes(shop.id));
-  const selectedRegion = allSelected
-    ? ""
-    : regions.find((region) => {
-        const regionShopIds = shops.filter((shop) => shop.region === region).map((shop) => shop.id);
-        return (
-          regionShopIds.length === selected.length &&
-          regionShopIds.every((shopId) => selected.includes(shopId))
-        );
-      });
-  const regionValue = selectedRegion ?? CUSTOM_SCOPE;
+    : regionShops;
   const toggle = (shopId: string) =>
     onChange(
       selected.includes(shopId) ? selected.filter((id) => id !== shopId) : [...selected, shopId],
     );
-  // The bulk button acts on the shops the search currently shows, so a seller can
-  // clear everything and then pick a few, or narrow by search and take just those.
+  // The bulk button acts on the shops the list currently shows (the region, narrowed by the
+  // search), so a seller can clear everything and then pick a few, or take just the matches.
   const visibleShopIds = new Set(visibleShops.map((shop) => shop.id));
   const allVisibleSelected =
     visibleShops.length > 0 && visibleShops.every((shop) => selected.includes(shop.id));
@@ -66,15 +83,12 @@ export function AffiliateShopScopeControl({
     onChange(
       allVisibleSelected
         ? selected.filter((id) => !visibleShopIds.has(id))
-        : shops
+        : regionShops
             .filter((shop) => selected.includes(shop.id) || visibleShopIds.has(shop.id))
             .map((shop) => shop.id),
     );
   const options = [
     { value: "", label: t("ecommerce.affiliateAnalytics.allRegions") },
-    ...(regionValue === CUSTOM_SCOPE
-      ? [{ value: CUSTOM_SCOPE, label: t("ecommerce.affiliateAnalytics.customShopScope") }]
-      : []),
     ...regions.map((region) => ({ value: region, label: region })),
   ];
   const pickerLabel =
@@ -85,14 +99,12 @@ export function AffiliateShopScopeControl({
         <TkChoiceSelect
           width="sm"
           label={t("ecommerce.affiliateAnalytics.region")}
-          value={regionValue}
+          value={scopeRegion}
           options={options}
           onChange={(region) => {
-            if (region === CUSTOM_SCOPE) return;
+            setPickedRegion(region);
             onChange(
-              region
-                ? shops.filter((shop) => shop.region === region).map((shop) => shop.id)
-                : shops.map((shop) => shop.id),
+              shopsInRegion(region).map((shop) => shop.id),
               region,
             );
           }}

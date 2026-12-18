@@ -1,0 +1,38 @@
+{
+  "kind": "IMPROVEMENT",
+  "area": "AFFILIATE",
+  "text": {
+    "en": {
+      "title": "The shop list follows the store region you pick",
+      "body": "In Creators › Workbench and Creators › Analytics, picking a store region selects its shops and lists only those. Untick a shop to leave it out; the region stays as picked."
+    },
+    "zh": {
+      "title": "选了店铺区域，店铺列表只显示该区域的店铺",
+      "body": "在 达人 › 工作台 和 达人 › 数据分析 里，选了店铺区域后，会选中这个区域的全部店铺，店铺列表也只列出它们。不要的店铺取消勾选即可，区域保持不变。"
+    },
+    "de": {
+      "title": "Die Shopliste folgt der gewählten Shop-Region",
+      "body": "In Creator › Arbeitsbereich und Creator › Analysen wählt eine Shop-Region ihre Shops aus und listet nur diese. Entfernen Sie den Haken bei einem Shop, um ihn auszuschließen; die Region bleibt gewählt."
+    },
+    "es": {
+      "title": "La lista de tiendas sigue la región de tienda elegida",
+      "body": "En Creadores › Área de trabajo y Creadores › Análisis, al elegir una región de tienda se seleccionan sus tiendas y solo se listan esas. Desmarca una tienda para excluirla; la región se mantiene."
+    },
+    "fr": {
+      "title": "La liste des boutiques suit la région boutique choisie",
+      "body": "Dans Créateurs › Espace de travail et Créateurs › Analyses, choisir une région boutique sélectionne ses boutiques et n’affiche qu’elles. Décochez une boutique pour l’exclure ; la région reste choisie."
+    },
+    "id": {
+      "title": "Daftar toko mengikuti wilayah toko yang dipilih",
+      "body": "Di Kreator › Ruang kerja dan Kreator › Analitik, memilih wilayah toko akan memilih semua tokonya dan hanya menampilkan toko itu. Hapus centang toko untuk mengecualikannya; wilayah tetap terpilih."
+    },
+    "it": {
+      "title": "L’elenco dei negozi segue la regione negozio scelta",
+      "body": "In Creator › Area di lavoro e Creator › Analisi, scegliere una regione negozio seleziona i suoi negozi e mostra solo quelli. Togli la spunta a un negozio per escluderlo; la regione resta scelta."
+    },
+    "th": {
+      "title": "รายการร้านค้าแสดงตามภูมิภาคร้านที่เลือก",
+      "body": "ใน ครีเอเตอร์ › พื้นที่ทำงาน และ ครีเอเตอร์ › การวิเคราะห์ เมื่อเลือกภูมิภาคร้าน ระบบจะเลือกร้านทั้งหมดในภูมิภาคนั้นและแสดงเฉพาะร้านเหล่านั้น ยกเลิกการเลือกร้านที่ไม่ต้องการได้ โดยภูมิภาคยังคงเดิม"
+    }
+  }
+}
