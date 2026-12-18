@@ -22,6 +22,22 @@ export const AFFILIATE_WORKSPACE_SCOPES: readonly GQL.PermissionScope[] = [
   GQL.PermissionScope.AffiliateBusinessDeveloper,
 ];
 
+/**
+ * Affiliate › Data tabs a region admin may open once its profile holds
+ * `ANALYTICS` (ADR-113, amendment 1). Whether it does is a profile fact the scope
+ * cannot carry, so `AffiliateStaffGate` decides it. Overview and Explore stay
+ * closed to a BD; Details is the BD's tab. Intelligence is not listed: it stays
+ * supervisor-only. A team lead has no analytics and is not listed.
+ */
+export const AFFILIATE_ANALYTICS_OVERVIEW_SCOPES: readonly GQL.PermissionScope[] = [
+  ...AFFILIATE_SUPERVISOR_SCOPES,
+  GQL.PermissionScope.AffiliateRegionAdmin,
+];
+export const AFFILIATE_ANALYTICS_DETAILS_SCOPES: readonly GQL.PermissionScope[] = [
+  ...AFFILIATE_WORKSPACE_SCOPES,
+  GQL.PermissionScope.AffiliateRegionAdmin,
+];
+
 export interface ScopedRoute {
   /**
    * Scopes that each unlock this route: holding ANY one of them is enough.

@@ -11,7 +11,7 @@ import {
   resolveAffiliateStaffAccess,
 } from "./affiliate-access.js";
 
-const { View, Operate, Allocate, Campaign } = GQL.AffiliateStaffPermission;
+const { View, Operate, Allocate, Campaign, Analytics } = GQL.AffiliateStaffPermission;
 const { MarketplaceRules, AiPreApproval, CreatorList } = GQL.AffiliateCampaignSelectionStrategy;
 type Permissions = GQL.AffiliateStaffPermission[];
 
@@ -43,6 +43,7 @@ describe("resolveAffiliateStaffAccess", () => {
       creatorDetailTabs: null,
       canReadCreatorContacts: true,
       campaignStrategies: [],
+      canReadAnalytics: false,
     });
     // The same permissions on the other role give the same capabilities.
     const lead = staff([View, Operate, Allocate], null)!;
@@ -257,5 +258,42 @@ describe("Campaign access (ADR-118)", () => {
         searchCampaignsAllowed: true,
       })!.campaignStrategies,
     ).toEqual([]);
+  });
+});
+
+describe("Analytics access (ADR-113, amendment 1)", () => {
+  it("opens Data to a supervisor and a BD as before", () => {
+    expect(AFFILIATE_FULL_ACCESS.canReadAnalytics).toBe(true);
+    expect(AFFILIATE_BUSINESS_DEVELOPER_ACCESS.canReadAnalytics).toBe(true);
+    expect(affiliateAccessMaySeeSurface(AFFILIATE_FULL_ACCESS, "ANALYTICS")).toBe(true);
+    expect(affiliateAccessMaySeeSurface(AFFILIATE_BUSINESS_DEVELOPER_ACCESS, "ANALYTICS")).toBe(true);
+  });
+
+  it("opens Data to a region admin only when its profile holds ANALYTICS", () => {
+    expect(staff(null, [View, Analytics])!.canReadAnalytics).toBe(true);
+    expect(staff(null, [Analytics])!.canReadAnalytics).toBe(true);
+    expect(staff(null, [View, Operate, Allocate, Campaign])!.canReadAnalytics).toBe(false);
+    expect(affiliateAccessMaySeeSurface(staff(null, [Analytics])!, "ANALYTICS")).toBe(true);
+    expect(affiliateAccessMaySeeSurface(staff(null, [View, Operate, Allocate])!, "ANALYTICS")).toBe(
+      false,
+    );
+  });
+
+  it("does not tie Data to the work views: it needs no VIEW and grants none", () => {
+    const access = staff(null, [Analytics])!;
+    expect(access).toMatchObject({ canView: false, canReadAnalytics: true });
+    expect(affiliateAccessMaySeeSurface(access, "WORKBENCH")).toBe(false);
+  });
+
+  it("judges a login that is both team lead and region admin by the region admin facet alone", () => {
+    expect(staff([View, Analytics], [Allocate])!.canReadAnalytics).toBe(false);
+    expect(staff([View], [Analytics])!.canReadAnalytics).toBe(true);
+  });
+
+  it("never gives a team lead Data", () => {
+    expect(staff([View, Operate, Allocate], null)!.canReadAnalytics).toBe(false);
+    expect(
+      affiliateAccessMaySeeSurface(staff([View, Operate, Allocate], null)!, "ANALYTICS"),
+    ).toBe(false);
   });
 });

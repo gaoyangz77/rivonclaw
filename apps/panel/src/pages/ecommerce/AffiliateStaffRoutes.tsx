@@ -1,6 +1,7 @@
 import { AffiliateStaffGate } from "../../components/ecommerce/AffiliateStaffGate.js";
 import { AffiliateCreatorsPage, AffiliateWorkbenchPage } from "./AffiliateManagementPage.js";
 import { AffiliateCampaignPage } from "./AffiliateCampaignPage.js";
+import { AffiliateDataPage } from "./AffiliateDataPage.js";
 import type { AffiliateCreatorsPageTab } from "./affiliate-creators-tabs.js";
 import type { AffiliateWorkbenchTab } from "./affiliate-workbench-tabs.js";
 
@@ -51,6 +52,19 @@ export function AffiliateCampaignRoute() {
   return (
     <AffiliateStaffGate surface="CAMPAIGNS">
       <AffiliateCampaignPage />
+    </AffiliateStaffGate>
+  );
+}
+
+/**
+ * Affiliate › Data on its Overview, Explore and Details tabs (ADR-113, amendment 1):
+ * supervisors, BDs and region admins holding `ANALYTICS`. `defaultSection` is stated once
+ * by the route registry and reaches the page unchanged.
+ */
+export function AffiliateAnalyticsRoute({ defaultSection }: { defaultSection: string }) {
+  return (
+    <AffiliateStaffGate surface="ANALYTICS">
+      <AffiliateDataPage defaultSection={defaultSection} />
     </AffiliateStaffGate>
   );
 }

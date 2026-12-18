@@ -543,7 +543,7 @@ describe("permission-scope navigation", () => {
     ]);
   });
 
-  it("gives a region admin the four pages plus Campaigns; the gate decides by permission", () => {
+  it("gives a region admin the four pages plus Campaigns and Data; the gate decides by permission", () => {
     const admin = { isOwner: false, permissionScopes: [GQL.PermissionScope.AffiliateRegionAdmin] };
     const permitted = ROUTES.filter(
       (route) => route.navLabelKey && !route.navHidden && canSeeRoute(route, admin),
@@ -553,6 +553,7 @@ describe("permission-scope navigation", () => {
       "/commerce/affiliate/workbench",
       "/commerce/affiliate/campaigns",
       "/commerce/affiliate/creators",
+      "/commerce/affiliate/analytics",
     ]);
   });
 
@@ -572,6 +573,7 @@ describe("permission-scope navigation", () => {
       "/commerce/affiliate/workbench",
       "/commerce/affiliate/campaigns",
       "/commerce/affiliate/creators",
+      "/commerce/affiliate/analytics",
     ]);
   });
 
@@ -587,7 +589,6 @@ describe("permission-scope navigation", () => {
       "/commerce/affiliate",
       "/commerce/affiliate/team",
       "/commerce/affiliate/rules",
-      "/commerce/affiliate/analytics",
       "/commerce/affiliate/intelligence",
       "/commerce/product-knowledge",
     ]) {
@@ -607,6 +608,18 @@ describe("permission-scope navigation", () => {
       true,
     );
     expect(canSeeRoute(campaigns, login(GQL.PermissionScope.Affiliate))).toBe(true);
+  });
+
+  it("offers Data to a region admin and keeps it from a team lead (ADR-113, amendment 1)", () => {
+    const analytics = ROUTES.find((route) => route.path === "/commerce/affiliate/analytics")!;
+    const login = (...permissionScopes: GQL.PermissionScope[]) => ({
+      isOwner: false,
+      permissionScopes,
+    });
+    expect(canSeeRoute(analytics, login(GQL.PermissionScope.AffiliateTeamLead))).toBe(false);
+    expect(canSeeRoute(analytics, login(GQL.PermissionScope.AffiliateRegionAdmin))).toBe(true);
+    expect(canSeeRoute(analytics, login(GQL.PermissionScope.AffiliateBusinessDeveloper))).toBe(true);
+    expect(canSeeRoute(analytics, login(GQL.PermissionScope.Affiliate))).toBe(true);
   });
 
   it("lands a team lead and a business developer on the workbench and a region admin on the Creator list", () => {

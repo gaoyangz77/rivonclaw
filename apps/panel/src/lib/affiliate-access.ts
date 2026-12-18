@@ -68,6 +68,13 @@ export interface AffiliateAccess {
    * manage the search Campaigns it already has.
    */
   campaignStrategies: readonly GQL.AffiliateCampaignSelectionStrategy[];
+  /**
+   * Whether Affiliate › Data (Overview, Explore, Details) may be opened
+   * (ADR-113, amendment 1). True for a supervisor and a BD as before; a staff
+   * login needs `ANALYTICS` on its region admin profile, which a team lead
+   * profile never holds. Intelligence stays supervisor-only whatever this says.
+   */
+  canReadAnalytics: boolean;
 }
 
 const ALL_CAMPAIGN_STRATEGIES: readonly GQL.AffiliateCampaignSelectionStrategy[] = [
@@ -88,6 +95,7 @@ export const AFFILIATE_FULL_ACCESS: AffiliateAccess = {
   creatorDetailTabs: null,
   canReadCreatorContacts: true,
   campaignStrategies: ALL_CAMPAIGN_STRATEGIES,
+  canReadAnalytics: true,
 };
 
 /**
@@ -113,7 +121,7 @@ export function affiliateBusinessDeveloperAccess(searchCampaignsAllowed: boolean
     : AFFILIATE_BUSINESS_DEVELOPER_ACCESS;
 }
 
-export type AffiliateStaffSurface = "WORKBENCH" | "HISTORY" | "CREATORS" | "CAMPAIGNS";
+export type AffiliateStaffSurface = "WORKBENCH" | "HISTORY" | "CREATORS" | "CAMPAIGNS" | "ANALYTICS";
 
 const BASE_CREATOR_DETAIL_TABS: readonly AffiliateCreatorDetailTab[] = [
   "profile",
@@ -169,6 +177,10 @@ export function resolveAffiliateStaffAccess(
     )
       ? ALL_CAMPAIGN_STRATEGIES
       : [],
+    // Same facet rule as Campaigns: only a region admin profile can hold `ANALYTICS`.
+    canReadAnalytics: capabilities.regionAdminPermissions.includes(
+      GQL.AffiliateStaffPermission.Analytics,
+    ),
   };
 }
 
@@ -178,6 +190,7 @@ export function affiliateAccessMaySeeSurface(
   surface: AffiliateStaffSurface,
 ): boolean {
   if (surface === "CAMPAIGNS") return access.campaignStrategies.length > 0;
+  if (surface === "ANALYTICS") return access.canReadAnalytics;
   if (access.kind !== GQL.AffiliateViewerKind.Staff) return true;
   // The Creator list is the base read of every live profile; the work views need `VIEW`.
   return surface === "CREATORS" ? true : access.canView;

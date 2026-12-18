@@ -41,6 +41,11 @@ const PERMISSION_COPY: Record<
     hint: "ecommerce.affiliateTeam.permissionCampaignHint",
     short: "ecommerce.affiliateTeam.permissionCampaignShort",
   },
+  [GQL.AffiliateStaffPermission.Analytics]: {
+    label: "ecommerce.affiliateTeam.permissionAnalytics",
+    hint: "ecommerce.affiliateTeam.permissionAnalyticsHint",
+    short: "ecommerce.affiliateTeam.permissionAnalyticsShort",
+  },
 };
 
 /**

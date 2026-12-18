@@ -93,6 +93,10 @@ const en = {
   permissionCampaignHint:
     "Create and manage campaigns for the regions and stores they cover, using any creator selection method.",
   permissionCampaignShort: "Campaigns",
+  permissionAnalytics: "View analytics",
+  permissionAnalyticsHint:
+    "Opens Analytics with the overview, explore and details of the regions and stores they cover.",
+  permissionAnalyticsShort: "Analytics",
   permissionNoneShort: "Creator list only",
 };
 
@@ -177,7 +181,11 @@ const zh: Copy = {
   permissionCampaign: "创建定邀计划",
   permissionCampaignHint:
     "可以创建和管理所负责站点/店铺的定邀计划，不限创建方式。",
-  permissionCampaignShort: "campaign",
+  permissionCampaignShort: "定邀",
+  permissionAnalytics: "查看数据分析",
+  permissionAnalyticsHint:
+    "可以打开「数据分析」，看所负责站点/店铺的总览、探索和明细。",
+  permissionAnalyticsShort: "数据分析",
   permissionNoneShort: "仅达人列表",
 };
 
@@ -273,6 +281,10 @@ const de: Copy = {
   permissionCampaignHint:
     "Darf Kampagnen für die zugeordneten Sites und Shops erstellen und verwalten, unabhängig davon, wie die Creator ausgewählt werden.",
   permissionCampaignShort: "Kampagnen",
+  permissionAnalytics: "Analysen ansehen",
+  permissionAnalyticsHint:
+    "Öffnet Analysen mit Übersicht, Erkunden und Details der zugeordneten Sites und Shops.",
+  permissionAnalyticsShort: "Analysen",
   permissionNoneShort: "Nur Creator-Liste",
 };
 
@@ -366,6 +378,10 @@ const es: Copy = {
   permissionCampaignHint:
     "Puede crear y gestionar campañas de los sitios y tiendas que cubre, sea cual sea la forma de elegir a los creadores.",
   permissionCampaignShort: "Campañas",
+  permissionAnalytics: "Ver análisis",
+  permissionAnalyticsHint:
+    "Abre Análisis con el resumen, la exploración y el detalle de los sitios y tiendas que cubre.",
+  permissionAnalyticsShort: "Análisis",
   permissionNoneShort: "Solo lista de creadores",
 };
 
@@ -460,6 +476,10 @@ const fr: Copy = {
   permissionCampaignHint:
     "Peut créer et gérer les campagnes des sites et boutiques qu’il couvre, quelle que soit la façon de choisir les créateurs.",
   permissionCampaignShort: "Campagnes",
+  permissionAnalytics: "Voir les analyses",
+  permissionAnalyticsHint:
+    "Ouvre Analyses avec l’aperçu, l’exploration et le détail des sites et boutiques qu’il couvre.",
+  permissionAnalyticsShort: "Analyses",
   permissionNoneShort: "Liste des créateurs seulement",
 };
 
@@ -553,6 +573,10 @@ const id: Copy = {
   permissionCampaignHint:
     "Dapat membuat dan mengelola kampanye untuk situs dan toko yang dicakup, apa pun cara memilih kreatornya.",
   permissionCampaignShort: "Kampanye",
+  permissionAnalytics: "Lihat analitik",
+  permissionAnalyticsHint:
+    "Membuka Analitik dengan ringkasan, eksplorasi, dan rincian situs dan toko yang dicakup.",
+  permissionAnalyticsShort: "Analitik",
   permissionNoneShort: "Hanya daftar Creator",
 };
 
@@ -648,6 +672,10 @@ const it: Copy = {
   permissionCampaignHint:
     "Può creare e gestire le campagne dei siti e dei negozi che copre, in qualsiasi modo vengano scelti i creator.",
   permissionCampaignShort: "Campagne",
+  permissionAnalytics: "Vedi le analisi",
+  permissionAnalyticsHint:
+    "Apre Analisi con panoramica, esplorazione e dettagli dei siti e dei negozi che copre.",
+  permissionAnalyticsShort: "Analisi",
   permissionNoneShort: "Solo elenco creator",
 };
 
@@ -731,6 +759,10 @@ const th: Copy = {
   permissionCampaignHint:
     "สร้างและจัดการแคมเปญของไซต์และร้านค้าที่ดูแล ไม่ว่าจะเลือกครีเอเตอร์ด้วยวิธีใด",
   permissionCampaignShort: "แคมเปญ",
+  permissionAnalytics: "ดูการวิเคราะห์",
+  permissionAnalyticsHint:
+    "เปิดหน้าการวิเคราะห์เพื่อดูภาพรวม การสำรวจ และรายละเอียดของไซต์และร้านค้าที่ดูแล",
+  permissionAnalyticsShort: "การวิเคราะห์",
   permissionNoneShort: "เฉพาะรายการ Creator",
 };
 

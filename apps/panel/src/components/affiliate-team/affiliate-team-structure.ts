@@ -58,18 +58,25 @@ export const AFFILIATE_STAFF_PERMISSIONS: readonly GQL.AffiliateStaffPermission[
   GQL.AffiliateStaffPermission.Operate,
   GQL.AffiliateStaffPermission.Allocate,
   GQL.AffiliateStaffPermission.Campaign,
+  GQL.AffiliateStaffPermission.Analytics,
 ];
+
+/** Permissions the Backend refuses on a team lead profile. */
+const REGION_ADMIN_ONLY_PERMISSIONS: ReadonlySet<GQL.AffiliateStaffPermission> = new Set([
+  GQL.AffiliateStaffPermission.Campaign,
+  GQL.AffiliateStaffPermission.Analytics,
+]);
 
 export type StaffProfileRole = "TEAM_LEAD" | "REGION_ADMIN";
 
 /**
  * The permissions the editor offers a profile of this role. `CAMPAIGN` (ADR-118)
- * belongs to region admins only: the Backend refuses it on a team lead profile,
- * so the editor never offers it there.
+ * and `ANALYTICS` (ADR-113, amendment 1) belong to region admins only: the
+ * Backend refuses them on a team lead profile, so the editor never offers them there.
  */
 export function staffPermissionsForRole(role: StaffProfileRole): GQL.AffiliateStaffPermission[] {
   return AFFILIATE_STAFF_PERMISSIONS.filter(
-    (permission) => role === "REGION_ADMIN" || permission !== GQL.AffiliateStaffPermission.Campaign,
+    (permission) => role === "REGION_ADMIN" || !REGION_ADMIN_ONLY_PERMISSIONS.has(permission),
   );
 }
 

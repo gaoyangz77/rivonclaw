@@ -71,6 +71,9 @@ const EcommercePage = lazyRoute(() =>
 const AffiliateDataPage = lazyRoute(() =>
   import("./pages/ecommerce/AffiliateDataPage.js").then((m) => m.AffiliateDataPage),
 );
+const AffiliateAnalyticsRoute = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateStaffRoutes.js").then((m) => m.AffiliateAnalyticsRoute),
+);
 const AffiliateManagementPage = lazyRoute(() =>
   import("./pages/ecommerce/AffiliateManagementPage.js").then((m) => m.AffiliateManagementPage),
 );
@@ -332,6 +335,16 @@ const AFFILIATE_CAMPAIGN_SCOPES: readonly GQL.PermissionScope[] = [
 ];
 
 /**
+ * Affiliate › Data (ADR-113, amendment 1): full Affiliate control, BDs and region admins. Whether
+ * a region admin holds `ANALYTICS` is a profile fact the scope cannot carry, so `AffiliateStaffGate`
+ * decides it. A team lead has no analytics and is not listed.
+ */
+const AFFILIATE_ANALYTICS_SCOPES: readonly GQL.PermissionScope[] = [
+  ...AFFILIATE_WORKSPACE_SCOPES,
+  GQL.PermissionScope.AffiliateRegionAdmin,
+];
+
+/**
  * Product Knowledge belongs to the shop's products, not to one business: the
  * Affiliate Agent and the Customer Service Agent read the same entries
  * (ADR-103), so either workspace unlocks its single first-level entry.
@@ -585,7 +598,7 @@ export const ROUTES: RouteEntry[] = [
     path: "/commerce/affiliate/analytics",
     requires: [],
     pageKey: "ecommerce-affiliate-analytics",
-    ...dataPageRoute(AffiliateDataPage, {
+    ...dataPageRoute(AffiliateAnalyticsRoute, {
       defaultSection: "analytics",
       pages: AFFILIATE_DATA_PAGES,
     }),
@@ -595,7 +608,9 @@ export const ROUTES: RouteEntry[] = [
     authRequired: true,
     parentPath: "/commerce/affiliate",
     // The Intelligence tab inside is for Affiliate supervisors only; the page decides per tab.
-    scopes: AFFILIATE_WORKSPACE_SCOPES,
+    // A region admin opens the page when its profile holds `ANALYTICS`; the staff gate decides
+    // (ADR-113, amendment 1).
+    scopes: AFFILIATE_ANALYTICS_SCOPES,
   },
   {
     path: "/commerce/affiliate/intelligence",

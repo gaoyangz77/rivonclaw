@@ -126,7 +126,7 @@ const copy = {
       AFFILIATE_TEAM_LEAD:
         "Leads a group of Creator Managers: sees their Creators and progress, and can take over. Their stores follow the Creator Managers they lead. No access to {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Manages the Creators of their regions and stores, and assigns them to Creator Managers. Regions and stores are set when you edit them. No access to {{chat}}.",
+        "Manages the Creators of their regions and stores, and assigns them to Creator Managers. Regions and stores are set when you edit them. Campaigns and analytics can be opened to each person in Team management. No access to {{chat}}.",
       AFFILIATE_SUPERVISOR:
         "Runs Creator business across every store: campaigns, team, rules and data. No access to {{chat}}.",
     },
@@ -258,7 +258,7 @@ const copy = {
       AFFILIATE_TEAM_LEAD:
         "带一组商务开发：看他们的达人和进度，必要时接手。店铺范围跟随所管的商务开发。用不了「{{chat}}」。",
       AFFILIATE_REGION_ADMIN:
-        "管理所负责站点和店铺的达人，把达人分给商务开发。站点和店铺在编辑里设置。用不了「{{chat}}」。",
+        "管理所负责站点和店铺的达人，把达人分给商务开发。站点和店铺在编辑里设置。定邀计划和数据分析可在「团队管理」里单独开放给某个人。用不了「{{chat}}」。",
       AFFILIATE_SUPERVISOR:
         "管理全部店铺的达人业务：定邀计划、团队、规则和数据。用不了「{{chat}}」。",
     },
@@ -394,7 +394,7 @@ const copy = {
       AFFILIATE_TEAM_LEAD:
         "Führt eine Gruppe von Business Developern: sieht deren Creator und Fortschritt und kann übernehmen. Die Shops folgen den geführten Business Developern. Kein Zugriff auf {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Verwaltet die Creator seiner Regionen und Shops und weist sie Business Developern zu. Regionen und Shops legen Sie beim Bearbeiten fest. Kein Zugriff auf {{chat}}.",
+        "Verwaltet die Creator seiner Regionen und Shops und weist sie Business Developern zu. Regionen und Shops legen Sie beim Bearbeiten fest. Kampagnen und Analysen lassen sich unter Teamverwaltung für jede Person einzeln freigeben. Kein Zugriff auf {{chat}}.",
       AFFILIATE_SUPERVISOR:
         "Leitet das Creator-Geschäft aller Shops: Kampagnen, Team, Regeln und Daten. Kein Zugriff auf {{chat}}.",
     },
@@ -532,7 +532,7 @@ const copy = {
       AFFILIATE_TEAM_LEAD:
         "Dirige un grupo de business developers: ve sus creadores y su avance, y puede tomar el relevo. Sus tiendas siguen a los business developers que dirige. Sin acceso a {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Gestiona los creadores de sus regiones y tiendas y los asigna a business developers. Las regiones y tiendas se fijan al editarlo. Sin acceso a {{chat}}.",
+        "Gestiona los creadores de sus regiones y tiendas y los asigna a business developers. Las regiones y tiendas se fijan al editarlo. Las campañas y los análisis se pueden abrir a cada persona en Gestión del equipo. Sin acceso a {{chat}}.",
       AFFILIATE_SUPERVISOR:
         "Dirige el negocio de creadores de todas las tiendas: campañas, equipo, reglas y datos. Sin acceso a {{chat}}.",
     },
@@ -670,7 +670,7 @@ const copy = {
       AFFILIATE_TEAM_LEAD:
         "Encadre un groupe de business developers : voit leurs créateurs et leur avancement, et peut prendre le relais. Ses boutiques suivent les business developers qu'il encadre. Pas d'accès à {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Gère les créateurs de ses régions et boutiques et les attribue aux business developers. Les régions et boutiques se règlent en le modifiant. Pas d'accès à {{chat}}.",
+        "Gère les créateurs de ses régions et boutiques et les attribue aux business developers. Les régions et boutiques se règlent en le modifiant. Les campagnes et les analyses peuvent être ouvertes à chaque personne dans Gestion de l’équipe. Pas d'accès à {{chat}}.",
       AFFILIATE_SUPERVISOR:
         "Pilote l'activité créateurs de toutes les boutiques : campagnes, équipe, règles et données. Pas d'accès à {{chat}}.",
     },
@@ -806,7 +806,7 @@ const copy = {
       AFFILIATE_TEAM_LEAD:
         "Memimpin sekelompok business developer: melihat kreator dan progres mereka, dan bisa mengambil alih. Tokonya mengikuti business developer yang dipimpin. Tidak bisa membuka {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Mengelola kreator di wilayah dan tokonya, lalu menugaskannya ke business developer. Wilayah dan toko diatur saat Anda mengeditnya. Tidak bisa membuka {{chat}}.",
+        "Mengelola kreator di wilayah dan tokonya, lalu menugaskannya ke business developer. Wilayah dan toko diatur saat Anda mengeditnya. Kampanye dan analitik bisa dibuka untuk tiap orang di Manajemen tim. Tidak bisa membuka {{chat}}.",
       AFFILIATE_SUPERVISOR:
         "Mengelola bisnis kreator di semua toko: kampanye, tim, aturan, dan data. Tidak bisa membuka {{chat}}.",
     },
@@ -943,7 +943,7 @@ const copy = {
       AFFILIATE_TEAM_LEAD:
         "Guida un gruppo di business developer: vede i loro creator e i progressi, e può subentrare. I suoi negozi seguono i business developer che guida. Nessun accesso a {{chat}}.",
       AFFILIATE_REGION_ADMIN:
-        "Gestisce i creator delle sue aree e dei suoi negozi e li assegna ai business developer. Aree e negozi si impostano modificandolo. Nessun accesso a {{chat}}.",
+        "Gestisce i creator delle sue aree e dei suoi negozi e li assegna ai business developer. Aree e negozi si impostano modificandolo. Campagne e analisi si possono aprire a ogni persona in Gestione del team. Nessun accesso a {{chat}}.",
       AFFILIATE_SUPERVISOR:
         "Guida l'attività creator di tutti i negozi: campagne, team, regole e dati. Nessun accesso a {{chat}}.",
     },
@@ -1076,7 +1076,7 @@ const copy = {
       AFFILIATE_TEAM_LEAD:
         "ดูแลกลุ่ม Business developer: ดูครีเอเตอร์และความคืบหน้าของพวกเขา และรับช่วงต่อได้ ร้านค้าเป็นไปตาม Business developer ที่ดูแล ใช้ {{chat}} ไม่ได้",
       AFFILIATE_REGION_ADMIN:
-        "ดูแลครีเอเตอร์ในภูมิภาคและร้านค้าที่รับผิดชอบ และมอบหมายให้ Business developer ภูมิภาคและร้านค้าตั้งค่าได้ตอนแก้ไข ใช้ {{chat}} ไม่ได้",
+        "ดูแลครีเอเตอร์ในภูมิภาคและร้านค้าที่รับผิดชอบ และมอบหมายให้ Business developer ภูมิภาคและร้านค้าตั้งค่าได้ตอนแก้ไข เปิดแคมเปญและการวิเคราะห์ให้แต่ละคนได้ในจัดการทีม ใช้ {{chat}} ไม่ได้",
       AFFILIATE_SUPERVISOR:
         "ดูแลธุรกิจครีเอเตอร์ของทุกร้านค้า: แคมเปญ ทีม กฎ และข้อมูล ใช้ {{chat}} ไม่ได้",
     },

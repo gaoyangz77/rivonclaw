@@ -50,7 +50,9 @@ function Probe() {
   );
 }
 
-function renderGate(surface: "WORKBENCH" | "HISTORY" | "CREATORS" = "WORKBENCH") {
+function renderGate(
+  surface: "WORKBENCH" | "HISTORY" | "CREATORS" | "ANALYTICS" = "WORKBENCH",
+) {
   render(
     <AffiliateStaffGate surface={surface}>
       <Probe />
@@ -199,5 +201,40 @@ describe("AffiliateStaffGate", () => {
     state.query = capabilities(["ALLOCATE"], ["VIEW"]);
     renderGate("HISTORY");
     expect(screen.getByText("view=true operate=false allocate=true")).toBeTruthy();
+  });
+
+  describe("Data (ADR-113, amendment 1)", () => {
+    it("opens to a region admin holding ANALYTICS, whether or not it holds VIEW", () => {
+      state.user = ADMIN;
+      state.query = capabilities(null, ["ANALYTICS"]);
+      renderGate("ANALYTICS");
+      expect(screen.getByText("view=false operate=false allocate=false")).toBeTruthy();
+    });
+
+    it("shows the unavailable state to a region admin without ANALYTICS", () => {
+      state.user = ADMIN;
+      state.query = capabilities(null, ["VIEW", "OPERATE", "ALLOCATE", "CAMPAIGN"]);
+      renderGate("ANALYTICS");
+      expect(screen.getByText(i18n.t("ecommerce.affiliateStaff.unavailableTitle"))).toBeTruthy();
+      expect(screen.queryByText(/view=/)).toBeNull();
+    });
+
+    it("shows the unavailable state to a team lead", () => {
+      state.user = LEAD;
+      state.query = capabilities(["VIEW", "OPERATE", "ALLOCATE"], null);
+      renderGate("ANALYTICS");
+      expect(screen.getByText(i18n.t("ecommerce.affiliateStaff.unavailableTitle"))).toBeTruthy();
+    });
+
+    it("passes a supervisor and a BD straight through without reading capabilities", () => {
+      for (const scope of ["AFFILIATE", "AFFILIATE_BUSINESS_DEVELOPER"]) {
+        state.user = { isOwner: false, permissionScopes: [scope] };
+        state.skipped.length = 0;
+        renderGate("ANALYTICS");
+        expect(screen.getByText("view=true operate=true allocate=false")).toBeTruthy();
+        expect(state.skipped.every(Boolean)).toBe(true);
+        cleanup();
+      }
+    });
   });
 });

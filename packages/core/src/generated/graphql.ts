@@ -7399,9 +7399,10 @@ export interface AffiliateShopsCollaborationListPayload {
   truncated: Scalars["Boolean"]["output"];
 }
 
-/** What an Affiliate team lead or region admin profile may do within its reach. VIEW reads the work views (sample requests, conversations, message history, proposals, escalations, collaborations); OPERATE acts on that work and always comes with VIEW; ALLOCATE assigns, reassigns and releases Creators; CAMPAIGN (region admin profiles only) creates and manages Campaigns of the shops in reach. The base Creator list and detail are open to every live profile whatever it holds. */
+/** What an Affiliate team lead or region admin profile may do within its reach. VIEW reads the work views (sample requests, conversations, message history, proposals, escalations, collaborations); OPERATE acts on that work and always comes with VIEW; ALLOCATE assigns, reassigns and releases Creators; CAMPAIGN (region admin profiles only) creates and manages Campaigns of the shops in reach; ANALYTICS (region admin profiles only) reads Affiliate Data (Overview, Explore, Details) over the shops in reach. Neither is part of a role default. The base Creator list and detail are open to every live profile whatever it holds. */
 export const AffiliateStaffPermission = {
   Allocate: "ALLOCATE",
+  Analytics: "ANALYTICS",
   Campaign: "CAMPAIGN",
   Operate: "OPERATE",
   View: "VIEW",

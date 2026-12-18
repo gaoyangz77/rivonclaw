@@ -185,9 +185,20 @@ describe("staff permission drafts", () => {
 
   it("offers CAMPAIGN to a region admin only and keeps it out of every default (ADR-118)", () => {
     const { Campaign } = GQL.AffiliateStaffPermission;
-    expect(staffPermissionsForRole("REGION_ADMIN")).toEqual([View, Operate, Allocate, Campaign]);
+    const { Analytics } = GQL.AffiliateStaffPermission;
+    expect(staffPermissionsForRole("REGION_ADMIN")).toEqual([
+      View,
+      Operate,
+      Allocate,
+      Campaign,
+      Analytics,
+    ]);
     expect(staffPermissionsForRole("TEAM_LEAD")).toEqual([View, Operate, Allocate]);
     expect(defaultStaffPermissions("REGION_ADMIN")).not.toContain(Campaign);
+    // ANALYTICS (ADR-113, amendment 1) follows the same rule: region admin only, never a default.
+    expect(staffPermissionsForRole("TEAM_LEAD")).not.toContain(Analytics);
+    expect(defaultStaffPermissions("REGION_ADMIN")).not.toContain(Analytics);
+    expect(defaultStaffPermissions("TEAM_LEAD")).not.toContain(Analytics);
     expect(toggleStaffPermission([View, Allocate], Campaign, true)).toEqual([
       View,
       Allocate,

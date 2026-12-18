@@ -910,6 +910,38 @@ describe("AffiliateAnalyticsPage business developer access", () => {
       "Details",
     ]);
   });
+
+  it("keeps Overview, Explore and Details for a region admin (ADR-113, amendment 1)", () => {
+    mocks.entityStore = {
+      ...mocks.entityStore,
+      currentUser: {
+        id: "admin-1",
+        isOwner: false,
+        permissionScopes: ["AFFILIATE_REGION_ADMIN"],
+      },
+    };
+    render(<AnalyticsPage />);
+
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Overview",
+      "Explore",
+      "Details",
+    ]);
+  });
+
+  it("gives a team lead no tab of Data", () => {
+    mocks.entityStore = {
+      ...mocks.entityStore,
+      currentUser: {
+        id: "lead-1",
+        isOwner: false,
+        permissionScopes: ["AFFILIATE_TEAM_LEAD"],
+      },
+    };
+    render(<AnalyticsPage />);
+
+    expect(screen.queryAllByRole("tab")).toEqual([]);
+  });
 });
 
 describe("AffiliateAnalyticsPage Details", () => {

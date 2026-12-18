@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import type { TFunction } from "i18next";
 import {
-  AFFILIATE_SUPERVISOR_SCOPES,
-  AFFILIATE_WORKSPACE_SCOPES,
+  AFFILIATE_ANALYTICS_DETAILS_SCOPES,
+  AFFILIATE_ANALYTICS_OVERVIEW_SCOPES,
   isBusinessDeveloperOnly,
 } from "../../lib/permission-scope.js";
 import type { DataPageSection } from "../../components/DataPage.js";
@@ -39,21 +39,21 @@ export function affiliateAnalyticsSection(t: TFunction): DataPageSection {
         id: "OVERVIEW",
         view: "OVERVIEW",
         label: t("ecommerce.affiliateAnalytics.overview"),
-        scopes: AFFILIATE_SUPERVISOR_SCOPES,
+        scopes: AFFILIATE_ANALYTICS_OVERVIEW_SCOPES,
         buttonProps: { "data-tutorial-id": "affiliate-analytics-overview-tab" },
       },
       {
         id: "EXPLORE",
         view: "EXPLORE",
         label: t("ecommerce.affiliateAnalytics.explore.title"),
-        scopes: AFFILIATE_SUPERVISOR_SCOPES,
+        scopes: AFFILIATE_ANALYTICS_OVERVIEW_SCOPES,
         buttonProps: { "data-tutorial-id": "affiliate-analytics-explore-tab" },
       },
       {
         id: "DETAILS",
         view: "DETAILS",
         label: t("ecommerce.affiliateAnalytics.details.tab"),
-        scopes: AFFILIATE_WORKSPACE_SCOPES,
+        scopes: AFFILIATE_ANALYTICS_DETAILS_SCOPES,
         buttonProps: { "data-tutorial-id": "affiliate-analytics-details-tab" },
       },
     ],
