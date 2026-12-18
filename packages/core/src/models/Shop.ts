@@ -165,6 +165,8 @@ export const AffiliateServiceConfigModel = types.model("AffiliateServiceConfig",
     ),
     [],
   ),
+  /** Follow-up messages for a content video go out without review (ADR-181); it counts only while the follow-up scope is on. */
+  contentFollowUpDirectSend: types.optional(types.boolean, false),
   deviceId: types.maybeNull(types.string),
   /** Which runner serves this service (GQL.ServiceExecutor); null until the backend reports it. */
   executor: types.optional(types.maybeNull(types.string), null),

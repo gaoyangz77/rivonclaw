@@ -5,9 +5,11 @@ import {
   AFFILIATE_AI_SCOPE_KEYS,
   describeScopes,
   enabledScopes,
+  newlyDirectSend,
   newlyDisabledScopes,
   type AffiliateAiValue,
 } from "../../affiliate-ai-values.js";
+import { AffiliateAiDirectSendNotice } from "./AffiliateAiDirectSendNotice.js";
 
 /**
  * Asked before a kind of AI Affiliate work is switched off while the AI stays on (ADR-175): first
@@ -41,6 +43,7 @@ export function AffiliateAiScopeOffDialog({
               {t(`${stem}.${AFFILIATE_AI_SCOPE_KEYS[item]}.${message}`)}
             </TkText>
           ))}
+          {newlyDirectSend(value, saved) && <AffiliateAiDirectSendNotice scope={scope} />}
           <TkText as="p" tone="muted">
             {t(`${stem}.unchanged`, { scopes: describeScopes(enabledScopes(value), t) })}
           </TkText>

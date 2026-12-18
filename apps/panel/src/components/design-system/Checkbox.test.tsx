@@ -56,6 +56,13 @@ describe("TkCheckbox", () => {
     expect(onActivate).not.toHaveBeenCalled();
   });
 
+  it("marks a sub-option as nested so it is indented under its parent", () => {
+    const { container } = render(<TkCheckbox nested label="Sub-option" checked={false} onChange={() => {}} />);
+    expect(container.querySelector(".tk-v1-checkbox")?.classList.contains("tk-v1-checkbox-nested")).toBe(true);
+    render(<TkCheckbox label="Top-level" checked={false} onChange={() => {}} />);
+    expect(screen.getByText("Top-level").closest(".tk-v1-checkbox")?.classList.contains("tk-v1-checkbox-nested")).toBe(false);
+  });
+
   it("is disabled with its input", () => {
     render(<TkCheckbox label="Locked" checked={false} disabled onChange={() => {}} />);
     expect((screen.getByRole("checkbox", { name: "Locked" }) as HTMLInputElement).disabled).toBe(true);

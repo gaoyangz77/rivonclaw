@@ -1,4 +1,5 @@
 import { GQL } from "@rivonclaw/core";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { TkCheckbox, TkFormStack, TkSwitch, TkText } from "../../../../components/design-system/index.js";
 import type { SettingEditorProps } from "../../../../components/rules/rules-types.js";
@@ -9,8 +10,9 @@ import {
 } from "../../affiliate-ai-values.js";
 
 /**
- * The AI Affiliate switch and, while it is on, the kinds of creator work it covers (ADR-175). With
- * the switch off the ticks are hidden but kept in the value. The note under it says what holds
+ * The AI Affiliate switch and, while it is on, the kinds of creator work it covers (ADR-175), and
+ * under following up the option to send video reminders without review (ADR-181). With the switch
+ * off the ticks are hidden but kept in the value. The note under it says what holds
  * either way, as the Customer Service switch does.
  */
 export function AffiliateAiEnabledEditor({ value, onChange, disabled, scope }: SettingEditorProps<AffiliateAiValue>) {
@@ -41,14 +43,26 @@ export function AffiliateAiEnabledEditor({ value, onChange, disabled, scope }: S
           {AFFILIATE_AI_SCOPES.map((item) => {
             const key = AFFILIATE_AI_SCOPE_KEYS[item];
             return (
-              <TkCheckbox
-                key={item}
-                label={t(`${stem}.scopes.${key}.label`)}
-                description={t(`${stem}.scopes.${key}.description`)}
-                checked={!off.has(item)}
-                disabled={disabled}
-                onChange={(ticked) => toggle(item, ticked)}
-              />
+              <Fragment key={item}>
+                <TkCheckbox
+                  label={t(`${stem}.scopes.${key}.label`)}
+                  description={t(`${stem}.scopes.${key}.description`)}
+                  checked={!off.has(item)}
+                  disabled={disabled}
+                  onChange={(ticked) => toggle(item, ticked)}
+                />
+                {/* ADR-181: only while the AI follows up at all; the value is kept while it does not. */}
+                {item === GQL.AffiliateAiScope.ProactiveFollowUp && !off.has(item) && (
+                  <TkCheckbox
+                    nested
+                    label={t(`${stem}.directSend.label`)}
+                    description={t(`${stem}.directSend.description`)}
+                    checked={value.contentFollowUpDirectSend}
+                    disabled={disabled}
+                    onChange={(contentFollowUpDirectSend) => onChange({ ...value, contentFollowUpDirectSend })}
+                  />
+                )}
+              </Fragment>
             );
           })}
         </TkFormStack>

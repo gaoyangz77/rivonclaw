@@ -81,6 +81,7 @@ export const SHOP_FIELDS_FRAGMENT = gql`
       affiliateService {
         enabled
         disabledScopes
+        contentFollowUpDirectSend
         deviceId
         executor
         businessPrompt

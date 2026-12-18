@@ -13,6 +13,7 @@ export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
       updatedAt
       value
       disabledScopes
+      contentFollowUpDirectSend
     }
     csAiEnabled {
       revision

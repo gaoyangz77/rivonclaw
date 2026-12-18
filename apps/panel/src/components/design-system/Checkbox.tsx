@@ -28,6 +28,11 @@ export interface TkCheckboxProps extends Omit<
   checked: boolean;
   /** Some, not all, of what the checkbox stands for are selected (a select-all header). */
   indeterminate?: boolean;
+  /**
+   * A sub-option of the checkbox above it: indented so its box lines up under the parent's label
+   * (README 6.16). Show it only while the parent is ticked.
+   */
+  nested?: boolean;
   onChange: (checked: boolean) => void;
 }
 
@@ -43,6 +48,7 @@ export function TkCheckbox({
   description,
   checked,
   indeterminate = false,
+  nested = false,
   onChange,
   disabled = false,
   className,
@@ -67,6 +73,7 @@ export function TkCheckbox({
       className={cx(
         "tk-v1-checkbox",
         described && "tk-v1-checkbox-described",
+        nested && "tk-v1-checkbox-nested",
         disabled && "is-disabled",
         className,
       )}

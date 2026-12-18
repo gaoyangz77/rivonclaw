@@ -272,7 +272,11 @@ describe("Post-fulfillment sales follow-up", () => {
 describe("AI Affiliate switch", () => {
   const group = affiliateAiEnabledGroup;
   const { SampleReview, CreatorReply, ProactiveFollowUp } = GQL.AffiliateAiScope;
-  const value = (enabled: boolean, disabledScopes: GQL.AffiliateAiScope[] = []) => ({ enabled, disabledScopes });
+  const value = (enabled: boolean, disabledScopes: GQL.AffiliateAiScope[] = [], contentFollowUpDirectSend = false) => ({
+    enabled,
+    disabledScopes,
+    contentFollowUpDirectSend,
+  });
 
   it("is registered apart from the list of detail settings", () => {
     expect(AFFILIATE_AI_ENABLED_REGISTRATION.group).toBe(GQL.ShopSettingGroup.AffiliateAiEnabled);
@@ -289,6 +293,18 @@ describe("AI Affiliate switch", () => {
     );
     expect(group.readShopValue(shopWith({ enabled: false }))).toEqual(value(false));
     expect(group.readShopValue(shopWith(null))).toEqual(value(false));
+  });
+
+  it("reads the direct-send option of a shop and of the account, off when absent (ADR-181)", () => {
+    expect(group.readShopValue(shopWith({ enabled: true, contentFollowUpDirectSend: true }))).toEqual(value(true, [], true));
+    expect(group.readShopValue(shopWith({ enabled: true }))).toEqual(value(true));
+    expect(
+      group.readAccountSetting(defaults({ affiliateAiEnabled: { ...STAMP, value: true, disabledScopes: [], contentFollowUpDirectSend: true } })),
+    ).toEqual({ ...STAMP, value: value(true, [], true) });
+    expect(group.readAccountSetting(defaults({ affiliateAiEnabled: { ...STAMP, value: true } }))).toEqual({
+      ...STAMP,
+      value: value(true),
+    });
   });
 
   it("reads an account default saved before the scopes existed as every scope on", () => {
@@ -311,9 +327,15 @@ describe("AI Affiliate switch", () => {
       group: GQL.ShopSettingGroup.AffiliateAiEnabled,
       affiliateAiEnabled: false,
       affiliateAiDisabledScopes: [CreatorReply],
+      affiliateContentFollowUpDirectSend: false,
     });
     expect(group.toShopServicesInput!(value(true, [ProactiveFollowUp, SampleReview]))).toEqual({
-      affiliateService: { enabled: true, disabledScopes: [SampleReview, ProactiveFollowUp] },
+      affiliateService: { enabled: true, disabledScopes: [SampleReview, ProactiveFollowUp], contentFollowUpDirectSend: false },
+    });
+    // The option is sent as stored, also while the follow-up scope hides it.
+    expect(group.toDefaultInput(value(true, [ProactiveFollowUp], true))).toMatchObject({ affiliateContentFollowUpDirectSend: true });
+    expect(group.toShopServicesInput!(value(true, [], true))).toEqual({
+      affiliateService: { enabled: true, disabledScopes: [], contentFollowUpDirectSend: true },
     });
     expect(group.isEmptyValue(value(false))).toBe(false);
   });
@@ -340,6 +362,7 @@ describe("AI Affiliate switch", () => {
     expect(group.equal!(value(true, [CreatorReply, SampleReview]), value(true, [SampleReview, CreatorReply]))).toBe(true);
     expect(group.equal!(value(true), value(true, [SampleReview]))).toBe(false);
     expect(group.equal!(value(false), value(true))).toBe(false);
+    expect(group.equal!(value(true, [], true), value(true))).toBe(false);
   });
 
   it("describes the value for the list of exceptions", () => {
@@ -347,6 +370,21 @@ describe("AI Affiliate switch", () => {
     expect(group.describeValue(value(true), t)).toBe("On");
     expect(group.describeValue(value(false, [SampleReview]), t)).toBe("Off");
     expect(group.describeValue(value(true, [ProactiveFollowUp]), t)).toBe("On · sample review, replies");
+  });
+
+  it("adds the direct-send option to the description only while it is in effect", async () => {
+    const t = i18n.t.bind(i18n);
+    expect(group.describeValue(value(true, [], true), t)).toBe("On · video reminders sent directly");
+    expect(group.describeValue(value(true, [SampleReview], true), t)).toBe(
+      "On · replies, follow-ups · video reminders sent directly",
+    );
+    // Kept but not in effect: the follow-up scope is off, or the switch is.
+    expect(group.describeValue(value(true, [ProactiveFollowUp], true), t)).toBe("On · sample review, replies");
+    expect(group.describeValue(value(false, [], true), t)).toBe("Off");
+    await i18n.changeLanguage("zh");
+    expect(group.describeValue(value(true, [], true), i18n.t.bind(i18n))).toBe("开 · 催发视频直接发出");
+    expect(group.describeValue(value(true, [SampleReview], true), i18n.t.bind(i18n))).toBe("开 · 回复消息、主动跟进 · 催发视频直接发出");
+    await i18n.changeLanguage("en");
   });
 
   describe("which saves ask first", () => {
@@ -375,6 +413,19 @@ describe("AI Affiliate switch", () => {
       expect(asks("confirmed", value(false), value(false))).toBe(false);
     });
 
+    it("asks when a save makes direct sending take effect, and only then (ADR-181)", () => {
+      expect(asks("confirmed", value(true, [], true), value(true))).toBe(true);
+      expect(asks("confirmed", value(true, [], true), null)).toBe(true);
+      // Ticked while the switch or the follow-up scope was off: it takes effect with this save.
+      expect(asks("confirmed", value(true, [], true), value(false, [], true))).toBe(true);
+      expect(asks("confirmed", value(true, [], true), value(true, [ProactiveFollowUp], true))).toBe(true);
+      // Turning it off, leaving it as it is, or ticking it where it has no effect asks nothing.
+      expect(asks("confirmed", value(true), value(true, [], true))).toBe(false);
+      expect(asks("confirmed", value(true, [], true), value(true, [], true))).toBe(false);
+      expect(asks("confirmed", value(true, [ProactiveFollowUp], true), value(true, [ProactiveFollowUp]))).toBe(false);
+      expect(asks("confirmed", value(false, [], true), value(true))).toBe(true); // turning the AI off still asks
+    });
+
     it("asks to turn it on until the protected list is confirmed", () => {
       expect(asks("pending", value(true), value(false))).toBe(true);
       expect(asks("confirmed", value(true), value(false))).toBe(false);
@@ -384,8 +435,8 @@ describe("AI Affiliate switch", () => {
 
 describe("writing one shop's own value", () => {
   it("gives every Affiliate group the services part of the shop update", () => {
-    expect(affiliateAiEnabledGroup.toShopServicesInput!({ enabled: false, disabledScopes: [] })).toEqual({
-      affiliateService: { enabled: false, disabledScopes: [] },
+    expect(affiliateAiEnabledGroup.toShopServicesInput!({ enabled: false, disabledScopes: [], contentFollowUpDirectSend: false })).toEqual({
+      affiliateService: { enabled: false, disabledScopes: [], contentFollowUpDirectSend: false },
     });
     expect(affiliateBusinessPromptGroup.toShopServicesInput!("Be brief.")).toEqual({
       affiliateService: { businessPrompt: "Be brief." },

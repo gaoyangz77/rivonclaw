@@ -19,6 +19,7 @@ const en = {
         editorNote: "Turning this on or off changes nothing else: creator data keeps syncing, the workbench stays available, and your team can handle anything manually. Campaign outreach doesn't depend on this switch.",
         scopeSeparator: ", ",
         describeSome: "On · {{scopes}}",
+        describeDirectSend: "{{base}} · video reminders sent directly",
         allOff: "Tick at least one. To stop the AI handling creator business, turn off AI Affiliate above.",
         channelsNote: "WhatsApp and email aren't tied to a store: as long as one store still has \"Reply to creator messages\" ticked, the AI replies to creators on those two channels.",
         scopes: {
@@ -36,6 +37,18 @@ const en = {
             label: "Follow up proactively",
             description: "When a creator hasn't written, the AI nudges for videos and follows up on samples by your rules. When unticked, the AI never messages first.",
             short: "follow-ups",
+          },
+        },
+        directSend: {
+          label: "Send video reminders without review",
+          description: "When on, if a creator still hasn't posted a video 3, 7 and 12 days after receiving a sample, the AI writes the reminder and sends it directly. These reminders don't go to review, and the approval rule for sending messages doesn't apply to them. Other messages still follow your approval rules.",
+          confirm: {
+            title: "Let the AI send video reminders directly?",
+            message: "Once confirmed, for creators in these stores who received a sample but haven't posted a video, the AI writes a reminder on day 3, 7 and 12 and sends it directly, with no review.",
+            messageShop: "Once confirmed, for creators in this store who received a sample but haven't posted a video, the AI writes a reminder on day 3, 7 and 12 and sends it directly, with no review.",
+            pace: "Reminders already due will go out over the next few hours.",
+            note: "Replies to creators and sample reviews still follow your approval rules. The AI never contacts protected creators or creators assigned to a Creator Manager. If a creator still has an AI action waiting for review, the reminder waits until it's handled.",
+            confirm: "Confirm",
           },
         },
         scopeOff: {
@@ -140,6 +153,7 @@ const zh: AffiliateSettingGroupTranslations = {
         editorNote: "不管开不开：达人数据照常同步，工作台一直可用，人可以随时自己处理；定邀计划的建联不受这个开关影响。",
         scopeSeparator: "、",
         describeSome: "开 · {{scopes}}",
+        describeDirectSend: "{{base}} · 催发视频直接发出",
         allOff: "至少勾选一项。不想让 AI 处理达人业务的话，直接关闭上面的 AI 达人。",
         channelsNote: "WhatsApp 和邮件不分店铺：只要还有一家店勾着「回复达人消息」，AI 就会回复这两个渠道里的达人。",
         scopes: {
@@ -157,6 +171,18 @@ const zh: AffiliateSettingGroupTranslations = {
             label: "主动跟进",
             description: "达人没来消息时，AI 按规则催发视频、跟进样品。不勾时，AI 不主动发消息。",
             short: "主动跟进",
+          },
+        },
+        directSend: {
+          label: "催发视频不用审核，直接发出",
+          description: "开着时，达人收到样品后第 3、7、12 天还没发视频，AI 写好催发消息直接发出。这类消息不进待审核，发消息的审批规则对它不生效。其它消息照常按审批规则。",
+          confirm: {
+            title: "让 AI 直接发出催发视频的消息？",
+            message: "确认后，这些店铺里收到样品、还没发视频的达人，AI 会在第 3、7、12 天写好消息直接发出，不经过审核。",
+            messageShop: "确认后，这家店里收到样品、还没发视频的达人，AI 会在第 3、7、12 天写好消息直接发出，不经过审核。",
+            pace: "已经到时间的催发，会在接下来几个小时里陆续发出。",
+            note: "回复达人消息和审样照常按审批规则。受保护的达人和分配给人工 BD 的达人，AI 不会联系。达人还有待审核的 AI 操作时，催发等它处理完再发。",
+            confirm: "确认",
           },
         },
         scopeOff: {
@@ -257,6 +283,7 @@ const de: AffiliateSettingGroupTranslations = {
         editorNote: "In jedem Fall: Die Creator-Daten werden weiter synchronisiert, der Arbeitsbereich bleibt verfügbar und Mitarbeitende können alles selbst bearbeiten. Die Kontaktaufnahme der Kampagnen hängt nicht von diesem Schalter ab.",
         scopeSeparator: ", ",
         describeSome: "An · {{scopes}}",
+        describeDirectSend: "{{base}} · Video-Erinnerungen direkt gesendet",
         allOff: "Haken Sie mindestens einen Punkt an. Soll die KI das Creator-Geschäft nicht bearbeiten, schalten Sie oben „KI für Creator“ aus.",
         channelsNote: "WhatsApp und E-Mail gehören nicht zu einem Shop: Solange bei einem Shop „Creator-Nachrichten beantworten“ angehakt ist, antwortet die KI Creatorn auf diesen beiden Kanälen.",
         scopes: {
@@ -274,6 +301,18 @@ const de: AffiliateSettingGroupTranslations = {
             label: "Von sich aus nachfassen",
             description: "Meldet sich ein Creator nicht, erinnert die KI nach Ihren Regeln an Videos und fasst bei Mustern nach. Ohne Haken schreibt die KI nie von sich aus.",
             short: "Nachfassen",
+          },
+        },
+        directSend: {
+          label: "Video-Erinnerungen ohne Prüfung senden",
+          description: "Wenn aktiv und ein Creator 3, 7 und 12 Tage nach Erhalt des Samples noch kein Video gepostet hat, schreibt die KI die Erinnerung und sendet sie direkt. Diese Nachrichten kommen nicht zur Prüfung, und die Freigaberegel für das Senden von Nachrichten gilt für sie nicht. Andere Nachrichten folgen weiterhin Ihren Freigaberegeln.",
+          confirm: {
+            title: "Soll die KI Video-Erinnerungen direkt senden?",
+            message: "Nach der Bestätigung schreibt die KI für Creator in diesen Shops, die ein Sample erhalten, aber noch kein Video gepostet haben, an Tag 3, 7 und 12 eine Erinnerung und sendet sie direkt, ohne Prüfung.",
+            messageShop: "Nach der Bestätigung schreibt die KI für Creator in diesem Shop, die ein Sample erhalten, aber noch kein Video gepostet haben, an Tag 3, 7 und 12 eine Erinnerung und sendet sie direkt, ohne Prüfung.",
+            pace: "Bereits fällige Erinnerungen werden in den nächsten Stunden nach und nach gesendet.",
+            note: "Antworten an Creator und Sample-Prüfungen folgen weiterhin Ihren Freigaberegeln. Die KI kontaktiert keine geschützten Creator und keine Creator, die einem Creator-Manager zugewiesen sind. Hat ein Creator noch eine KI-Aktion in der Prüfung, wartet die Erinnerung, bis diese erledigt ist.",
+            confirm: "Bestätigen",
           },
         },
         scopeOff: {
@@ -376,6 +415,7 @@ const es: AffiliateSettingGroupTranslations = {
         editorNote: "En cualquier caso: los datos de creators se siguen sincronizando, el espacio de trabajo sigue disponible y las personas pueden gestionar todo por sí mismas. El contacto de las campañas no depende de este interruptor.",
         scopeSeparator: ", ",
         describeSome: "Activada · {{scopes}}",
+        describeDirectSend: "{{base}} · recordatorios de vídeo enviados directamente",
         allOff: "Marca al menos una opción. Si no quieres que la IA atienda a los creators, desactiva arriba la IA de creators.",
         channelsNote: "WhatsApp y el correo no pertenecen a una tienda: mientras una tienda tenga marcado «Responder a mensajes de creators», la IA responde a los creators en esos dos canales.",
         scopes: {
@@ -393,6 +433,18 @@ const es: AffiliateSettingGroupTranslations = {
             label: "Hacer seguimiento por iniciativa propia",
             description: "Cuando un creator no escribe, la IA le recuerda los vídeos y hace seguimiento de las muestras según tus reglas. Sin marcar, la IA nunca escribe primero.",
             short: "seguimientos",
+          },
+        },
+        directSend: {
+          label: "Enviar recordatorios de vídeo sin revisión",
+          description: "Si está activado y un creador aún no ha publicado un vídeo 3, 7 y 12 días después de recibir la muestra, la IA escribe el recordatorio y lo envía directamente. Estos recordatorios no pasan a revisión y la regla de aprobación para enviar mensajes no se les aplica. El resto de mensajes siguen tus reglas de aprobación.",
+          confirm: {
+            title: "¿Dejar que la IA envíe los recordatorios de vídeo directamente?",
+            message: "Tras confirmar, para los creadores de estas tiendas que recibieron una muestra y aún no han publicado un vídeo, la IA escribe un recordatorio los días 3, 7 y 12 y lo envía directamente, sin revisión.",
+            messageShop: "Tras confirmar, para los creadores de esta tienda que recibieron una muestra y aún no han publicado un vídeo, la IA escribe un recordatorio los días 3, 7 y 12 y lo envía directamente, sin revisión.",
+            pace: "Los recordatorios que ya les toca salir se enviarán poco a poco en las próximas horas.",
+            note: "Las respuestas a creadores y la revisión de muestras siguen tus reglas de aprobación. La IA no contacta con creadores protegidos ni con creadores asignados a un Creator Manager. Si un creador aún tiene una acción de la IA pendiente de revisión, el recordatorio espera a que se resuelva.",
+            confirm: "Confirmar",
           },
         },
         scopeOff: {
@@ -495,6 +547,7 @@ const fr: AffiliateSettingGroupTranslations = {
         editorNote: "Dans tous les cas : les données des créateurs continuent d'être synchronisées, l'espace de travail reste disponible et les équipes peuvent tout traiter elles-mêmes. Les prises de contact des campagnes ne dépendent pas de cet interrupteur.",
         scopeSeparator: ", ",
         describeSome: "Activée · {{scopes}}",
+        describeDirectSend: "{{base}} · rappels vidéo envoyés directement",
         allOff: "Cochez au moins une option. Si vous ne voulez pas que l'IA gère les créateurs, désactivez l'IA créateurs ci-dessus.",
         channelsNote: "WhatsApp et l'e-mail ne dépendent pas d'une boutique : tant qu'une boutique garde « Répondre aux messages des créateurs » coché, l'IA répond aux créateurs sur ces deux canaux.",
         scopes: {
@@ -512,6 +565,18 @@ const fr: AffiliateSettingGroupTranslations = {
             label: "Relancer de sa propre initiative",
             description: "Quand un créateur n'écrit pas, l'IA relance pour les vidéos et suit les échantillons selon vos règles. Décoché, l'IA n'écrit jamais en premier.",
             short: "relances",
+          },
+        },
+        directSend: {
+          label: "Envoyer les rappels vidéo sans validation",
+          description: "Si l'option est activée et qu'un créateur n'a toujours pas publié de vidéo 3, 7 et 12 jours après avoir reçu l'échantillon, l'IA rédige le rappel et l'envoie directement. Ces rappels ne passent pas en validation et la règle d'approbation pour l'envoi de messages ne s'y applique pas. Les autres messages suivent toujours vos règles d'approbation.",
+          confirm: {
+            title: "Laisser l'IA envoyer directement les rappels vidéo ?",
+            message: "Après confirmation, pour les créateurs de ces boutiques qui ont reçu un échantillon sans avoir publié de vidéo, l'IA rédige un rappel aux jours 3, 7 et 12 et l'envoie directement, sans validation.",
+            messageShop: "Après confirmation, pour les créateurs de cette boutique qui ont reçu un échantillon sans avoir publié de vidéo, l'IA rédige un rappel aux jours 3, 7 et 12 et l'envoie directement, sans validation.",
+            pace: "Les rappels déjà dus partiront progressivement dans les prochaines heures.",
+            note: "Les réponses aux créateurs et la validation des échantillons suivent toujours vos règles d'approbation. L'IA ne contacte pas les créateurs protégés ni ceux confiés à un Creator Manager. Si un créateur a encore une action de l'IA en attente de validation, le rappel attend qu'elle soit traitée.",
+            confirm: "Confirmer",
           },
         },
         scopeOff: {
@@ -614,6 +679,7 @@ const id: AffiliateSettingGroupTranslations = {
         editorNote: "Aktif atau tidak: data kreator tetap disinkronkan, ruang kerja tetap tersedia, dan tim bisa menangani apa pun sendiri. Penjangkauan kampanye tidak bergantung pada sakelar ini.",
         scopeSeparator: ", ",
         describeSome: "Aktif · {{scopes}}",
+        describeDirectSend: "{{base}} · pengingat video dikirim langsung",
         allOff: "Centang minimal satu. Jika AI tidak perlu menangani urusan kreator, nonaktifkan AI kreator di atas.",
         channelsNote: "WhatsApp dan email tidak terikat pada satu toko: selama masih ada toko yang mencentang \"Balas pesan kreator\", AI membalas kreator di kedua saluran itu.",
         scopes: {
@@ -631,6 +697,18 @@ const id: AffiliateSettingGroupTranslations = {
             label: "Tindak lanjut proaktif",
             description: "Saat kreator belum menulis, AI mengingatkan soal video dan menindaklanjuti sampel sesuai aturan Anda. Jika tidak dicentang, AI tidak pernah menulis lebih dulu.",
             short: "tindak lanjut",
+          },
+        },
+        directSend: {
+          label: "Kirim pengingat video tanpa peninjauan",
+          description: "Saat aktif, jika kreator belum memposting video 3, 7, dan 12 hari setelah menerima sampel, AI menulis pengingat dan langsung mengirimnya. Pengingat ini tidak masuk peninjauan, dan aturan persetujuan untuk pengiriman pesan tidak berlaku untuknya. Pesan lain tetap mengikuti aturan persetujuan Anda.",
+          confirm: {
+            title: "Biarkan AI mengirim pengingat video langsung?",
+            message: "Setelah dikonfirmasi, untuk kreator di toko-toko ini yang sudah menerima sampel tetapi belum memposting video, AI menulis pengingat pada hari ke-3, 7, dan 12 lalu langsung mengirimnya, tanpa peninjauan.",
+            messageShop: "Setelah dikonfirmasi, untuk kreator di toko ini yang sudah menerima sampel tetapi belum memposting video, AI menulis pengingat pada hari ke-3, 7, dan 12 lalu langsung mengirimnya, tanpa peninjauan.",
+            pace: "Pengingat yang sudah jatuh tempo akan dikirim bertahap dalam beberapa jam ke depan.",
+            note: "Balasan ke kreator dan peninjauan sampel tetap mengikuti aturan persetujuan Anda. AI tidak menghubungi kreator yang dilindungi atau kreator yang ditugaskan ke Creator Manager. Jika kreator masih punya tindakan AI yang menunggu peninjauan, pengingat menunggu sampai itu selesai.",
+            confirm: "Konfirmasi",
           },
         },
         scopeOff: {
@@ -733,6 +811,7 @@ const it: AffiliateSettingGroupTranslations = {
         editorNote: "In ogni caso: i dati dei creator continuano a sincronizzarsi, lo spazio di lavoro resta disponibile e le persone possono gestire tutto da sole. I contatti delle campagne non dipendono da questo interruttore.",
         scopeSeparator: ", ",
         describeSome: "Attiva · {{scopes}}",
+        describeDirectSend: "{{base}} · promemoria video inviati direttamente",
         allOff: "Spunta almeno una voce. Se non vuoi che l'IA gestisca i creator, disattiva sopra l'IA per i creator.",
         channelsNote: "WhatsApp e e-mail non appartengono a un negozio: finché un negozio ha spuntato «Rispondere ai messaggi dei creator», l'IA risponde ai creator su questi due canali.",
         scopes: {
@@ -750,6 +829,18 @@ const it: AffiliateSettingGroupTranslations = {
             label: "Fare follow-up di propria iniziativa",
             description: "Quando un creator non scrive, l'IA sollecita i video e segue i campioni secondo le tue regole. Senza spunta, l'IA non scrive mai per prima.",
             short: "follow-up",
+          },
+        },
+        directSend: {
+          label: "Invia i promemoria video senza revisione",
+          description: "Se attivo e un creator non ha ancora pubblicato un video 3, 7 e 12 giorni dopo aver ricevuto il campione, l'IA scrive il promemoria e lo invia direttamente. Questi promemoria non vanno in revisione e la regola di approvazione per l'invio dei messaggi non si applica. Gli altri messaggi seguono sempre le tue regole di approvazione.",
+          confirm: {
+            title: "Lasciare che l'IA invii direttamente i promemoria video?",
+            message: "Dopo la conferma, per i creator di questi negozi che hanno ricevuto un campione ma non hanno ancora pubblicato un video, l'IA scrive un promemoria ai giorni 3, 7 e 12 e lo invia direttamente, senza revisione.",
+            messageShop: "Dopo la conferma, per i creator di questo negozio che hanno ricevuto un campione ma non hanno ancora pubblicato un video, l'IA scrive un promemoria ai giorni 3, 7 e 12 e lo invia direttamente, senza revisione.",
+            pace: "I promemoria già in scadenza partiranno gradualmente nelle prossime ore.",
+            note: "Le risposte ai creator e la revisione dei campioni seguono sempre le tue regole di approvazione. L'IA non contatta i creator protetti né quelli assegnati a un Creator Manager. Se un creator ha ancora un'azione dell'IA in attesa di revisione, il promemoria aspetta che sia gestita.",
+            confirm: "Conferma",
           },
         },
         scopeOff: {
@@ -852,6 +943,7 @@ const th: AffiliateSettingGroupTranslations = {
         editorNote: "ไม่ว่าเปิดหรือปิด: ข้อมูลครีเอเตอร์ยังซิงก์ตามปกติ พื้นที่ทำงานยังใช้งานได้ และทีมงานจัดการเองได้ทุกเมื่อ การติดต่อของแคมเปญไม่ขึ้นกับสวิตช์นี้",
         scopeSeparator: ", ",
         describeSome: "เปิด · {{scopes}}",
+        describeDirectSend: "{{base}} · ส่งข้อความเตือนวิดีโอทันที",
         allOff: "ติ๊กอย่างน้อยหนึ่งข้อ ถ้าไม่ต้องการให้ AI จัดการงานครีเอเตอร์ ให้ปิด AI ครีเอเตอร์ด้านบน",
         channelsNote: "WhatsApp และอีเมลไม่ขึ้นกับร้าน: ตราบใดที่ยังมีร้านหนึ่งติ๊ก \"ตอบข้อความครีเอเตอร์\" อยู่ AI ก็จะตอบครีเอเตอร์ในสองช่องทางนี้",
         scopes: {
@@ -869,6 +961,18 @@ const th: AffiliateSettingGroupTranslations = {
             label: "ติดตามเชิงรุก",
             description: "เมื่อครีเอเตอร์ไม่ได้ส่งข้อความมา AI จะทวงวิดีโอและติดตามตัวอย่างสินค้าตามกฎของคุณ ถ้าไม่ติ๊ก AI จะไม่ส่งข้อความหาก่อน",
             short: "ติดตามเชิงรุก",
+          },
+        },
+        directSend: {
+          label: "ส่งข้อความเตือนวิดีโอโดยไม่ต้องตรวจสอบ",
+          description: "เมื่อเปิด หากครีเอเตอร์ยังไม่โพสต์วิดีโอหลังได้รับตัวอย่างครบ 3, 7 และ 12 วัน AI จะเขียนข้อความเตือนและส่งทันที ข้อความเหล่านี้ไม่ต้องรอตรวจสอบ และกฎการอนุมัติการส่งข้อความไม่มีผลกับข้อความเหล่านี้ ข้อความอื่นยังเป็นไปตามกฎการอนุมัติของคุณ",
+          confirm: {
+            title: "ให้ AI ส่งข้อความเตือนวิดีโอทันทีใช่ไหม?",
+            message: "เมื่อยืนยันแล้ว สำหรับครีเอเตอร์ในร้านค้าเหล่านี้ที่ได้รับตัวอย่างแต่ยังไม่โพสต์วิดีโอ AI จะเขียนข้อความเตือนในวันที่ 3, 7 และ 12 แล้วส่งทันทีโดยไม่ต้องตรวจสอบ",
+            messageShop: "เมื่อยืนยันแล้ว สำหรับครีเอเตอร์ในร้านค้านี้ที่ได้รับตัวอย่างแต่ยังไม่โพสต์วิดีโอ AI จะเขียนข้อความเตือนในวันที่ 3, 7 และ 12 แล้วส่งทันทีโดยไม่ต้องตรวจสอบ",
+            pace: "ข้อความเตือนที่ถึงกำหนดแล้วจะทยอยส่งออกในอีกไม่กี่ชั่วโมงข้างหน้า",
+            note: "การตอบครีเอเตอร์และการตรวจสอบตัวอย่างยังเป็นไปตามกฎการอนุมัติ AI จะไม่ติดต่อครีเอเตอร์ที่ได้รับการคุ้มครองหรือครีเอเตอร์ที่มอบหมายให้ Creator Manager หากครีเอเตอร์ยังมีการดำเนินการของ AI ที่รอตรวจสอบ ข้อความเตือนจะรอจนกว่าจะจัดการเสร็จ",
+            confirm: "ยืนยัน",
           },
         },
         scopeOff: {

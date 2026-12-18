@@ -3,12 +3,15 @@ import type { TFunction } from "i18next";
 
 /**
  * The AI Affiliate switch as the editor holds it (ADR-175): the master switch and the kinds of
- * creator work it does not cover. Plain data, no React. The list is kept while the switch is off,
- * so turning it back on restores what the seller had ticked.
+ * creator work it does not cover, and (ADR-181) whether content follow-up messages go out without
+ * review. Plain data, no React. The list and the option are kept while the switch (or the follow-up
+ * scope) is off, so turning it back on restores what the seller had ticked.
  */
 export interface AffiliateAiValue {
   enabled: boolean;
   disabledScopes: GQL.AffiliateAiScope[];
+  /** Stored as ticked; it takes effect only while the switch and the follow-up scope are on (`isDirectSendEffective`). */
+  contentFollowUpDirectSend: boolean;
 }
 
 /** The scopes in the order the editor lists them, which is also the order they are saved in. */
@@ -28,7 +31,7 @@ export const AFFILIATE_AI_SCOPE_KEYS: Record<GQL.AffiliateAiScope, string> = {
 const STEM = "shopSettings.groups.affiliateAiEnabled";
 
 /** A switch being set up for the first time: on, with every scope on. */
-export const EMPTY_AFFILIATE_AI: AffiliateAiValue = { enabled: true, disabledScopes: [] };
+export const EMPTY_AFFILIATE_AI: AffiliateAiValue = { enabled: true, disabledScopes: [], contentFollowUpDirectSend: false };
 
 /** The list in the editor's order, without repeats. An account saved before ADR-175 has no list: every scope on. */
 export function normalizeDisabledScopes(
@@ -41,13 +44,19 @@ export function normalizeDisabledScopes(
 export function affiliateAiValue(
   enabled: boolean,
   disabledScopes: readonly GQL.AffiliateAiScope[] | null | undefined,
+  contentFollowUpDirectSend: boolean | null | undefined = false,
 ): AffiliateAiValue {
-  return { enabled, disabledScopes: normalizeDisabledScopes(disabledScopes) };
+  return {
+    enabled,
+    disabledScopes: normalizeDisabledScopes(disabledScopes),
+    contentFollowUpDirectSend: contentFollowUpDirectSend === true,
+  };
 }
 
 export function sameAffiliateAi(a: AffiliateAiValue, b: AffiliateAiValue): boolean {
   return (
     a.enabled === b.enabled &&
+    a.contentFollowUpDirectSend === b.contentFollowUpDirectSend &&
     normalizeDisabledScopes(a.disabledScopes).join() === normalizeDisabledScopes(b.disabledScopes).join()
   );
 }
@@ -59,6 +68,20 @@ export function isEveryScopeDisabled(value: AffiliateAiValue): boolean {
 
 export function validateAffiliateAi(value: AffiliateAiValue, t: TFunction): string | null {
   return isEveryScopeDisabled(value) ? t(`${STEM}.allOff`) : null;
+}
+
+/** Whether follow-up messages for a content video go out without review: the option is ticked and the AI follows up at all. */
+export function isDirectSendEffective(value: AffiliateAiValue): boolean {
+  return (
+    value.enabled &&
+    value.contentFollowUpDirectSend &&
+    !value.disabledScopes.includes(GQL.AffiliateAiScope.ProactiveFollowUp)
+  );
+}
+
+/** Whether this save makes direct sending take effect: it is effective in `value` and was not in `saved` (or nothing is saved). */
+export function newlyDirectSend(value: AffiliateAiValue, saved: AffiliateAiValue | null): boolean {
+  return isDirectSendEffective(value) && !(saved && isDirectSendEffective(saved));
 }
 
 /** The scopes this save switches off while the AI stays on: ticked in `saved` (or nothing saved), unticked in `value`. */
@@ -83,10 +106,13 @@ export function describeScopes(
   return scopes.map((scope) => t(`${STEM}.scopes.${AFFILIATE_AI_SCOPE_KEYS[scope]}.${form}`)).join(t(`${STEM}.scopeSeparator`));
 }
 
-/** "On", "Off", or "On · sample review, replies" while some scope is off. */
+/** "On", "Off", or "On · sample review, replies" while some scope is off; "· follow-ups sent directly" is added while that option is in effect. */
 export function describeAffiliateAi(value: AffiliateAiValue, t: TFunction): string {
   if (!value.enabled) return t("shopSettings.values.off");
   const scopes = enabledScopes(value);
-  if (scopes.length === AFFILIATE_AI_SCOPES.length) return t("shopSettings.values.on");
-  return t(`${STEM}.describeSome`, { scopes: describeScopes(scopes, t) });
+  const base =
+    scopes.length === AFFILIATE_AI_SCOPES.length
+      ? t("shopSettings.values.on")
+      : t(`${STEM}.describeSome`, { scopes: describeScopes(scopes, t) });
+  return isDirectSendEffective(value) ? t(`${STEM}.describeDirectSend`, { base }) : base;
 }

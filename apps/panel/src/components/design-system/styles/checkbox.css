@@ -39,6 +39,11 @@
   margin-top: calc((var(--tk-v1-line-control) - 16px) / 2);
 }
 
+/* A sub-option: its box lines up under the parent's label (16px box + the control gap). */
+.tk-v1-checkbox-nested {
+  margin-inline-start: calc(16px + var(--tk-v1-space-2));
+}
+
 .tk-v1-checkbox-copy {
   display: grid;
   min-width: 0;

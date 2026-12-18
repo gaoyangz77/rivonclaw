@@ -825,7 +825,9 @@ not take its clicks. A header checkbox marks the rows shown; marking rows that a
 the selection bar's job. `labelSensitive` masks the visible label in privacy mode (a shop
 or a person's name), as a dialog's `titleSensitive` does. `description` adds a second, muted line under the label (what ticking it
 means): the box stays on the label's first line, the checkbox is named by the label alone and
-described by the line. It is ignored with `hideLabel`.
+described by the line. It is ignored with `hideLabel`. `nested` marks a sub-option of the checkbox
+above it (AI 达人's "send video reminders without review" under 主动跟进): it is indented so its box
+lines up under the parent's label, and the caller shows it only while the parent is ticked.
 
 ### 6.17 Selection bar
 

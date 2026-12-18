@@ -108,6 +108,7 @@ beforeEach(async () => {
         ...STAMP,
         value: variables.input.affiliateAiEnabled,
         disabledScopes: variables.input.affiliateAiDisabledScopes ?? [],
+        contentFollowUpDirectSend: variables.input.affiliateContentFollowUpDirectSend ?? false,
       },
     };
     return { data: { setShopSettingDefault: defaults } };
@@ -128,7 +129,7 @@ describe("the AI Affiliate switch section", () => {
     await screen.findByText("AI Affiliate · Account setting");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await screen.findByText("Account setting saved. Stores that follow it will update shortly.");
-    expect(savedInputs()).toEqual([{ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true, affiliateAiDisabledScopes: [] }]);
+    expect(savedInputs()).toEqual([{ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true, affiliateAiDisabledScopes: [], affiliateContentFollowUpDirectSend: false }]);
     expect(screen.queryByRole("dialog")).toBeNull();
 
     fireEvent.click(screen.getByRole("checkbox", { name: "AI Affiliate" }));
@@ -144,7 +145,7 @@ describe("the AI Affiliate switch section", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Turn off AI Affiliate" }));
     await waitFor(() => expect(savedInputs()).toHaveLength(2));
-    expect(savedInputs()[1]).toEqual({ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: false, affiliateAiDisabledScopes: [] });
+    expect(savedInputs()[1]).toEqual({ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: false, affiliateAiDisabledScopes: [], affiliateContentFollowUpDirectSend: false });
   });
 
   it("lists the shops whose switch differs from the account setting as exceptions", async () => {
@@ -219,6 +220,7 @@ describe("the three scopes of the AI Affiliate switch", () => {
       group: "AFFILIATE_AI_ENABLED",
       affiliateAiEnabled: true,
       affiliateAiDisabledScopes: ["SAMPLE_REVIEW"],
+      affiliateContentFollowUpDirectSend: false,
     });
   });
 
@@ -269,6 +271,7 @@ describe("the three scopes of the AI Affiliate switch", () => {
       group: "AFFILIATE_AI_ENABLED",
       affiliateAiEnabled: false,
       affiliateAiDisabledScopes: ["PROACTIVE_FOLLOW_UP"],
+      affiliateContentFollowUpDirectSend: false,
     });
   });
 
@@ -283,6 +286,104 @@ describe("the three scopes of the AI Affiliate switch", () => {
     await renderSection();
     const list = (await screen.findByText(/Stores with exceptions · 1/)).closest("section")!;
     expect(within(list).getByText("On · sample review, replies")).toBeTruthy();
+  });
+});
+
+describe("sending video reminders without review (ADR-181)", () => {
+  const OPTION = "Send video reminders without review";
+  const option = () => screen.queryByRole("checkbox", { name: new RegExp(`^${OPTION}`) }) as HTMLInputElement | null;
+  const followUp = () => screen.getByRole("checkbox", { name: /^Follow up proactively/ }) as HTMLInputElement;
+  const saveButton = () => screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
+
+  async function renderSection() {
+    render(<AffiliateAiSwitchSection />);
+    await screen.findByText("AI Affiliate · Account setting");
+    await waitFor(() => expect(mocks.query).toHaveBeenCalledWith(expect.objectContaining({ query: AFFILIATE_OPERATIONAL_SETTINGS_QUERY })));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  it("is unticked by default and shown only while the switch and following up are on", async () => {
+    await renderSection();
+    expect(option()!.checked).toBe(false);
+    fireEvent.click(followUp());
+    expect(option()).toBeNull();
+    fireEvent.click(followUp());
+    expect(option()).not.toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "AI Affiliate" }));
+    expect(option()).toBeNull();
+  });
+
+  it("asks once before saving it on, says what happens, and saves it with the switch", async () => {
+    await renderSection();
+    fireEvent.click(option()!);
+    fireEvent.click(saveButton());
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByText("Let the AI send video reminders directly?")).toBeTruthy();
+    expect(dialog.getByText(/for creators in these stores who received a sample but haven't posted a video/)).toBeTruthy();
+    expect(dialog.getByText("Reminders already due will go out over the next few hours.")).toBeTruthy();
+    expect(dialog.getByText(/Replies to creators and sample reviews still follow your approval rules/)).toBeTruthy();
+    expect(savedInputs()).toHaveLength(0);
+
+    fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(savedInputs()).toHaveLength(0);
+
+    fireEvent.click(saveButton());
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(savedInputs()).toHaveLength(1));
+    expect(savedInputs()[0]).toEqual({
+      group: "AFFILIATE_AI_ENABLED",
+      affiliateAiEnabled: true,
+      affiliateAiDisabledScopes: [],
+      affiliateContentFollowUpDirectSend: true,
+    });
+  });
+
+  it("saves it off without asking", async () => {
+    defaults = {
+      __typename: "ShopSettingDefaults",
+      affiliateAiEnabled: { __typename: "x", ...STAMP, value: true, disabledScopes: [], contentFollowUpDirectSend: true },
+    };
+    await renderSection();
+    expect(option()!.checked).toBe(true);
+    fireEvent.click(option()!);
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(savedInputs()).toHaveLength(1));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(savedInputs()[0].affiliateContentFollowUpDirectSend).toBe(false);
+  });
+
+  it("keeps the ticked option while following up is unticked, and asks nothing about it", async () => {
+    defaults = {
+      __typename: "ShopSettingDefaults",
+      affiliateAiEnabled: { __typename: "x", ...STAMP, value: true, disabledScopes: [], contentFollowUpDirectSend: true },
+    };
+    await renderSection();
+    fireEvent.click(followUp());
+    fireEvent.click(saveButton());
+    // Switching the scope off has its own question; the option is not in effect, so it adds none.
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByText("Stop the AI following up on its own?")).toBeTruthy();
+    expect(dialog.queryByText("Reminders already due will go out over the next few hours.")).toBeNull();
+    fireEvent.click(dialog.getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(savedInputs()).toHaveLength(1));
+    expect(savedInputs()[0]).toEqual({
+      group: "AFFILIATE_AI_ENABLED",
+      affiliateAiEnabled: true,
+      affiliateAiDisabledScopes: ["PROACTIVE_FOLLOW_UP"],
+      affiliateContentFollowUpDirectSend: true,
+    });
+  });
+
+  it("adds its paragraphs to the scope question when one save does both", async () => {
+    await renderSection();
+    fireEvent.click(option()!);
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Review sample applications/ }));
+    fireEvent.click(saveButton());
+    const dialogs = await screen.findAllByRole("dialog");
+    expect(dialogs).toHaveLength(1);
+    const dialog = within(dialogs[0]!);
+    expect(dialog.getByText("Stop the AI reviewing sample applications?")).toBeTruthy();
+    expect(dialog.getByText("Reminders already due will go out over the next few hours.")).toBeTruthy();
   });
 });
 
@@ -308,7 +409,7 @@ describe("turning the AI Affiliate switch on before the protected list is confir
     fireEvent.click(dialog.getByRole("checkbox"));
     fireEvent.click(confirm);
 
-    await waitFor(() => expect(savedInputs()).toEqual([{ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true, affiliateAiDisabledScopes: [] }]));
+    await waitFor(() => expect(savedInputs()).toEqual([{ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true, affiliateAiDisabledScopes: [], affiliateContentFollowUpDirectSend: false }]));
     expect(confirmations()).toHaveLength(1);
     // The confirmation is recorded before the switch is saved.
     const order = mocks.mutate.mock.calls.map(([options]) => options.mutation);
@@ -337,7 +438,7 @@ describe("turning the AI Affiliate switch on before the protected list is confir
     fireEvent.click(dialog.getByRole("button", { name: "Confirm and turn on" }));
     await waitFor(() =>
       expect(savedInputs()).toEqual([
-        { group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true, affiliateAiDisabledScopes: ["SAMPLE_REVIEW"] },
+        { group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true, affiliateAiDisabledScopes: ["SAMPLE_REVIEW"], affiliateContentFollowUpDirectSend: false },
       ]),
     );
   });

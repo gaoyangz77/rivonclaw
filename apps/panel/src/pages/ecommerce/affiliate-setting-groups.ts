@@ -20,6 +20,7 @@ import {
   EMPTY_AFFILIATE_AI,
   affiliateAiValue,
   describeAffiliateAi,
+  newlyDirectSend,
   newlyDisabledScopes,
   normalizeDisabledScopes,
   sameAffiliateAi,
@@ -73,37 +74,43 @@ export const affiliateAiEnabledGroup: SettingGroupDescriptor<AffiliateAiValue> =
       ? {
           revision: stored.revision,
           updatedAt: stored.updatedAt,
-          value: affiliateAiValue(stored.value, stored.disabledScopes),
+          value: affiliateAiValue(stored.value, stored.disabledScopes, stored.contentFollowUpDirectSend),
         }
       : null;
   },
   readShopValue: (shop) => {
     const service = affiliateServiceOf(shop);
-    return affiliateAiValue(service?.enabled ?? false, service?.disabledScopes);
+    return affiliateAiValue(service?.enabled ?? false, service?.disabledScopes, service?.contentFollowUpDirectSend);
   },
   // The whole list is sent with the switch, so a save never leaves the backend guessing which one changed.
   toDefaultInput: (value) => ({
     group: GQL.ShopSettingGroup.AffiliateAiEnabled,
     affiliateAiEnabled: value.enabled,
     affiliateAiDisabledScopes: normalizeDisabledScopes(value.disabledScopes),
+    affiliateContentFollowUpDirectSend: value.contentFollowUpDirectSend,
   }),
   // Off is a setting like any other.
   isEmptyValue: () => false,
   toShopServicesInput: (value) => ({
-    affiliateService: { enabled: value.enabled, disabledScopes: normalizeDisabledScopes(value.disabledScopes) },
+    affiliateService: {
+      enabled: value.enabled,
+      disabledScopes: normalizeDisabledScopes(value.disabledScopes),
+      contentFollowUpDirectSend: value.contentFollowUpDirectSend,
+    },
   }),
   aiService: { service: "AFFILIATE", isOn: (value) => value.enabled },
   validate: validateAffiliateAi,
   equal: sameAffiliateAi,
   // A save asks when it turns the AI off from on (or from nothing saved), when it turns a scope
   // off while the AI stays on, and when it turns the AI on before the account has confirmed its
-  // protected list (turning it on is that confirmation).
+  // protected list (turning it on is that confirmation), and when it makes follow-up messages go
+  // out without review (ADR-181).
   saveConfirmation: {
     useIsRequired: () => {
       const { confirmation } = useAffiliateProtectedListConfirmation();
       return (value, saved) =>
         value.enabled
-          ? confirmation !== "confirmed" || newlyDisabledScopes(value, saved).length > 0
+          ? confirmation !== "confirmed" || newlyDisabledScopes(value, saved).length > 0 || newlyDirectSend(value, saved)
           : saved?.enabled !== false;
     },
     Dialog: AffiliateAiSaveDialog,
