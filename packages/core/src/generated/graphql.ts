@@ -661,6 +661,85 @@ export interface AdminCommissionTier {
   rateBps: Scalars["Int"]["output"];
 }
 
+/** A Grafana dashboard read live through Grafana's HTTP API (ADR-154 amendment 6). */
+export interface AdminDashboard {
+  description?: Maybe<Scalars["String"]["output"]>;
+  from: Scalars["DateTimeISO"]["output"];
+  /** In Grafana's layout order: top to bottom, left to right. */
+  panels: Array<AdminDashboardPanel>;
+  title: Scalars["String"]["output"];
+  to: Scalars["DateTimeISO"]["output"];
+  uid: Scalars["String"]["output"];
+}
+
+export const AdminDashboardDrawStyle = {
+  Bars: "BARS",
+  Line: "LINE",
+} as const;
+
+export type AdminDashboardDrawStyle =
+  (typeof AdminDashboardDrawStyle)[keyof typeof AdminDashboardDrawStyle];
+/** One column of a Grafana data frame. */
+export interface AdminDashboardField {
+  kind: AdminDashboardFieldKind;
+  name: Scalars["String"]["output"];
+  /** TIME (epoch milliseconds) and NUMBER fields; null for other kinds. */
+  numbers?: Maybe<Array<Maybe<Scalars["Float"]["output"]>>>;
+  /** STRING, BOOLEAN and OTHER fields, as text; null for TIME and NUMBER. */
+  strings?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
+}
+
+export const AdminDashboardFieldKind = {
+  Boolean: "BOOLEAN",
+  Number: "NUMBER",
+  Other: "OTHER",
+  String: "STRING",
+  Time: "TIME",
+} as const;
+
+export type AdminDashboardFieldKind =
+  (typeof AdminDashboardFieldKind)[keyof typeof AdminDashboardFieldKind];
+/** One data frame of a panel's query result. */
+export interface AdminDashboardFrame {
+  fields: Array<AdminDashboardField>;
+  name?: Maybe<Scalars["String"]["output"]>;
+}
+
+export interface AdminDashboardPanel {
+  description?: Maybe<Scalars["String"]["output"]>;
+  /** TIMESERIES only; LINE otherwise. */
+  drawStyle: AdminDashboardDrawStyle;
+  /** Grafana's error for this panel's query, if it failed. */
+  error?: Maybe<Scalars["String"]["output"]>;
+  frames: Array<AdminDashboardFrame>;
+  /** Grafana's panel type, e.g. timeseries, table, stat. */
+  grafanaType: Scalars["String"]["output"];
+  id: Scalars["Int"]["output"];
+  kind: AdminDashboardPanelKind;
+  /** TIMESERIES only: series are stacked. */
+  stacked: Scalars["Boolean"]["output"];
+  title: Scalars["String"]["output"];
+  /** Grafana's default unit for the panel's fields, if set. */
+  unit?: Maybe<Scalars["String"]["output"]>;
+  /** Width on Grafana's 24-column grid. */
+  width: Scalars["Int"]["output"];
+}
+
+export const AdminDashboardPanelKind = {
+  Table: "TABLE",
+  Timeseries: "TIMESERIES",
+  Unsupported: "UNSUPPORTED",
+} as const;
+
+export type AdminDashboardPanelKind =
+  (typeof AdminDashboardPanelKind)[keyof typeof AdminDashboardPanelKind];
+/** A Grafana dashboard the admin site may show. */
+export interface AdminDashboardSummary {
+  /** The admin site's name for it. */
+  label: Scalars["String"]["output"];
+  uid: Scalars["String"]["output"];
+}
+
 export const AdminDesktopPlatform = {
   Darwin: "DARWIN",
   Linux: "LINUX",
@@ -7262,6 +7341,8 @@ export interface AffiliateServiceSettings {
   campaignDailyCreatorOutreachLimit?: Maybe<Scalars["Int"]["output"]>;
   campaignDailyCreatorOutreachLimitRevision: Scalars["Int"]["output"];
   campaignDailyCreatorOutreachLimitUpdatedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** ADR-181: content follow-up messages (day 3, 7 and 12 after a sample is delivered) are sent without review and outside the draft buffer. Effective only while `enabled` is on and PROACTIVE_FOLLOW_UP is not in `disabledScopes`. A shop that stores none reads false (see AffiliateServiceSettingsFieldResolver). */
+  contentFollowUpDirectSend: Scalars["Boolean"]["output"];
   /** Shop-level decision references for Agent interpretation. Campaign selection uses only thresholds explicitly frozen in that Campaign. */
   decisionThresholds?: Maybe<AffiliateDecisionThresholds>;
   /** Device ID of the desktop instance handling affiliate inbound signals for this shop. Empty or null means no device assigned. */
@@ -7286,6 +7367,8 @@ export interface AffiliateServiceSettingsInput {
   businessPrompt?: InputMaybe<Scalars["String"]["input"]>;
   /** Maximum creators contacted automatically by Campaigns per shop-local day. Omit or null to keep the existing value; valid range 1-20000. */
   campaignDailyCreatorOutreachLimit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** ADR-181: send content follow-up messages without review and outside the draft buffer. Omit or pass null to keep the stored value. */
+  contentFollowUpDirectSend?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Shop-level Affiliate decision references. Omit or pass null to keep, empty object to clear. These do not directly approve or reject Sample Applications. */
   decisionThresholds?: InputMaybe<AffiliateDecisionThresholdsInput>;
   /** Device ID of the desktop instance handling affiliate inbound signals. Omit or pass null to keep, empty string to clear. */
@@ -19562,6 +19645,10 @@ export interface Query {
   adminAgentLedger: AdminAgentLedgerPage;
   /** Admin-only: every account with an agent invite code, most recently enabled first. */
   adminAgents: Array<AdminAgentRow>;
+  /** Admin-only: one allowlisted Grafana dashboard with each panel's data for the rangeDays days ending now (1–730). A panel whose query Grafana rejects carries the error instead of data. */
+  adminDashboard: AdminDashboard;
+  /** Admin-only: the Grafana dashboards the admin site may show. */
+  adminDashboards: Array<AdminDashboardSummary>;
   /** Admin-only: payments of every account, newest order first. By default only payments that took money. */
   adminPayments: AdminPaymentPage;
   /** Admin-only: one main account for the user dialog (ADR-154 amendment 2). NOT_FOUND for a staff login or an unknown id. */
@@ -20116,6 +20203,11 @@ export interface QueryAdminAgentLedgerArgs {
   currency: Currency;
   kind?: InputMaybe<AdminAgentLedgerKind>;
   page?: InputMaybe<AdminPageInput>;
+}
+
+export interface QueryAdminDashboardArgs {
+  rangeDays: Scalars["Int"]["input"];
+  uid: Scalars["String"]["input"];
 }
 
 export interface QueryAdminPaymentsArgs {
@@ -22476,6 +22568,8 @@ export interface SetShopSettingDefaultInput {
   affiliateAiEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** AFFILIATE_BUSINESS_PROMPT (replying to creators) */
   affiliateBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
+  /** AFFILIATE_AI_ENABLED (ADR-181): content follow-up messages are sent without review and outside the draft buffer. Omit or pass null to keep the stored value. */
+  affiliateContentFollowUpDirectSend?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS */
   affiliateSampleReviewInstructions?: InputMaybe<Scalars["String"]["input"]>;
   /** CS_BAD_REVIEW_FOLLOW_UP. Omitted nested fields take the shop defaults. */
@@ -22652,6 +22746,8 @@ export interface ShopServiceConfigInput {
 }
 
 export interface ShopSettingAffiliateAiEnabledDefault {
+  /** ADR-181: content follow-up messages go out without review and outside the draft buffer. Reads false when never set. Effective only while the master switch is on and PROACTIVE_FOLLOW_UP is not in disabledScopes. */
+  contentFollowUpDirectSend: Scalars["Boolean"]["output"];
   /** ADR-175: the kinds of creator work the AI leaves to people while the master switch is on. Empty means all of them are done by the AI. */
   disabledScopes: Array<AffiliateAiScope>;
   /** Bumped by one on every change of the value. */
