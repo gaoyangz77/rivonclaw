@@ -1,0 +1,210 @@
+/* CSS ownership: Design System specialist persona (TkPersonaBadge, TkPersonaCard, TkPersonaNote;
+   README 6.86). The portrait ring tells who acts: AI Teal for an AI specialist, T Blue for the
+   seller (Dual-Agency Color Rule). */
+
+.tk-v1-persona-portrait {
+  display: block;
+  flex: 0 0 auto;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 2px solid var(--tk-v1-ai-teal);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-persona-portrait-seller {
+  border-color: var(--tk-v1-accent);
+}
+
+.tk-v1-persona-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-v1-persona-portrait-sm {
+  width: 28px;
+  height: 28px;
+  border-width: 1.5px;
+}
+
+.tk-v1-persona-portrait-md {
+  width: 40px;
+  height: 40px;
+}
+
+.tk-v1-persona-portrait-lg {
+  width: 56px;
+  height: 56px;
+}
+
+.tk-v1-persona {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-persona-sm {
+  gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-persona-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tk-v1-persona-name {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-body);
+}
+
+.tk-v1-persona-lg .tk-v1-persona-name {
+  font-size: var(--tk-v1-type-section-title);
+  line-height: var(--tk-v1-line-section-title);
+}
+
+.tk-v1-persona-title {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-persona-status {
+  display: inline-flex;
+  flex: none;
+}
+
+/* The goal picker card: a whole-card toggle. */
+.tk-v1-persona-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tk-v1-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--tk-v1-space-4);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-surface);
+  color: var(--tk-v1-fg-default);
+  font: inherit;
+  font-family: var(--tk-v1-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--tk-v1-duration-fast) var(--tk-v1-ease-standard),
+    box-shadow var(--tk-v1-duration-fast) var(--tk-v1-ease-standard),
+    transform var(--tk-v1-duration-press) var(--tk-v1-ease-standard);
+}
+
+.tk-v1-persona-card:hover {
+  border-color: var(--tk-v1-border-strong);
+  box-shadow: var(--tk-v1-elevation-1);
+}
+
+.tk-v1-persona-card:active {
+  transform: scale(0.99);
+}
+
+.tk-v1-persona-card:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-persona-card[data-selected="true"] {
+  border-color: var(--tk-v1-ai-teal);
+  background: color-mix(in srgb, var(--tk-v1-ai-teal) 6%, var(--tk-v1-bg-surface));
+  box-shadow:
+    0 0 0 1px var(--tk-v1-ai-teal),
+    var(--tk-v1-elevation-1);
+}
+
+.tk-v1-persona-card-seller[data-selected="true"] {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-selected-row);
+  box-shadow:
+    0 0 0 1px var(--tk-v1-accent),
+    var(--tk-v1-elevation-1);
+}
+
+.tk-v1-persona-card-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tk-v1-persona-card-summary {
+  margin-top: var(--tk-v1-space-1);
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-persona-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-1);
+  margin-top: var(--tk-v1-space-2);
+}
+
+/* A specialist speaking: portrait beside a tinted note. */
+.tk-v1-persona-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-persona-note-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+  padding: var(--tk-v1-space-3);
+  border: 1px solid color-mix(in srgb, var(--tk-v1-ai-teal) 18%, var(--tk-v1-border-subtle));
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bubble-assistant);
+}
+
+.tk-v1-persona-note-seller .tk-v1-persona-note-body {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 20%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-bubble-user);
+}
+
+.tk-v1-persona-note-text {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-persona-note-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+  margin-top: var(--tk-v1-space-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-persona-card {
+    transition: none;
+  }
+
+  .tk-v1-persona-card:active {
+    transform: none;
+  }
+}

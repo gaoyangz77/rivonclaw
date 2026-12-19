@@ -102,3 +102,5 @@ export * from "./VisuallyHidden.js";
 export * from "./Entry.js";
 export * from "./ChatSurface.js";
 export * from "./GuideImage.js";
+export * from "./Persona.js";
+export * from "./Sandbox.js";

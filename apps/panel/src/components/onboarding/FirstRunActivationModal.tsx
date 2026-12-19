@@ -20,6 +20,7 @@ import {
   TkModalFooter,
   TkModalHeader,
   TkModalSteps,
+  TkPersonaNote,
   TkStack,
   TkStepTransition,
   TkText,
@@ -34,6 +35,7 @@ import {
   setFirstRunModalDismissed,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
+import { useOptionalToast } from "../Toast.js";
 import {
   onboardingMarkets,
   onboardingPlatforms,
@@ -45,6 +47,8 @@ import {
   CrossBorderAccountTypeGuide,
   needsCrossBorderAccountTypeGuide,
 } from "../ecommerce/CrossBorderAccountTypeGuide.js";
+import { OnboardingGoalPicker } from "./OnboardingGoalPicker.js";
+import { ONBOARDING_PERSONAS, onboardingPersona } from "./onboarding-catalog.js";
 import { ReassuranceList } from "./ReassuranceList.js";
 import { ShopSnapshot } from "./ShopSnapshot.js";
 import "./FirstRunActivationModal.css";
@@ -66,6 +70,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
   const shops = entityStore.shops ?? [];
   const platformApps = entityStore.platformApps ?? [];
 
+  const toast = useOptionalToast();
   const oauthFlow = useShopOAuthFlow();
   const { loading, error, snapshot, refresh, isDemo } = useShopDiagnosticSnapshot({
     enabled: isOpen,
@@ -122,10 +127,31 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
     activeSellerType,
   );
 
+  /** Leaving the dialog is a pause, not an exit: say where the guide and the tryout stay. */
+  function showComeBackNotice(withShortcut: boolean) {
+    toast?.showToast(t("onboardingHub.firstRun.laterTitle"), {
+      type: "ai",
+      description: t("onboardingHub.firstRun.laterBody"),
+      action: withShortcut
+        ? { label: t("onboardingHub.firstRun.openHubCta"), onClick: () => onNavigate("/onboarding") }
+        : undefined,
+      durationMs: 9000,
+    });
+  }
+
   function handleBrowseFirst() {
     oauthFlow.cleanupOAuthWait();
     setFirstRunModalDismissed(true);
     onRequestClose();
+    showComeBackNotice(true);
+  }
+
+  function handleTryoutFirst() {
+    oauthFlow.cleanupOAuthWait();
+    setFirstRunModalDismissed(true);
+    onRequestClose();
+    onNavigate("/onboarding");
+    showComeBackNotice(false);
   }
 
   async function handleGenerateAuthLink() {
@@ -174,6 +200,62 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
     { id: "connect", label: t("onboardingEntry.firstRunStepConnect") },
     { id: "setup", label: t("onboardingEntry.firstRunStepSetup") },
   ];
+  const jiang = onboardingPersona("jiang");
+  const goalPersona =
+    ONBOARDING_PERSONAS.find((persona) => persona.goal === onboardingState.selectedGoal) ?? jiang;
+  const tryoutButton = (
+    <TkButton variant="secondary" size="sm" onClick={handleTryoutFirst} data-testid="first-run-tryout">
+      {t("onboardingHub.firstRun.tryoutCta")}
+    </TkButton>
+  );
+  const setupCards = [
+    {
+      target: "affiliate" as const,
+      node: (
+        <TkActionCard
+          key="affiliate"
+          headingLevel={4}
+          icon={<Users size={18} aria-hidden="true" />}
+          emphasis={onboardingState.selectedGoal === "affiliate" ? "primary" : undefined}
+          title={t("onboardingEntry.firstRunSetupAffiliateTitle")}
+          description={t("onboardingEntry.firstRunSetupAffiliateDesc")}
+        >
+          <TkButton
+            variant={onboardingState.selectedGoal === "affiliate" ? "primary" : "secondary"}
+            size="sm"
+            onClick={() => handleLaunchSetup("affiliate", "/commerce/affiliate/campaigns")}
+          >
+            {t("onboardingEntry.firstRunSetupAffiliateCta")}
+          </TkButton>
+        </TkActionCard>
+      ),
+    },
+    {
+      target: "cs" as const,
+      node: (
+        <TkActionCard
+          key="cs"
+          headingLevel={4}
+          icon={<Headset size={18} aria-hidden="true" />}
+          emphasis={onboardingState.selectedGoal === "cs" ? "primary" : undefined}
+          title={t("onboardingEntry.firstRunSetupCsTitle")}
+          description={t("onboardingEntry.firstRunSetupCsDesc")}
+        >
+          <TkButton
+            variant={onboardingState.selectedGoal === "cs" ? "primary" : "secondary"}
+            size="sm"
+            onClick={() => handleLaunchSetup("cs", "/commerce/customer-service/conversations")}
+          >
+            {t("onboardingEntry.firstRunSetupCsCta")}
+          </TkButton>
+        </TkActionCard>
+      ),
+    },
+  ].sort(
+    (a, b) =>
+      Number(b.target === onboardingState.selectedGoal) -
+      Number(a.target === onboardingState.selectedGoal),
+  );
   const demoEscapeLink = (
     <TkButton
       variant="link"
@@ -233,6 +315,14 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
 
               {!oauthFlow.oauthWaiting ? (
                 <>
+                  <TkPersonaNote
+                    src={jiang.portrait}
+                    name={`${t(jiang.nameKey)} · ${t(jiang.titleKey)}`}
+                    action={tryoutButton}
+                    data-testid="first-run-welcome"
+                  >
+                    {t("onboardingHub.firstRun.welcome")}
+                  </TkPersonaNote>
                   <TkFormRow columns={3}>
                     <TkChoiceSelect
                       label={t("ecommerce.addShopModal.platformLabel")}
@@ -379,37 +469,16 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                 </TkFormGroup>
               ) : null}
 
-              <div className="first-run-setup-grid">
-                <TkActionCard
-                  headingLevel={4}
-                  icon={<Users size={18} aria-hidden="true" />}
-                  title={t("onboardingEntry.firstRunSetupAffiliateTitle")}
-                  description={t("onboardingEntry.firstRunSetupAffiliateDesc")}
-                >
-                  <TkButton
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleLaunchSetup("affiliate", "/commerce/affiliate/campaigns")}
-                  >
-                    {t("onboardingEntry.firstRunSetupAffiliateCta")}
-                  </TkButton>
-                </TkActionCard>
+              <OnboardingGoalPicker variant="segmented" />
+              <TkPersonaNote
+                src={goalPersona.portrait}
+                name={`${t(goalPersona.nameKey)} · ${t(goalPersona.titleKey)}`}
+                action={tryoutButton}
+              >
+                {t(goalPersona.summaryKey)}
+              </TkPersonaNote>
 
-                <TkActionCard
-                  headingLevel={4}
-                  icon={<Headset size={18} aria-hidden="true" />}
-                  title={t("onboardingEntry.firstRunSetupCsTitle")}
-                  description={t("onboardingEntry.firstRunSetupCsDesc")}
-                >
-                  <TkButton
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleLaunchSetup("cs", "/commerce/customer-service/conversations")}
-                  >
-                    {t("onboardingEntry.firstRunSetupCsCta")}
-                  </TkButton>
-                </TkActionCard>
-              </div>
+              <div className="first-run-setup-grid">{setupCards.map((card) => card.node)}</div>
               <TkText tone="muted" size="supporting">
                 {t("onboardingEntry.firstRunChooseLaterHint")}
               </TkText>

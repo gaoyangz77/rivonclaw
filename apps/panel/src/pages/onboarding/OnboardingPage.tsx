@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
+import { OnboardingGoalPicker } from "../../components/onboarding/OnboardingGoalPicker.js";
+import {
+  MILESTONE_PERSONA,
+  onboardingPersona,
+} from "../../components/onboarding/onboarding-catalog.js";
 import { ReassuranceList } from "../../components/onboarding/ReassuranceList.js";
 import { ShopSnapshot } from "../../components/onboarding/ShopSnapshot.js";
 import { Headset, ShoppingBag, Sparkles, Store, Users } from "lucide-react";
@@ -16,6 +21,7 @@ import {
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
+  TkPersonaBadge,
   TkSection,
   TkStack,
 } from "../../components/design-system/index.js";
@@ -26,14 +32,27 @@ import {
   DEMO_STORE_FIXTURE,
   completeOnboardingMilestone,
   requestOnboardingWizard,
+  resolveEffectiveMilestones,
   setDemoModeActive,
+  setOnboardingGoal,
   useOnboardingState,
+  type OnboardingGoal,
+  type OnboardingMilestoneKey,
 } from "../../lib/onboarding-state.js";
 import type { ShopConnectSelection } from "../../lib/shop-authorization-target.js";
 import { openPanelRoute } from "../../lib/open-route.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { onboardingPricingWording } from "../../lib/onboarding-pricing-wording.js";
+import { OnboardingCapabilityAtlas } from "./OnboardingCapabilityAtlas.js";
+import { OnboardingTryoutSandbox } from "./OnboardingTryoutSandbox.js";
 import "./OnboardingPage.css";
+
+/** The goal each next-step card serves; the chosen goal's card comes first and is emphasized. */
+const NEXT_STEP_GOAL: Record<"affiliate" | "cs" | "chat", OnboardingGoal> = {
+  affiliate: "affiliate",
+  cs: "cs",
+  chat: "ops",
+};
 
 export const OnboardingPage = observer(function OnboardingPage() {
   const { t } = useTranslation();
@@ -108,9 +127,119 @@ export const OnboardingPage = observer(function OnboardingPage() {
 
   function handleLaunchChatDiagnosis() {
     if (!chatSupported) return;
+    // The demo store has no shop the assistant could look up: Vera's tryout covers this step.
+    if (onboardingState.demoModeActive && !hasRealShop) {
+      setOnboardingGoal("ops");
+      document.getElementById("onboarding-tryout")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     requestOnboardingWizard("chat-diagnosis");
     openPanelRoute("/");
   }
+
+  const effectiveMilestones = resolveEffectiveMilestones(onboardingState, {
+    shopCount: shops.length,
+    hasAnyCsEnabled: shops.some((shop) => Boolean(shop.services?.customerService?.enabled)),
+  });
+
+  function personaBody(milestone: OnboardingMilestoneKey) {
+    const persona = onboardingPersona(MILESTONE_PERSONA[milestone]);
+    return (
+      <TkPersonaBadge src={persona.portrait} name={t(persona.nameKey)} title={t(persona.titleKey)} size="sm" />
+    );
+  }
+
+  const goal = onboardingState.selectedGoal;
+  const nextStepCards = [
+    {
+      id: "affiliate" as const,
+      node: (
+        <TkActionCard
+          key="affiliate"
+          icon={<Users size={18} aria-hidden="true" />}
+          state={onboardingState.milestones.affiliateQuickstartDone ? "done" : undefined}
+          emphasis={goal === NEXT_STEP_GOAL.affiliate ? "primary" : undefined}
+          title={t("onboardingEntry.nextAffiliateTitle")}
+          description={t("onboardingEntry.nextAffiliateDesc")}
+          body={personaBody("affiliateQuickstartDone")}
+          status={
+            <TkBadge tone={onboardingState.milestones.affiliateQuickstartDone ? "success" : "accent"}>
+              {onboardingState.milestones.affiliateQuickstartDone
+                ? t("onboardingEntry.doneTag")
+                : t("onboardingEntry.actionTag")}
+            </TkBadge>
+          }
+        >
+          <TkButton
+            variant={goal === NEXT_STEP_GOAL.affiliate ? "primary" : "secondary"}
+            onClick={handleLaunchAffiliateWizard}
+          >
+            {t("onboardingEntry.nextAffiliateButton")}
+          </TkButton>
+        </TkActionCard>
+      ),
+    },
+    {
+      id: "cs" as const,
+      node: (
+        <TkActionCard
+          key="cs"
+          icon={<Headset size={18} aria-hidden="true" />}
+          state={onboardingState.milestones.csQuickstartDone ? "done" : undefined}
+          emphasis={goal === NEXT_STEP_GOAL.cs ? "primary" : undefined}
+          title={t("onboardingEntry.nextCsTitle")}
+          description={t("onboardingEntry.nextCsDesc")}
+          body={personaBody("csQuickstartDone")}
+          status={
+            <TkBadge tone={onboardingState.milestones.csQuickstartDone ? "success" : "accent"}>
+              {onboardingState.milestones.csQuickstartDone
+                ? t("onboardingEntry.doneTag")
+                : t("onboardingEntry.actionTag")}
+            </TkBadge>
+          }
+        >
+          <TkButton
+            variant={goal === NEXT_STEP_GOAL.cs ? "primary" : "secondary"}
+            onClick={handleLaunchCsWizard}
+          >
+            {t("onboardingEntry.nextCsButton")}
+          </TkButton>
+        </TkActionCard>
+      ),
+    },
+    ...(chatSupported
+      ? [
+          {
+            id: "chat" as const,
+            node: (
+              <TkActionCard
+                key="chat"
+                icon={<Sparkles size={18} aria-hidden="true" />}
+                state={onboardingState.milestones.chatDiagnosisDone ? "done" : undefined}
+                emphasis={goal === NEXT_STEP_GOAL.chat ? "primary" : undefined}
+                title={t("onboardingEntry.nextChatTitle")}
+                description={t("onboardingEntry.nextChatDesc")}
+                body={personaBody("chatDiagnosisDone")}
+                status={
+                  <TkBadge tone={onboardingState.milestones.chatDiagnosisDone ? "success" : "info"}>
+                    {onboardingState.milestones.chatDiagnosisDone
+                      ? t("onboardingEntry.doneTag")
+                      : t("onboardingEntry.actionTag")}
+                  </TkBadge>
+                }
+              >
+                <TkButton
+                  variant={goal === NEXT_STEP_GOAL.chat ? "primary" : "secondary"}
+                  onClick={handleLaunchChatDiagnosis}
+                >
+                  {t("onboardingEntry.nextChatButton")}
+                </TkButton>
+              </TkActionCard>
+            ),
+          },
+        ]
+      : []),
+  ].sort((a, b) => Number(NEXT_STEP_GOAL[b.id] === goal) - Number(NEXT_STEP_GOAL[a.id] === goal));
 
   return (
     <TkPageFrame>
@@ -132,6 +261,20 @@ export const OnboardingPage = observer(function OnboardingPage() {
           {oauthError}
         </TkAlert>
       )}
+
+      <TkPanel variant="framed" padding="none" data-testid="onboarding-team-panel">
+        <TkPanelHeader
+          headingLevel={2}
+          eyebrow={t("onboardingHub.team.eyebrow")}
+          title={t("onboardingHub.team.title")}
+          description={t("onboardingHub.team.goalLabel")}
+        />
+        <TkPanelBody padding="sm">
+          <OnboardingGoalPicker />
+        </TkPanelBody>
+      </TkPanel>
+
+      <OnboardingTryoutSandbox hasRealShop={hasRealShop} />
 
       {!isStoreReady ? (
         <div className="onboarding-hero-grid">
@@ -245,67 +388,17 @@ export const OnboardingPage = observer(function OnboardingPage() {
             <div
               className={`onboarding-actions-grid${chatSupported ? " onboarding-actions-grid-3" : ""}`}
             >
-              <TkActionCard
-                icon={<Users size={18} aria-hidden="true" />}
-                state={onboardingState.milestones.affiliateQuickstartDone ? "done" : undefined}
-                title={t("onboardingEntry.nextAffiliateTitle")}
-                description={t("onboardingEntry.nextAffiliateDesc")}
-                status={
-                  <TkBadge
-                    tone={onboardingState.milestones.affiliateQuickstartDone ? "success" : "accent"}
-                  >
-                    {onboardingState.milestones.affiliateQuickstartDone
-                      ? t("onboardingEntry.doneTag")
-                      : t("onboardingEntry.actionTag")}
-                  </TkBadge>
-                }
-              >
-                <TkButton variant="secondary" onClick={handleLaunchAffiliateWizard}>
-                  {t("onboardingEntry.nextAffiliateButton")}
-                </TkButton>
-              </TkActionCard>
-
-              <TkActionCard
-                icon={<Headset size={18} aria-hidden="true" />}
-                state={onboardingState.milestones.csQuickstartDone ? "done" : undefined}
-                title={t("onboardingEntry.nextCsTitle")}
-                description={t("onboardingEntry.nextCsDesc")}
-                status={
-                  <TkBadge tone={onboardingState.milestones.csQuickstartDone ? "success" : "accent"}>
-                    {onboardingState.milestones.csQuickstartDone
-                      ? t("onboardingEntry.doneTag")
-                      : t("onboardingEntry.actionTag")}
-                  </TkBadge>
-                }
-              >
-                <TkButton variant="secondary" onClick={handleLaunchCsWizard}>
-                  {t("onboardingEntry.nextCsButton")}
-                </TkButton>
-              </TkActionCard>
-
-              {chatSupported && (
-                <TkActionCard
-                  icon={<Sparkles size={18} aria-hidden="true" />}
-                  state={onboardingState.milestones.chatDiagnosisDone ? "done" : undefined}
-                  title={t("onboardingEntry.nextChatTitle")}
-                  description={t("onboardingEntry.nextChatDesc")}
-                  status={
-                    <TkBadge tone={onboardingState.milestones.chatDiagnosisDone ? "success" : "info"}>
-                      {onboardingState.milestones.chatDiagnosisDone
-                        ? t("onboardingEntry.doneTag")
-                        : t("onboardingEntry.actionTag")}
-                    </TkBadge>
-                  }
-                >
-                  <TkButton variant="secondary" onClick={handleLaunchChatDiagnosis}>
-                    {t("onboardingEntry.nextChatButton")}
-                  </TkButton>
-                </TkActionCard>
-              )}
+              {nextStepCards.map((card) => card.node)}
             </div>
           </TkSection>
         </TkStack>
       )}
+
+      <OnboardingCapabilityAtlas
+        milestones={effectiveMilestones}
+        hasRealShop={hasRealShop}
+        onConnectShop={handleStartConnectShop}
+      />
 
       <ConnectShopModal
         isOpen={connectModalOpen}

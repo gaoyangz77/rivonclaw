@@ -1,19 +1,33 @@
+import { useState } from "react";
 import {
+  TkAiBubble,
   TkAlert,
   TkBadge,
   TkButton,
   TkCluster,
   TkCornerDrawer,
   TkField,
+  TkGuideImage,
   TkGuidedFocus,
   TkMetric,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
+  TkPersonaBadge,
+  TkPersonaCard,
+  TkPersonaNote,
+  TkSandboxStage,
+  TkSandboxStep,
   TkSection,
+  TkStack,
   TkStatGrid,
   TkText,
 } from "../../components/design-system/index.js";
+import jiangPortrait from "../../assets/onboarding/personas/jiang-concierge.webp";
+import linPortrait from "../../assets/onboarding/personas/lin-cs-lead.webp";
+import luPortrait from "../../assets/onboarding/personas/lu-creator-lead.webp";
+import zhiweiPortrait from "../../assets/onboarding/personas/zhiwei-ops-analyst.webp";
+import redlineGuide from "../../assets/guides/guide-cs-redline-approval.png";
 
 const DIAGNOSIS = [
   { label: "Synced products", value: "128", note: "128 synced active products" },
@@ -23,13 +37,113 @@ const DIAGNOSIS = [
   { label: "Low-rating reviews", value: "4", note: "4 low-rating reviews in total" },
 ];
 
+const PERSONAS = [
+  { id: "jiang", src: jiangPortrait, name: "Jiang", title: "Setup lead", summary: "Connects shops, shared product knowledge and team roles." },
+  { id: "lin", src: linPortrait, name: "Lin", title: "AI customer service lead", summary: "Answers buyers around the clock and stops at your refund limit." },
+  { id: "leo", src: luPortrait, name: "Leo", title: "Creator outreach lead", summary: "Reviews sample requests and follows up after delivery." },
+  { id: "vera", src: zhiweiPortrait, name: "Vera", title: "Shop analyst", summary: "Reads orders, returns and ads, then sends a morning report." },
+];
+
 /**
  * Design Lab specimens for the onboarding parts: the corner drawer (README 6.45), the guided-tour
- * highlight (6.46), and the shop diagnosis strip recipe (6.23, `TkStatGrid` 2xs).
+ * highlight (6.46), the shop diagnosis strip recipe (6.23, `TkStatGrid` 2xs), the specialist
+ * personas (6.86) and the practice run (6.87).
  */
 export function OnboardingSpecimens() {
+  const [goal, setGoal] = useState("lin");
+  const [decided, setDecided] = useState(false);
   return (
     <>
+      <TkSection
+        title="Specialist persona"
+        description="Badge (sm, md, lg), the goal-picker card with its pressed state, and the note a specialist speaks in. AI Teal rings an AI specialist; T Blue a seller."
+        variant="raised"
+      >
+        <TkStack gap="md">
+          <TkCluster gap="md">
+            <TkPersonaBadge src={linPortrait} name="Lin" title="AI customer service lead" size="sm" />
+            <TkPersonaBadge
+              src={luPortrait}
+              name="Leo"
+              title="Creator outreach lead"
+              status={<TkBadge tone="success">On duty</TkBadge>}
+            />
+            <TkPersonaBadge src={jiangPortrait} name="Jiang" title="Setup lead" size="lg" />
+            <TkPersonaBadge src={zhiweiPortrait} name="You" title="Shop owner" agency="seller" />
+          </TkCluster>
+          <div className="tk-design-lab-card-grid" role="group" aria-label="Who should start first">
+            {PERSONAS.map((persona) => (
+              <TkPersonaCard
+                key={persona.id}
+                src={persona.src}
+                name={persona.name}
+                title={persona.title}
+                summary={persona.summary}
+                selected={goal === persona.id}
+                status={goal === persona.id ? <TkBadge tone="accent">Pinned first</TkBadge> : undefined}
+                onSelect={() => setGoal(persona.id)}
+              />
+            ))}
+          </div>
+          <TkPersonaNote
+            src={jiangPortrait}
+            name="Jiang"
+            action={
+              <TkButton size="sm" variant="secondary">
+                Open the guide
+              </TkButton>
+            }
+          >
+            Your shop is connected. Next, let Lin handle a refund over your limit in 30 seconds.
+          </TkPersonaNote>
+        </TkStack>
+      </TkSection>
+
+      <TkSection
+        title="Practice run"
+        description="A tryout on sample data: input, AI finding, the seller's call and the outcome, each on its own rail. The aside holds the real screen."
+        variant="raised"
+      >
+        <TkSandboxStage
+          header={
+            <>
+              <TkPersonaBadge src={linPortrait} name="Lin" title="AI customer service lead" />
+              <TkBadge tone={decided ? "success" : "neutral"}>{decided ? "Tried" : "Sample data"}</TkBadge>
+            </>
+          }
+          aside={
+            <TkGuideImage
+              src={redlineGuide}
+              alt="A refund over the limit waits for your approval"
+              enlargeLabel="Enlarge the screenshot"
+              closeLabel="Close"
+            />
+          }
+        >
+          <TkSandboxStep agency="input" label="Buyer asks">
+            A full refund of $58 and keep the item.
+          </TkSandboxStep>
+          <TkSandboxStep agency="ai" label="Lin found" status={<TkBadge tone="warning">Awaiting approval</TkBadge>}>
+            Over your $20 limit: the promise is frozen and sent to you.
+          </TkSandboxStep>
+          <TkSandboxStep agency="seller" label="Your call">
+            <TkCluster gap="sm">
+              <TkButton size="sm" variant="primary" onClick={() => setDecided(true)}>
+                Approve $15
+              </TkButton>
+              <TkButton size="sm" variant="secondary" onClick={() => setDecided(false)}>
+                Reset
+              </TkButton>
+            </TkCluster>
+          </TkSandboxStep>
+          {decided ? (
+            <TkSandboxStep agency="outcome" label="Lin replied" status={<TkBadge tone="success">Closed</TkBadge>}>
+              <TkAiBubble role="assistant">So sorry about the leak! We have refunded $15. Please keep it.</TkAiBubble>
+            </TkSandboxStep>
+          ) : null}
+        </TkSandboxStage>
+      </TkSection>
+
       <TkSection
         title="Corner drawer"
         description="A raised panel in the bottom-right corner: header band, one scrolling body, footer band. Here a stage keeps it inside the page."

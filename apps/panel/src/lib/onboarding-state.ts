@@ -14,6 +14,19 @@ export type OnboardingWizardTarget = "affiliate" | "cs" | "chat-diagnosis";
 
 export type OnboardingAssistantCompletion = "affiliate" | "cs" | null;
 
+/** Which AI specialist the owner wants working first; `all` keeps the default order. */
+export type OnboardingGoal = "all" | "affiliate" | "cs" | "ops";
+
+/** The three 30-second tryouts on the onboarding page, one per business specialist. */
+export type OnboardingSandboxKey = "cs" | "affiliate" | "ops";
+
+export type OnboardingSandboxProgress = Record<OnboardingSandboxKey, boolean>;
+
+export const ONBOARDING_GOALS: readonly OnboardingGoal[] = ["all", "affiliate", "cs", "ops"];
+export const ONBOARDING_SANDBOX_KEYS: readonly OnboardingSandboxKey[] = ["cs", "affiliate", "ops"];
+/** Upper bound of remembered capability ids: the atlas has 16, the rest is headroom. */
+const MAX_EXPLORED_CAPABILITIES = 32;
+
 export interface OnboardingAssistantUiState {
   open: boolean;
   justCompleted: OnboardingAssistantCompletion;
@@ -48,6 +61,9 @@ export interface OnboardingState {
   dismissedModuleGuides: Record<string, boolean>;
   lastCreatedCampaignId: string | null;
   chatOnboardingTriedTopics: string[];
+  selectedGoal: OnboardingGoal;
+  sandboxCompleted: OnboardingSandboxProgress;
+  exploredCapabilities: string[];
 }
 
 const DEFAULT_MILESTONES: OnboardingMilestones = {
@@ -86,6 +102,9 @@ function createDefaultState(): OnboardingState {
     dismissedModuleGuides: {},
     lastCreatedCampaignId: null,
     chatOnboardingTriedTopics: [],
+    selectedGoal: "all",
+    sandboxCompleted: { cs: false, affiliate: false, ops: false },
+    exploredCapabilities: [],
   };
 }
 
@@ -171,6 +190,36 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 
 function isWizardTarget(value: unknown): value is OnboardingWizardTarget {
   return value === "affiliate" || value === "cs" || value === "chat-diagnosis";
+}
+
+function isOnboardingGoal(value: unknown): value is OnboardingGoal {
+  return typeof value === "string" && (ONBOARDING_GOALS as readonly string[]).includes(value);
+}
+
+function isSandboxKey(value: unknown): value is OnboardingSandboxKey {
+  return typeof value === "string" && (ONBOARDING_SANDBOX_KEYS as readonly string[]).includes(value);
+}
+
+function normalizeSandboxProgress(raw: unknown): OnboardingSandboxProgress {
+  const record = isPlainRecord(raw) ? raw : {};
+  return {
+    cs: record.cs === true,
+    affiliate: record.affiliate === true,
+    ops: record.ops === true,
+  };
+}
+
+function normalizeCapabilityIds(raw: unknown): string[] {
+  const ids: string[] = [];
+  if (!Array.isArray(raw)) return ids;
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const id = item.trim();
+    if (!id || ids.includes(id)) continue;
+    ids.push(id);
+    if (ids.length >= MAX_EXPLORED_CAPABILITIES) break;
+  }
+  return ids;
 }
 
 function normalizeUserScope(userId: string | null): string | null {
@@ -273,6 +322,9 @@ function normalizeState(raw: unknown): OnboardingState {
         ? raw.lastCreatedCampaignId
         : null,
     chatOnboardingTriedTopics,
+    selectedGoal: isOnboardingGoal(raw.selectedGoal) ? raw.selectedGoal : "all",
+    sandboxCompleted: normalizeSandboxProgress(raw.sandboxCompleted),
+    exploredCapabilities: normalizeCapabilityIds(raw.exploredCapabilities),
   };
 }
 
@@ -502,6 +554,39 @@ export function recordChatOnboardingInteraction(
     count: currentState.chatOnboardingTriedTopics.length,
     completed: currentState.milestones.chatDiagnosisDone,
   };
+}
+
+/** Pins one specialist's tryout and setup steps first on the onboarding page (persisted). */
+export function setOnboardingGoal(goal: OnboardingGoal): OnboardingState {
+  if (!isOnboardingGoal(goal)) return currentState;
+  return commitState((prev) => {
+    if (prev.selectedGoal === goal) return null;
+    return { ...prev, selectedGoal: goal };
+  });
+}
+
+/** Records that the owner finished one 30-second tryout on sample data. */
+export function completeOnboardingSandbox(key: OnboardingSandboxKey): OnboardingState {
+  if (!isSandboxKey(key)) return currentState;
+  return commitState((prev) => {
+    if (prev.sandboxCompleted[key]) return null;
+    return { ...prev, sandboxCompleted: { ...prev.sandboxCompleted, [key]: true } };
+  });
+}
+
+/** Records that the owner opened one capability of the atlas; repeats are ignored. */
+export function markCapabilityExplored(capabilityId: string): OnboardingState {
+  const id = typeof capabilityId === "string" ? capabilityId.trim() : "";
+  if (!id) return currentState;
+  return commitState((prev) => {
+    if (prev.exploredCapabilities.includes(id)) return null;
+    if (prev.exploredCapabilities.length >= MAX_EXPLORED_CAPABILITIES) return null;
+    return { ...prev, exploredCapabilities: [...prev.exploredCapabilities, id] };
+  });
+}
+
+export function countCompletedSandboxes(state: OnboardingState): number {
+  return ONBOARDING_SANDBOX_KEYS.filter((key) => state.sandboxCompleted[key]).length;
 }
 
 export function requestOnboardingWizard(
