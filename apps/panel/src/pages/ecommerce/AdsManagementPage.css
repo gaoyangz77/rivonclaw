@@ -65,3 +65,15 @@
   flex-direction: column;
   gap: 16px;
 }
+
+.ads-diagnostic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tk-v1-space-3);
+}
+
+@media (max-width: 960px) {
+  .ads-diagnostic-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
