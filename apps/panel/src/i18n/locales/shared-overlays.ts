@@ -60,6 +60,7 @@ import { ONBOARDING_AFFILIATE_TRANSLATIONS } from "../onboarding-affiliate-trans
 import { ONBOARDING_CS_TRANSLATIONS } from "../onboarding-cs-translations.js";
 import { ONBOARDING_MODULES_TRANSLATIONS } from "../onboarding-modules-translations.js";
 import { ONBOARDING_ASSISTANT_TRANSLATIONS } from "../onboarding-assistant-translations.js";
+import { ONBOARDING_HUB_TRANSLATIONS } from "../onboarding-hub-translations.js";
 import { OFFICE_ACTIVITY_TRANSLATIONS } from "../office-activity-translations.js";
 import { MESSAGE_EMOJI_TRANSLATIONS } from "../message-emoji-translations.js";
 import { MESSAGE_ATTACHMENT_TRANSLATIONS } from "../message-attachment-translations.js";
@@ -169,6 +170,7 @@ export function applyPostBaseOptionOverlays(
     ONBOARDING_CS_TRANSLATIONS[code],
     ONBOARDING_MODULES_TRANSLATIONS[code],
     ONBOARDING_ASSISTANT_TRANSLATIONS[code],
+    ONBOARDING_HUB_TRANSLATIONS[code],
     // Last: it replaces the copy written for the five-tab Team page.
     AFFILIATE_STRUCTURE_TRANSLATIONS[code],
   );

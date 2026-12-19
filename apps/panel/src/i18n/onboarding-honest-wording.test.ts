@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ONBOARDING_ASSISTANT_TRANSLATIONS } from "./onboarding-assistant-translations.js";
 import { ONBOARDING_CS_TRANSLATIONS } from "./onboarding-cs-translations.js";
 import { ONBOARDING_ENTRY_TRANSLATIONS } from "./onboarding-entry-translations.js";
+import { ONBOARDING_HUB_TRANSLATIONS } from "./onboarding-hub-translations.js";
 import { ONBOARDING_MODULES_TRANSLATIONS } from "./onboarding-modules-translations.js";
 import { SUPPORTED_LANGUAGE_CODES } from "./languages.js";
 
@@ -44,6 +45,7 @@ describe("guided onboarding wording", () => {
       ONBOARDING_ENTRY_TRANSLATIONS.zh,
       ONBOARDING_ASSISTANT_TRANSLATIONS.zh,
       ONBOARDING_CS_TRANSLATIONS.zh,
+      ONBOARDING_HUB_TRANSLATIONS.zh,
     ]
       .flatMap((bundle) => collectStrings(bundle))
       .join("\n");
@@ -69,8 +71,27 @@ describe("guided onboarding wording", () => {
     for (const code of SUPPORTED_LANGUAGE_CODES) {
       const entryText = collectStrings(ONBOARDING_ENTRY_TRANSLATIONS[code]).join("\n");
       const assistantText = collectStrings(ONBOARDING_ASSISTANT_TRANSLATIONS[code]).join("\n");
+      const hubText = collectStrings(ONBOARDING_HUB_TRANSLATIONS[code]).join("\n");
       expect(entryText, `${code} entry`).not.toMatch(retired14DayPattern);
       expect(assistantText, `${code} assistant`).not.toMatch(retired14DayPattern);
+      expect(hubText, `${code} hub`).not.toMatch(retired14DayPattern);
     }
+  });
+
+  it("keeps the persona guide inside the product's real boundaries in every locale", () => {
+    for (const code of SUPPORTED_LANGUAGE_CODES) {
+      const hub = ONBOARDING_HUB_TRANSLATIONS[code].onboardingHub;
+      // The creator follow-up runs on day 3, 7 and 12 after delivery (SAMPLE_CONTENT_FOLLOW_UP_DAY_*).
+      expect(hub.cap.creatorWorkbench.desc, code).toMatch(/12/);
+      // GMV Max stays read-only and US cross-border shops are not supported yet.
+      expect(hub.cap.shopAnalytics.desc, code).toMatch(/GMV[ -]Max/);
+      expect(hub.sandboxOps.adsLine3, code).toBeTruthy();
+      expect(hub.cap.shopOauth.desc.length, code).toBeGreaterThan(20);
+    }
+    // The persona guide names no day count that reads like a trial length.
+    const hubZh = collectStrings(ONBOARDING_HUB_TRANSLATIONS.zh).join("\n");
+    expect(hubZh).not.toContain("14 天");
+    expect(ONBOARDING_HUB_TRANSLATIONS.zh.onboardingHub.cap.shopOauth.desc).toContain("美区跨境店暂不支持");
+    expect(ONBOARDING_HUB_TRANSLATIONS.zh.onboardingHub.sandboxOps.adsLine3).toContain("只读");
   });
 });

@@ -29,6 +29,10 @@ import {
   setOnboardingAutoOpened,
   setOnboardingUserScope,
   setPendingReturnWizard,
+  setOnboardingGoal,
+  completeOnboardingSandbox,
+  countCompletedSandboxes,
+  markCapabilityExplored,
   shouldShowModuleNuxBanner,
   shouldShowRulesNuxHighlight,
   syncRealShopPresence,
@@ -201,6 +205,10 @@ describe("onboarding-state", () => {
       dismissedModuleGuides: { "product-knowledge": true },
       lastCreatedCampaignId: "camp-123",
       chatOnboardingTriedTopics: [],
+      // A state saved before the persona guide existed hydrates with its defaults.
+      selectedGoal: "all",
+      sandboxCompleted: { cs: false, affiliate: false, ops: false },
+      exploredCapabilities: [],
     });
 
     resetOnboardingStateForTests();
@@ -470,5 +478,45 @@ describe("onboarding-state", () => {
     expect(recordChatOnboardingInteraction(null)).toEqual({ count: 2, completed: false });
     expect(recordChatOnboardingInteraction(null)).toEqual({ count: 3, completed: true });
     expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(true);
+  });
+
+  it("persists the goal, the finished tryouts and the explored capabilities", async () => {
+    const { update } = createMockHost();
+
+    setOnboardingGoal("cs");
+    completeOnboardingSandbox("ops");
+    completeOnboardingSandbox("ops");
+    markCapabilityExplored("dailyCrons");
+    markCapabilityExplored(" dailyCrons ");
+    markCapabilityExplored("");
+
+    const state = getOnboardingStateSnapshot();
+    expect(state.selectedGoal).toBe("cs");
+    expect(state.sandboxCompleted).toEqual({ cs: false, affiliate: false, ops: true });
+    expect(state.exploredCapabilities).toEqual(["dailyCrons"]);
+    expect(countCompletedSandboxes(state)).toBe(1);
+    // Repeats are no-ops: one write per real change, all under the same storage key.
+    expect(update).toHaveBeenCalledTimes(3);
+    const lastWrite = update.mock.calls.at(-1)![0] as Record<string, string>;
+    expect(JSON.parse(lastWrite[ONBOARDING_STATE_STORAGE_KEY]!)).toMatchObject({
+      selectedGoal: "cs",
+      sandboxCompleted: { ops: true },
+      exploredCapabilities: ["dailyCrons"],
+    });
+  });
+
+  it("normalizes a malformed persisted goal, tryout record and capability list", async () => {
+    createMockHost({
+      [ONBOARDING_STATE_STORAGE_KEY]: JSON.stringify({
+        selectedGoal: "everything",
+        sandboxCompleted: { cs: true, affiliate: "yes", rogue: true },
+        exploredCapabilities: ["aiChat", 7, "aiChat", "  ", "shopOauth"],
+      }),
+    });
+    const hydrated = await hydrateOnboardingState();
+    expect(hydrated.selectedGoal).toBe("all");
+    expect(hydrated.sandboxCompleted).toEqual({ cs: true, affiliate: false, ops: false });
+    expect(hydrated.exploredCapabilities).toEqual(["aiChat", "shopOauth"]);
+    expect(setOnboardingGoal("nobody" as never).selectedGoal).toBe("all");
   });
 });
