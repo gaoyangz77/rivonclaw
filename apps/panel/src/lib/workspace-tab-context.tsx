@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 interface WorkspaceTabContextValue {
   tabId: string;
@@ -83,6 +83,37 @@ export function useWorkspaceViewParam<T extends string>(
   const raw = view[name];
   const value = allowed.find((candidate) => candidate === raw) ?? fallback;
   return [value, (next) => write({ [name]: next === fallback ? null : next })];
+}
+
+/**
+ * Like {@link useWorkspaceViewParam}, with a local-state fallback when rendered outside
+ * `WorkspaceTabProvider` (for example, standalone component tests).
+ */
+export function useOptionalWorkspaceViewParam<T extends string>(
+  name: string,
+  allowed: readonly T[],
+  fallback: T,
+): [T, (next: T) => void] {
+  const tab = useContext(WorkspaceTabContext);
+  const latestView = useContext(LatestViewContext);
+  const [localValue, setLocalValue] = useState<T>(fallback);
+  if (!tab || !latestView) {
+    const resolvedLocal = allowed.find((candidate) => candidate === localValue) ?? fallback;
+    return [resolvedLocal, setLocalValue];
+  }
+  const raw = tab.view[name];
+  const value = allowed.find((candidate) => candidate === raw) ?? fallback;
+  return [
+    value,
+    (next: T) => {
+      const nextView: Record<string, string> = { ...latestView.current };
+      if (next === fallback) delete nextView[name];
+      else nextView[name] = next;
+      if (JSON.stringify(nextView) === JSON.stringify(latestView.current)) return;
+      latestView.current = nextView;
+      tab.setView(nextView);
+    },
+  ];
 }
 
 /**

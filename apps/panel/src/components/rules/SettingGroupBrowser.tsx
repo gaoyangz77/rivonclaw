@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TkMasterDetail,
@@ -7,6 +7,7 @@ import {
   TkSelectableList,
   TkSelectableListLabel,
 } from "../design-system/index.js";
+import { useOptionalWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
 import { RulesLoadGate } from "./RulesLoadGate.js";
 import type { SettingGroupRegistration } from "./setting-group-registration.js";
 
@@ -19,7 +20,9 @@ import type { SettingGroupRegistration } from "./setting-group-registration.js";
  */
 export function SettingGroupBrowser({ groups }: { groups: readonly SettingGroupRegistration[] }) {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState(groups[0]?.group);
+  const groupIds = useMemo(() => groups.map((entry) => entry.group), [groups]);
+  const fallbackGroup = groupIds[0] ?? "";
+  const [selected, setSelected] = useOptionalWorkspaceViewParam("group", groupIds, fallbackGroup);
   const current = groups.find((entry) => entry.group === selected) ?? groups[0];
   const accountGroups = groups.filter((entry) => !entry.perShop && !entry.accountOnly);
   const accountOnlyEntries = groups.filter((entry) => entry.accountOnly);

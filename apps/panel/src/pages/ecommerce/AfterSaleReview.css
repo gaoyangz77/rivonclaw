@@ -83,3 +83,20 @@
   align-items: center;
   gap: var(--tk-v1-space-2);
 }
+
+.after-sale-automation-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+}
+
+.after-sale-automation-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+  flex: 1 1 280px;
+}
