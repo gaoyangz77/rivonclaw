@@ -1,7 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import "../../i18n/index.js";
+import { GQL } from "@rivonclaw/core";
+import { applyPatch } from "mobx-state-tree";
+import i18n from "../../i18n/index.js";
+import { BACKEND_EXECUTOR_TRANSLATIONS } from "../../i18n/backend-executor-translations.js";
+import { SUPPORTED_LANGUAGE_CODES } from "../../i18n/languages.js";
+import { entityStore } from "../../store/entity-store.js";
 import type {
   ScheduledTaskInfo,
   ScheduledTaskRunInfo,
@@ -10,6 +15,8 @@ import type {
 import { getHost, installHost, type HostAdapter } from "../../host/index.js";
 import { requestChatSession } from "../../lib/open-chat-session.js";
 import { BackendScheduledTasksPageView } from "./BackendScheduledTasksPage.js";
+import { SCHEDULED_REPORT_TEMPLATES, buildScheduledTaskPreset } from "./components/ScheduledReportTemplates.js";
+import { draftFromPreset, validateDraft, type TaskLimits } from "./scheduled-task-form.js";
 import { ScheduledTasksServices } from "./ScheduledTasksProvider.js";
 import { ScheduledTasksController } from "./controllers/ScheduledTasksController.js";
 import { createScheduledTasksStore } from "./store/scheduled-tasks-store.js";
@@ -548,5 +555,165 @@ describe("the result chat", () => {
     await userEvent.click(within(rowOf("Task t1")).getByRole("button", { name: /^More actions/ }));
     await screen.findByRole("menuitem", { name: "Edit" });
     expect(screen.queryByRole("menuitem", { name: "Open chat" })).toBeNull();
+  });
+});
+
+describe("cloud patrol value strip and notification channel linkage", () => {
+  afterEach(() => {
+    applyPatch(entityStore, { op: "replace", path: "/channelAccounts", value: [] });
+  });
+
+  it("displays cloud execution badges and connected channel count from entityStore", async () => {
+    applyPatch(entityStore, {
+      op: "replace",
+      path: "/channelAccounts",
+      value: [
+        {
+          id: "feishu:bot-1",
+          channelId: "feishu",
+          accountId: "bot-1",
+          name: "Feishu Ops Bot",
+          enabled: true,
+        },
+      ],
+    });
+    await mountPage({}, []);
+    const banner = within(screen.getByTestId("scheduled-patrol-banner"));
+    expect(
+      banner.getByText("Runs in the cloud (works while your computer is off)"),
+    ).toBeTruthy();
+    expect(
+      banner.getByText("Live access to shop sales, creator, stock, and support data"),
+    ).toBeTruthy();
+    expect(banner.getByText("Connected notification channels: 1")).toBeTruthy();
+    expect(
+      banner.queryByRole("button", { name: /Configure Feishu \/ WeChat notifications/ }),
+    ).toBeNull();
+  });
+
+  it("navigates to /connections/channels when backendChannels is supported", async () => {
+    installHost({
+      ...desktop,
+      kind: "web",
+      capabilities: new Set(["backendChannels", "backendScheduledTasks"]),
+    } as unknown as HostAdapter);
+    const events: Array<{ path: string }> = [];
+    const listener = (event: Event) => {
+      events.push((event as CustomEvent<{ path: string }>).detail);
+    };
+    window.addEventListener("rivonclaw:open-route", listener);
+    try {
+      await mountPage({}, []);
+      const btn = within(screen.getByTestId("scheduled-patrol-banner")).getByRole("button", {
+        name: "Configure Feishu / WeChat notifications →",
+      });
+      await userEvent.click(btn);
+      expect(events).toEqual([{ path: "/connections/channels" }]);
+    } finally {
+      window.removeEventListener("rivonclaw:open-route", listener);
+    }
+  });
+});
+
+describe("store patrol report templates", () => {
+  it("shows all 4 patrol report templates on an empty task list and pre-fills TaskFormModal to create a task", async () => {
+    const shopLimits = {
+      maxTasksPerUser: 10,
+      minIntervalMinutes: 5,
+      defaultTimeoutSeconds: 300,
+      maxTimeoutSeconds: 900,
+      availableToolIds: [
+        GQL.ToolId.AffiliateListShops,
+        GQL.ToolId.AffiliateListCampaigns,
+        GQL.ToolId.EcomListShops,
+      ],
+    } as never;
+    const { api } = await mountPage({ limits: vi.fn(async () => shopLimits) }, []);
+
+    expect(screen.getByTestId("scheduled-template-dailyOps")).toBeTruthy();
+    expect(screen.getByTestId("scheduled-template-weeklyCreators")).toBeTruthy();
+    expect(screen.getByTestId("scheduled-template-dailyInventory")).toBeTruthy();
+    expect(screen.getByTestId("scheduled-template-weeklySupport")).toBeTruthy();
+
+    const creatorCard = within(screen.getByTestId("scheduled-template-weeklyCreators"));
+    expect(creatorCard.getByText("Mon 10:00")).toBeTruthy();
+    expect(creatorCard.getByText(/Creators 7\+ days post-delivery without content/)).toBeTruthy();
+
+    await userEvent.click(creatorCard.getByRole("button", { name: "Use template" }));
+
+    const dialog = within(screen.getByRole("dialog", { name: "New scheduled task" }));
+    expect((dialog.getByLabelText("Name") as HTMLInputElement).value).toBe(
+      "Monday 10:00 overdue sample creators follow-up",
+    );
+    expect((dialog.getByLabelText("Cron expression") as HTMLInputElement).value).toBe("0 10 * * 1");
+    expect(
+      (dialog.getByLabelText("What should the assistant do on each run?") as HTMLTextAreaElement)
+        .value,
+    ).toContain("Overdue Sample Creators");
+
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    await userEvent.click(dialog.getByRole("button", { name: "Create task" }));
+
+    await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(api.create).mock.calls[0][0]).toMatchObject({
+      name: "Monday 10:00 overdue sample creators follow-up",
+      schedule: { kind: "CRON", cronExpr: "0 10 * * 1", timeZone: zone },
+      // Only availableToolIds belonging to weeklyCreators preferredToolIds are selected; never invalid ToolIds.
+      toolIds: [GQL.ToolId.AffiliateListShops, GQL.ToolId.AffiliateListCampaigns],
+      enabled: true,
+    });
+  });
+
+  it("collapses templates into a disclosure when tasks already exist and opens a preset on demand", async () => {
+    await mountPage();
+    const trigger = screen.getByRole("button", { name: /Add from store patrol templates/ });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+    await userEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+
+    const stockCard = within(screen.getByTestId("scheduled-template-dailyInventory"));
+    await userEvent.click(stockCard.getByRole("button", { name: "Use template" }));
+
+    const dialog = within(screen.getByRole("dialog", { name: "New scheduled task" }));
+    expect((dialog.getByLabelText("Cron expression") as HTMLInputElement).value).toBe("30 9 * * *");
+    expect((dialog.getByLabelText("Name") as HTMLInputElement).value).toBe(
+      "Daily 09:30 10-day low-stock risk alert",
+    );
+  });
+
+  it("keeps all 4 templates valid across all 8 supported locales and free of retired claims", () => {
+    const retiredClaims = [
+      "全功能",
+      "14天免费试用",
+      "14 天",
+      "免费试用",
+      "实时拦截",
+      "盯盘",
+      "只出草稿",
+    ];
+    const checkLimits: TaskLimits = {
+      maxTasksPerUser: 10,
+      minIntervalMinutes: 5,
+      defaultTimeoutSeconds: 300,
+      maxTimeoutSeconds: 900,
+      availableToolIds: ["WEB_SEARCH"],
+    };
+
+    for (const code of SUPPORTED_LANGUAGE_CODES) {
+      const fixedT = i18n.getFixedT(code);
+      for (const spec of SCHEDULED_REPORT_TEMPLATES) {
+        const preset = buildScheduledTaskPreset(spec, fixedT);
+        const draft = draftFromPreset(preset, checkLimits, "Asia/Shanghai");
+        expect(validateDraft(draft, checkLimits), `${code}:${spec.id}`).toEqual({});
+      }
+      const rawJson = JSON.stringify(BACKEND_EXECUTOR_TRANSLATIONS[code].backendScheduledTasks);
+      for (const claim of retiredClaims) {
+        expect(rawJson, `${code} must not contain ${claim}`).not.toContain(claim);
+      }
+      expect(rawJson, `${code} 14-day pattern`).not.toMatch(
+        /14[\s-]*(day|天|Tage|días|jours|hari|giorni|วัน)/i,
+      );
+    }
   });
 });

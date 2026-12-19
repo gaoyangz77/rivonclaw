@@ -30,6 +30,16 @@ export interface TaskLimits {
   availableToolIds: readonly string[];
 }
 
+/** Localized template values used to pre-fill a new scheduled task draft in one click. */
+export interface ScheduledTaskPreset {
+  id: string;
+  name: string;
+  description: string;
+  message: string;
+  cronExpr: string;
+  preferredToolIds?: readonly string[];
+}
+
 /** What the person edits. Text inputs stay strings; they become numbers and instants on submit. */
 export interface TaskDraft {
   name: string;
@@ -125,6 +135,39 @@ export function newDraft(limits: TaskLimits, timeZone = browserTimeZone()): Task
     deleteAfterRun: false,
     toolIds: [...limits.availableToolIds] as GQL.ToolId[],
     enabled: true,
+  };
+}
+
+/**
+ * Resolves tool selection for a preset strictly within `availableToolIds`.
+ * If any recommended tools are entitled on this account, narrows to that subset;
+ * otherwise falls back to all `availableToolIds` — never emitting an unavailable ToolId.
+ */
+export function resolvePresetToolIds(
+  preferredToolIds: readonly string[] | undefined,
+  availableToolIds: readonly string[],
+): GQL.ToolId[] {
+  if (preferredToolIds && preferredToolIds.length > 0) {
+    const preferred = new Set(preferredToolIds);
+    const matched = availableToolIds.filter((id) => preferred.has(id));
+    if (matched.length > 0) return [...matched] as GQL.ToolId[];
+  }
+  return [...availableToolIds] as GQL.ToolId[];
+}
+
+export function draftFromPreset(
+  preset: ScheduledTaskPreset,
+  limits: TaskLimits,
+  timeZone = browserTimeZone(),
+): TaskDraft {
+  return {
+    ...newDraft(limits, timeZone),
+    name: preset.name,
+    description: preset.description,
+    message: preset.message,
+    kind: GQL.ScheduleKind.Cron,
+    cronExpr: preset.cronExpr,
+    toolIds: resolvePresetToolIds(preset.preferredToolIds, limits.availableToolIds),
   };
 }
 

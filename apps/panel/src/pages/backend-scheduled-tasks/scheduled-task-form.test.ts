@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import {
+  draftFromPreset,
   draftFromTask,
+  resolvePresetToolIds,
   newDraft,
   toCreateInput,
   toLocalInputValue,
@@ -178,5 +180,55 @@ describe("draftFromTask", () => {
       deleteAfterRun: true,
       enabled: false,
     });
+  });
+});
+
+describe("draftFromPreset", () => {
+  it("prefills name, description, cron schedule and prompt, keeping only available preferred tools", () => {
+    const limitsWithShopTools: TaskLimits = {
+      ...LIMITS,
+      availableToolIds: [
+        GQL.ToolId.EcomListShops,
+        GQL.ToolId.EcomSearchReturns,
+        GQL.ToolId.AffiliateManageCampaign,
+      ],
+    };
+    const presetDraft = draftFromPreset(
+      {
+        id: "dailyOps",
+        name: "Daily 09:00 sales & returns anomaly digest",
+        description: "Morning patrol digest",
+        message: "Summarise net orders and top return SKUs",
+        cronExpr: "0 9 * * *",
+        preferredToolIds: [
+          GQL.ToolId.EcomListShops,
+          GQL.ToolId.EcomSearchReturns,
+          GQL.ToolId.EcomGetOrderSalesStats,
+        ],
+      },
+      limitsWithShopTools,
+      "Asia/Shanghai",
+    );
+
+    expect(presetDraft).toMatchObject({
+      name: "Daily 09:00 sales & returns anomaly digest",
+      description: "Morning patrol digest",
+      message: "Summarise net orders and top return SKUs",
+      kind: GQL.ScheduleKind.Cron,
+      cronExpr: "0 9 * * *",
+      timeZone: "Asia/Shanghai",
+      toolIds: [GQL.ToolId.EcomListShops, GQL.ToolId.EcomSearchReturns],
+      enabled: true,
+    });
+    expect(validateDraft(presetDraft, limitsWithShopTools, NOW)).toEqual({});
+  });
+
+  it("falls back to the account availableToolIds when none of preferredToolIds are entitled", () => {
+    expect(
+      resolvePresetToolIds(
+        [GQL.ToolId.EcomListShops, GQL.ToolId.EcomGetInventoryAnalysis],
+        ["WEB_SEARCH", "READ_FILE"],
+      ),
+    ).toEqual(["WEB_SEARCH", "READ_FILE"]);
   });
 });
