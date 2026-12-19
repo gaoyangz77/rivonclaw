@@ -31,6 +31,7 @@ import { getHost } from "../../host/index.js";
 import { OAUTH_TIMEOUT_MS } from "./ecommerce-utils.js";
 import { buildShopCoverageGroups, type ShopCoverageGroup } from "./ads-readiness.js";
 import { AdsSummaryStrip } from "./components/ads/AdsSummaryStrip.js";
+import { AdsDiagnosticWorkbench } from "./components/ads/AdsDiagnosticWorkbench.js";
 import { AdvertiserAccountsPanel } from "./components/ads/AdvertiserAccountsPanel.js";
 import { ShopCoveragePanel } from "./components/ads/ShopCoveragePanel.js";
 
@@ -344,6 +345,8 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
         coveredShopCount={coveredShopCount}
         totalShops={summary.totalShops}
       />
+
+      <AdsDiagnosticWorkbench />
 
       <AdvertiserAccountsPanel
         loading={loading}

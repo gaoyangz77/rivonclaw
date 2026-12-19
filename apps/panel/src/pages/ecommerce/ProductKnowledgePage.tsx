@@ -69,6 +69,7 @@ import {
 } from "../../api/product-knowledge-queries.js";
 import { splitSellerSkuInput } from "./product-knowledge-seller-sku.js";
 import { ProductKnowledgeExportButton } from "./components/ProductKnowledgeExportButton.js";
+import { ProductKnowledgeValueStrip } from "./components/ProductKnowledgeValueStrip.js";
 import {
   consumePendingReturnWizard,
   requestOnboardingWizard,
@@ -701,6 +702,17 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
               : t("onboardingAssistant.pkGuideCsBody")}
         </TkAlert>
       )}
+
+      <ProductKnowledgeValueStrip
+        items={items}
+        totalCount={totalCount}
+        loading={listQuery.loading && !listQuery.data}
+        connectedShopCount={
+          (entityStore.shops ?? []).filter(
+            (shop) => shop.platform === "TIKTOK_SHOP" && shop.authStatus !== "DISCONNECTED",
+          ).length
+        }
+      />
 
       <TkPanel as="section" padding="none" clip data-tutorial-id="product-knowledge-library">
         <TkPanelHeader

@@ -1,0 +1,39 @@
+/* CSS ownership: ProductKnowledgeValueStrip (layout only). */
+
+.pk-value-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tk-v1-space-3);
+}
+
+.pk-value-strip-pillar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.pk-value-strip-pillar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+}
+
+.pk-value-strip-pillar-title {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.pk-value-strip-live {
+  margin-top: auto;
+}
+
+@media (max-width: 960px) {
+  .pk-value-strip-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

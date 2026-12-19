@@ -50,6 +50,7 @@ import { shopDisplayLabel } from "../../lib/shop-display.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
 import { SpsShopScopeControl } from "./components/SpsShopScopeControl.js";
+import { SpsRiskGuidePanel } from "./components/SpsRiskGuidePanel.js";
 import {
   SPS_CHART_SERIES_LIMIT,
   SPS_LIVE_SHOP_LIMIT,
@@ -640,6 +641,13 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
           disabled: refreshDisabled,
           loading: refreshing,
         }}
+      />
+
+      <SpsRiskGuidePanel
+        metricCode={selectedMetric.code}
+        metricShortLabel={selectedMetric.shortLabel}
+        scopeShops={liveScopeShops.length > 0 ? liveScopeShops : scopeShops}
+        selectedShopIds={selectedShopIds}
       />
 
       {!scopeLoadError && !noEligibleShops && !selectionRequired && loading && !report ? (
