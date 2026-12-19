@@ -212,6 +212,7 @@ export const ShopModel = types
     platformShopId: types.string,
     collectionKey: types.optional(types.string, ""),
     shopName: types.string,
+    shopCode: types.optional(types.maybeNull(types.string), null),
     alias: types.optional(types.maybeNull(types.string), null),
     authStatus: types.optional(types.string, ""),
     promotionPriceAccess: types.optional(types.string, ""),

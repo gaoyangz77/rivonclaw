@@ -2773,6 +2773,7 @@ export default {
     table: {
       headers: {
         name: "Nama Toko",
+        shopCode: "Kode toko",
         alias: "Alias",
         platform: "Peron",
         region: "Wilayah",
@@ -2780,6 +2781,9 @@ export default {
         actions: "Tindakan",
       },
       aliasPlaceholder: "Tetapkan alias...",
+      copyShopCode: "Salin kode toko",
+      shopCodeCopied: "Kode toko disalin",
+      copyShopCodeFailed: "Gagal menyalin. Coba lagi.",
     },
     shopDrawer: {
       tabs: {

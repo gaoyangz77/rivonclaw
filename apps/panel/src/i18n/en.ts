@@ -3457,6 +3457,7 @@ export default {
     table: {
       headers: {
         name: "Store name",
+        shopCode: "Shop code",
         alias: "Alias",
         platform: "Platform",
         region: "Region",
@@ -3465,6 +3466,9 @@ export default {
         actions: "Actions",
       },
       aliasPlaceholder: "Set alias...",
+      copyShopCode: "Copy shop code",
+      shopCodeCopied: "Shop code copied",
+      copyShopCodeFailed: "Couldn't copy. Try again.",
       manageAds: "Manage ads",
     },
     shopAdsStatus: {

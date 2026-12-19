@@ -2687,6 +2687,7 @@ export default {
     table: {
       headers: {
         name: "ชื่อร้าน",
+        shopCode: "รหัสร้านค้า",
         alias: "นามแฝง",
         platform: "แพลตฟอร์ม",
         region: "ภูมิภาค",
@@ -2694,6 +2695,9 @@ export default {
         actions: "การดำเนินการ",
       },
       aliasPlaceholder: "ตั้งนามแฝง...",
+      copyShopCode: "คัดลอกรหัสร้านค้า",
+      shopCodeCopied: "คัดลอกรหัสร้านค้าแล้ว",
+      copyShopCodeFailed: "คัดลอกไม่สำเร็จ ลองอีกครั้ง",
     },
     shopDrawer: {
       tabs: {

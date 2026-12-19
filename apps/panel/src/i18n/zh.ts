@@ -3324,6 +3324,7 @@ export default {
     table: {
       headers: {
         name: "店铺名称",
+        shopCode: "店铺代码",
         alias: "别名",
         platform: "平台",
         region: "地区",
@@ -3332,6 +3333,9 @@ export default {
         actions: "操作",
       },
       aliasPlaceholder: "设置别名...",
+      copyShopCode: "复制店铺代码",
+      shopCodeCopied: "已复制店铺代码",
+      copyShopCodeFailed: "复制失败，请重试",
       manageAds: "管理 Ads",
     },
     shopAdsStatus: {

@@ -8,6 +8,7 @@ export const SHOP_FIELDS_FRAGMENT = gql`
     platformShopId
     collectionKey
     shopName
+    shopCode
     alias
     authStatus
     promotionPriceAccess

@@ -870,14 +870,82 @@ export interface AdminPersonRef {
   userId: Scalars["ID"]["output"];
 }
 
+export interface AdminUserActivity {
+  /** Every warehouse day since registration. */
+  allTime: AdminUserActivityTotals;
+  /** Latest UTC day (YYYY-MM-DD) in the warehouse for this account. Null: the account has no warehouse rows yet. */
+  dataThroughDay?: Maybe<Scalars["String"]["output"]>;
+  /** The last 30 UTC days before today. */
+  recent30Days: AdminUserActivityTotals;
+}
+
+export interface AdminUserActivityTotals {
+  /** Creators contacted by this account for the first time ever. */
+  affiliateCreatorsFirstContacted?: Maybe<Scalars["Int"]["output"]>;
+  /** Creators who messaged the account, counted once per UTC day. */
+  affiliateCreatorsReplied?: Maybe<Scalars["Int"]["output"]>;
+  /** Campaign outreach messages sent. */
+  affiliateOutreachSent?: Maybe<Scalars["Int"]["output"]>;
+  /** Sample applications approved through TK Copilot. */
+  affiliateSamplesApproved?: Maybe<Scalars["Int"]["output"]>;
+  /** Sample applications completed. */
+  affiliateSamplesCompleted?: Maybe<Scalars["Int"]["output"]>;
+  /** Sample applications shipped. */
+  affiliateSamplesShipped?: Maybe<Scalars["Int"]["output"]>;
+  /** Replies the AI sent to buyers in customer service. */
+  csAiRepliesSent?: Maybe<Scalars["Int"]["output"]>;
+  /** Conversations that got an AI reply, counted once per UTC day (a conversation on two days counts twice). */
+  csConversationsReplied?: Maybe<Scalars["Int"]["output"]>;
+}
+
+export interface AdminUserAffiliateSummary {
+  /** Affiliate campaigns now ACTIVE. */
+  activeCampaignCount: Scalars["Int"]["output"];
+  /** Authorized shops with AI Affiliate turned on. */
+  enabledShopCount: Scalars["Int"]["output"];
+  /** Affiliate campaigns in any status. */
+  totalCampaignCount: Scalars["Int"]["output"];
+}
+
 export interface AdminUserAgentState {
   active: Scalars["Boolean"]["output"];
   inviteCode: Scalars["String"]["output"];
 }
 
+export interface AdminUserCreditSummary {
+  allowanceCredits: Scalars["Float"]["output"];
+  remainingCredits: Scalars["Float"]["output"];
+  usedCredits: Scalars["Float"]["output"];
+}
+
+export interface AdminUserCsSummary {
+  /** Authorized shops with AI Customer Service turned on. */
+  enabledShopCount: Scalars["Int"]["output"];
+}
+
+export interface AdminUserDailyUsage {
+  /** Charged AI Affiliate runs on this day. */
+  affiliateCount: Scalars["Int"]["output"];
+  affiliateCredits: Scalars["Float"]["output"];
+  /** Charged AI Customer Service runs on this day. */
+  csCount: Scalars["Int"]["output"];
+  csCredits: Scalars["Float"]["output"];
+  /** UTC day YYYY-MM-DD, the credit ledger's own day. */
+  day: Scalars["String"]["output"];
+  /** Other charged AI calls (chat, scheduled tasks and the rest) on this day. */
+  otherCount: Scalars["Int"]["output"];
+  otherCredits: Scalars["Float"]["output"];
+  /** Credits charged on this day across all categories. */
+  totalCredits: Scalars["Float"]["output"];
+}
+
 export interface AdminUserDetail {
+  /** Customer service and Affiliate activity from the warehouse (ADR-180), refreshed daily by an Airflow DAG. */
+  activity: AdminUserActivity;
   /** The current credit month, as the account's own plan page shows it. */
   credits: CopilotCreditStatus;
+  /** Charged AI runs and credits per UTC day (newest first), over the last 30 days and the current credit month. */
+  dailyUsage: Array<AdminUserDailyUsage>;
   /** Main accounts registered through this account's agent invite link. 0 when not an agent. */
   invitedAccountCount: Scalars["Int"]["output"];
   /** Latest session refresh of the account or any of its staff logins, from refresh tokens (kept 30 days; delegated sessions excluded). Null: none in that window. */
@@ -891,7 +959,27 @@ export interface AdminUserDetail {
   user: AdminUserRow;
 }
 
+export interface AdminUserFunnelCounts {
+  all: Scalars["Int"]["output"];
+  free: Scalars["Int"]["output"];
+  lapsed: Scalars["Int"]["output"];
+  paid: Scalars["Int"]["output"];
+  registeredOnly: Scalars["Int"]["output"];
+}
+
+/** Mutually exclusive lifecycle funnel stages of main accounts (ALL is the union). REGISTERED_ONLY: 0 authorized shops and no paid plan history (includes 0-shop Enterprise trial). FREE: >=1 authorized shop on Free or an Enterprise trial with no lapsed paid subscription. PAID: covered by a live paid or contract Copilot plan now. LAPSED: had a paid or contract Copilot subscription that no longer covers the account. */
+export const AdminUserFunnelStage = {
+  All: "ALL",
+  Free: "FREE",
+  Lapsed: "LAPSED",
+  Paid: "PAID",
+  RegisteredOnly: "REGISTERED_ONLY",
+} as const;
+
+export type AdminUserFunnelStage = (typeof AdminUserFunnelStage)[keyof typeof AdminUserFunnelStage];
 export interface AdminUserPage {
+  /** Stage breakdown over all main accounts matching search and scope. */
+  funnel: AdminUserFunnelCounts;
   items: Array<AdminUserRow>;
   total: Scalars["Int"]["output"];
 }
@@ -903,27 +991,40 @@ export interface AdminUserPlan {
 }
 
 export interface AdminUserRow {
+  /** AI Affiliate shops and campaigns. */
+  affiliate: AdminUserAffiliateSummary;
   /** Null: never an agent. */
   agent?: Maybe<AdminUserAgentState>;
   authorizedShopCount: Scalars["Int"]["output"];
   createdAt: Scalars["DateTimeISO"]["output"];
+  /** Current credit month's allowance, used and remaining credits. */
+  creditSummary: AdminUserCreditSummary;
   /** The Copilot plan in force now, paid or assigned. Null: Free. */
   currentPlan?: Maybe<AdminUserPlan>;
+  /** AI Customer Service shops. */
+  customerService: AdminUserCsSummary;
   email?: Maybe<Scalars["String"]["output"]>;
   /** The account's Free allowance, used while no paid plan covers it. */
   freePlanCredits: AdminFreePlanCredits;
   /** Null: not invited. */
   invitedBy?: Maybe<AdminPersonRef>;
   invitedByInviteCode?: Maybe<Scalars["String"]["output"]>;
+  /** Set when a previous non-Free Copilot subscription (paid plan or Enterprise trial) no longer covers the account. */
+  lapsedPlanId?: Maybe<BillingPlanId>;
+  /** Latest session refresh of the account or any of its staff logins in the last 30 days (delegated sessions excluded). */
+  lastActiveAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   name?: Maybe<Scalars["String"]["output"]>;
   /** Paid payments per currency (ADR-154 amendment 1). Empty: never paid. */
   paidTotals: Array<AdminPaymentTotal>;
   phone?: Maybe<Scalars["String"]["output"]>;
+  /** Lifecycle funnel stage of this account (never ALL). */
+  stage: AdminUserFunnelStage;
   userId: Scalars["ID"]["output"];
 }
 
-/** ALL: every main account. RECENT_7_DAYS: registered in the last 7 days. AGENTS: has an agent invite code (active or disabled). INVITED: was invited by an agent. */
+/** ALL: every main account. RECENT_7_DAYS: registered in the last 7 days. ACTIVE_7_DAYS: the owner or a staff login signed in or refreshed a session in the last 7 days. AGENTS: has an agent invite code (active or disabled). INVITED: was invited by an agent. */
 export const AdminUserScope = {
+  Active_7Days: "ACTIVE_7_DAYS",
   Agents: "AGENTS",
   All: "ALL",
   Invited: "INVITED",
@@ -943,6 +1044,14 @@ export interface AdminUserShop {
   shopName: Scalars["String"]["output"];
 }
 
+/** NEWEST: latest registered first. LAST_ACTIVE: most recently active first. REMAINING_CREDITS_ASC: lowest remaining credits this credit month first. */
+export const AdminUserSort = {
+  LastActive: "LAST_ACTIVE",
+  Newest: "NEWEST",
+  RemainingCreditsAsc: "REMAINING_CREDITS_ASC",
+} as const;
+
+export type AdminUserSort = (typeof AdminUserSort)[keyof typeof AdminUserSort];
 export interface AdminUserStaff {
   disabled: Scalars["Boolean"]["output"];
   email?: Maybe<Scalars["String"]["output"]>;
@@ -958,8 +1067,12 @@ export interface AdminUserStaff {
 export interface AdminUsersFilterInput {
   /** Default ALL. */
   scope?: InputMaybe<AdminUserScope>;
-  /** Case-insensitive match on email, phone or name. */
+  /** Case-insensitive literal match on email, phone, name or connected shop name. */
   search?: InputMaybe<Scalars["String"]["input"]>;
+  /** Sort order; default NEWEST. */
+  sort?: InputMaybe<AdminUserSort>;
+  /** Lifecycle funnel tab; default ALL. */
+  stage?: InputMaybe<AdminUserFunnelStage>;
 }
 
 /** Connected advertising account */
@@ -22676,6 +22789,7 @@ export interface Shop {
   services: ShopServiceConfig;
   /** One entry per setting group; OWN when the shop has no recorded source for it. */
   settingSources: Array<ShopSettingSourceView>;
+  shopCode?: Maybe<Scalars["String"]["output"]>;
   shopName: Scalars["String"]["output"];
   /** The shop's supplementary TikTok app authorizations: one per grant it holds, plus a NOT_AUTHORIZED entry when its market offers a supplementary app the shop has not authorized. Empty for a shop that is not connected. */
   supplementaryAuthorizations: Array<ShopSupplementaryAuthorization>;

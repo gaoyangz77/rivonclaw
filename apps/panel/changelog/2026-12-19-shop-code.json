@@ -1,0 +1,38 @@
+{
+  "kind": "FEATURE",
+  "area": "SHOPS",
+  "text": {
+    "en": {
+      "title": "See each store's TikTok shop code",
+      "body": "The Stores page shows each store's shop code, the code TikTok Seller Center shows. Click it to copy, or type it in the search box to find the store."
+    },
+    "zh": {
+      "title": "店铺页显示 TikTok 店铺代码",
+      "body": "店铺 页面新增「店铺代码」一列，就是 TikTok 卖家中心显示的那个代码。点一下即可复制，也可以在搜索框里输入代码找到店铺。"
+    },
+    "de": {
+      "title": "Den TikTok-Shop-Code jedes Shops sehen",
+      "body": "Die Seite Shops zeigt für jeden Shop den Shop-Code, den auch TikTok Seller Center anzeigt. Klicken Sie darauf, um ihn zu kopieren, oder geben Sie ihn in die Suche ein, um den Shop zu finden."
+    },
+    "es": {
+      "title": "Ve el código de tienda de TikTok de cada tienda",
+      "body": "La página Tiendas muestra el código de cada tienda, el mismo que aparece en TikTok Seller Center. Haz clic para copiarlo o escríbelo en la búsqueda para encontrar la tienda."
+    },
+    "fr": {
+      "title": "Voir le code boutique TikTok de chaque boutique",
+      "body": "La page Boutiques affiche le code de chaque boutique, celui que montre TikTok Seller Center. Cliquez dessus pour le copier, ou saisissez-le dans la recherche pour retrouver la boutique."
+    },
+    "id": {
+      "title": "Lihat kode toko TikTok setiap toko",
+      "body": "Halaman Toko menampilkan kode toko setiap toko, sama seperti yang ditampilkan TikTok Seller Center. Klik untuk menyalin, atau ketik di kotak pencarian untuk menemukan tokonya."
+    },
+    "it": {
+      "title": "Vedi il codice negozio TikTok di ogni negozio",
+      "body": "La pagina Negozi mostra il codice di ogni negozio, lo stesso che compare in TikTok Seller Center. Fai clic per copiarlo o scrivilo nella ricerca per trovare il negozio."
+    },
+    "th": {
+      "title": "ดูรหัสร้านค้า TikTok ของแต่ละร้าน",
+      "body": "หน้า ร้านค้า แสดงรหัสร้านค้าของแต่ละร้าน ซึ่งเป็นรหัสเดียวกับที่แสดงใน TikTok Seller Center คลิกเพื่อคัดลอก หรือพิมพ์ในช่องค้นหาเพื่อหาร้าน"
+    }
+  }
+}

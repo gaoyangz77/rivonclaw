@@ -16,6 +16,10 @@ const translations: Record<string, string> = {
   "ecommerce.noMatchingShops": "No matching shops.",
   "ecommerce.table.headers.name": "Shop name",
   "ecommerce.table.headers.alias": "Alias",
+  "ecommerce.table.headers.shopCode": "Shop code",
+  "ecommerce.table.copyShopCode": "Copy shop code",
+  "ecommerce.table.shopCodeCopied": "Shop code copied",
+  "ecommerce.table.copyShopCodeFailed": "Couldn't copy",
   "ecommerce.table.headers.platform": "Platform",
   "ecommerce.table.headers.region": "Region",
   "ecommerce.table.headers.authStatus": "Authorization",
@@ -43,6 +47,9 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
+const toast = vi.hoisted(() => vi.fn());
+vi.mock("../../../components/Toast.js", () => ({ useToast: () => ({ showToast: toast }) }));
+
 vi.mock("./BalanceBadge.js", () => ({
   BalanceBadge: () => <span>Balance</span>,
 }));
@@ -57,6 +64,7 @@ function createShop(input: {
   id: string;
   shopName: string;
   alias?: string | null;
+  shopCode?: string | null;
   collectionKey?: string;
   authStatus?: "AUTHORIZED" | "TOKEN_EXPIRED";
   customerServiceEnabled?: boolean;
@@ -66,6 +74,7 @@ function createShop(input: {
   return {
     id: input.id,
     shopName: input.shopName,
+    shopCode: input.shopCode ?? null,
     collectionKey: input.collectionKey,
     alias: input.alias ?? null,
     platform: "TIKTOK_SHOP",
@@ -245,6 +254,58 @@ describe("ShopTable collection hierarchy", () => {
     expect(onOpenDrawer).toHaveBeenCalledTimes(3);
     expect(onRequestDelete).toHaveBeenCalledWith("solo");
     expect(tooltipTextOf(screen.getByText("Solo"))).toBe("Solo");
+  });
+});
+
+describe("ShopTable shop code", () => {
+  function renderTable(onOpenDrawer = vi.fn()) {
+    render(
+      <ShopTable
+        shops={[
+          createShop({ id: "one", shopName: "Alpha Store", shopCode: "CNUSCBWSELHP" }),
+          createShop({ id: "two", shopName: "Beta Store" }),
+        ]}
+        oauthLoading={false}
+        oauthWaiting={false}
+        refreshing={false}
+        onRefresh={vi.fn()}
+        onAddShop={vi.fn()}
+        onUpdateAlias={vi.fn()}
+        onOpenDrawer={onOpenDrawer}
+        onReauthorize={vi.fn()}
+        onAuthorizeSupplementary={vi.fn()}
+        onRequestDelete={vi.fn()}
+      />,
+    );
+  }
+
+  it("shows TikTok's shop code, a dash without one, and finds a shop by its code", () => {
+    renderTable();
+    expect(screen.getByRole("columnheader", { name: "Shop code" })).toBeTruthy();
+    const alpha = screen.getByRole("row", { name: "View Alpha Store" });
+    expect(within(alpha).getByRole("button", { name: "Copy shop code CNUSCBWSELHP" })).toBeTruthy();
+    const beta = screen.getByRole("row", { name: "View Beta Store" });
+    expect(within(beta).queryByRole("button", { name: /Copy shop code/ })).toBeNull();
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search shops" }), {
+      target: { value: "cnuscbw" },
+    });
+    expect(screen.getByRole("row", { name: "View Alpha Store" })).toBeTruthy();
+    expect(screen.queryByRole("row", { name: "View Beta Store" })).toBeNull();
+  });
+
+  it("copies the code without opening the shop", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const onOpenDrawer = vi.fn();
+    renderTable(onOpenDrawer);
+
+    const chip = screen.getByRole("button", { name: "Copy shop code CNUSCBWSELHP" });
+    fireEvent.keyDown(chip, { key: "Enter" });
+    fireEvent.click(chip);
+    await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Shop code copied", "success"));
+    expect(writeText).toHaveBeenCalledWith("CNUSCBWSELHP");
+    expect(onOpenDrawer).not.toHaveBeenCalled();
   });
 });
 

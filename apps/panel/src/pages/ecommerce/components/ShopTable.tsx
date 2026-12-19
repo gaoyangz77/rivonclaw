@@ -29,6 +29,7 @@ import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
 import { getAuthStatusBadgeTone } from "../ecommerce-utils.js";
 import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
 import { BalanceBadge } from "./BalanceBadge.js";
+import { ShopCodeCopyChip } from "./ShopCodeCopyChip.js";
 import {
   groupShopsByCollection,
   shopCollectionName,
@@ -94,7 +95,9 @@ export const ShopTable = observer(function ShopTable({
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredShops = normalizedQuery
     ? shops.filter((shop) =>
-        [shop.shopName, shop.alias].some((value) => value?.toLowerCase().includes(normalizedQuery)),
+        [shop.shopName, shop.alias, shop.shopCode].some((value) =>
+          value?.toLowerCase().includes(normalizedQuery),
+        ),
       )
     : shops;
   const shopGroups = sortShopCollectionGroupsByName(groupShopsByCollection(filteredShops));
@@ -210,6 +213,7 @@ export const ShopTable = observer(function ShopTable({
                 <th className="shop-table-col-name" aria-sort="ascending">
                   <TkTableSortLabel>{t("ecommerce.table.headers.name")}</TkTableSortLabel>
                 </th>
+                <th className="tk-v1-table-cell-shrink">{t("ecommerce.table.headers.shopCode")}</th>
                 <th className="shop-table-col-alias">{t("ecommerce.table.headers.alias")}</th>
                 <th className="tk-v1-table-cell-shrink">{t("ecommerce.table.headers.platform")}</th>
                 <th className="tk-v1-table-cell-shrink">{t("ecommerce.table.headers.region")}</th>
@@ -248,7 +252,7 @@ export const ShopTable = observer(function ShopTable({
                 return (
                   <Fragment key={group.key}>
                     {groupIndex > 0 && (isCollection || previousGroupIsCollection) && (
-                      <TkTableSpacerRow colSpan={8} />
+                      <TkTableSpacerRow colSpan={9} />
                     )}
                     {isCollection && (
                       <TkTableSummaryRow>
@@ -290,6 +294,7 @@ export const ShopTable = observer(function ShopTable({
                             </TkTableToggle>
                           )}
                         </td>
+                        <td className="tk-v1-table-cell-shrink">-</td>
                         <td className="shop-table-col-alias">-</td>
                         <td className="tk-v1-table-cell-shrink">
                           {t(`ecommerce.platform.${headerShop.platform}`, {
@@ -363,6 +368,9 @@ export const ShopTable = observer(function ShopTable({
                               >
                                 {shop.shopName}
                               </TkPrivate>
+                            </td>
+                            <td className="tk-v1-table-cell-shrink">
+                              {shop.shopCode ? <ShopCodeCopyChip shopCode={shop.shopCode} /> : "-"}
                             </td>
                             <td
                               className="shop-table-col-alias"

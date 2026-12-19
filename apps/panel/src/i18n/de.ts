@@ -2819,6 +2819,7 @@ export default {
     table: {
       headers: {
         name: "Shopname",
+        shopCode: "Shop-Code",
         alias: "Alias",
         platform: "Plattform",
         region: "Region",
@@ -2826,6 +2827,9 @@ export default {
         actions: "Aktionen",
       },
       aliasPlaceholder: "Alias festlegen...",
+      copyShopCode: "Shop-Code kopieren",
+      shopCodeCopied: "Shop-Code kopiert",
+      copyShopCodeFailed: "Kopieren fehlgeschlagen. Bitte erneut versuchen.",
     },
     shopDrawer: {
       tabs: {
