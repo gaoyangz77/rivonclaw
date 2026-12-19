@@ -9,6 +9,7 @@ import {
   getOnboardingStateSnapshot,
   openOnboardingAssistant,
   resetOnboardingStateForTests,
+  setDemoModeActive,
   syncRealShopPresence,
 } from "../../lib/onboarding-state.js";
 import { OnboardingAssistantDrawer } from "./OnboardingAssistantDrawer.js";
@@ -204,5 +205,43 @@ describe("OnboardingAssistantDrawer", () => {
     mockStore.currentUser = { userId: "user-2", isOwner: false };
     renderGuide();
     expect(guideEntry()).toBeNull();
+  });
+
+  it("speaks through the next step's specialist and always leads back to the onboarding page", () => {
+    syncRealShopPresence(true);
+    openOnboardingAssistant(null);
+    const onNavigate = vi.fn();
+    renderGuide(onNavigate);
+
+    // The next step is the creator campaign, so Leo gives the hint.
+    const hint = screen.getByTestId("onboarding-assistant-persona-hint");
+    expect(hint.textContent).toContain(panelI18n.t("onboardingHub.persona.lu.name"));
+    expect(hint.textContent).toContain(panelI18n.t("onboardingHub.drawer.hintAffiliate"));
+
+    fireEvent.click(screen.getByTestId("onboarding-assistant-open-hub"));
+    expect(onNavigate).toHaveBeenCalledWith("/onboarding");
+    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
+  });
+
+  it("finishes the chat step through Vera's tryout in the demo store instead of an empty chat", () => {
+    installHost({
+      kind: "web",
+      capabilities: new Set(["backendChat"]),
+    } as unknown as HostAdapter);
+    mockStore.shops = [];
+    setDemoModeActive(true);
+    completeOnboardingMilestone("affiliateQuickstartDone");
+    completeOnboardingMilestone("csQuickstartDone");
+    openOnboardingAssistant(null);
+    const onNavigate = vi.fn();
+    renderGuide(onNavigate);
+
+    const chatStep = screen.getByTestId("onboarding-assistant-step-chatDiagnosisDone");
+    expect(chatStep.textContent).toContain(panelI18n.t("onboardingHub.drawer.hintChatDemo"));
+    fireEvent.click(within(chatStep).getByRole("button"));
+
+    expect(onNavigate).toHaveBeenCalledWith("/onboarding");
+    expect(getOnboardingStateSnapshot().selectedGoal).toBe("ops");
+    expect(getOnboardingStateSnapshot().pendingWizard).toBeNull();
   });
 });

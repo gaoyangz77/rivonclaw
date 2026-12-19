@@ -8,6 +8,7 @@ import {
   TkButton,
   TkCluster,
   TkCornerDrawer,
+  TkPersonaNote,
   TkText,
   useTkExitPresence,
 } from "../design-system/index.js";
@@ -20,6 +21,7 @@ import {
   setAssistantDismissed,
   setDemoModeActive,
   setFirstRunModalDismissed,
+  setOnboardingGoal,
   useOnboardingAssistantUi,
   useOnboardingState,
   type OnboardingMilestoneKey,
@@ -27,6 +29,14 @@ import {
 } from "../../lib/onboarding-state.js";
 import { openPanelRoute } from "../../lib/open-route.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { MILESTONE_PERSONA, onboardingPersona } from "./onboarding-catalog.js";
+
+const STEP_HINT_KEY: Record<OnboardingMilestoneKey, string> = {
+  shopConnectedAndDiagnosed: "onboardingHub.drawer.hintConnect",
+  affiliateQuickstartDone: "onboardingHub.drawer.hintAffiliate",
+  csQuickstartDone: "onboardingHub.drawer.hintCs",
+  chatDiagnosisDone: "onboardingHub.drawer.hintChat",
+};
 
 interface AssistantStepDef {
   key: OnboardingMilestoneKey;
@@ -120,13 +130,16 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
     },
   ];
 
+  // The demo store has no shop the real assistant could look up, so Vera's tryout on the
+  // onboarding page stands in for the chat step until a real shop is connected.
+  const chatViaTryout = onboarding.demoModeActive && !connected;
   if (chatSupported) {
     steps.push({
       key: "chatDiagnosisDone",
       titleKey: "onboardingAssistant.stepChatTitle",
-      descKey: "onboardingAssistant.stepChatDesc",
-      targetPath: "/",
-      wizard: "chat-diagnosis",
+      descKey: chatViaTryout ? "onboardingHub.drawer.hintChatDemo" : "onboardingAssistant.stepChatDesc",
+      targetPath: chatViaTryout ? "/onboarding" : "/",
+      wizard: chatViaTryout ? null : "chat-diagnosis",
     });
   }
 
@@ -143,7 +156,21 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
     }
   }
 
+  function handleOpenHub() {
+    closeOnboardingAssistant();
+    navigateTo("/onboarding");
+  }
+
+  function handleOpenOpsTryout() {
+    setOnboardingGoal("ops");
+    handleOpenHub();
+  }
+
   function handleLaunchStep(step: AssistantStepDef) {
+    if (step.key === "chatDiagnosisDone" && chatViaTryout) {
+      handleOpenOpsTryout();
+      return;
+    }
     if (step.key === "shopConnectedAndDiagnosed" && !connected) {
       setAssistantDismissed(false);
       setDemoModeActive(false);
@@ -180,6 +207,14 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
   }
 
   if (!presence.present) return null;
+
+  const guideMilestone = firstPendingKey ?? "shopConnectedAndDiagnosed";
+  const guidePersona = onboardingPersona(allDone ? "jiang" : MILESTONE_PERSONA[guideMilestone]);
+  const guideHintKey = allDone
+    ? "onboardingHub.drawer.hintAllDone"
+    : guideMilestone === "chatDiagnosisDone" && chatViaTryout
+      ? "onboardingHub.drawer.hintChatDemo"
+      : STEP_HINT_KEY[guideMilestone];
 
   return (
     <TkCornerDrawer
@@ -230,6 +265,31 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
         </>
       }
     >
+      <TkPersonaNote
+        src={guidePersona.portrait}
+        name={`${t(guidePersona.nameKey)} · ${t(guidePersona.titleKey)}`}
+        data-testid="onboarding-assistant-persona-hint"
+        action={
+          <>
+            {!allDone && guideMilestone === "chatDiagnosisDone" && chatViaTryout ? (
+              <TkButton variant="primary" size="sm" onClick={handleOpenOpsTryout}>
+                {t("onboardingHub.drawer.chatDemoCta")}
+              </TkButton>
+            ) : null}
+            <TkButton
+              variant="secondary"
+              size="sm"
+              onClick={handleOpenHub}
+              data-testid="onboarding-assistant-open-hub"
+            >
+              {t("onboardingHub.drawer.openHubCta")}
+            </TkButton>
+          </>
+        }
+      >
+        {t(guideHintKey)}
+      </TkPersonaNote>
+
       {allDone && (
         <TkAlert
           tone="success"

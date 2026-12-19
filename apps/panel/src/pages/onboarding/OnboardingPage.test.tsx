@@ -18,7 +18,9 @@ import {
   resetOnboardingStateForTests,
   setDemoModeActive,
   setFirstRunModalDismissed,
+  setOnboardingGoal,
 } from "../../lib/onboarding-state.js";
+import { ONBOARDING_CAPABILITIES } from "../../components/onboarding/onboarding-catalog.js";
 import { FirstRunActivationModal } from "../../components/onboarding/FirstRunActivationModal.js";
 import { GlobalBannerStack } from "../../components/banners/GlobalBannerStack.js";
 import { OnboardingPage } from "./OnboardingPage.js";
@@ -89,6 +91,7 @@ vi.mock("@apollo/client/react", () => ({
 
 vi.mock("../../components/Toast.js", () => ({
   useToast: () => ({ showToast: mocks.showToast }),
+  useOptionalToast: () => ({ showToast: mocks.showToast }),
 }));
 
 vi.mock("../../components/banners/AccountSwitchBanner.js", () => ({
@@ -530,5 +533,138 @@ describe("GlobalBannerStack noise suppression", () => {
     ];
     rerender(<GlobalBannerStack onNavigate={vi.fn()} onCurrentVersionChange={vi.fn()} />);
     expect(screen.getByText(i18n.t("ecommerce.llmUnavailableTitle"))).toBeTruthy();
+  });
+});
+
+describe("OnboardingPage persona hub", () => {
+  it("pins the chosen specialist's tryout first and remembers the goal", () => {
+    render(<OnboardingPage />);
+
+    expect(screen.getByTestId("onboarding-sandbox-cs")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("onboarding-goal-ops"));
+
+    expect(getOnboardingStateSnapshot().selectedGoal).toBe("ops");
+    expect(screen.getByTestId("onboarding-goal-ops").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByTestId("onboarding-sandbox-ops")).toBeTruthy();
+    expect(screen.queryByTestId("onboarding-sandbox-cs")).toBeNull();
+  });
+
+  it("lets anyone without a shop finish Lin's refund tryout in one click", () => {
+    render(<OnboardingPage />);
+
+    expect(screen.queryByTestId("onboarding-sandbox-cs-outcome")).toBeNull();
+    fireEvent.click(screen.getByTestId("onboarding-sandbox-cs-partial"));
+
+    const outcome = screen.getByTestId("onboarding-sandbox-cs-outcome");
+    expect(outcome.textContent).toContain("$15 partial refund");
+    expect(getOnboardingStateSnapshot().sandboxCompleted.cs).toBe(true);
+    expect(screen.getByTestId("onboarding-sandbox-progress").textContent).toBe(
+      i18n.t("onboardingHub.sandbox.progress", { done: 1, total: 3 }),
+    );
+    // Nothing in a tryout touches a real shop or the real chat.
+    expect(mocks.apolloMutate).not.toHaveBeenCalled();
+  });
+
+  it("runs Leo's pre-check on both creators at once and pauses the fee demand", () => {
+    setOnboardingGoal("affiliate");
+    render(<OnboardingPage />);
+
+    fireEvent.click(screen.getByTestId("onboarding-sandbox-affiliate-run"));
+
+    const outcome = screen.getByTestId("onboarding-sandbox-affiliate-outcome");
+    expect(outcome.textContent).toContain(i18n.t("onboardingHub.sandboxAffiliate.outcomeA"));
+    expect(outcome.textContent).toContain(i18n.t("onboardingHub.sandboxAffiliate.outcomeB"));
+    expect(getOnboardingStateSnapshot().sandboxCompleted.affiliate).toBe(true);
+  });
+
+  it("completes the chat step through Vera's tryout in the demo store, never with a real shop", () => {
+    setDemoModeActive(true);
+    setOnboardingGoal("ops");
+    const { unmount } = render(<OnboardingPage />);
+
+    fireEvent.click(screen.getByTestId("onboarding-sandbox-ops-report"));
+    expect(screen.getByTestId("onboarding-sandbox-ops-outcome").textContent).toContain(
+      i18n.t("onboardingHub.sandboxOps.reportLine1"),
+    );
+    expect(getOnboardingStateSnapshot().sandboxCompleted.ops).toBe(true);
+    expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(true);
+    unmount();
+
+    resetOnboardingStateForTests();
+    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
+    mocks.store.shops = [
+      {
+        id: "shop-1",
+        shopName: "Brightloom US",
+        handlesCustomerServiceOnDevice: () => false,
+        getCustomerServiceRoutingIssue: () => null,
+      },
+    ];
+    setOnboardingGoal("ops");
+    render(<OnboardingPage />);
+    fireEvent.click(screen.getByTestId("onboarding-sandbox-ops-checkup"));
+    expect(getOnboardingStateSnapshot().sandboxCompleted.ops).toBe(true);
+    // A real shop finishes the chat step in the real assistant only.
+    expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(false);
+  });
+
+  it("maps all 16 capabilities by specialist and records the ones opened", () => {
+    expect(ONBOARDING_CAPABILITIES).toHaveLength(16);
+    expect(new Set(ONBOARDING_CAPABILITIES.map((cap) => cap.id)).size).toBe(16);
+    const listener = vi.fn();
+    window.addEventListener("rivonclaw:open-route", listener);
+    render(<OnboardingPage />);
+
+    for (const cap of ONBOARDING_CAPABILITIES) {
+      expect(screen.getByTestId(`onboarding-atlas-cap-${cap.id}`)).toBeTruthy();
+    }
+    // This host has no scheduled tasks: the card says so instead of linking to a dead page.
+    expect(screen.getByTestId("onboarding-atlas-cap-dailyCrons").textContent).toContain(
+      i18n.t("onboardingHub.atlas.unavailable"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingHub.route.knowledge") }));
+
+    expect(getOnboardingStateSnapshot().exploredCapabilities).toEqual(["productKnowledge"]);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect((listener.mock.calls[0]![0] as CustomEvent).detail.path).toBe("/commerce/product-knowledge");
+    expect(screen.getByTestId("onboarding-atlas-progress").textContent).toBe(
+      i18n.t("onboardingHub.atlas.progress", { explored: 1, total: 16 }),
+    );
+    window.removeEventListener("rivonclaw:open-route", listener);
+
+    fireEvent.click(screen.getByRole("tab", { name: new RegExp(i18n.t("onboardingHub.atlas.filterLin")) }));
+    expect(screen.queryByTestId("onboarding-atlas-group-jiang")).toBeNull();
+    expect(screen.getByTestId("onboarding-atlas-group-lin")).toBeTruthy();
+  });
+
+  it("says where to come back after leaving the first-run dialog, and can open the tryout", () => {
+    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
+    const onNavigate = vi.fn();
+    const onRequestClose = vi.fn();
+    render(<FirstRunActivationModal isOpen onRequestClose={onRequestClose} onNavigate={onNavigate} />);
+
+    fireEvent.click(screen.getByTestId("first-run-tryout"));
+
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
+    expect(onNavigate).toHaveBeenCalledWith("/onboarding");
+    expect(getOnboardingStateSnapshot().firstRunModalDismissed).toBe(true);
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      i18n.t("onboardingHub.firstRun.laterTitle"),
+      expect.objectContaining({ description: i18n.t("onboardingHub.firstRun.laterBody") }),
+    );
+  });
+
+  it("offers the tryout shortcut in the notice after browsing first", () => {
+    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
+    const onNavigate = vi.fn();
+    render(<FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={onNavigate} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunBrowseFirst") }),
+    );
+    const options = mocks.showToast.mock.calls.at(-1)![1] as { action: { label: string; onClick: () => void } };
+    expect(options.action.label).toBe(i18n.t("onboardingHub.firstRun.openHubCta"));
+    options.action.onClick();
+    expect(onNavigate).toHaveBeenCalledWith("/onboarding");
   });
 });

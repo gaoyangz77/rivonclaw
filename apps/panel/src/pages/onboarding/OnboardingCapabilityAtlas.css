@@ -1,0 +1,23 @@
+/* CSS ownership: OnboardingCapabilityAtlas (layout only). */
+
+.onboarding-atlas-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.onboarding-atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--tk-v1-space-3);
+  /* A card with a screenshot is taller; its row neighbours keep their own height. */
+  align-items: start;
+}
+
+@media (max-width: 480px) {
+  .onboarding-atlas-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

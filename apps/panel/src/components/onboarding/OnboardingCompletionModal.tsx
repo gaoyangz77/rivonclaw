@@ -10,6 +10,7 @@ import {
   TkModalBody,
   TkModalFooter,
   TkModalHeader,
+  TkPersonaBadge,
   TkSection,
   TkStack,
   TkStaggerGroup,
@@ -23,6 +24,7 @@ import {
   useOnboardingAssistantUi,
 } from "../../lib/onboarding-state.js";
 import { onboardingGuideStepKeys } from "./OnboardingGuideEntry.js";
+import { ONBOARDING_PERSONAS } from "./onboarding-catalog.js";
 import "./OnboardingCompletionModal.css";
 
 interface OnboardingCompletionModalProps {
@@ -114,6 +116,33 @@ export const OnboardingCompletionModal = observer(function OnboardingCompletionM
               </TkBadge>
             ))}
           </TkCluster>
+
+          <TkSection
+            title={t("onboardingHub.completion.teamTitle")}
+            headingLevel={3}
+            action={
+              <TkButton
+                variant="secondary"
+                size="sm"
+                data-testid="onboarding-completion-open-atlas"
+                onClick={() => handleExploreRoute("/onboarding")}
+              >
+                {t("onboardingHub.completion.openAtlasCta")}
+              </TkButton>
+            }
+          >
+            <div className="onboarding-completion-team" data-testid="onboarding-completion-team">
+              {ONBOARDING_PERSONAS.map((persona) => (
+                <TkPersonaBadge
+                  key={persona.id}
+                  src={persona.portrait}
+                  name={t(persona.nameKey)}
+                  title={t(persona.titleKey)}
+                  size="sm"
+                />
+              ))}
+            </div>
+          </TkSection>
 
           <TkSection title={t("onboardingModules.completionExploreHeading")} headingLevel={3}>
             {/* What to explore next arrives in a short stagger after the finish sweep. */}

@@ -61,4 +61,18 @@ describe("OnboardingCompletionModal", () => {
     expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
     expect(getOnboardingStateSnapshot().dismissedModuleGuides.onboardingCompletionModal).toBe(true);
   });
+
+  it("shows the four specialists on duty and leads to the 16-capability atlas", () => {
+    openOnboardingCompletionModal();
+    const onNavigate = vi.fn();
+    render(<OnboardingCompletionModal onNavigate={onNavigate} />);
+
+    const team = screen.getByTestId("onboarding-completion-team");
+    for (const name of ["阿匠", "林溪", "陆远", "知微"]) {
+      expect(team.textContent).toContain(name);
+    }
+    fireEvent.click(screen.getByTestId("onboarding-completion-open-atlas"));
+    expect(onNavigate).toHaveBeenCalledWith("/onboarding");
+    expect(getOnboardingAssistantUiSnapshot().completionModalOpen).toBe(false);
+  });
 });
