@@ -81,7 +81,7 @@ export const ChatComposer = observer(function ChatComposer() {
       },
       {
         id: "report",
-        command: "/sheet",
+        command: "/briefing",
         label: t("agentChat.starters.reportLabel"),
         description: t("agentChat.slash.reportDesc"),
         prompt: `${scopePrefix}${t("agentChat.starters.reportPrompt")}`,
@@ -114,6 +114,27 @@ export const ChatComposer = observer(function ChatComposer() {
     el.style.height = "auto";
     el.style.height = `${Math.min(Math.max(el.scrollHeight, 44), 200)}px`;
   }, [draft]);
+
+  // Receive draft prefills from command-deck cards or cross-page prompt handoffs.
+  useEffect(() => {
+    const prefill = store.pendingPrefill;
+    if (!prefill) return;
+    setDraft(prefill);
+    setSlashDismissed(false);
+    setSlashIndex(0);
+    store.clearPendingPrefill();
+
+    const focusInput = () => {
+      const el = textareaRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(prefill.length, prefill.length);
+    };
+    focusInput();
+    if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(focusInput);
+    }
+  }, [store, store.pendingPrefill, store.prefillNonce]);
 
   const run = store.activeRun;
   const attachments = store.attachments.map((attachment) => ({

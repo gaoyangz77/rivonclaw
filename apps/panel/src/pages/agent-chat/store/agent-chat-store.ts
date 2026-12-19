@@ -177,6 +177,9 @@ export const ChatStoreModel = types
     error: types.maybeNull(types.string),
     /** The reason the backend or network gave, shown beside the translated code. */
     errorDetail: types.maybeNull(types.string),
+    /** Unsent draft text requested by a command-deck card or cross-page prefill handoff. */
+    pendingPrefill: types.maybeNull(types.string),
+    prefillNonce: 0,
   })
   .views((self) => ({
     /** Pinned chats first, then the latest message first, as the backend lists them. */
@@ -522,6 +525,15 @@ export const ChatStoreModel = types
       removeAttachment(id: string) {
         const attachment = self.attachments.find((item) => item.id === id);
         if (attachment) self.attachments.remove(attachment);
+      },
+      requestPrefill(prompt: string) {
+        const trimmed = prompt.trim();
+        if (!trimmed) return;
+        self.pendingPrefill = trimmed;
+        self.prefillNonce += 1;
+      },
+      clearPendingPrefill() {
+        self.pendingPrefill = null;
       },
     };
 

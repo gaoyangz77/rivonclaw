@@ -50,7 +50,7 @@ describe("ChatSurface design-system primitives", () => {
     render(
       <>
         <TkChatWorkingIndicator label="Working…" />
-        <TkChatLaunchpad title="Start a conversation" description="Ask a question.">
+        <TkChatLaunchpad title="Start a conversation" description="Ask a question." meta={<span>Live data badge</span>}>
           <TkChatStarterGrid
             items={[
               { id: "restock", label: "Sales & restock check", prompt: "Analyze top SKUs." },
@@ -63,6 +63,7 @@ describe("ChatSurface design-system primitives", () => {
     );
     expect(screen.getByRole("status").textContent).toContain("Working…");
     expect(screen.getByRole("heading", { name: "Start a conversation" })).toBeTruthy();
+    expect(screen.getByText("Live data badge")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Sales & restock check/ }));
     expect(onSelect).toHaveBeenCalledWith("Analyze top SKUs.");
   });

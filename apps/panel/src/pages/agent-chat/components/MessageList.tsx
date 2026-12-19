@@ -7,12 +7,10 @@ import {
   TkAgentMark,
   TkButton,
   TkChatLaunchpad,
-  TkChatStarterGrid,
   TkChatTraceGroup,
   TkChatTraceStep,
   TkChatWorkingIndicator,
   TkLoadingState,
-  type TkChatStarterItem,
 } from "../../../components/design-system/index.js";
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
 import { MediaGallery } from "../../../components/media/MediaGallery.js";
@@ -24,11 +22,13 @@ import {
   consumeOnboardingWizard,
   recordChatOnboardingInteraction,
 } from "../../../lib/onboarding-state.js";
+import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useRuntimeStatus } from "../../../store/RuntimeStatusProvider.js";
 import { toolRowDisplay, type ToolDisplaySettings } from "../agent-chat-tool-display.js";
 import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
 import type { IChatStore } from "../store/agent-chat-store.js";
 import { ChannelEmptyState } from "./ChannelBadge.js";
+import { CopilotCommandDeck, CopilotTrustStrip } from "./CopilotCommandDeck.js";
 import { FileCard } from "./FileCard.js";
 import { workspaceFileFromHref } from "../agent-chat-links.js";
 import { messageTimeLabel } from "../agent-chat-session-groups.js";
@@ -319,6 +319,7 @@ export const MessageList = observer(function MessageList({
   onScrollStateChange,
   onPreview,
   onSelectStorePrompt,
+  onPrefillDraft,
   highlightDiagnosticPrompts = false,
 }: {
   scrollContainerRef?: RefObject<HTMLDivElement | null>;
@@ -326,12 +327,15 @@ export const MessageList = observer(function MessageList({
   /** Opens a file of the shown chat; the chat is named because files belong to its subject. */
   onPreview: (sessionId: string, path: string, name: string) => void;
   onSelectStorePrompt?: (prompt: string, topicId?: string) => void;
+  onPrefillDraft?: (prompt: string) => void;
   highlightDiagnosticPrompts?: boolean;
 }) {
   const { t } = useTranslation();
   const store = useAgentChatStore();
   const controller = useAgentChatController();
+  const entityStore = useEntityStore();
   const storeDiagnosis = useStoreDiagnosticPrompts();
+  const shopCount = entityStore.shops.length;
   // The same two preferences the Desktop chat reads; each host persists them its own way.
   const { chatShowAgentEvents, chatPreserveToolEvents } = useRuntimeStatus().appSettings;
   const toolDisplay: ToolDisplaySettings = {
@@ -467,28 +471,13 @@ export const MessageList = observer(function MessageList({
     });
   };
 
-  const starterItems: TkChatStarterItem[] = [
-    {
-      id: "restock",
-      label: t("agentChat.starters.restockLabel"),
-      prompt: t("agentChat.starters.restockPrompt"),
-    },
-    {
-      id: "reviews",
-      label: t("agentChat.starters.reviewsLabel"),
-      prompt: t("agentChat.starters.reviewsPrompt"),
-    },
-    {
-      id: "creators",
-      label: t("agentChat.starters.creatorsLabel"),
-      prompt: t("agentChat.starters.creatorsPrompt"),
-    },
-    {
-      id: "report",
-      label: t("agentChat.starters.reportLabel"),
-      prompt: t("agentChat.starters.reportPrompt"),
-    },
-  ];
+  const handlePrefill = (prompt: string) => {
+    if (onPrefillDraft) {
+      onPrefillDraft(prompt);
+      return;
+    }
+    store.requestPrefill(prompt);
+  };
 
   if (!sessionId || (store.historyLoaded && messages.length === 0 && !run)) {
     return (
@@ -499,17 +488,23 @@ export const MessageList = observer(function MessageList({
           <TkChatLaunchpad
             title={t("agentChat.empty.title")}
             description={t("agentChat.empty.description")}
+            meta={<CopilotTrustStrip shopCount={shopCount} />}
           >
-            {storeDiagnosis.shopName && storeDiagnosis.prompts.length > 0 ? (
-              <StoreDiagnosticPromptStrip
-                shopName={storeDiagnosis.shopName}
-                prompts={storeDiagnosis.prompts}
-                highlighted={highlightDiagnosticPrompts}
-                onSelectPrompt={handleStorePrompt}
+            <div className="agent-chat-launchpad-stack">
+              {storeDiagnosis.shopName && storeDiagnosis.prompts.length > 0 ? (
+                <StoreDiagnosticPromptStrip
+                  shopName={storeDiagnosis.shopName}
+                  prompts={storeDiagnosis.prompts}
+                  highlighted={highlightDiagnosticPrompts}
+                  onSelectPrompt={handleStorePrompt}
+                />
+              ) : null}
+              <CopilotCommandDeck
+                hasConnectedShops={shopCount > 0}
+                onSendPrompt={handleStorePrompt}
+                onPrefillDraft={handlePrefill}
               />
-            ) : (
-              <TkChatStarterGrid items={starterItems} onSelect={handleStorePrompt} />
-            )}
+            </div>
           </TkChatLaunchpad>
         )}
         <div ref={endRef} />

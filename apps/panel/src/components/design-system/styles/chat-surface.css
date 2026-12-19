@@ -1280,14 +1280,14 @@
 /* Fixed breakpoint padding (zero clamp() on UI chrome). */
 .tk-v1-chat-launchpad {
   width: 100%;
-  max-width: 720px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 40px 0 28px;
+  padding: 28px 0 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .tk-v1-chat-starter-grid {
@@ -1400,16 +1400,26 @@
 
 .tk-v1-chat-launchpad-desc {
   margin: 0;
-  max-width: 52ch;
+  max-width: 66ch;
   text-wrap: balance;
   font-size: 14.5px;
   line-height: 1.65;
   color: var(--tk-v1-fg-secondary);
 }
 
+.tk-v1-chat-launchpad-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  max-width: 100%;
+  margin-top: 2px;
+}
+
 .tk-v1-chat-launchpad-prompts {
   width: 100%;
-  margin-top: 16px;
+  margin-top: 10px;
   text-align: start;
 }
 

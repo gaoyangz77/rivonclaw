@@ -28,6 +28,13 @@ import {
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
 import { useIsWorkspaceTabActive } from "../../lib/workspace-tab-context.js";
+import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import {
+  clearPendingChatPromptStorage,
+  consumePendingChatPromptFromStorage,
+  extractPrefillPromptDetail,
+  PREFILL_AGENT_CHAT_EVENT,
+} from "./agent-chat-prefill.js";
 import {
   AgentChatProvider,
   useAgentChatController,
@@ -60,6 +67,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   const hasActivated = hasActivatedRef.current;
 
   const store = useAgentChatStore();
+  const entityStore = useEntityStore();
   const controller = useAgentChatController();
   const onboarding = useOnboardingState();
   const storeDiagnosis = useStoreDiagnosticPrompts();
@@ -112,7 +120,8 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
     async (prompt: string, topicId?: string) => {
       consumeOnboardingWizard("chat-diagnosis");
       if (store.activeChannel) {
-        await controller.newChat();
+        const createdId = await controller.newChat();
+        if (!createdId) return;
       }
       if (!store.activeRun && !store.hasUploadsInFlight) {
         // Only a prompt that was sent to the assistant counts.
@@ -133,6 +142,25 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
       void handleStorePrompt(prompt, topicId);
     },
     [handleStorePrompt],
+  );
+
+  const handlePrefillPrompt = useCallback(
+    async (prompt: string) => {
+      const trimmed = prompt.trim();
+      if (!trimmed) return;
+      if (store.activeChannel) {
+        await controller.newChat();
+      }
+      store.requestPrefill(trimmed);
+    },
+    [controller, store],
+  );
+
+  const handleSelectPrefillPrompt = useCallback(
+    (prompt: string) => {
+      void handlePrefillPrompt(prompt);
+    },
+    [handlePrefillPrompt],
   );
 
   const handleJumpToLatest = useCallback(() => {
@@ -195,6 +223,27 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [listOpen]);
+
+  useEffect(() => {
+    if (!active || !entityStore.currentUser || entityStore.shopListLoadedAt !== null) return;
+    void entityStore.ensureShopsLoaded?.().catch(() => {});
+  }, [active, entityStore, entityStore.currentUser, entityStore.shopListLoadedAt]);
+
+  useEffect(() => {
+    if (!active) return;
+    const storedPrompt = consumePendingChatPromptFromStorage();
+    if (storedPrompt) {
+      void handlePrefillPrompt(storedPrompt);
+    }
+    const onPrefill = (event: Event) => {
+      const prompt = extractPrefillPromptDetail((event as CustomEvent<unknown>).detail);
+      if (!prompt) return;
+      clearPendingChatPromptStorage();
+      void handlePrefillPrompt(prompt);
+    };
+    window.addEventListener(PREFILL_AGENT_CHAT_EVENT, onPrefill);
+    return () => window.removeEventListener(PREFILL_AGENT_CHAT_EVENT, onPrefill);
+  }, [active, handlePrefillPrompt]);
 
   useEffect(() => {
     if (!active || onboarding.pendingWizard !== "chat-diagnosis") return;
@@ -314,6 +363,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
                   onScrollStateChange={setScrolledUp}
                   onPreview={handlePreview}
                   onSelectStorePrompt={handleSelectStorePrompt}
+                  onPrefillDraft={handleSelectPrefillPrompt}
                   highlightDiagnosticPrompts={highlightDiagnosticStrip}
                 />
               </WorkspaceTabActivity>
