@@ -1,5 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { applyPatch } from "mobx-state-tree";
+import i18n from "i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../../i18n/index.js";
 import type { AgentChatApi, AgentChatEvent, AgentChatMessage, AgentChatSessionInfo } from "../../api/agent-chat.js";
@@ -7,7 +9,10 @@ import { WorkspaceFileUnavailableError } from "../../api/workspace-file-unavaila
 import type { HostEventName } from "../../host/index.js";
 import type { PreviewContent } from "./agent-chat-preview.js";
 import { AgentChatServices } from "./AgentChatProvider.js";
+import { entityStore } from "../../store/entity-store.js";
 import { runtimeStatusStore } from "../../store/runtime-status-store.js";
+import { getOnboardingStateSnapshot, resetOnboardingStateForTests } from "../../lib/onboarding-state.js";
+import { PENDING_CHAT_PROMPT_STORAGE_KEY, PREFILL_AGENT_CHAT_EVENT } from "./agent-chat-prefill.js";
 import { AgentChatPageView } from "./AgentChatPage.js";
 import { FilePreviewModal } from "./components/FilePreviewModal.js";
 import { AgentChatController } from "./controllers/AgentChatController.js";
@@ -575,5 +580,155 @@ describe("FilePreviewModal", () => {
     );
     expect(await screen.findByText("Couldn't open the file")).toBeTruthy();
     expect(screen.getByText("403")).toBeTruthy();
+  });
+});
+
+describe("AgentChatPage value-discovery command deck and prefill", () => {
+  const CONNECTED_SHOP = {
+    __typename: "Shop",
+    id: "shop-live-1",
+    platform: "TIKTOK_SHOP",
+    platformShopId: "p-live-1",
+    shopName: "Brightloom",
+    authStatus: "AUTHORIZED",
+  };
+
+  const emptyChatOverrides = (): Partial<AgentChatApi> => ({
+    listSessions: vi.fn(async () => ({ sessions: [], nextCursor: null })),
+    history: vi.fn(async () => ({
+      messages: [],
+      hasMore: false,
+      nextBefore: null,
+      activeRun: null,
+    })),
+    createSession: vi.fn(async () => session("s-new", "New chat")),
+  });
+
+  beforeEach(async () => {
+    resetOnboardingStateForTests();
+    window.sessionStorage.removeItem(PENDING_CHAT_PROMPT_STORAGE_KEY);
+    applyPatch(entityStore, { op: "replace", path: "/shops", value: [] });
+    await i18n.changeLanguage("en");
+  });
+
+  afterEach(async () => {
+    window.sessionStorage.removeItem(PENDING_CHAT_PROMPT_STORAGE_KEY);
+    applyPatch(entityStore, { op: "replace", path: "/shops", value: [] });
+    resetOnboardingStateForTests();
+    await i18n.changeLanguage("en");
+  });
+
+  it("shows unconnected trust state, routes Connect shop CTA, and prefills cards into composer when no shop is bound", async () => {
+    const user = userEvent.setup();
+    const openRouteEvents: Array<{ path: string }> = [];
+    const onOpenRoute = (evt: Event) => {
+      openRouteEvents.push((evt as CustomEvent<{ path: string }>).detail);
+    };
+    window.addEventListener("rivonclaw:open-route", onOpenRoute);
+
+    try {
+      const { api } = await mountPage(emptyChatOverrides());
+      expect(await screen.findByRole("heading", { name: "AI Operations Copilot" })).toBeTruthy();
+      expect(screen.getByText(/No shop connected yet/)).toBeTruthy();
+      expect(screen.getByText(/GMV Max ads: read-only analysis/)).toBeTruthy();
+      expect(screen.getByText(/High-impact write actions ask for confirmation first/)).toBeTruthy();
+
+      await user.click(screen.getByTestId("copilot-connect-shop-cta"));
+      expect(openRouteEvents).toEqual([{ path: "/commerce/tiktok-shops", view: undefined }]);
+
+      // Even a diagnostic query card prefills the composer instead of sending blind when no shop is bound.
+      await user.click(screen.getByTestId("copilot-deck-card-returnsAttribution"));
+      expect(api.send).not.toHaveBeenCalled();
+      const input = screen.getByRole("textbox") as HTMLTextAreaElement;
+      expect(input.value).toContain("elevated 14-day return rates");
+      expect(document.activeElement).toBe(input);
+    } finally {
+      window.removeEventListener("rivonclaw:open-route", onOpenRoute);
+    }
+  });
+
+  it("renders StoreDiagnosticPromptStrip alongside the 5-tab command deck for connected shops, sending diagnostic cards and prefilling parameterized action cards", async () => {
+    const user = userEvent.setup();
+    entityStore.ingestGraphQLResponse({ shops: [CONNECTED_SHOP] });
+
+    const { api } = await mountPage(emptyChatOverrides());
+    expect(await screen.findByText("Live data connected · 1 shop(s)", { exact: false })).toBeTruthy();
+
+    // Production onboarding StoreDiagnosticPromptStrip remains intact above the command deck.
+    expect(screen.getByTestId("store-diagnostic-strip")).toBeTruthy();
+    expect(screen.getByTestId("copilot-command-deck")).toBeTruthy();
+
+    // Switch across the 5 capability tabs and verify read-only badges + deliverable previews.
+    await user.click(screen.getByRole("tab", { name: "GMV Max Diagnostics" }));
+    const gmvCard = screen.getByTestId("copilot-deck-card-creativeRetention");
+    expect(within(gmvCard).getByText("Read-only analysis")).toBeTruthy();
+    expect(within(gmvCard).getByText("2s/6s creative retention scorecard", { exact: false })).toBeTruthy();
+
+    // Parameterized action cards (e.g. adding @creator to protection list, scheduled briefings) prefill draft.
+    await user.click(screen.getByRole("tab", { name: "Creator Outreach & Samples" }));
+    await user.click(screen.getByTestId("copilot-deck-card-protectCreator"));
+    expect(api.send).not.toHaveBeenCalled();
+    const input = screen.getByRole("textbox") as HTMLTextAreaElement;
+    expect(input.value).toContain("@enter_creator_handle");
+    expect(document.activeElement).toBe(input);
+
+    await user.click(screen.getByRole("tab", { name: "Scheduled Briefings" }));
+    await user.click(screen.getByTestId("copilot-deck-card-dailyMorningBriefing"));
+    expect(api.send).not.toHaveBeenCalled();
+    expect(input.value).toContain("09:00");
+
+    // Pure diagnostic query card sends immediately when a shop is connected and records onboarding topic.
+    await user.click(screen.getByRole("tab", { name: "GMV Max Diagnostics" }));
+    await user.click(screen.getByTestId("copilot-deck-card-returnErodingProfit"));
+    await waitFor(() =>
+      expect(api.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          text: expect.stringContaining("GMV Max spend growth"),
+        }),
+      ),
+    );
+    expect(getOnboardingStateSnapshot().chatOnboardingTriedTopics).toContain("gmvMax");
+  });
+
+  it("consumes sessionStorage pendingChatPrompt and handles rivonclaw:prefill-agent-chat even from a read-only channel chat", async () => {
+    const user = userEvent.setup();
+    window.sessionStorage.setItem(
+      PENDING_CHAT_PROMPT_STORAGE_KEY,
+      "Check SKU-882 return rate spike",
+    );
+
+    const channelSessions = async () => ({
+      sessions: [
+        session("s1", "Quarterly review"),
+        session("w1", "Mei Lin", { channel: "WECHAT", lastMessageAt: "2026-11-27T10:00:00.000Z" }),
+      ],
+      nextCursor: null,
+    });
+
+    await mountPage({ listSessions: vi.fn(channelSessions), createSession: vi.fn(async () => session("s-new", "New chat")) });
+    await screen.findByText("What sold best?");
+
+    const initialInput = screen.getByRole("textbox") as HTMLTextAreaElement;
+    await waitFor(() => expect(initialInput.value).toBe("Check SKU-882 return rate spike"));
+    expect(window.sessionStorage.getItem(PENDING_CHAT_PROMPT_STORAGE_KEY)).toBeNull();
+
+    // Switch into a read-only WeChat session (composer hidden), then dispatch cross-page prefill event.
+    await user.click(screen.getByRole("button", { name: /Mei Lin.*WeChat/ }));
+    expect(await screen.findByText(/shown here read-only/)).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+
+    await act(async () => {
+      window.dispatchEvent(
+        new CustomEvent(PREFILL_AGENT_CHAT_EVENT, {
+          detail: { prompt: "Draft a daily 09:00 Feishu morning briefing" },
+        }),
+      );
+    });
+
+    const reopenedInput = (await screen.findByRole("textbox")) as HTMLTextAreaElement;
+    await waitFor(() =>
+      expect(reopenedInput.value).toBe("Draft a daily 09:00 Feishu morning briefing"),
+    );
+    expect(document.activeElement).toBe(reopenedInput);
   });
 });

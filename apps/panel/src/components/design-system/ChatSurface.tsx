@@ -284,11 +284,13 @@ export function TkChatStarterGrid({
 export interface TkChatLaunchpadProps {
   title: string;
   description: string;
+  /** Optional live-connection status and safety guardrail strip below the description. */
+  meta?: ReactNode;
   children?: ReactNode;
 }
 
 /** Calm empty-state greeting anchored in the center of the open chat stage. */
-export function TkChatLaunchpad({ title, description, children }: TkChatLaunchpadProps) {
+export function TkChatLaunchpad({ title, description, meta, children }: TkChatLaunchpadProps) {
   return (
     <section className="tk-v1-chat-launchpad">
       <div className="tk-v1-chat-launchpad-emblem" aria-hidden="true">
@@ -296,6 +298,7 @@ export function TkChatLaunchpad({ title, description, children }: TkChatLaunchpa
       </div>
       <h3 className="tk-v1-chat-launchpad-title">{title}</h3>
       <p className="tk-v1-chat-launchpad-desc">{description}</p>
+      {meta ? <div className="tk-v1-chat-launchpad-meta">{meta}</div> : null}
       {children ? <div className="tk-v1-chat-launchpad-prompts">{children}</div> : null}
     </section>
   );

@@ -315,8 +315,8 @@ describe("sidebar structure (ADR-140)", () => {
   it("gives an owner on the web host six entries in the main list and two pinned", () => {
     const { main, bottom } = withWebHost(() => sidebarFor(owner));
     expect(main.map((item) => [item.id, item.label])).toEqual([
-      ["/", "对话"],
-      ["/automation/crons", "定时任务"],
+      ["/", "AI 助手"],
+      ["/automation/crons", "定时巡店"],
       ["/commerce/customer-service", "客服"],
       ["/commerce/affiliate", "达人"],
       ["nav-group:nav.group.operations", "经营"],
@@ -339,7 +339,7 @@ describe("sidebar structure (ADR-140)", () => {
     const { main } = sidebarFor(owner);
     const group = main.find((item) => item.id === "/commerce/customer-service");
     expect(childIds(group)).toEqual([...CUSTOMER_SERVICE_PAGES, "/commerce/customer-service/rules"]);
-    expect(labels(group)).toEqual(["会话", "售后审核", "差评跟进", "数据分析", "客服规则"]);
+    expect(labels(group)).toEqual(["买家会话", "售后审核", "差评跟进", "数据分析", "客服规则"]);
   });
 
   it("lists the Affiliate group as workbench, campaigns, creators, analytics, team management and creator rules", () => {
@@ -358,8 +358,33 @@ describe("sidebar structure (ADR-140)", () => {
     const { main } = sidebarFor(owner);
     const group = main.find((item) => item.id === "nav-group:nav.group.operations");
     expect(childIds(group)).toEqual(["/commerce/shop-analytics", "/commerce/ads", "/commerce/inventory"]);
-    expect(labels(group)).toEqual(["店铺分析", "广告", "库存"]);
+    expect(labels(group)).toEqual(["店铺健康 (SPS)", "广告", "库存"]);
   });
+
+  it("uses value-oriented navigation labels across zh, en, and all 8 locales without ambiguity", async () => {
+    await i18n.changeLanguage("zh");
+    expect(i18n.t("nav.chat")).toBe("AI 助手");
+    expect(i18n.t("nav.customerServiceConversations")).toBe("买家会话");
+    expect(i18n.t("nav.crons")).toBe("定时巡店");
+    expect(i18n.t("nav.channels")).toBe("飞书与微信");
+    expect(i18n.t("nav.shopAnalytics")).toBe("店铺健康 (SPS)");
+
+    await i18n.changeLanguage("en");
+    expect(i18n.t("nav.chat")).toBe("AI Copilot");
+    expect(i18n.t("nav.customerServiceConversations")).toBe("Buyer Inbox");
+    expect(i18n.t("nav.crons")).toBe("Scheduled Patrols");
+    expect(i18n.t("nav.channels")).toBe("Feishu & WeChat");
+    expect(i18n.t("nav.shopAnalytics")).toBe("Shop Health (SPS)");
+
+    for (const lng of ["de", "es", "fr", "id", "it", "th"] as const) {
+      await i18n.changeLanguage(lng);
+      expect(i18n.t("nav.chat")).not.toBe(i18n.t("nav.customerServiceConversations"));
+      expect(i18n.t("nav.shopAnalytics")).toContain("SPS");
+      expect(i18n.t("nav.channels")).toMatch(/Feishu.*WeChat/);
+    }
+    await i18n.changeLanguage("zh");
+  });
+
 
   it("shows a Customer-Service-only sub-account Customer Service without its rules, and the pages everyone has", () => {
     const login = { isOwner: false, permissionScopes: [GQL.PermissionScope.CustomerService] };
