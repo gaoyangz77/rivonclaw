@@ -2086,6 +2086,32 @@ pattern (6.19) with a grouped feed: `TkPageHeader` · `TkPanel padding="none"` w
 `TkFilterBar` · `TkPanelBody` of `TkItemListGroup`s · `TkPanelFooter align="center"` holding one
 `TkButton` ("Show earlier") when the feed pages by appending instead of by page number.
 
+### 6.86 Specialist persona (`TkPersonaBadge`, `TkPersonaCard`, `TkPersonaNote`, `styles/persona.css`)
+
+The onboarding speaks through four AI specialists, each a zero-text editorial portrait (256px WebP
+under `src/assets/onboarding/personas/`). The portrait ring follows the Dual-Agency Color Rule:
+`agency="ai"` (default) AI Teal, `agency="seller"` T Blue. Portraits are decorative (`alt=""`,
+`aria-hidden`); the visible name is what a screen reader hears.
+
+- `TkPersonaBadge`: portrait, name, job title and an optional `status` badge in one row; `sm` 28px
+  (a drawer hint), `md` 40px (a panel head), `lg` 56px (a hero).
+- `TkPersonaCard`: a whole-card toggle (`aria-pressed`) with a 56px portrait, name, title, one
+  sentence and an optional status row. A group of them is a goal picker the page names with a
+  `role="group"` label; the chosen card gets an AI Teal ring and tint.
+- `TkPersonaNote`: the specialist speaking: a 40px portrait beside a tinted note (the assistant
+  bubble tint) with at most one action. Used for a guide's next-step hint and a welcome line.
+
+### 6.87 Practice run (`TkSandboxStage`, `TkSandboxStep`, `styles/sandbox.css`)
+
+A zero-setup tryout on sample data: `TkSandboxStage` frames a head row (normally a
+`TkPersonaBadge` and a status badge), a column of steps and an optional `aside` (a `TkGuideImage`
+of the real screen) that drops under the steps below 960px. `TkSandboxStep` is one step with a
+short `label`, an optional `status` badge and content; its left rail says who acts: `input`
+neutral (a buyer or creator), `ai` AI Teal (what the AI found), `seller` T Blue (the seller's
+decision), `outcome` success (how it ended). Steps appear in order as the seller decides; the page
+announces the outcome step with `aria-live="polite"`. Nothing in a stage touches a real shop, and the
+header says it is sample data.
+
 ### 6.10 Segmented meter
 
 `TkSegmentedMeter` shows one allowance spent in a few named parts (credits by category). The bar is
