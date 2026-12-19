@@ -26,6 +26,7 @@ import { useToolDisplayLabel } from "../../../lib/tool-display.js";
 import { useScheduledTasksController, useScheduledTasksStore } from "../ScheduledTasksProvider.js";
 import { failureOf, type ScheduledTaskFailure } from "../scheduled-task-errors.js";
 import {
+  draftFromPreset,
   draftFromTask,
   newDraft,
   timeZoneOptions,
@@ -34,6 +35,7 @@ import {
   toUpdateInput,
   validateDraft,
   type DraftErrors,
+  type ScheduledTaskPreset,
   type TaskDraft,
 } from "../scheduled-task-form.js";
 
@@ -42,6 +44,8 @@ const PREFIX = "backendScheduledTasks";
 interface TaskFormModalProps {
   /** The task being edited; null creates a new one. */
   taskId: string | null;
+  /** Optional localized preset values when creating from a store patrol template. */
+  initialPreset?: ScheduledTaskPreset;
   onClose: () => void;
 }
 
@@ -52,6 +56,7 @@ interface TaskFormModalProps {
  */
 export const TaskFormModal = observer(function TaskFormModal({
   taskId,
+  initialPreset,
   onClose,
 }: TaskFormModalProps) {
   const { t, i18n } = useTranslation();
@@ -62,7 +67,8 @@ export const TaskFormModal = observer(function TaskFormModal({
   const [draft, setDraft] = useState<TaskDraft | null>(() => {
     if (!limits) return null;
     const task = taskId ? store.task(taskId) : null;
-    return task ? draftFromTask(task) : newDraft(limits);
+    if (task) return draftFromTask(task);
+    return initialPreset ? draftFromPreset(initialPreset, limits) : newDraft(limits);
   });
   const [attempted, setAttempted] = useState(false);
   const [saving, setSaving] = useState(false);

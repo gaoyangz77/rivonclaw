@@ -18,15 +18,22 @@ import {
   useScheduledTasksController,
   useScheduledTasksStore,
 } from "./ScheduledTasksProvider.js";
+import {
+  CloudPatrolChannelBanner,
+  ScheduledReportTemplates,
+} from "./components/ScheduledReportTemplates.js";
 import { TaskFormModal } from "./components/TaskFormModal.js";
 import { TaskRunsModal } from "./components/TaskRunsModal.js";
 import { TaskTable } from "./components/TaskTable.js";
+import type { ScheduledTaskPreset } from "./scheduled-task-form.js";
 import "./BackendScheduledTasksPage.css";
 
 const PREFIX = "backendScheduledTasks";
 
-/** Which task the form is open for: a new one, or an existing one by id. */
-type FormTarget = { kind: "create" } | { kind: "edit"; taskId: string };
+/** Which task the form is open for: a new one (optionally from a template), or an existing one by id. */
+type FormTarget =
+  | { kind: "create"; preset?: ScheduledTaskPreset }
+  | { kind: "edit"; taskId: string };
 
 /** The page without its services: a test supplies the store and controller through `ScheduledTasksServices`. */
 export const BackendScheduledTasksPageView = observer(function BackendScheduledTasksPageView() {
@@ -77,23 +84,21 @@ export const BackendScheduledTasksPageView = observer(function BackendScheduledT
     );
   } else if (count === 0) {
     body = (
-      <TkPanel as="section" padding="none">
-        <TkPanelBody>
-          <TkEmptyState
-            title={t(`${PREFIX}.empty.title`)}
-            description={t(`${PREFIX}.empty.description`)}
-            action={
-              <TkButton variant="primary" onClick={() => setForm({ kind: "create" })}>
-                {t(`${PREFIX}.add`)}
-              </TkButton>
-            }
-          />
-        </TkPanelBody>
-      </TkPanel>
+      <ScheduledReportTemplates
+        mode="empty"
+        onSelectPreset={(preset) => setForm({ kind: "create", preset })}
+        onCreateCustom={() => setForm({ kind: "create" })}
+      />
     );
   } else {
     body = (
-      <TaskTable onEdit={(taskId) => setForm({ kind: "edit", taskId })} onDelete={askDelete} />
+      <>
+        <ScheduledReportTemplates
+          mode="collapsible"
+          onSelectPreset={(preset) => setForm({ kind: "create", preset })}
+        />
+        <TaskTable onEdit={(taskId) => setForm({ kind: "edit", taskId })} onDelete={askDelete} />
+      </>
     );
   }
 
@@ -116,6 +121,8 @@ export const BackendScheduledTasksPageView = observer(function BackendScheduledT
         }
       />
 
+      {status === "ready" && <CloudPatrolChannelBanner />}
+
       {actionFailure && (
         <TkAlert
           tone="danger"
@@ -136,7 +143,11 @@ export const BackendScheduledTasksPageView = observer(function BackendScheduledT
 
       {form && (
         <TaskFormModal
+          key={
+            form.kind === "edit" ? `edit:${form.taskId}` : `create:${form.preset?.id ?? "custom"}`
+          }
           taskId={form.kind === "edit" ? form.taskId : null}
+          initialPreset={form.kind === "create" ? form.preset : undefined}
           onClose={() => setForm(null)}
         />
       )}
