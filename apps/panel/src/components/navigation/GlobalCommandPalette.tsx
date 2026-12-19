@@ -24,8 +24,8 @@ import { isRouteAvailableOnHost, ROUTE_MAP, type RouteEntry } from "../../routes
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 
 const ROUTE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
-  "/": ["chat", "对话", "聊天", "ai", "assistant", "助手", "home"],
-  "/automation/crons": ["cron", "crons", "schedule", "定时", "任务", "自动化"],
+  "/": ["chat", "copilot", "对话", "聊天", "ai", "assistant", "助手", "运营助手", "home"],
+  "/automation/crons": ["cron", "crons", "schedule", "patrol", "patrols", "定时", "巡店", "早报", "任务", "自动化"],
   "/commerce/customer-service/conversations": [
     "cs",
     "客服",
@@ -96,7 +96,7 @@ const ROUTE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "/commerce/affiliate/analytics": ["affiliate", "analytics", "达人数据", "分析", "情报"],
   "/commerce/affiliate/team": ["affiliate", "team", "bd", "团队", "商务"],
   "/commerce/affiliate/rules": ["affiliate", "rules", "达人规则", "审样规则"],
-  "/commerce/shop-analytics": ["analytics", "shop", "经营", "数据分析", "gmv"],
+  "/commerce/shop-analytics": ["analytics", "shop", "sps", "health", "店铺健康", "体验分", "经营", "数据分析", "gmv"],
   "/commerce/ads": ["ads", "广告", "投放", "tiktok ads", "roas"],
   "/commerce/inventory": ["inventory", "stock", "sku", "库存", "仓储"],
   "/commerce/product-knowledge": ["product", "knowledge", "商品", "知识库", "卖点"],

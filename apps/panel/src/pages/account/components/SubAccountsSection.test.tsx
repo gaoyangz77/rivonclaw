@@ -767,11 +767,11 @@ describe("SubAccountsSection roles tab", () => {
     ).toEqual(["Stores and support", "Creators", "Retired custom roles"]);
     expect(panel.textContent).toContain("The main account can use everything.");
     expect(panel.textContent).toContain(
-      "The AI works for a team member within their role: when they ask in Chat",
+      "The AI works for a team member within their role: when they ask in AI Copilot",
     );
     expect(panel.textContent).toContain("Runs stores, products, ads and inventory");
     expect(panel.textContent).toContain("Runs Creator business across every store");
-    expect(panel.textContent).toContain("No access to Chat.");
+    expect(panel.textContent).toContain("No access to AI Copilot.");
     expect(within(panel).queryByRole("button", { name: "Edit" })).toBeNull();
     expect(screen.queryByRole("button", { name: /new role/i })).toBeNull();
     // A leftover custom role says it is retired and offers only Delete, disabled while in use.
