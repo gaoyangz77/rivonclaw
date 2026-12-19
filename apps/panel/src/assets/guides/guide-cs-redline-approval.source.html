@@ -1,0 +1,64 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;font-weight:400;src:url("../../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:Inter;font-weight:500;src:url("../../../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:Inter;font-weight:600;src:url("../../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:Inter;font-weight:700;src:url("../../../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2") format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:560px;background:#eff2f7;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#1f2329;-webkit-font-smoothing:antialiased}
+.wrap{padding:20px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.row{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;gap:6px}
+.grow{flex:1;min-width:0}
+.t{font-size:14px;font-weight:600}
+.s{font-size:12px;color:#5c6b7f}
+.big{font-size:22px;font-weight:700;letter-spacing:-.2px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:50%;background:currentColor;display:block}
+.b-ai{background:#e6f4f5;color:#086b74}.b-blue{background:#ebf2fc;color:#0754ad}
+.b-warn{background:#fef3c7;color:#92400e}.b-ok{background:#ecfdf5;color:#047857}
+.b-danger{background:#fff1f2;color:#be123c}.b-mute{background:#f1f5f9;color:#4e5969}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border-radius:6px;font-size:12.5px;font-weight:600;border:1px solid #cbd5e1;background:#fff;color:#1f2329;white-space:nowrap}
+.btn.p{background:#0754ad;border-color:#0754ad;color:#fff;box-shadow:0 0 0 3px rgba(7,84,173,.18)}
+.ai{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0754ad,#086b74 55%,#20c4d4);flex:none;position:relative}
+.ai:after{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff;opacity:.9}
+.buyer{width:28px;height:28px;border-radius:50%;background:#d9b99b;flex:none}
+.bubble{border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.45}
+.bubble.in{background:#f1f5f9}
+.bubble.out{background:#e9f4f5;border-left:3px solid #086b74}
+.rail{border-left:2px solid #086b74;padding-left:12px}
+.hl{outline:2px solid #0754ad;outline-offset:3px;border-radius:6px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.dot{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.d-ok{background:#047857}.d-ai{background:#086b74}.d-warn{background:#92400e}.d-mute{background:#cbd5e1}
+.bar{height:8px;border-radius:999px;background:#eef2f6;overflow:hidden}.bar>b{display:block;height:100%;border-radius:999px}
+.sw{width:34px;height:20px;border-radius:999px;background:#086b74;position:relative;flex:none}
+.sw:after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:6px;background:#f7f9fc;border:1px solid #e2e8f0;font-size:12px;font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.amt{font-variant-numeric:tabular-nums}
+</style></head><body><div class="wrap">
+<div class="card row">
+ <div class="buyer"></div>
+ <div class="grow col">
+  <div class="row"><span class="t">Refund only request</span><span class="badge b-mute">Order delivered</span></div>
+  <div class="bubble in">The serum leaked a bit. I want a full refund and keep it.</div>
+ </div>
+ <div class="big amt">$58</div>
+</div>
+<div class="card col rail">
+ <div class="row"><div class="ai"></div><span class="t grow">AI checked the order</span><span class="badge b-warn"><i></i>Awaiting approval</span></div>
+ <div class="row"><span class="s grow">Your refund limit</span><span class="t amt">$20</span></div>
+ <div class="bar"><b style="width:100%;background:linear-gradient(90deg,#086b74 34%,#92400e 34%)"></b></div>
+ <div class="row"><span class="badge b-ai"><i></i>Promise frozen</span><span class="badge b-blue">Sent to Feishu + Workbench</span></div>
+</div>
+<div class="card col">
+ <div class="row"><span class="t grow">Your call</span><span class="s">10 seconds</span></div>
+ <div class="row"><span class="btn p hl">Approve partial refund $15</span><span class="btn">Send return label</span><span class="btn">Escalate</span></div>
+</div>
+<div class="card col">
+ <div class="row"><div class="ai"></div><span class="t grow">AI replied in English</span><span class="badge b-ok"><i></i>Closed</span></div>
+ <div class="bubble out">So sorry about the leak! We've refunded $15 to your card. Please keep the serum.</div>
+</div>
+</div></body></html>
