@@ -1,3 +1,4 @@
+import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { RulesGuideBanner } from "../../components/onboarding/ModuleNuxBanner.js";
 import { SettingGroupBrowser } from "../../components/rules/SettingGroupBrowser.js";
@@ -5,7 +6,9 @@ import {
   AffiliatePageFrame,
   AffiliatePageHeader,
 } from "../../components/affiliate-team/AffiliateUi.js";
+import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import "./components/AffiliateUi.css";
+import { AffiliateLifecycleValueStrip } from "./components/AffiliateLifecycleValueStrip.js";
 import { AFFILIATE_RULES_ENTRIES } from "./affiliate-rules-entries.js";
 
 /**
@@ -13,8 +16,9 @@ import { AFFILIATE_RULES_ENTRIES } from "./affiliate-rules-entries.js";
  * browser, as Customer Service rules are: the AI Affiliate switch (ADR-141) and the settings a
  * shop may except, then the rules that hold for the whole account.
  */
-export function AffiliateRulesPage() {
+export const AffiliateRulesPage = observer(function AffiliateRulesPage() {
   const { t } = useTranslation();
+  const entityStore = useEntityStore();
   return (
     <AffiliatePageFrame className="affiliate-rules-page">
       <AffiliatePageHeader
@@ -28,7 +32,27 @@ export function AffiliateRulesPage() {
         title={t("onboardingModules.affiliateRulesGuideTitle")}
         description={t("onboardingModules.affiliateRulesGuideDesc")}
       />
+      <AffiliateLifecycleValueStrip
+        surface="rules"
+        shops={(entityStore.shops ?? []) as readonly {
+          id: string;
+          platform?: string | null;
+          authStatus?: string | null;
+          services?: {
+            affiliateService?: {
+              enabled?: boolean | null;
+              disabledScopes?: readonly string[] | null;
+            } | null;
+          } | null;
+        }[]}
+        permissions={{
+          canManageProtections: true,
+          canManageRules: true,
+          canViewAnalytics: true,
+          canViewCreators: true,
+        }}
+      />
       <SettingGroupBrowser groups={AFFILIATE_RULES_ENTRIES} />
     </AffiliatePageFrame>
   );
-}
+});

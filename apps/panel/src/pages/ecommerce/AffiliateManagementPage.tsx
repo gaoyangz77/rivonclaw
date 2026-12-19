@@ -324,6 +324,7 @@ import {
   AffiliateWorkbenchEntityTabs,
   type AffiliateWorkbenchEntityOpenTarget,
 } from "./components/AffiliateWorkbenchEntityTabs.js";
+import { AffiliateLifecycleValueStrip } from "./components/AffiliateLifecycleValueStrip.js";
 import { AffiliateWorkbenchTimeFilter } from "./components/AffiliateWorkbenchTimeFilter.js";
 import {
   ALL_TIME_WORKBENCH_FILTER,
@@ -1754,6 +1755,47 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
         subtitle={t("ecommerce.affiliateWorkspace.workbench.subtitle")}
       />
       <AffiliateStaffNotice />
+      <AffiliateLifecycleValueStrip
+        surface="workbench"
+        shops={shops}
+        activeWorkbenchTab={workbenchTab}
+        onSelectWorkbenchTab={setWorkbenchTab}
+        counts={{
+          samples: entityStore.sidebarCounts.count("affiliateWorkbenchSamples"),
+          messages: entityStore.sidebarCounts.count("affiliateWorkbenchMessages"),
+          pendingAgent:
+            workbenchTab === "PENDING_AGENT" &&
+            !proposalsLoading &&
+            proposalData !== undefined &&
+            proposalTypeFilter === "ALL" &&
+            !debouncedAttentionSearch &&
+            agentWorkTimeFilter.preset === ALL_TIME_WORKBENCH_FILTER.preset
+              ? visibleAgentWorkBundles.length
+              : undefined,
+          pendingAgentHasMore:
+            workbenchTab === "PENDING_AGENT" &&
+            !proposalsLoading &&
+            proposalData !== undefined &&
+            proposalTypeFilter === "ALL" &&
+            !debouncedAttentionSearch &&
+            agentWorkTimeFilter.preset === ALL_TIME_WORKBENCH_FILTER.preset
+              ? hasMoreProposals
+              : false,
+          escalations:
+            (workbenchTab === "ESCALATIONS" &&
+            !debouncedAttentionSearch &&
+            agentWorkTimeFilter.preset === ALL_TIME_WORKBENCH_FILTER.preset
+              ? escalationData?.affiliateEscalationPage.totalCount
+              : undefined) ?? entityStore.sidebarCounts.count("affiliateWorkbenchEscalations"),
+        }}
+        permissions={{
+          canManageProtections:
+            hasFullAffiliateControl(user) && !staffAccess && !businessDeveloperOnly,
+          canManageRules: hasFullAffiliateControl(user) && !businessDeveloperOnly && !staffAccess,
+          canViewAnalytics: affiliateAccessMaySeeSurface(access, "ANALYTICS"),
+          canViewCreators: affiliateAccessMaySeeSurface(access, "CREATORS"),
+        }}
+      />
       <TkTabs
         items={workbenchTabs.map(({ id, labelKey, countKey }) => ({
           id,
