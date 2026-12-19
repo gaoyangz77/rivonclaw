@@ -1,0 +1,49 @@
+/* CSS ownership: Customer Service automation value strip — layout only. */
+
+.cs-value-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+}
+
+.cs-value-strip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  min-width: 0;
+}
+
+.cs-value-strip-lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.cs-value-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tk-v1-space-3);
+  padding-top: var(--tk-v1-space-1);
+}
+
+.cs-value-strip-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--tk-v1-space-1);
+}
+
+@media (max-width: 1240px) {
+  .cs-value-strip-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .cs-value-strip-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

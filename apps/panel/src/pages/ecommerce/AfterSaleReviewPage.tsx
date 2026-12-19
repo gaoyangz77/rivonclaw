@@ -16,6 +16,7 @@ import {
 import { ModuleNuxBanner } from "../../components/onboarding/ModuleNuxBanner.js";
 import { openPanelRoute } from "../../lib/open-route.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { AfterSaleAutomationBar } from "./components/after-sale/AfterSaleAutomationBar.js";
 import { AfterSaleDetailModal } from "./components/after-sale/AfterSaleDetailModal.js";
 import { AfterSaleExportButton } from "./components/after-sale/AfterSaleExportButton.js";
 import { AfterSaleFilters } from "./components/after-sale/AfterSaleFilters.js";
@@ -59,8 +60,9 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
       afterSale.reset();
       return;
     }
+    entityStore.ensureShopsLoaded?.().catch(() => {});
     afterSale.fetchRequests().catch(() => {});
-  }, [afterSale, signedIn, querySignature]);
+  }, [afterSale, entityStore, signedIn, querySignature]);
 
   // Webhook and sync changes appear without a manual refresh. The store is read when the tick
   // runs, never captured by the timer.
@@ -134,6 +136,7 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
           ),
         )}
       />
+      <AfterSaleAutomationBar />
       {notice ? (
         <TkAlert
           tone="success"

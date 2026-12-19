@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
 import { GQL } from "@rivonclaw/core";
 import { CustomerServiceReplyComposer } from "./components/CustomerServiceReplyComposer.js";
+import { CustomerServiceValueStrip } from "./components/CustomerServiceValueStrip.js";
 import { useToast } from "../../components/Toast.js";
 import {
   CheckIcon,
@@ -1074,6 +1075,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
             {t("onboardingCs.bannerDescription")}
           </TkAlert>
         )}
+
+      <CustomerServiceValueStrip />
 
       <TkPanel as="section" padding="none" clip className="cs-workspace-panel">
         <TkWorkspaceBar data-tutorial-id="cs-header">
